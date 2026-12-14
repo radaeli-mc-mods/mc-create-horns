@@ -1,0 +1,44 @@
+# Matriz de Áudio — Substituição de Placeholders
+
+Acompanhamento da troca dos sons provisórios (`placeholder: true`) pelos SFX definitivos de cada buzina do catálogo (`PRD.md` §3), seguindo o fluxo da skill `create-horn-sfx`.
+
+**Progresso geral:** `2 / 12` concluídos (`17%`)
+
+- **Tier 1 (Leve):** `0 / 3`
+- **Tier 2 (Médio):** `0 / 3`
+- **Tier 3 (Pesado):** `1 / 3`
+- **Tier 4 (Colossal):** `1 / 3`
+
+---
+
+## Matriz das 12 buzinas
+
+| Tier | ID | Nome (pt-BR) | Modo | Status | Timings (`HornDefinitions.java`) | Origem / Flow | QA in-game | Notas |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :---: | :--- |
+| 1 Leve | `bike_bell` | Campainha de Bicicleta | `oneshot` | ⏳ Placeholder | `oneshot: 36` | — | [ ] | Piloto T1 · item de mão · `q4` |
+| 1 Leve | `bulb_horn` | Buzina de Bulbo | `oneshot` | ⏳ Placeholder | `oneshot: 15` | — | [ ] | Item de mão · `q4` |
+| 1 Leve | `scooter_beep` | Buzina de Scooter | `three_part` | ⏳ Placeholder | `4 / 6 / 9` | — | [ ] | `q4` |
+| 2 Médio | `klaxon_horn` | Klaxon Clássico | `three_part` | ⏳ Placeholder | `10 / 8 / 17` | — | [ ] | Piloto T2 · som "ahooga" |
+| 2 Médio | `car_dual_horn` | Buzina Caracol Dupla | `three_part` | ⏳ Placeholder | `5 / 8 / 13` | — | [ ] | Acorde duplo automotivo |
+| 2 Médio | `brass_bugle` | Corneta Espiral de Latão | `three_part` | ⏳ Placeholder | `7 / 8 / 17` | — | [ ] | Latão / metal |
+| 3 Pesado | `truck_airhorn` | Corneta Pneumática Dupla | `three_part` | ⏳ Placeholder | `9 / 10 / 21` | — | [ ] | Piloto T3 · apito de trem |
+| 3 Pesado | `diesel_train_horn` | Buzina Ferroviária 5-Chimes | `three_part` | ⏳ Placeholder | `10 / 12 / 24` | — | [ ] | Apito de trem · 5 chimes |
+| 3 Pesado | `steam_chime_whistle` | Apito Multi-Tom a Vapor | `three_part` | ✅ Gerado | `10 / 12 / 39` | [ElevenLabs Flow](https://elevenlabs.io/app/flows/jyVaSHTpTxqqybtyZS8l) (Take 3) | [ ] | 3-chime · `500–3120 ms` · `CHECK PASSED` |
+| 4 Colossal | `ship_foghorn` | Foghorn de Cargueiro | `three_part` | ✅ Gerado | `16 / 24 / 40` | [ElevenLabs Flow](https://elevenlabs.io/app/flows/Ln93KXz7vZWZlXwoRuKB) (Take 3) | [ ] | Piloto T4 · `-5 st` (~85 Hz) · `800–4850 ms` · `CHECK PASSED` |
+| 4 Colossal | `airship_tyfon` | Tyfon de Dirigível | `three_part` | ⏳ Placeholder | `18 / 24 / 36` | — | [ ] | Multibloco 2×1 · `xf 80 ms` |
+| 4 Colossal | `submarine_klaxon` | Klaxon de Submarino | `three_part` | ⏳ Placeholder | `10 / 16 / 28` | — | [ ] | `muffled_variant: true` · `xf 80 ms` |
+
+---
+
+## Legenda de status
+
+- ⏳ **Placeholder** — som sintetizado provisório (`"placeholder": true` em `audio-src/<id>/meta.json`).
+- 🔄 **Em produção** — takes gerados/em análise ou aguardando ajuste de timbre.
+- ✅ **Gerado** — `master.wav` definitivo em `audio-src/<id>/`, `build_sounds.py --check` (`CHECK PASSED`), `HornDefinitions.java` sincronizado e build Gradle OK.
+- 🎮 **Validado** — testado em jogo (ataque, loop sem clique, soltura, notas da Wrench e animação sincronizada).
+
+## Como atualizar após cada buzina
+
+1. Trocar o status na tabela de `⏳ Placeholder` para `✅ Gerado`, preenchendo os timings finais e o link do Flow.
+2. Atualizar o contador no topo (`X / 12` e por Tier).
+3. Marcar `[x]` em **QA in-game** depois de testar no cliente (e mudar o status para `🎮 Validado` quando aprovado).

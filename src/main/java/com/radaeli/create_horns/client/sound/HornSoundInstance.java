@@ -22,9 +22,18 @@ public class HornSoundInstance extends AbstractTickableSoundInstance {
 
     private final GainSource owner;
     private float fade = 1f;
-    private float fadeStep;
+    private int fadeInTicks;
+    private int fadeInProgress;
+    private int fadeOutTicks;
+    private int fadeOutProgress;
+    private float fadeOutStart = 1f;
 
     public HornSoundInstance(SoundEvent event, SoundSource category, GainSource owner, float pitch, boolean looping) {
+        this(event, category, owner, pitch, looping, 0);
+    }
+
+    public HornSoundInstance(SoundEvent event, SoundSource category, GainSource owner, float pitch, boolean looping,
+                             int fadeInTicks) {
         super(event, category, RandomSource.create());
         this.owner = owner;
         this.pitch = pitch;
@@ -32,17 +41,32 @@ public class HornSoundInstance extends AbstractTickableSoundInstance {
         this.delay = 0;
         this.attenuation = Attenuation.NONE;
         this.relative = false;
+        if (fadeInTicks > 0) {
+            this.fadeInTicks = fadeInTicks;
+            this.fade = 0f;
+        }
         apply();
     }
 
     @Override
     public void tick() {
-        if (fadeStep > 0) {
-            fade -= fadeStep;
-            if (fade <= 0f) {
+        if (fadeOutTicks > 0) {
+            fadeOutProgress++;
+            if (fadeOutProgress >= fadeOutTicks) {
                 fade = 0f;
                 stop();
                 return;
+            }
+            float t = fadeOutProgress / (float) fadeOutTicks;
+            fade = fadeOutStart * (float) Math.cos(0.5 * Math.PI * t);
+        } else if (fadeInTicks > 0) {
+            fadeInProgress++;
+            if (fadeInProgress >= fadeInTicks) {
+                fade = 1f;
+                fadeInTicks = 0;
+            } else {
+                float t = fadeInProgress / (float) fadeInTicks;
+                fade = (float) Math.sin(0.5 * Math.PI * t);
             }
         }
         apply();
@@ -56,17 +80,20 @@ public class HornSoundInstance extends AbstractTickableSoundInstance {
         this.volume = Math.max(0f, owner.gain() * fade);
     }
 
-    /** Fades to silence over {@code ticks} and stops (2–3 ticks gives a click-free cross-fade). */
+    /** Equal-power fade to silence over {@code ticks} and stops (pairs with {@code fadeInTicks} on the incoming clip). */
     public void fadeOut(int ticks) {
         if (ticks <= 0) {
             stop();
-        } else if (fadeStep == 0) {
-            fadeStep = 1f / ticks;
+        } else if (fadeOutTicks == 0) {
+            fadeInTicks = 0;
+            fadeOutStart = fade;
+            fadeOutTicks = ticks;
+            fadeOutProgress = 0;
         }
     }
 
     public boolean isFading() {
-        return fadeStep > 0;
+        return fadeOutTicks > 0;
     }
 
     public void stopNow() {

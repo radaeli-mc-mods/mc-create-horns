@@ -33,7 +33,7 @@ import com.radaeli.create_horns.registry.ModSounds;
  * per-tick gain, and writes the {@link HornClientState} the animation reads.
  */
 final class HornVoice implements HornSoundInstance.GainSource {
-    private static final int CROSSFADE_TICKS = 3;
+    private static final int CROSSFADE_TICKS = 2;
     /** Extra ticks over the definition's clip length before a clip is considered finished anyway. */
     private static final int CLIP_GRACE_TICKS = 10;
 
@@ -148,7 +148,7 @@ final class HornVoice implements HornSoundInstance.GainSource {
                 }
                 case ATTACK -> {
                     int startTicks = scaledTicks(definition.startTicks());
-                    int handoffTick = Math.max(1, startTicks - 1);
+                    int handoffTick = Math.max(1, startTicks - CROSSFADE_TICKS);
                     if ((main == null && elapsed >= startTicks)
                             || (main != null && (elapsed >= handoffTick || (elapsed >= 1 && !isActive(main))))) {
                         if (pendingRelease) {
@@ -179,24 +179,26 @@ final class HornVoice implements HornSoundInstance.GainSource {
     }
 
     private void enterSustain(long now) {
-        if (main != null && isActive(main)) {
+        boolean crossfade = main != null && isActive(main);
+        if (crossfade) {
             main.fadeOut(CROSSFADE_TICKS);
             fading.add(main);
         }
         phase = HornPhase.SUSTAIN;
         phaseStart = now;
-        main = play("loop", true);
+        main = play("loop", true, crossfade ? CROSSFADE_TICKS : 0);
     }
 
     private void enterRelease(long now) {
-        if (main != null && isActive(main)) {
+        boolean crossfade = main != null && isActive(main);
+        if (crossfade) {
             main.fadeOut(CROSSFADE_TICKS);
             fading.add(main);
         }
         phase = HornPhase.RELEASE;
         phaseStart = now;
         pendingRelease = false;
-        main = play("end", false);
+        main = play("end", false, crossfade ? CROSSFADE_TICKS : 0);
     }
 
     private int scaledTicks(int baseTicks) {
@@ -219,11 +221,15 @@ final class HornVoice implements HornSoundInstance.GainSource {
     }
 
     private @Nullable HornSoundInstance play(String part, boolean looping) {
+        return play(part, looping, 0);
+    }
+
+    private @Nullable HornSoundInstance play(String part, boolean looping, int fadeInTicks) {
         String actualPart = muffled && definition.hasMuffledVariant() ? part + "_muffled" : part;
         SoundEvent event = ModSounds.get(definition, actualPart);
         if (event == null) event = ModSounds.get(definition, part);
         if (event == null) return null;
-        HornSoundInstance instance = new HornSoundInstance(event, category, this, pitch, looping);
+        HornSoundInstance instance = new HornSoundInstance(event, category, this, pitch, looping, fadeInTicks);
         Minecraft.getInstance().getSoundManager().play(instance);
         return instance;
     }

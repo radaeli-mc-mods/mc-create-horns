@@ -1,15 +1,15 @@
 {
   "mode": "three_part",
   "loop_start_ms": 500,
-  "loop_end_ms": 3250,
+  "loop_end_ms": 3120,
   "attack_end_ms": 420,
   "quality": 5,
   "muffled_variant": false,
-  "placeholder": true,
   "credits": {
-    "title": "steam_chime_whistle placeholder tone",
-    "author": "Create: Horns & Whistles (synthesized by tools/audio/build_sounds.py)",
+    "title": "Multi-tone 3-chime brass steam locomotive whistle (Take 3)",
+    "author": "Create: Horns & Whistles (generated via ElevenLabs Sound Effects v3)",
+    "source_url": "https://elevenlabs.io/app/flows/jyVaSHTpTxqqybtyZS8l",
     "license": "CC0-1.0",
-    "modifications": "procedurally synthesized provisional sound"
+    "modifications": "trimmed (0.145-5.200 s), 35 Hz subsonic highpass, mixed to mono 44.1 kHz 24-bit WAV, normalized"
   }
 }

@@ -113,7 +113,7 @@ public final class HornDefinitions {
             .maxDistance(192)
             .volume(1.0f)
             .audioMode(AudioMode.THREE_PART)
-            .timing(10, 12, 23)
+            .timing(10, 12, 39)
             .trainWhistle()
             .notes(2, HornNote.of("lowest", 0.75f), HornNote.of("low", 0.89f), HornNote.of("mid", 1.0f), HornNote.of("high", 1.19f))
             .shape(4, 4, 0, 15, 12, 16) // rig doc: 3-chamber pipes + side valve arm
@@ -126,7 +126,7 @@ public final class HornDefinitions {
             .maxDistance(384)
             .volume(1.0f)
             .audioMode(AudioMode.THREE_PART)
-            .timing(18, 24, 34)
+            .timing(16, 24, 40)
             .multiblock(HornMultiblock.TWO_BLOCK)
             .notes(1, HornNote.of("low", 0.84f), HornNote.of("mid", 1.0f), HornNote.of("high", 1.19f))
             // back = chamber/diaphragm on the placed block, front = mouth one block further north
