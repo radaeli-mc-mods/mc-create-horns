@@ -2,11 +2,11 @@
   "mode": "oneshot",
   "quality": 4,
   "muffled_variant": false,
-  "placeholder": true,
   "credits": {
-    "title": "bulb_horn placeholder tone",
-    "author": "Create: Horns & Whistles (synthesized by tools/audio/build_sounds.py)",
+    "title": "Vintage brass bulb horn (Take 1)",
+    "author": "Create: Horns & Whistles (generated via ElevenLabs Sound Effects v3)",
+    "source_url": "https://elevenlabs.io/app/flows/rmCQctEX1fDauUy2MziK",
     "license": "CC0-1.0",
-    "modifications": "procedurally synthesized provisional sound"
+    "modifications": "trimmed (0.295-0.810 s), 180 Hz highpass, +16 dB headroom gain, mixed to mono 44.1 kHz 24-bit WAV, normalized"
   }
 }

@@ -2,11 +2,11 @@
   "mode": "oneshot",
   "quality": 4,
   "muffled_variant": false,
-  "placeholder": true,
   "credits": {
-    "title": "bike_bell placeholder tone",
-    "author": "Create: Horns & Whistles (synthesized by tools/audio/build_sounds.py)",
+    "title": "Mechanical bicycle bell push-and-return ring (Round 2, Take 2)",
+    "author": "Create: Horns & Whistles (generated via ElevenLabs Sound Effects v3)",
+    "source_url": "https://elevenlabs.io/app/flows/97u6jevLUmoAX82f56Rz",
     "license": "CC0-1.0",
-    "modifications": "procedurally synthesized provisional sound"
+    "modifications": "trimmed (0.000-0.950 s), 250 Hz highpass, +6.5 dB headroom gain, mixed to mono 44.1 kHz 24-bit WAV, normalized"
   }
 }

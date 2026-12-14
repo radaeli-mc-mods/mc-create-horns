@@ -150,6 +150,16 @@ public final class HornService {
 
             switch (horn.phase) {
                 case ONESHOT -> {
+                    int repeat = def.oneshotRepeatTicks();
+                    if (horn.held && repeat > 0 && elapsed >= horn.ticks(repeat)) {
+                        horn.phaseStartTick = now;
+                        syncListeners(level, horn, now, true);
+                        if (horn.effects && now - horn.lastEffectTick >= retrigger) {
+                            horn.lastEffectTick = now;
+                            HornWorldEffects.apply(level, def, horn.pos);
+                        }
+                        break;
+                    }
                     if (elapsed >= horn.ticks(def.oneshotTicks())) {
                         it.remove();
                         continue;

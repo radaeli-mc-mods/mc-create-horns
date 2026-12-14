@@ -2,9 +2,9 @@
 
 Acompanhamento da troca dos sons provisórios (`placeholder: true`) pelos SFX definitivos de cada buzina do catálogo (`PRD.md` §3), seguindo o fluxo da skill `create-horn-sfx`.
 
-**Progresso geral:** `2 / 12` concluídos (`17%`)
+**Progresso geral:** `5 / 12` concluídos (`42%`)
 
-- **Tier 1 (Leve):** `0 / 3`
+- **Tier 1 (Leve):** `3 / 3` ✅
 - **Tier 2 (Médio):** `0 / 3`
 - **Tier 3 (Pesado):** `1 / 3`
 - **Tier 4 (Colossal):** `1 / 3`
@@ -15,9 +15,9 @@ Acompanhamento da troca dos sons provisórios (`placeholder: true`) pelos SFX de
 
 | Tier | ID | Nome (pt-BR) | Modo | Status | Timings (`HornDefinitions.java`) | Origem / Flow | QA in-game | Notas |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :---: | :--- |
-| 1 Leve | `bike_bell` | Campainha de Bicicleta | `oneshot` | ⏳ Placeholder | `oneshot: 36` | — | [ ] | Piloto T1 · item de mão · `q4` |
-| 1 Leve | `bulb_horn` | Buzina de Bulbo | `oneshot` | ⏳ Placeholder | `oneshot: 15` | — | [ ] | Item de mão · `q4` |
-| 1 Leve | `scooter_beep` | Buzina de Scooter | `three_part` | ⏳ Placeholder | `4 / 6 / 9` | — | [ ] | `q4` |
+| 1 Leve | `bike_bell` | Campainha de Bicicleta | `oneshot` | ✅ Gerado | `oneshot: 19` (`repeat: 9`) | [ElevenLabs Flow](https://elevenlabs.io/app/flows/97u6jevLUmoAX82f56Rz) (R2 Take 2) | [ ] | Piloto T1 · ida+volta · `q4` · `0,95 s` · `CHECK PASSED` |
+| 1 Leve | `bulb_horn` | Buzina de Bulbo | `oneshot` | ✅ Gerado | `oneshot: 10` (`repeat: 10`) | [ElevenLabs Flow](https://elevenlabs.io/app/flows/rmCQctEX1fDauUy2MziK) (Take 1) | [ ] | Item de mão · `q4` · `0,51 s` · `CHECK PASSED` |
+| 1 Leve | `scooter_beep` | Buzina de Scooter | `three_part` | ✅ Gerado | `6 / 6 / 8` | [ElevenLabs Flow](https://elevenlabs.io/app/flows/G030VwmlNbG5cn9eK85a) (Take 1) | [ ] | `q4` · `300–4980 ms` · `CHECK PASSED` |
 | 2 Médio | `klaxon_horn` | Klaxon Clássico | `three_part` | ⏳ Placeholder | `10 / 8 / 17` | — | [ ] | Piloto T2 · som "ahooga" |
 | 2 Médio | `car_dual_horn` | Buzina Caracol Dupla | `three_part` | ⏳ Placeholder | `5 / 8 / 13` | — | [ ] | Acorde duplo automotivo |
 | 2 Médio | `brass_bugle` | Corneta Espiral de Latão | `three_part` | ⏳ Placeholder | `7 / 8 / 17` | — | [ ] | Latão / metal |

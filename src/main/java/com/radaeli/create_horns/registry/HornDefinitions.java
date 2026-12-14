@@ -25,7 +25,8 @@ public final class HornDefinitions {
             .maxDistance(24)
             .volume(0.8f)
             .audioMode(AudioMode.ONESHOT)
-            .oneshotTicks(36)
+            .oneshotTicks(19)
+            .oneshotRepeatTicks(9)
             .handheld()
             .notes(1, HornNote.of("low", 0.89f), HornNote.of("mid", 1.0f), HornNote.of("high", 1.12f))
             .shape(5, 5, 8, 14, 11, 16) // rig doc: dome, lever and bracket
@@ -36,7 +37,8 @@ public final class HornDefinitions {
             .maxDistance(28)
             .volume(0.85f)
             .audioMode(AudioMode.ONESHOT)
-            .oneshotTicks(15)
+            .oneshotTicks(10)
+            .oneshotRepeatTicks(10)
             .handheld()
             .notes(1, HornNote.of("low", 0.84f), HornNote.of("mid", 1.0f), HornNote.of("high", 1.19f))
             .shape(5, 4, 2, 11, 12, 16) // rig doc: trumpet, bulb and clamp
@@ -47,7 +49,7 @@ public final class HornDefinitions {
             .maxDistance(32)
             .volume(0.85f)
             .audioMode(AudioMode.THREE_PART)
-            .timing(4, 6, 9)
+            .timing(6, 6, 8)
             .notes(1, HornNote.of("low", 0.89f), HornNote.of("mid", 1.0f), HornNote.of("high", 1.12f))
             .shape(5, 3, 7, 11, 12, 16) // rig doc: disc, grille and L-stem
             .build());

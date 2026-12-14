@@ -1,15 +1,15 @@
 {
   "mode": "three_part",
-  "loop_start_ms": 200,
-  "loop_end_ms": 2100,
+  "loop_start_ms": 300,
+  "loop_end_ms": 4980,
   "attack_end_ms": 120,
   "quality": 4,
   "muffled_variant": false,
-  "placeholder": true,
   "credits": {
-    "title": "scooter_beep placeholder tone",
-    "author": "Create: Horns & Whistles (synthesized by tools/audio/build_sounds.py)",
+    "title": "Electric scooter disc horn (Take 1)",
+    "author": "Create: Horns & Whistles (generated via ElevenLabs Sound Effects v3)",
+    "source_url": "https://elevenlabs.io/app/flows/G030VwmlNbG5cn9eK85a",
     "license": "CC0-1.0",
-    "modifications": "procedurally synthesized provisional sound"
+    "modifications": "trimmed (0.055-5.440 s), 120 Hz highpass, -6.5 dB headroom gain, mixed to mono 44.1 kHz 24-bit WAV, normalized"
   }
 }

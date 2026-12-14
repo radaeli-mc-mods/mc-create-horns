@@ -33,6 +33,7 @@ public final class HornDefinition {
     private final HornMultiblock multiblock;
     private final ResourceLocation animator;
     private final int oneshotTicks;
+    private final int oneshotRepeatTicks;
     private final int startTicks;
     private final int endTicks;
     private final int minSustainTicks;
@@ -53,6 +54,7 @@ public final class HornDefinition {
         this.multiblock = b.multiblock;
         this.animator = b.animator == null ? b.id : b.animator;
         this.oneshotTicks = b.oneshotTicks;
+        this.oneshotRepeatTicks = b.oneshotRepeatTicks;
         this.startTicks = b.startTicks;
         this.endTicks = b.endTicks;
         this.minSustainTicks = b.minSustainTicks;
@@ -83,6 +85,8 @@ public final class HornDefinition {
     public HornMultiblock multiblock() { return multiblock; }
     public ResourceLocation animator() { return animator; }
     public int oneshotTicks() { return oneshotTicks; }
+    /** Interval (ticks) between re-triggers when a {@link AudioMode#ONESHOT} horn is held; {@code 0} disables repeat. */
+    public int oneshotRepeatTicks() { return oneshotRepeatTicks; }
     public int startTicks() { return startTicks; }
     public int endTicks() { return endTicks; }
     public int minSustainTicks() { return minSustainTicks; }
@@ -125,6 +129,7 @@ public final class HornDefinition {
         private HornMultiblock multiblock = HornMultiblock.SINGLE;
         private ResourceLocation animator;
         private int oneshotTicks = 20;
+        private int oneshotRepeatTicks;
         private int startTicks = 10;
         private int endTicks = 12;
         private int minSustainTicks = 6;
@@ -146,6 +151,8 @@ public final class HornDefinition {
         public Builder multiblock(HornMultiblock multiblock) { this.multiblock = multiblock; return this; }
         public Builder animator(ResourceLocation key) { this.animator = key; return this; }
         public Builder oneshotTicks(int ticks) { this.oneshotTicks = ticks; return this; }
+        /** Repeat interval in ticks while a one-shot horn is held (redstone / vehicle key). */
+        public Builder oneshotRepeatTicks(int ticks) { this.oneshotRepeatTicks = ticks; return this; }
         /** Durations of the start and end clips plus the minimum sustain of a manual tap. */
         public Builder timing(int startTicks, int minSustainTicks, int endTicks) {
             this.startTicks = startTicks;
