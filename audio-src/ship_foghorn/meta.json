@@ -1,0 +1,15 @@
+{
+  "mode": "three_part",
+  "loop_start_ms": 900,
+  "loop_end_ms": 4900,
+  "attack_end_ms": 700,
+  "quality": 5,
+  "muffled_variant": false,
+  "placeholder": true,
+  "credits": {
+    "title": "ship_foghorn placeholder tone",
+    "author": "Create: Horns & Whistles (synthesized by tools/audio/build_sounds.py)",
+    "license": "CC0-1.0",
+    "modifications": "procedurally synthesized provisional sound"
+  }
+}

@@ -1,0 +1,561 @@
+"""Shared kit for the Create: Horns pilot models.
+
+Builds, from one Python description per horn:
+  * procedural pixel-art textures (Create palette, 1 texel = 1 model px, packed in 32x32 sheets)
+  * blockbench/<id>.bbmodel (Generic Model format: groups with pivots + locators for emitter points)
+  * Java block models (block.json / block_back.json / block_front.json, one JSON per moving part,
+    item.json with display transforms) and models/item/<id>.json
+  * rig data used by render_preview.py and by the docs
+
+Coordinates are Minecraft block-model pixels (0..16 per block), modeled for facing=north:
+the horn mouth points to -Z. Tier 4 uses the BACK block as origin (front block = z -16..0).
+"""
+from __future__ import annotations
+
+import base64
+import io
+import json
+import math
+import uuid
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+PROJECT = Path(__file__).resolve().parents[2]
+ASSETS = PROJECT / 'src/main/resources/assets/create_horns'
+MODID = 'create_horns'
+SHEET = 32  # texture sheet size; UV space is 0..16 so 1 texel = 0.5 UV = 1 model px
+
+# ---------------------------------------------------------------- palette (Create-style ramps, dark -> light)
+def _hex(s):
+    return tuple(int(s[i:i + 2], 16) for i in (0, 2, 4))
+
+RAMPS = {k: [_hex(c) for c in v.split()] for k, v in {
+    'brass':    '4f3118 9e6947 cea05a e4b763 f7cb6c ffeb8c',
+    'copper':   '5b2924 904931 a75a40 c26b4c d67b5b e3826c',
+    'andesite': '3c403e 585b58 707570 8f9691 9aa49d b4bdb6',
+    'iron':     '222225 35343a 46454b 5a5960 77747a 9c9a9e',
+    'chrome':   '2c3138 525c67 7c8893 a6b2bc cfd9e0 f6fafc',
+    'interior': '0f0c0c 1a1515 251e1d 312826 3c3230 4a3e3a',
+    'rubber':   '1c1a1c 2a272a 363236 433e43 524c52 615a61',
+}.items()}
+
+BAYER = np.array([[0, 2], [3, 1]]) / 4.0 - 0.375
+
+# face -> (u axis, u sign, v axis, v sign) in world space (MC default UV orientation)
+FACE_UV = {
+    'north': (0, -1, 1, -1), 'south': (0, 1, 1, -1),
+    'east': (2, -1, 1, -1), 'west': (2, 1, 1, -1),
+    'up': (0, 1, 2, 1), 'down': (0, 1, 2, -1),
+}
+FACE_NORMAL = {'north': (2, -1), 'south': (2, 1), 'east': (0, 1), 'west': (0, -1), 'up': (1, 1), 'down': (1, -1)}
+DIRS = ['north', 'east', 'south', 'west', 'up', 'down']
+
+
+def _noise(x, y, seed):
+    h = (x * 374761393 + y * 668265263 + seed * 2246822519) & 0xFFFFFFFF
+    h = ((h ^ (h >> 13)) * 1274126177) & 0xFFFFFFFF
+    return (h & 0xFFFF) / 65535.0
+
+
+def paint(mat, variant, w, h, circ=None, seed=0):
+    """Return an (h, w, 4) uint8 tile. circ = 'u'|'v'|None: circumferential direction for tubes."""
+    ramp = RAMPS[mat]
+    ys, xs = np.mgrid[0:h, 0:w]
+    b = np.full((h, w), 0.56)
+    override = {}  # (x, y) -> (ramp name, index)
+
+    def bevel(strength=1.0):
+        if w >= 3 and h >= 3:
+            b[0, :] += 0.24 * strength
+            b[:, 0] += 0.12 * strength
+            b[-1, :] -= 0.26 * strength
+            b[:, -1] -= 0.14 * strength
+        elif h <= 2 and w >= 2:
+            b[0, :] += 0.14
+        elif w <= 2 and h >= 2:
+            b[:, 0] += 0.14
+
+    def speckle(amount=0.09):
+        for y in range(h):
+            for x in range(w):
+                n = _noise(x, y, seed)
+                if n > 0.86:
+                    b[y, x] += amount
+                elif n < 0.12:
+                    b[y, x] -= amount
+
+    if variant in ('tube', 'grillebar') and circ:
+        n = w if circ == 'u' else h
+        t = (np.arange(n) + 0.5) / n
+        prof = 0.28 + 0.52 * np.sin(np.pi * t) ** 0.6
+        prof += 0.26 * np.exp(-((t - 0.3) / 0.13) ** 2)  # specular stripe
+        b = np.tile(prof, (h, 1)) if circ == 'u' else np.tile(prof[:, None], (1, w))
+        if variant == 'tube' and mat != 'chrome':
+            speckle(0.05)
+    elif variant == 'dome':
+        cx, cy = 0.36 * (w - 1), 0.34 * (h - 1)
+        r = np.hypot(xs - cx, ys - cy) / max(1.0, 0.75 * max(w, h))
+        b = 0.98 - 0.75 * r
+        if w >= 4:
+            b[0, :] -= 0.05; b[-1, :] -= 0.22; b[:, -1] -= 0.15; b[:, 0] -= 0.03
+    elif variant == 'hole':
+        cx, cy = (w - 1) / 2, (h - 1) / 2
+        r = np.maximum(np.abs(xs - cx) / max(cx, 0.5), np.abs(ys - cy) / max(cy, 0.5))
+        for y in range(h):
+            for x in range(w):
+                v = 0.05 + 0.5 * r[y, x] ** 1.8 - (0.12 if y == 0 else 0) + BAYER[y % 2, x % 2] * 0.25
+                override[(x, y)] = ('interior', int(np.clip(round(v * 5), 0, 5)))
+    elif variant == 'mouth':
+        cx, cy = (w - 1) / 2, (h - 1) / 2
+        r = np.maximum(np.abs(xs - cx) / max(cx, 0.5), np.abs(ys - cy) / max(cy, 0.5))
+        ring = (xs == 0) | (ys == 0) | (xs == w - 1) | (ys == h - 1)
+        inner_ring = ((xs == 1) | (ys == 1) | (xs == w - 2) | (ys == h - 2)) & ~ring
+        for y in range(h):
+            for x in range(w):
+                if ring[y, x]:
+                    v = 0.82 if (y == 0 or x == 0) else 0.42
+                    override[(x, y)] = (mat, int(np.clip(round(v * 5), 0, 5)))
+                elif inner_ring[y, x] and w >= 8:
+                    v = 0.5 if (y == 1 or x == 1) else 0.3
+                    override[(x, y)] = (mat, int(np.clip(round(v * 5), 0, 5)))
+                else:
+                    v = 0.08 + 0.55 * r[y, x] ** 1.6
+                    if y <= 1 + (w >= 8):
+                        v -= 0.12  # shadow under the top lip
+                    v += BAYER[y % 2, x % 2] * 0.25
+                    override[(x, y)] = ('interior', int(np.clip(round(v * 5), 0, 5)))
+    else:
+        bevel(1.0 if variant != 'soft' else 0.6)
+        if mat != 'chrome':
+            speckle()
+
+    if variant == 'vent':
+        for y in range(1, h - 1):
+            for x in range(1, w - 1):
+                if y % 2 == 1:
+                    override[(x, y)] = ('interior', 1 if x > 1 else 0)
+                else:
+                    b[y, x] = 0.62
+    if variant == 'slots':  # vertical slots
+        for y in range(1, h - 1):
+            for x in range(1, w - 1):
+                if x % 2 == 1:
+                    override[(x, y)] = ('interior', 1 if y > 1 else 0)
+    if variant in ('rivets', 'rivet_row') and w >= 4 and h >= 4:
+        pts = []
+        if variant == 'rivets':
+            xs_r = [1, w - 2] + ([w // 2] if w >= 9 else [])
+            ys_r = [1, h - 2] + ([h // 2] if h >= 9 else [])
+            pts = [(x, y) for x in xs_r for y in ys_r if (x in (1, w - 2) or y in (1, h - 2))]
+        else:
+            for x in range(1, w - 1, 3):
+                pts += [(x, 1), (x, h - 2)]
+        for x, y in pts:
+            override[(x, y)] = (mat, 5)
+            if x + 1 < w and y + 1 < h:
+                override[(x + 1, y + 1)] = (mat, 0 if mat != 'chrome' else 1)
+            if y + 1 < h:
+                override.setdefault((x, y + 1), (mat, 1))
+
+    tile = np.zeros((h, w, 4), np.uint8)
+    for y in range(h):
+        for x in range(w):
+            if (x, y) in override:
+                rn, i = override[(x, y)]
+                c = RAMPS[rn][i]
+            else:
+                v = b[y, x] * 5 + BAYER[y % 2, x % 2] * 0.6
+                c = ramp[int(np.clip(round(v), 0, 5))]
+            tile[y, x] = (*c, 255)
+    return tile
+
+
+# ---------------------------------------------------------------- scene description
+@dataclass
+class Box:
+    name: str
+    frm: tuple
+    to: tuple
+    mat: str
+    axis: str | None = None          # cylinder axis ('x'|'y'|'z') for tube shading
+    faces: dict | None = None        # dir -> variant | None (omitted); missing dirs use default
+    rot: tuple | None = None         # (axis, angle, origin)
+    skip: tuple = ()                 # faces to omit
+    seed: int = 0
+
+
+@dataclass
+class Locator:
+    name: str
+    pos: tuple
+    direction: tuple                 # unit vector of the emission (block space, facing north)
+    note: str = ''
+
+
+@dataclass
+class Group:
+    name: str
+    pivot: tuple
+    file: str                        # 'block', 'block_back', 'block_front' or partial name
+    role: str = 'body'               # root | body | bell | actuator
+    boxes: list = field(default_factory=list)
+    children: list = field(default_factory=list)
+    locators: list = field(default_factory=list)
+    motion: str = ''                 # doc: main motion axis
+    motion_range: str = ''           # doc: suggested range
+    file_offset: tuple = (0, 0, 0)   # added to coords when exporting this group's file (T4 front block)
+
+    def walk(self, parent=None):
+        yield self, parent
+        for c in self.children:
+            yield from c.walk(self)
+
+
+@dataclass
+class Horn:
+    id: str
+    root: Group
+    display: dict
+    particle_mat: str = 'brass'
+    item_offset: tuple = (0, 0, 0)
+
+    def groups(self):
+        return list(self.root.walk())
+
+
+def tube(name, cx, cy, z0, z1, size, mat, **kw):
+    """Square section 'tube' along Z centred on (cx, cy)."""
+    s = size / 2
+    return Box(name, (cx - s, cy - s, z0), (cx + s, cy + s, z1), mat, axis='z', **kw)
+
+
+def octo(name, cx, cy, z0, z1, d, mat, cut=2, front=None, back=None, side=None):
+    """Octagon-ish drum along Z built from 3 non-overlapping boxes (no coplanar end faces):
+    a full-width middle slab (d x d-cut) plus top and bottom caps (d-cut x cut/2)."""
+    r, rc = d / 2, (d - cut) / 2
+    ends = {k: v for k, v in {'north': front, 'south': back}.items() if v}
+    mid = Box(name + '_mid', (cx - r, cy - rc, z0), (cx + r, cy + rc, z1), mat, axis='z',
+              faces=ends | ({'east': side, 'west': side} if side else {}))
+    top = Box(name + '_top', (cx - rc, cy + rc, z0), (cx + rc, cy + r, z1), mat, axis='z',
+              faces=ends | ({'up': side} if side else {}), skip=('down',))
+    bot = Box(name + '_bot', (cx - rc, cy - r, z0), (cx + rc, cy - rc, z1), mat, axis='z',
+              faces=ends | ({'down': side} if side else {}), skip=('up',))
+    return [mid, top, bot]
+
+
+def ring(name, cx, cy, z0, z1, outer, mat, t=1, front='flat'):
+    """Hollow square mouth rim (4 bars) along Z; the opening is (outer - 2t) wide."""
+    r = outer / 2
+    f = {'north': front}
+    return [
+        Box(name + '_top', (cx - r, cy + r - t, z0), (cx + r, cy + r, z1), mat, axis='z', faces=f),
+        Box(name + '_bottom', (cx - r, cy - r, z0), (cx + r, cy - r + t, z1), mat, axis='z', faces=f),
+        Box(name + '_west', (cx - r, cy - r + t, z0), (cx - r + t, cy + r - t, z1), mat, axis='z', faces=f,
+            skip=('up', 'down')),
+        Box(name + '_east', (cx + r - t, cy - r + t, z0), (cx + r, cy + r - t, z1), mat, axis='z', faces=f,
+            skip=('up', 'down')),
+    ]
+
+
+# ---------------------------------------------------------------- face resolution + atlas
+def face_size(box, d):
+    f, t = box.frm, box.to
+    ua, _, va, _ = FACE_UV[d]
+    return (round(t[ua] - f[ua], 3), round(t[va] - f[va], 3))
+
+
+def face_variant(box, d):
+    if d in box.skip:
+        return None
+    if box.faces and d in box.faces:
+        return box.faces[d]
+    na = FACE_NORMAL[d][0]
+    if box.axis is not None and 'xyz'.index(box.axis) != na:
+        return 'tube'
+    return 'flat'
+
+
+def circ_dir(box, d):
+    if box.axis is None:
+        return None
+    ax = 'xyz'.index(box.axis)
+    ua, _, va, _ = FACE_UV[d]
+    if FACE_NORMAL[d][0] == ax:
+        return None
+    return 'v' if ua == ax else 'u'
+
+
+class Atlas:
+    def __init__(self):
+        self.sheets = []      # list of np arrays SHEET x SHEET x 4
+        self.shelves = []     # per sheet: list of [y, height, x_cursor]
+        self.cache = {}
+
+    def _alloc(self, w, h):
+        for si, shelves in enumerate(self.shelves):
+            for sh in shelves:
+                if h <= sh[1] and sh[2] + w <= SHEET:
+                    x = sh[2]; sh[2] += w
+                    return si, x, sh[0]
+            top = sum(s[1] for s in shelves)
+            if top + h <= SHEET and w <= SHEET:
+                shelves.append([top, h, w])
+                return si, 0, top
+        self.sheets.append(np.zeros((SHEET, SHEET, 4), np.uint8))
+        self.shelves.append([[0, h, w]])
+        return len(self.sheets) - 1, 0, 0
+
+    def get(self, mat, variant, w, h, circ, seed):
+        iw, ih = int(round(w)), int(round(h))
+        assert abs(iw - w) < 1e-6 and abs(ih - h) < 1e-6, f'non-integer face {w}x{h}'
+        key = (mat, variant, iw, ih, circ, seed)
+        if key not in self.cache:
+            tile = paint(mat, variant, iw, ih, circ, seed)
+            si, x, y = self._alloc(iw, ih)
+            self.sheets[si][y:y + ih, x:x + iw] = tile
+            self.cache[key] = (si, x, y, iw, ih)
+        return self.cache[key]
+
+
+def resolve_faces(horn):
+    """Assign atlas regions to every face. Returns atlas + {id(box): {dir: (sheet, uv)}}."""
+    atlas = Atlas()
+    faces = {}
+    allboxes = [b for g, _ in horn.groups() for b in g.boxes]
+    # big faces first for better packing
+    reqs = []
+    for b in allboxes:
+        for d in DIRS:
+            v = face_variant(b, d)
+            if v is None:
+                continue
+            w, h = face_size(b, d)
+            if w <= 0 or h <= 0:
+                continue
+            reqs.append((h * 100 + w, b, d, v, w, h))
+    reqs.sort(key=lambda r: -r[0])
+    for _, b, d, v, w, h in reqs:
+        if abs(w - round(w)) > 1e-6 or abs(h - round(h)) > 1e-6:
+            raise ValueError(f'{horn.id}:{b.name}.{d} has non-integer size {w}x{h}')
+        si, x, y, iw, ih = atlas.get(b.mat, v, w, h, circ_dir(b, d), b.seed)
+        s = 16 / SHEET
+        faces.setdefault(id(b), {})[d] = (si, [x * s, y * s, (x + iw) * s, (y + ih) * s])
+    return atlas, faces
+
+
+# ---------------------------------------------------------------- exporters
+def tex_names(horn, atlas):
+    return ['atlas' if i == 0 else f'atlas_{i + 1}' for i in range(len(atlas.sheets))]
+
+
+def r3(v):
+    return [round(float(x), 4) for x in v]
+
+
+def java_element(box, fmap, offset=(0, 0, 0), cull=False):
+    frm = [box.frm[i] + offset[i] for i in range(3)]
+    to = [box.to[i] + offset[i] for i in range(3)]
+    el = {'name': box.name, 'from': r3(frm), 'to': r3(to)}
+    if box.rot:
+        ax, ang, org = box.rot
+        el['rotation'] = {'angle': ang, 'axis': ax, 'origin': r3([org[i] + offset[i] for i in range(3)])}
+    faces = {}
+    for d in DIRS:
+        if d not in fmap:
+            continue
+        si, uv = fmap[d]
+        f = {'uv': r3(uv), 'texture': f'#{si}'}
+        if cull and not box.rot:
+            na, sg = FACE_NORMAL[d]
+            edge = to[na] if sg > 0 else frm[na]
+            if (sg > 0 and abs(edge - 16) < 1e-6) or (sg < 0 and abs(edge) < 1e-6):
+                f['cullface'] = d
+        faces[d] = f
+    el['faces'] = faces
+    return el
+
+
+def model_json(horn, atlas, elements, display=None, comment=''):
+    names = tex_names(horn, atlas)
+    tex = {str(i): f'{MODID}:block/{horn.id}/{n}' for i, n in enumerate(names)}
+    tex['particle'] = f'{MODID}:block/{horn.id}/atlas'
+    m = {}
+    if comment:
+        m['__comment'] = comment
+    m['parent'] = 'block/block'
+    m['texture_size'] = [SHEET, SHEET]
+    m['textures'] = tex
+    m['elements'] = elements
+    if display:
+        m['display'] = display
+    return m
+
+
+def check_elements(elements, where):
+    for e in elements:
+        for c in e['from'] + e['to']:
+            assert -16 <= c <= 32, f'{where}:{e["name"]} coord {c} out of -16..32'
+        rot = e.get('rotation')
+        if rot:
+            assert rot['angle'] in (-45, -22.5, 0, 22.5, 45), f'{where}:{e["name"]} bad angle'
+            assert rot['axis'] in 'xyz'
+        for f in e['faces'].values():
+            assert all(0 <= u <= 16 for u in f['uv']), f'{where}:{e["name"]} uv'
+
+
+def export_java(horn, atlas, faces):
+    out = ASSETS / 'models/block' / horn.id
+    out.mkdir(parents=True, exist_ok=True)
+    files = {}
+    for g, _ in horn.groups():
+        files.setdefault(g.file, []).append(g)
+    written = []
+    for fname, gs in files.items():
+        static = fname.startswith('block')
+        off = gs[0].file_offset
+        els = [java_element(b, faces[id(b)], off, cull=static) for g in gs for b in g.boxes]
+        check_elements(els, f'{horn.id}/{fname}')
+        if static:
+            note = 'Static (baked) parts, facing=north. Generated by blockbench/tools/build_horns.py.'
+        else:
+            piv = r3([gs[0].pivot[i] + off[i] for i in range(3)])
+            note = (f'Moving part "{fname}" (partial model), block space, facing=north. '
+                    f'Pivot {piv} px. Generated by blockbench/tools/build_horns.py.')
+        m = model_json(horn, atlas, els, comment=note)
+        if not static:
+            m.pop('parent')
+        p = out / f'{fname}.json'
+        p.write_text(json.dumps(m, indent=2) + '\n', encoding='utf8')
+        written.append(p)
+    # item: full assembly in rest pose
+    els = [java_element(b, faces[id(b)], horn.item_offset) for g, _ in horn.groups() for b in g.boxes]
+    check_elements(els, f'{horn.id}/item')
+    m = model_json(horn, atlas, els, display=horn.display,
+                   comment='Full assembly (rest pose) for the item. Generated by blockbench/tools/build_horns.py.')
+    (out / 'item.json').write_text(json.dumps(m, indent=2) + '\n', encoding='utf8')
+    written.append(out / 'item.json')
+    item = ASSETS / 'models/item' / f'{horn.id}.json'
+    item.parent.mkdir(parents=True, exist_ok=True)
+    item.write_text(json.dumps({'parent': f'{MODID}:block/{horn.id}/item'}, indent=2) + '\n', encoding='utf8')
+    written.append(item)
+    # textures
+    tdir = ASSETS / 'textures/block' / horn.id
+    tdir.mkdir(parents=True, exist_ok=True)
+    for name, sheet in zip(tex_names(horn, atlas), atlas.sheets):
+        Image.fromarray(sheet, 'RGBA').save(tdir / f'{name}.png')
+        written.append(tdir / f'{name}.png')
+    return written
+
+
+def _uid(*parts):
+    return str(uuid.uuid5(uuid.NAMESPACE_URL, 'create_horns/' + '/'.join(parts)))
+
+
+def export_bbmodel(horn, atlas, faces):
+    elements, textures = [], []
+    for i, (name, sheet) in enumerate(zip(tex_names(horn, atlas), atlas.sheets)):
+        buf = io.BytesIO(); Image.fromarray(sheet, 'RGBA').save(buf, 'PNG')
+        textures.append({
+            'name': f'{name}.png', 'path': '', 'folder': f'block/{horn.id}', 'namespace': MODID,
+            'id': str(i), 'width': SHEET, 'height': SHEET, 'uv_width': 16, 'uv_height': 16,
+            'particle': i == 0, 'render_mode': 'default', 'render_sides': 'auto', 'internal': True,
+            'saved': True, 'uuid': _uid(horn.id, 'tex', name),
+            'source': 'data:image/png;base64,' + base64.b64encode(buf.getvalue()).decode()})
+
+    def node(g):
+        ch = []
+        for b in g.boxes:
+            u = _uid(horn.id, g.name, b.name)
+            rot = [0, 0, 0]
+            org = [(b.frm[i] + b.to[i]) / 2 for i in range(3)]
+            if b.rot:
+                rot['xyz'.index(b.rot[0])] = b.rot[1]
+                org = list(b.rot[2])
+            elements.append({
+                'name': b.name, 'box_uv': False, 'rescale': False, 'locked': False, 'render_order': 'default',
+                'allow_mirror_modeling': True, 'from': r3(b.frm), 'to': r3(b.to), 'autouv': 0, 'color': 0,
+                'rotation': rot, 'origin': r3(org),
+                'faces': {d: {'uv': r3(uv), 'texture': si} for d, (si, uv) in faces[id(b)].items()},
+                'type': 'cube', 'uuid': u})
+            ch.append(u)
+        for loc in g.locators:
+            u = _uid(horn.id, g.name, 'loc', loc.name)
+            elements.append({'name': loc.name, 'position': r3(loc.pos), 'rotation': [0, 0, 0],
+                             'ignore_inherited_scale': False, 'locked': False, 'type': 'locator', 'uuid': u})
+            ch.append(u)
+        ch += [node(c) for c in g.children]
+        return {'name': g.name, 'origin': r3(g.pivot), 'rotation': [0, 0, 0], 'color': 0,
+                'uuid': _uid(horn.id, 'group', g.name), 'export': True, 'mirror_uv': False,
+                'isOpen': True, 'locked': False, 'visibility': True, 'autouv': 0, 'children': ch}
+
+    outliner = [node(horn.root)]
+    bb = {
+        'meta': {'format_version': '4.10', 'model_format': 'free', 'box_uv': False},
+        'name': horn.id, 'model_identifier': horn.id,
+        'visible_box': [1, 1, 0], 'variable_placeholders': '', 'variable_placeholder_buttons': [],
+        'timeline_setups': [], 'unhandled_root_fields': {},
+        'resolution': {'width': 16, 'height': 16},
+        'elements': elements, 'outliner': outliner, 'textures': textures, 'animations': [],
+    }
+    p = PROJECT / 'blockbench' / f'{horn.id}.bbmodel'
+    p.write_text(json.dumps(bb, indent=1), encoding='utf8')
+    return p
+
+
+# ---------------------------------------------------------------- display transforms
+def _rot_xyz(deg):
+    x, y, z = [math.radians(a) for a in deg]
+    cx, sx, cy, sy, cz, sz = math.cos(x), math.sin(x), math.cos(y), math.sin(y), math.cos(z), math.sin(z)
+    rx = np.array([[1, 0, 0], [0, cx, -sx], [0, sx, cx]])
+    ry = np.array([[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]])
+    rz = np.array([[cz, -sz, 0], [sz, cz, 0], [0, 0, 1]])
+    return rx @ ry @ rz  # JOML rotationXYZ, as used by ItemTransform
+
+
+def model_bounds(horn):
+    pts = []
+    for g, _ in horn.groups():
+        for b in g.boxes:
+            pts += [b.frm, b.to]
+    pts = np.array(pts, float) + np.array(horn.item_offset)
+    return pts.min(0), pts.max(0)
+
+
+def centered_display(horn, specs):
+    """specs: ctx -> (rotation, scale, extra_translation, fit) ; fit = target projected size (px) or None."""
+    lo, hi = model_bounds(horn)
+    center = (lo + hi) / 2 - 8
+    corners = np.array([[x, y, z] for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])]) - 8
+    allpts = np.array([[x, y, z] for g, _ in horn.groups() for b in g.boxes
+                       for x in (b.frm[0], b.to[0]) for y in (b.frm[1], b.to[1]) for z in (b.frm[2], b.to[2])],
+                      float) + np.array(horn.item_offset) - 8
+    disp = {}
+    for ctx, (rot, scale, extra, fit) in specs.items():
+        left = ctx.endswith('lefthand')
+        applied = [rot[0], -rot[1], -rot[2]] if left else list(rot)
+        R = _rot_xyz(applied)
+        if fit:
+            proj = allpts @ R.T
+            span = max(proj[:, 0].max() - proj[:, 0].min(), proj[:, 1].max() - proj[:, 1].min())
+            scale = min(round(fit / span, 3), 4.0)
+        # centre the visible (projected) silhouette, keep depth centred on the bounding box
+        proj = allpts @ R.T * scale
+        mid = (proj.min(0) + proj.max(0)) / 2
+        mid[2] = (R @ (center * scale))[2]
+        t = -mid + np.array(extra)
+        if left:
+            t[0] = -t[0]
+        t = np.clip(t, -80, 80)
+        disp[ctx] = {'rotation': [round(a, 2) for a in rot], 'translation': [round(float(v), 2) for v in t],
+                     'scale': [scale] * 3}
+    return disp
+
+
+def build(horn):
+    atlas, faces = resolve_faces(horn)
+    written = export_java(horn, atlas, faces)
+    written.append(export_bbmodel(horn, atlas, faces))
+    return atlas, faces, written

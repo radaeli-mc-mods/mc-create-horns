@@ -1,0 +1,8 @@
+{
+  "values": [
+    "create_horns:bike_bell",
+    "create_horns:klaxon_horn",
+    "create_horns:truck_airhorn",
+    "create_horns:ship_foghorn"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "itemGroup.create_horns": "Create: Horns & Whistles",
+  "block.create_horns.bike_bell": "Bike Bell",
+  "block.create_horns.klaxon_horn": "Classic Klaxon",
+  "block.create_horns.truck_airhorn": "Dual Truck Air Horn",
+  "block.create_horns.ship_foghorn": "Cargo Ship Foghorn",
+  "item.create_horns.incomplete_truck_airhorn": "Incomplete Dual Truck Air Horn",
+  "subtitles.create_horns.horn.bike_bell": "Bike bell rings",
+  "subtitles.create_horns.horn.klaxon_horn": "Klaxon honks",
+  "subtitles.create_horns.horn.truck_airhorn": "Air horn blares",
+  "subtitles.create_horns.horn.ship_foghorn": "Foghorn bellows",
+  "create_horns.note.lowest": "Lowest",
+  "create_horns.note.low": "Low",
+  "create_horns.note.mid": "Middle",
+  "create_horns.note.high": "High",
+  "create_horns.note.highest": "Highest",
+  "create_horns.message.note": "Note: %s (%s/%s)",
+  "create_horns.configuration.title": "Create: Horns & Whistles",
+  "key.categories.create_horns": "Create: Horns & Whistles",
+  "key.create_horns.vehicle_horn": "Vehicle Horn (hold)"
+}

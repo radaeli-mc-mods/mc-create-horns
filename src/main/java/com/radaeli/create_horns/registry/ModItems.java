@@ -1,0 +1,43 @@
+package com.radaeli.create_horns.registry;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredItem;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+import com.simibubi.create.content.processing.sequenced.SequencedAssemblyItem;
+
+import com.radaeli.create_horns.CreateHorns;
+import com.radaeli.create_horns.api.HornDefinition;
+import com.radaeli.create_horns.api.HornRegistry;
+import com.radaeli.create_horns.content.HandheldHornItem;
+
+/** Block items for every horn (handheld horns ring when used in the air) plus sequenced-assembly intermediates. */
+public final class ModItems {
+    private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(CreateHorns.MOD_ID);
+    private static final List<DeferredItem<? extends Item>> HORN_ITEMS = new ArrayList<>();
+
+    /** Transitional item of the truck_airhorn sequenced assembly. */
+    public static final DeferredItem<SequencedAssemblyItem> INCOMPLETE_TRUCK_AIRHORN = ITEMS.register("incomplete_truck_airhorn",
+            () -> new SequencedAssemblyItem(new Item.Properties().stacksTo(1)));
+
+    private ModItems() {}
+
+    public static void register(IEventBus modBus) {
+        for (HornDefinition def : HornRegistry.all()) {
+            var block = ModBlocks.all().get(def.id());
+            HORN_ITEMS.add(ITEMS.register(def.name(), () -> def.handheld()
+                    ? new HandheldHornItem(block.get(), def, new Item.Properties().stacksTo(16))
+                    : new BlockItem(block.get(), new Item.Properties().stacksTo(def.tier().level() >= 4 ? 16 : 64))));
+        }
+        ITEMS.register(modBus);
+    }
+
+    public static List<DeferredItem<? extends Item>> hornItems() {
+        return HORN_ITEMS;
+    }
+}

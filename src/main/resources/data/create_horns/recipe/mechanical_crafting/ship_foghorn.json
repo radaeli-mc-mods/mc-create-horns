@@ -1,0 +1,38 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": true,
+  "category": "misc",
+  "key": {
+    "S": {
+      "item": "create:sturdy_sheet"
+    },
+    "R": {
+      "item": "create:railway_casing"
+    },
+    "T": {
+      "item": "create:fluid_tank"
+    },
+    "P": {
+      "item": "create:precision_mechanism"
+    },
+    "F": {
+      "item": "create:fluid_pipe"
+    },
+    "B": {
+      "tag": "c:storage_blocks/brass"
+    },
+    "I": {
+      "tag": "c:storage_blocks/iron"
+    }
+  },
+  "pattern": [
+    "SSSSS",
+    "RTPFB",
+    "I   I"
+  ],
+  "result": {
+    "count": 1,
+    "id": "create_horns:ship_foghorn"
+  },
+  "show_notification": true
+}

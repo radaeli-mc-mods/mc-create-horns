@@ -1,0 +1,157 @@
+package com.radaeli.create_horns.api;
+
+import java.util.List;
+import java.util.Objects;
+
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
+
+/**
+ * Data-driven description of one horn (PRD §6, "Dados"). Adding a horn = one definition registered in
+ * {@link HornRegistry} before registries fire, plus assets (models, sounds, lang, recipe, loot table).
+ *
+ * <p>Clip durations ({@code oneshotTicks}, {@code startTicks}, {@code endTicks}) are used by the server to
+ * time phase transitions and by the client as a fallback when a clip is missing. Keep them in step with the
+ * audio pipeline's {@code meta.json}.
+ *
+ * <p>{@code animator} is a key, not a class: the client render module maps it to a {@code HornAnimator}
+ * implementation so this common class never touches client code.
+ */
+public final class HornDefinition {
+    private final ResourceLocation id;
+    private final HornTier tier;
+    private final int maxDistance;
+    private final float volume;
+    private final AudioMode audioMode;
+    private final boolean supportsTrainWhistle;
+    private final boolean handheld;
+    private final List<HornNote> notes;
+    private final int defaultNote;
+    private final HornMultiblock multiblock;
+    private final ResourceLocation animator;
+    private final int oneshotTicks;
+    private final int startTicks;
+    private final int endTicks;
+    private final int minSustainTicks;
+    private final VoxelShape shapeNorth;
+    private final VoxelShape frontShapeNorth;
+
+    private HornDefinition(Builder b) {
+        this.id = b.id;
+        this.tier = Objects.requireNonNull(b.tier, "tier");
+        this.maxDistance = b.maxDistance;
+        this.volume = b.volume;
+        this.audioMode = b.audioMode;
+        this.supportsTrainWhistle = b.supportsTrainWhistle;
+        this.handheld = b.handheld;
+        this.notes = List.copyOf(b.notes);
+        this.defaultNote = Math.max(0, Math.min(b.defaultNote, notes.size() - 1));
+        this.multiblock = b.multiblock;
+        this.animator = b.animator == null ? b.id : b.animator;
+        this.oneshotTicks = b.oneshotTicks;
+        this.startTicks = b.startTicks;
+        this.endTicks = b.endTicks;
+        this.minSustainTicks = b.minSustainTicks;
+        this.shapeNorth = b.shapeNorth;
+        this.frontShapeNorth = b.frontShapeNorth;
+        if (notes.isEmpty()) throw new IllegalArgumentException("Horn " + id + " needs at least one note");
+        if (handheld && multiblock != HornMultiblock.SINGLE)
+            throw new IllegalArgumentException("Handheld horn " + id + " must be a single block");
+    }
+
+    public static Builder builder(ResourceLocation id) {
+        return new Builder(id);
+    }
+
+    public ResourceLocation id() { return id; }
+    /** Path part of the id, used for block/item/sound names. */
+    public String name() { return id.getPath(); }
+    public HornTier tier() { return tier; }
+    public int maxDistance() { return maxDistance; }
+    public float volume() { return volume; }
+    public AudioMode audioMode() { return audioMode; }
+    public boolean supportsTrainWhistle() { return supportsTrainWhistle; }
+    public boolean handheld() { return handheld; }
+    public List<HornNote> notes() { return notes; }
+    public int defaultNote() { return defaultNote; }
+    public HornNote note(int index) { return notes.get(Math.floorMod(index, notes.size())); }
+    public HornMultiblock multiblock() { return multiblock; }
+    public ResourceLocation animator() { return animator; }
+    public int oneshotTicks() { return oneshotTicks; }
+    public int startTicks() { return startTicks; }
+    public int endTicks() { return endTicks; }
+    public int minSustainTicks() { return minSustainTicks; }
+    /** Hitbox in the north-facing orientation (back part for two-block horns). */
+    public VoxelShape shapeNorth() { return shapeNorth; }
+    /** Hitbox of the front part, north-facing (two-block horns only). */
+    public VoxelShape frontShapeNorth() { return frontShapeNorth; }
+
+    /** Sound event id for a clip part: {@code create_horns:horn.<id>.<part>} (PRD §6.1). */
+    public ResourceLocation soundId(String part) {
+        return ResourceLocation.fromNamespaceAndPath(id.getNamespace(), "horn." + id.getPath() + "." + part);
+    }
+
+    /** Clip parts this horn uses. */
+    public List<String> soundParts() {
+        return audioMode == AudioMode.ONESHOT ? List.of("oneshot") : List.of("start", "loop", "end");
+    }
+
+    @Override
+    public String toString() {
+        return "HornDefinition[" + id + "]";
+    }
+
+    public static final class Builder {
+        private final ResourceLocation id;
+        private HornTier tier;
+        private int maxDistance = 64;
+        private float volume = 1.0f;
+        private AudioMode audioMode = AudioMode.THREE_PART;
+        private boolean supportsTrainWhistle;
+        private boolean handheld;
+        private List<HornNote> notes = List.of(HornNote.of("low", 0.84f), HornNote.of("mid", 1.0f), HornNote.of("high", 1.19f));
+        private int defaultNote = 1;
+        private HornMultiblock multiblock = HornMultiblock.SINGLE;
+        private ResourceLocation animator;
+        private int oneshotTicks = 20;
+        private int startTicks = 10;
+        private int endTicks = 12;
+        private int minSustainTicks = 6;
+        private VoxelShape shapeNorth = Shapes.block();
+        private VoxelShape frontShapeNorth = Shapes.block();
+
+        private Builder(ResourceLocation id) {
+            this.id = Objects.requireNonNull(id, "id");
+        }
+
+        public Builder tier(HornTier tier) { this.tier = tier; return this; }
+        public Builder maxDistance(int blocks) { this.maxDistance = blocks; return this; }
+        public Builder volume(float volume) { this.volume = volume; return this; }
+        public Builder audioMode(AudioMode mode) { this.audioMode = mode; return this; }
+        public Builder trainWhistle() { this.supportsTrainWhistle = true; return this; }
+        public Builder handheld() { this.handheld = true; return this; }
+        public Builder notes(int defaultNote, HornNote... notes) { this.notes = List.of(notes); this.defaultNote = defaultNote; return this; }
+        public Builder multiblock(HornMultiblock multiblock) { this.multiblock = multiblock; return this; }
+        public Builder animator(ResourceLocation key) { this.animator = key; return this; }
+        public Builder oneshotTicks(int ticks) { this.oneshotTicks = ticks; return this; }
+        /** Durations of the start and end clips plus the minimum sustain of a manual tap. */
+        public Builder timing(int startTicks, int minSustainTicks, int endTicks) {
+            this.startTicks = startTicks;
+            this.minSustainTicks = minSustainTicks;
+            this.endTicks = endTicks;
+            return this;
+        }
+        /** Hitbox in pixel units (0..16), north-facing. */
+        public Builder shape(VoxelShape north) { this.shapeNorth = north; return this; }
+        public Builder shape(double x1, double y1, double z1, double x2, double y2, double z2) {
+            return shape(Block.box(x1, y1, z1, x2, y2, z2));
+        }
+        public Builder frontShape(VoxelShape north) { this.frontShapeNorth = north; return this; }
+
+        public HornDefinition build() {
+            return new HornDefinition(this);
+        }
+    }
+}

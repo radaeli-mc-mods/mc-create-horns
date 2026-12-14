@@ -1,0 +1,27 @@
+package com.radaeli.create_horns.network;
+
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.network.registration.PayloadRegistrar;
+
+import com.radaeli.create_horns.client.ClientHornManager;
+
+/** Registers the horn payloads (mod event bus). Client handlers run on the main thread. */
+public final class HornNetwork {
+    public static final String VERSION = "1";
+
+    private HornNetwork() {}
+
+    @SubscribeEvent
+    public static void register(RegisterPayloadHandlersEvent event) {
+        PayloadRegistrar registrar = event.registrar(VERSION);
+        registrar.playToClient(HornStartPayload.TYPE, HornStartPayload.STREAM_CODEC,
+                (payload, context) -> ClientHornManager.onStart(payload));
+        registrar.playToClient(HornPhasePayload.TYPE, HornPhasePayload.STREAM_CODEC,
+                (payload, context) -> ClientHornManager.onPhase(payload));
+        registrar.playToClient(HornStopPayload.TYPE, HornStopPayload.STREAM_CODEC,
+                (payload, context) -> ClientHornManager.onStop(payload));
+        registrar.playToClient(HornPositionPayload.TYPE, HornPositionPayload.STREAM_CODEC,
+                (payload, context) -> ClientHornManager.onPosition(payload));
+    }
+}

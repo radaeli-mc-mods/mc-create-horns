@@ -1,0 +1,21 @@
+{
+  "itemGroup.create_horns": "Create: Horns & Whistles",
+  "block.create_horns.bike_bell": "Campainha de Bicicleta",
+  "block.create_horns.klaxon_horn": "Klaxon Clássico",
+  "block.create_horns.truck_airhorn": "Corneta Pneumática Dupla",
+  "block.create_horns.ship_foghorn": "Foghorn de Cargueiro",
+  "item.create_horns.incomplete_truck_airhorn": "Corneta Pneumática Dupla Incompleta",
+  "subtitles.create_horns.horn.bike_bell": "Campainha toca",
+  "subtitles.create_horns.horn.klaxon_horn": "Klaxon buzina",
+  "subtitles.create_horns.horn.truck_airhorn": "Corneta pneumática soa",
+  "subtitles.create_horns.horn.ship_foghorn": "Foghorn ressoa",
+  "create_horns.note.lowest": "Mais grave",
+  "create_horns.note.low": "Grave",
+  "create_horns.note.mid": "Médio",
+  "create_horns.note.high": "Agudo",
+  "create_horns.note.highest": "Mais agudo",
+  "create_horns.message.note": "Nota: %s (%s/%s)",
+  "create_horns.configuration.title": "Create: Horns & Whistles",
+  "key.categories.create_horns": "Create: Horns & Whistles",
+  "key.create_horns.vehicle_horn": "Buzina do Veículo (segurar)"
+}

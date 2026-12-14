@@ -1,0 +1,72 @@
+package com.radaeli.create_horns.compat.sable;
+
+import org.jetbrains.annotations.Nullable;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.phys.Vec3;
+
+import dev.ryanhcode.sable.Sable;
+import dev.ryanhcode.sable.sublevel.SubLevel;
+
+import com.radaeli.create_horns.api.HornClientState;
+import com.radaeli.create_horns.api.HornSource;
+import com.radaeli.create_horns.api.HornStateHolder;
+import com.radaeli.create_horns.api.PositionResolver;
+
+/**
+ * A horn block placed inside a Sable sublevel plot. The block entity lives at plot coordinates (far from where
+ * the vehicle flies), so every tick the block centre is projected through the sublevel's pose to world space,
+ * on both sides. A client that has not loaded the sublevel gets {@code null} and follows the server's position
+ * updates instead ({@link #syncsPosition()}); never the raw plot position.
+ */
+final class SableHornResolver implements PositionResolver {
+    private static @Nullable SubLevel subLevel(Level level, BlockPos pos) {
+        SubLevel subLevel = Sable.HELPER.getContaining(level, pos);
+        return subLevel == null || subLevel.isRemoved() ? null : subLevel;
+    }
+
+    @Override
+    public @Nullable Vec3 resolve(Level level, HornSource source) {
+        SubLevel subLevel = subLevel(level, source.pos());
+        return subLevel == null ? null : subLevel.logicalPose().transformPosition(Vec3.atCenterOf(source.pos()));
+    }
+
+    @Override
+    public boolean isValid(Level level, HornSource source) {
+        if (!level.isLoaded(source.pos())) return true;
+        return level.getBlockEntity(source.pos()) instanceof HornStateHolder;
+    }
+
+    @Override
+    public @Nullable Vec3 forward(Level level, HornSource source) {
+        SubLevel subLevel = subLevel(level, source.pos());
+        if (subLevel == null || !level.isLoaded(source.pos())) return null;
+        BlockState state = level.getBlockState(source.pos());
+        Direction facing = state.hasProperty(BlockStateProperties.FACING) ? state.getValue(BlockStateProperties.FACING)
+                : state.hasProperty(BlockStateProperties.HORIZONTAL_FACING) ? state.getValue(BlockStateProperties.HORIZONTAL_FACING) : null;
+        return facing == null ? null : subLevel.logicalPose().transformNormal(Vec3.atLowerCornerOf(facing.getNormal())).normalize();
+    }
+
+    @Override
+    public boolean isSubmerged(Level level, HornSource source) {
+        if (!level.isLoaded(source.pos())) return false;
+        BlockState state = level.getBlockState(source.pos());
+        return state.hasProperty(BlockStateProperties.WATERLOGGED) && state.getValue(BlockStateProperties.WATERLOGGED);
+    }
+
+    @Override
+    public boolean syncsPosition() {
+        return true;
+    }
+
+    /** The plot's own block entity is the one Sable renders, so the animation state stays on it. */
+    @Override
+    public @Nullable HornClientState clientState(Level level, HornSource source) {
+        if (!level.isLoaded(source.pos())) return null;
+        return level.getBlockEntity(source.pos()) instanceof HornStateHolder holder ? holder.hornClientState() : null;
+    }
+}

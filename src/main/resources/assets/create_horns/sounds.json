@@ -1,0 +1,92 @@
+{
+  "horn.bike_bell.oneshot": {
+    "subtitle": "subtitles.create_horns.horn.bike_bell",
+    "sounds": [
+      {
+        "name": "create_horns:horns/bike_bell/oneshot",
+        "stream": false
+      }
+    ]
+  },
+  "horn.klaxon_horn.start": {
+    "subtitle": "subtitles.create_horns.horn.klaxon_horn",
+    "sounds": [
+      {
+        "name": "create_horns:horns/klaxon_horn/start",
+        "stream": false
+      }
+    ]
+  },
+  "horn.klaxon_horn.loop": {
+    "subtitle": "subtitles.create_horns.horn.klaxon_horn",
+    "sounds": [
+      {
+        "name": "create_horns:horns/klaxon_horn/loop",
+        "stream": false
+      }
+    ]
+  },
+  "horn.klaxon_horn.end": {
+    "subtitle": "subtitles.create_horns.horn.klaxon_horn",
+    "sounds": [
+      {
+        "name": "create_horns:horns/klaxon_horn/end",
+        "stream": false
+      }
+    ]
+  },
+  "horn.ship_foghorn.start": {
+    "subtitle": "subtitles.create_horns.horn.ship_foghorn",
+    "sounds": [
+      {
+        "name": "create_horns:horns/ship_foghorn/start",
+        "stream": false
+      }
+    ]
+  },
+  "horn.ship_foghorn.loop": {
+    "subtitle": "subtitles.create_horns.horn.ship_foghorn",
+    "sounds": [
+      {
+        "name": "create_horns:horns/ship_foghorn/loop",
+        "stream": false
+      }
+    ]
+  },
+  "horn.ship_foghorn.end": {
+    "subtitle": "subtitles.create_horns.horn.ship_foghorn",
+    "sounds": [
+      {
+        "name": "create_horns:horns/ship_foghorn/end",
+        "stream": false
+      }
+    ]
+  },
+  "horn.truck_airhorn.start": {
+    "subtitle": "subtitles.create_horns.horn.truck_airhorn",
+    "sounds": [
+      {
+        "name": "create_horns:horns/truck_airhorn/start",
+        "stream": false
+      }
+    ]
+  },
+  "horn.truck_airhorn.loop": {
+    "subtitle": "subtitles.create_horns.horn.truck_airhorn",
+    "sounds": [
+      {
+        "name": "create_horns:horns/truck_airhorn/loop",
+        "stream": false
+      }
+    ]
+  },
+  "horn.truck_airhorn.end": {
+    "subtitle": "subtitles.create_horns.horn.truck_airhorn",
+    "sounds": [
+      {
+        "name": "create_horns:horns/truck_airhorn/end",
+        "stream": false
+      }
+    ]
+  }
+}

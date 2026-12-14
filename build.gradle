@@ -1,0 +1,107 @@
+plugins {
+    id 'net.neoforged.moddev' version '2.0.144'
+}
+
+group = mod_group_id
+version = mod_version
+
+base {
+    archivesName = "${mod_id}-neoforge"
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(java_version as int)
+    withSourcesJar()
+}
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://maven.createmod.net' }
+    maven { url = 'https://maven.ithundxr.dev/snapshots' }
+    maven { url = 'https://api.modrinth.com/maven'; content { includeGroup 'maven.modrinth' } }
+}
+
+// Dev-run-only mods: on the run classpath, never on the compile/published classpath nor bundled in our JAR.
+configurations {
+    localRuntime
+    runtimeClasspath.extendsFrom localRuntime
+}
+
+// Same local baselines as the other Create/Aeronautics addons in this workspace; never bundled in our JAR.
+// Create is a hard dependency (on the dev runtime); Aeronautics and Sable are optional: compile-only, plus
+// localRuntime so dev runs load them (their jar-in-jar modules — simulated, offroad, aeronautics, veil,
+// sable companion/rapier — are unpacked by FML from the outer jars). Pass -PnoSable to run without them.
+// Jar-in-jar libraries (Flywheel, Ponder, ...) are extracted from each mod JAR for compilation.
+def extractTasks = []
+['create', 'aeronautics', 'sable'].each { name ->
+    def localJar = file(property("${name}_jar"))
+    def coordinates = name == 'create' ? "com.simibubi.create:create-${minecraft_version}:${create_maven_version}" :
+            "maven.modrinth:${name == 'aeronautics' ? 'oWaK0Q19' : 'sable'}:${property(name + '_version_id')}"
+    def resolved = localJar.isFile() ? files(localJar) : configurations.detachedConfiguration(dependencies.create(coordinates))
+    if (!localJar.isFile()) resolved.transitive = false
+    def destination = layout.buildDirectory.dir("local-mod-dependencies/${name}")
+    extractTasks.add(tasks.register("extract${name.capitalize()}CompileJars", Sync) {
+        from { resolved.collect { zipTree(it).matching { include 'META-INF/jarjar/*.jar' } } }
+        eachFile { details -> details.path = details.name }
+        includeEmptyDirs = false
+        into destination
+    })
+    dependencies {
+        if (name == 'create') {
+            implementation files(resolved)
+        } else {
+            compileOnly files(resolved)
+            if (!project.hasProperty('noSable')) localRuntime files(resolved)
+        }
+        compileOnly files { fileTree(destination.get().asFile) { include '*.jar' } }
+    }
+}
+
+neoForge {
+    version = neoforge_version
+
+    runs {
+        client {
+            client()
+            gameDirectory = project.file('runs/client')
+        }
+        server {
+            server()
+            gameDirectory = project.file('runs/server')
+            programArgument '--nogui'
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+processResources {
+    def properties = [
+        version: "${mod_version}+${minecraft_version}",
+        mod_id: mod_id,
+        mod_name: mod_name,
+        mod_description: mod_description,
+        mod_authors: mod_authors,
+        mod_license: mod_license,
+        minecraft_version: minecraft_version,
+        neoforge_version: neoforge_version,
+        neoforge_loader_version_range: neoforge_loader_version_range
+    ]
+    inputs.properties(properties)
+    filesMatching('META-INF/neoforge.mods.toml') {
+        expand(properties)
+    }
+    filesMatching('pack.mcmeta') {
+        expand(properties)
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    dependsOn extractTasks
+    options.encoding = 'UTF-8'
+    options.release = java_version as int
+}
