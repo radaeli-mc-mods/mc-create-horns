@@ -1,0 +1,35 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": true,
+  "category": "misc",
+  "key": {
+    "B": {
+      "tag": "c:plates/brass"
+    },
+    "I": {
+      "tag": "c:plates/iron"
+    },
+    "F": {
+      "item": "create:fluid_pipe"
+    },
+    "P": {
+      "item": "create:precision_mechanism"
+    },
+    "S": {
+      "item": "create:sturdy_sheet"
+    },
+    "R": {
+      "item": "create:railway_casing"
+    }
+  },
+  "pattern": [
+    "BIB",
+    "FPF",
+    "SRS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "create_horns:diesel_train_horn"
+  },
+  "show_notification": true
+}

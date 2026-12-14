@@ -4,7 +4,7 @@ Run: python blockbench/tools/build_docs.py
 """
 import numpy as np
 
-from build_horns import HORNS
+from build_horns import HORNS, TWO_BLOCK_HORNS, HANDHELD_HORNS
 from horn_kit import PROJECT, model_bounds
 
 OUT = PROJECT / 'docs/models'
@@ -152,6 +152,108 @@ INTENT = {
         collision=[('part=back (back space)', '(0, 0, 0) -> (16, 16, 16)', 'full block'),
                    ('part=front (its own space)', '(1, 0, 0) -> (15, 16, 16)', 'bell + cradle; or full block')],
     ),
+    'bulb_horn': dict(
+        title='Bulb Horn (`bulb_horn`) - Tier 1', size='~6 x 8 x 14 px (trumpet + rubber bulb)',
+        summary='Short copper/brass flared trumpet on an andesite clamp bracket with a matte dark rubber squeeze bulb '
+                'at the rear. Also a handheld item: `item.json` has tuned display transforms for hand, GUI, ground and frame.',
+        intent=[
+            ('Aggressive squash & stretch on the bulb (-35% Y, +20% X/Z)', '`bulb`: spring squeeze to scale (1.20, 0.65, 1.20) '
+             'around (8, 9, 12.5) on honk, then underdamped elastic return to (1, 1, 1).'),
+            ('Mouth dilation (+10%)', '`horn`: scale X/Y 1.00..1.10 around throat (8, 9, 8) slightly lagged behind the squeeze.'),
+            ('Discrete puff of particles', 'small air/poof puff at `emitter_mouth` on honk.'),
+        ],
+        collision=[('shape (facing north)', '(5, 4, 2) -> (11, 12, 16)', 'covers trumpet, bulb and clamp')],
+    ),
+    'scooter_beep': dict(
+        title='Scooter Beep (`scooter_beep`) - Tier 1', size='~6 x 9 x 9 px (disc 6 x 6 x 3 px)',
+        summary='Compact octagonal iron/chrome horn disc with slotted front grille and brass centre cap, mounted on '
+                'an L-shaped iron stem with a rear copper coil housing and andesite plate.',
+        intent=[
+            ('Initial forward push (0.4 px)', '`disc`: crisp spring push -0.4 px along Z on attack.'),
+            ('Continuous ultra-high-frequency vibration on the grille', '`grille`: high-frequency buzz (~38 Hz) '
+             'along Z (+-0.12 px) and subtle radial scale pulse while sounding.'),
+            ('Dry stop', 'both `disc` and `grille` snap back crisply with heavy damping on release.'),
+        ],
+        collision=[('shape (facing north)', '(5, 3, 7) -> (11, 12, 16)', 'disc, grille and L-stem')],
+    ),
+    'car_dual_horn': dict(
+        title='Dual Snail Horn (`car_dual_horn`) - Tier 2', size='~15 x 9 x 12 px',
+        summary='Asymmetric pair of coiled dark-iron & copper snail-shell horns (left larger/low, right smaller/high) '
+                'mounted on a Y-shaped iron bracket with a copper relay housing and andesite wall plate.',
+        intent=[
+            ('2 deg opening on the Y-bracket at attack', '`shell_low` rotates +2 deg about Y and `shell_high` rotates '
+             '-2 deg about Y around their Y-fork pivots on attack.'),
+            ('Out-of-phase vibration between low and high shells', '`shell_low`: slow, wide wobble (~6-8 Hz, +-1.2 deg); '
+             '`shell_high`: fast, fine wobble (~14-17 Hz, +-0.7 deg), out of phase.'),
+        ],
+        collision=[('shape (facing north)', '(0, 3, 4) -> (15, 12, 16)', 'asymmetric snail pair + Y-bracket')],
+    ),
+    'brass_bugle': dict(
+        title='Coiled Brass Bugle (`brass_bugle`) - Tier 2', size='~9 x 14 x 15 px',
+        summary='Coiled brass coaching bugle loop with copper ferrules, wide flared brass mouth, copper lower fluid '
+                'inlet and a side rotary copper valve handle on an andesite wall plate.',
+        intent=[
+            ('Valve opens 35 deg', '`valve`: rotates +35 deg about X on attack, holds with fine tremor in loop, '
+             'snaps closed quickly on release.'),
+            ('Expansion wave (+3%) travels along the loop to the mouth', '`loop` pulses +3% scale first on attack; '
+             '`bell` receives a lagged +4.5% wave ~2 ticks later, followed by continuous pulsation in loop.'),
+        ],
+        collision=[('shape (facing north)', '(4, 0, 1) -> (13, 14, 16)', 'bugle loop, wide mouth and side valve')],
+    ),
+    'diesel_train_horn': dict(
+        title='5-Chime Train Horn (`diesel_train_horn`) - Tier 3', size='~14 x 14 x 16 px',
+        summary='Nathan K5LA-inspired 5-chime locomotive horn: 3 staggered forward-facing iron/brass chimes and '
+                '2 staggered rear-facing upper chimes mounted on a riveted cast-iron manifold over an iron rail bracket.',
+        intent=[
+            ('Solid structural recoil (1.5 px) of the assembly', '`manifold`: kicks +1.5 px along +Z on attack '
+             '(carrying all 5 child chimes), settling with a heavy damped spring.'),
+            ('Bidirectional air blast', 'compressed-air jets from `emitter_1..3` (-Z) and `emitter_4..5` (+Z).'),
+            ('Each of the 5 chimes vibrates at its own frequency/phase proportional to length', '`chime_1` (longest) '
+             'vibrates lowest/slowest through `chime_5` (shortest) highest/fastest.'),
+        ],
+        collision=[('shape (facing north)', '(1, 0, 0) -> (15, 14, 16)', '5-chime manifold assembly')],
+    ),
+    'steam_chime_whistle': dict(
+        title='Multi-Tone Steam Whistle (`steam_chime_whistle`) - Tier 3', size='~11 x 8 x 16 px',
+        summary='Ornate copper & brass trefoil 3-chamber acoustic whistle on a riveted steam chest, with an external '
+                'side brass valve pull-arm and chrome return spring.',
+        intent=[
+            ('Valve arm pulls under tension', '`valve_arm` rotates -32 deg about X under steam tension with shudder; '
+             '`valve_spring` stretches along Y in sync.'),
+            ('Dense steam columns from the 3 labium slits', 'steam jets emit from `emitter_chime_1..3` matching train/vehicle motion.'),
+            ('Final relief puff on close', 'steam relief puff at `emitter_relief` as the valve snaps shut.'),
+        ],
+        collision=[('shape (facing north)', '(4, 4, 0) -> (15, 12, 16)', '3-chamber pipes + side valve arm')],
+    ),
+    'airship_tyfon': dict(
+        title='Airship Tyfon (`airship_tyfon`) - Tier 4', size='16 x 16 x 32 px (2 blocks)',
+        summary='Monumental twin-resonator steampunk dirigible Tyfon. Back block: riveted copper pressure tank with '
+                'brass bands, industrial iron/andesite pedestal, east-side brass manometer with animated pointer needle, '
+                'and west-side pressure bleed valve. Front block: two giant flared brass/copper resonators on a cradle.',
+        intent=[
+            ('Manometer needle jumps to the red zone and trembles', '`needle`: sweeps -175 deg (clockwise into crimson '
+             'danger zone, overshoot -190) on attack and trembles +-8 deg during loop.'),
+            ('Alternating condensation rings from the two mouths', 'rings alternate between `emitter_left` and `emitter_right`; '
+             '`bell_left` and `bell_right` recoil and breathe out of phase.'),
+            ('Fine lateral bleed jet on pressure drop', '`valve` pops -1.2 px along -X and emits a fine steam jet at `emitter_bleed` on release.'),
+        ],
+        collision=[('part=back (back space)', '(0, 0, 0) -> (16, 16, 16)', 'full block'),
+                   ('part=front (its own space)', '(0, 0, 0) -> (16, 14, 16)', 'twin resonators + cradle')],
+    ),
+    'submarine_klaxon': dict(
+        title='Submarine Klaxon (`submarine_klaxon`) - Tier 4', size='14 x 15 x 15 px',
+        summary='Watertight riveted dark-iron naval klaxon box with copper compression ribs, brass bezel, protective '
+                'front metal cage, 3 moving horizontal front louvers, and a top caged rotating emissive crimson beacon.',
+        intent=[
+            ('Beacon lights up (fullbright) and rotates continuously', '`lamp`: spins continuously around Y (~420 deg/s) '
+             'and switches to fullbright light override while active.'),
+            ('Front louvers open and close synced to the rhythmic dive pulse', '`louver_top/mid/bot` swing +50 deg open '
+             'about X on each rhythmic dive pulse and snap shut on release.'),
+            ('Underwater muffled audio + bubble bursts', 'when waterlogged, plays `_muffled` to listeners above water '
+             'and expels bursts of underwater bubbles from `emitter_mouth` on each louver opening.'),
+        ],
+        collision=[('shape (facing north)', '(1, 1, 1) -> (15, 16, 16)', 'watertight casing, cage and top beacon')],
+    ),
 }
 
 
@@ -168,7 +270,7 @@ def doc(hid):
          f'- Overall size: {info["size"]}; bounds in rig space {fmt(lo)} -> {fmt(hi)} px.',
          f'- Textures: `textures/block/{hid}/atlas*.png` (32x32, Create-style palette: brass, copper, andesite, '
          'dark iron, chrome).', '']
-    L += [FACING_T4 if hid == 'ship_foghorn' else FACING_T13, '']
+    L += [FACING_T4 if hid in TWO_BLOCK_HORNS else FACING_T13, '']
     L += ['## Files', '', '| File | Content |', '| :-- | :-- |']
     files = {}
     for g, _ in horn.groups():
@@ -204,7 +306,7 @@ def doc(hid):
     for a, b in info['intent']:
         L.append(f'| {a} | {b} |')
     L += ['', RENDER_NOTES, QA.format(id=hid)]
-    if hid == 'bike_bell':
+    if hid in HANDHELD_HORNS:
         L += ['## Item display (handheld)', '',
               'Display transforms are computed so the visible silhouette is centred for each context '
               '(left-hand values account for Minecraft mirroring the Y/Z rotation and X translation). '

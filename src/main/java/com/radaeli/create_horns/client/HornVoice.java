@@ -10,6 +10,9 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.material.FogType;
 import net.minecraft.world.phys.Vec3;
 
 import com.radaeli.create_horns.api.HornClientState;
@@ -58,6 +61,7 @@ final class HornVoice implements HornSoundInstance.GainSource {
     private double distance;
     private float gain;
     private boolean culled;
+    private boolean muffled;
     /** Replaced by a newer voice for the same source: keeps fading but no longer drives the animation. */
     private boolean detached;
     private final HornClientState detachedState = new HornClientState();
@@ -78,7 +82,7 @@ final class HornVoice implements HornSoundInstance.GainSource {
 
         HornPhase initial = payload.phase();
         int elapsed = payload.elapsed();
-        if (initial == HornPhase.ATTACK && elapsed > definition.startTicks() / 2) {
+        if (initial == HornPhase.ATTACK && elapsed > scaledTicks(definition.startTicks()) / 2) {
             initial = HornPhase.SUSTAIN; // joined late: go straight to the loop
             elapsed = 0;
         }
@@ -140,18 +144,17 @@ final class HornVoice implements HornSoundInstance.GainSource {
         } else {
             switch (phase) {
                 case ONESHOT -> {
-                    if (clipEnded(main, elapsed, definition.oneshotTicks())) finish(now);
+                    if (clipEnded(main, elapsed, scaledTicks(definition.oneshotTicks()))) finish(now);
                 }
                 case ATTACK -> {
-                    if (clipEnded(main, elapsed, definition.startTicks())) {
+                    int startTicks = scaledTicks(definition.startTicks());
+                    int handoffTick = Math.max(1, startTicks - 1);
+                    if ((main == null && elapsed >= startTicks)
+                            || (main != null && (elapsed >= handoffTick || (elapsed >= 1 && !isActive(main))))) {
                         if (pendingRelease) {
-                            phase = HornPhase.RELEASE;
-                            phaseStart = now;
-                            main = play("end", false);
+                            enterRelease(now);
                         } else {
-                            phase = HornPhase.SUSTAIN;
-                            phaseStart = now;
-                            main = play("loop", true);
+                            enterSustain(now);
                         }
                     }
                 }
@@ -160,7 +163,7 @@ final class HornVoice implements HornSoundInstance.GainSource {
                     if (main == null || (!isActive(main) && elapsed % 20 == 19)) main = play("loop", true);
                 }
                 case RELEASE -> {
-                    if (clipEnded(main, elapsed, definition.endTicks())) finish(now);
+                    if (clipEnded(main, elapsed, scaledTicks(definition.endTicks()))) finish(now);
                 }
                 default -> finished = true;
             }
@@ -175,8 +178,18 @@ final class HornVoice implements HornSoundInstance.GainSource {
         }
     }
 
+    private void enterSustain(long now) {
+        if (main != null && isActive(main)) {
+            main.fadeOut(CROSSFADE_TICKS);
+            fading.add(main);
+        }
+        phase = HornPhase.SUSTAIN;
+        phaseStart = now;
+        main = play("loop", true);
+    }
+
     private void enterRelease(long now) {
-        if (main != null) {
+        if (main != null && isActive(main)) {
             main.fadeOut(CROSSFADE_TICKS);
             fading.add(main);
         }
@@ -184,6 +197,10 @@ final class HornVoice implements HornSoundInstance.GainSource {
         phaseStart = now;
         pendingRelease = false;
         main = play("end", false);
+    }
+
+    private int scaledTicks(int baseTicks) {
+        return Math.round(baseTicks / Math.max(0.5f, pitch));
     }
 
     private void finish(long now) {
@@ -202,7 +219,9 @@ final class HornVoice implements HornSoundInstance.GainSource {
     }
 
     private @Nullable HornSoundInstance play(String part, boolean looping) {
-        SoundEvent event = ModSounds.get(definition, part);
+        String actualPart = muffled && definition.hasMuffledVariant() ? part + "_muffled" : part;
+        SoundEvent event = ModSounds.get(definition, actualPart);
+        if (event == null) event = ModSounds.get(definition, part);
         if (event == null) return null;
         HornSoundInstance instance = new HornSoundInstance(event, category, this, pitch, looping);
         Minecraft.getInstance().getSoundManager().play(instance);
@@ -226,9 +245,22 @@ final class HornVoice implements HornSoundInstance.GainSource {
             pos = pos.add(serverVelocity); // extrapolate between the server's position updates
         }
         distance = pos.distanceTo(camera);
+        muffled = isSubmergedToDryListener(level);
         float master = (float) HornsClientConfig.get(HornsClientConfig.MASTER_VOLUME, 1.0);
         float cap = (float) HornsClientConfig.get(HornsClientConfig.GAIN_HARD_CAP, 0.85);
-        gain = culled ? 0f : Math.min(cap, HornRolloff.gain(distance, maxDistance) * volume * master);
+        float muffleScale = muffled && !definition.hasMuffledVariant() ? 0.45f : 1.0f;
+        gain = culled ? 0f : Math.min(cap, HornRolloff.gain(distance, maxDistance) * volume * master * muffleScale);
+    }
+
+    /** PRD §4.9: muffled only when the horn is waterlogged and the listener camera is outside water. */
+    private boolean isSubmergedToDryListener(ClientLevel level) {
+        if (!HornSource.BLOCK.equals(source.kind()) || !level.isLoaded(source.pos())) return false;
+        BlockState state = level.getBlockState(source.pos());
+        boolean submerged = state.hasProperty(BlockStateProperties.WATERLOGGED)
+                && state.getValue(BlockStateProperties.WATERLOGGED);
+        if (!submerged) return false;
+        FogType cameraFluid = Minecraft.getInstance().gameRenderer.getMainCamera().getFluidInCamera();
+        return cameraFluid != FogType.WATER;
     }
 
     @Override
@@ -285,10 +317,13 @@ final class HornVoice implements HornSoundInstance.GainSource {
         if (finished) return 0f;
         float t = Math.max(0, now - phaseStart);
         float env = switch (phase) {
-            case ATTACK -> easeOut(t / Math.max(1, definition.startTicks()));
+            case ATTACK -> easeOut(t / Math.max(1, scaledTicks(definition.startTicks())));
             case SUSTAIN -> 1f;
-            case RELEASE -> 1f - easeIn(t / Math.max(1, definition.endTicks()));
-            case ONESHOT -> t < 2 ? t / 2f : 1f - easeIn((t - 2) / Math.max(1, definition.oneshotTicks() - 2));
+            case RELEASE -> 1f - easeIn(t / Math.max(1, scaledTicks(definition.endTicks())));
+            case ONESHOT -> {
+                int oneshot = scaledTicks(definition.oneshotTicks());
+                yield t < 2 ? t / 2f : 1f - easeIn((t - 2) / Math.max(1, oneshot - 2));
+            }
             default -> 0f;
         };
         if (stopFadeTicks >= 0) env *= stopFadeTicks / (float) CROSSFADE_TICKS;

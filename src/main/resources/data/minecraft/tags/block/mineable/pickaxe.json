@@ -1,8 +1,16 @@
 {
   "values": [
     "create_horns:bike_bell",
+    "create_horns:bulb_horn",
+    "create_horns:scooter_beep",
     "create_horns:klaxon_horn",
+    "create_horns:car_dual_horn",
+    "create_horns:brass_bugle",
     "create_horns:truck_airhorn",
-    "create_horns:ship_foghorn"
+    "create_horns:diesel_train_horn",
+    "create_horns:steam_chime_whistle",
+    "create_horns:ship_foghorn",
+    "create_horns:airship_tyfon",
+    "create_horns:submarine_klaxon"
   ]
 }

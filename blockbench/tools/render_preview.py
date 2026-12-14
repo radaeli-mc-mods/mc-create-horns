@@ -13,7 +13,7 @@ import sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-from build_horns import HORNS
+from build_horns import HORNS, TWO_BLOCK_HORNS, HANDHELD_HORNS
 from horn_kit import PROJECT, SHEET, resolve_faces, _rot_xyz
 
 CELL, SS = 300, 2
@@ -228,7 +228,7 @@ def sheet(horn_id):
     atlas, faces = resolve_faces(horn)
     sheets = [s.astype(np.float32) for s in atlas.sheets]
     poses = POSES[horn_id]
-    is_t4 = horn_id == 'ship_foghorn'
+    is_t4 = horn_id in TWO_BLOCK_HORNS
     blocks = [((0, 0, 0), (16, 16, 16))] + ([((0, 0, -16), (16, 16, 0))] if is_t4 else [])
     from horn_kit import model_bounds
     lo, hi = model_bounds(horn)
@@ -252,7 +252,7 @@ def sheet(horn_id):
     cells.append(('item GUI (display.gui, 16px slot)',
                   render(horn, faces, sheets, {}, (0, 0, 1), np.zeros(3), CELL * 0.38 / 8, [],
                          transform=display_transform(gui), frame=slot)))
-    if 'firstperson_righthand' in horn.display and horn_id == 'bike_bell':
+    if 'firstperson_righthand' in horn.display and horn_id in HANDHELD_HORNS:
         fp = horn.display['firstperson_righthand']
         cells.append(('item 1st-person R (orientation only)',
                       render(horn, faces, sheets, {}, (0, 0, 1), np.zeros(3), CELL * 0.38 / 8, [],
@@ -300,6 +300,57 @@ POSES = {
         ('piston recoiled +2 px Z', {'piston': [('move', (0, 0, 2))], 'bell': [('move', (0, 0, 0.5))]}, 'side (east)'),
         ('loop wobble (bell rot X 0.6)', {'bell': [('rot', 'x', 0.6), ('scale', (1.02, 1.02, 1.0))]},
          '3/4 front-right'),
+    ],
+    'bulb_horn': [
+        ('bulb squeezed (-35% Y, +20% XZ)', {'bulb': [('scale', (1.20, 0.65, 1.20))],
+                                             'horn': [('scale', (1.10, 1.10, 1.04))]}, '3/4 front-left'),
+        ('bulb rebound stretch', {'bulb': [('scale', (0.94, 1.08, 0.94))]}, 'side (east)'),
+    ],
+    'scooter_beep': [
+        ('attack push -0.4 px Z', {'disc': [('move', (0, 0, -0.4))],
+                                   'grille': [('move', (0, 0, -0.12)), ('scale', (1.03, 1.03, 1))]}, 'side (east)'),
+        ('grille buzz peak', {'disc': [('move', (0, 0, -0.2))],
+                              'grille': [('scale', (1.03, 1.03, 1.0))]}, '3/4 front-right'),
+    ],
+    'car_dual_horn': [
+        ('Y-bracket splay +-2 deg', {'shell_low': [('rot', 'y', 2.0)], 'shell_high': [('rot', 'y', -2.0)]}, 'top'),
+        ('out-of-phase wobble', {'shell_low': [('rot', 'y', 2.0), ('rot', 'x', 1.2)],
+                                 'shell_high': [('rot', 'y', -2.0), ('rot', 'x', -0.7)]}, '3/4 front-left'),
+    ],
+    'brass_bugle': [
+        ('valve +35 deg + loop wave', {'valve': [('rot', 'x', 35)], 'loop': [('scale', (1.03, 1.03, 1.03))]},
+         '3/4 front-right'),
+        ('mouth wave peak', {'valve': [('rot', 'x', 35)], 'bell': [('scale', (1.045, 1.045, 1.04))]}, 'side (east)'),
+    ],
+    'diesel_train_horn': [
+        ('recoil +1.5 px Z', {'manifold': [('move', (0, 0, 1.5))]}, 'side (east)'),
+        ('chimes vibrating', {'manifold': [('move', (0, 0, 0.6))],
+                              'chime_1': [('rot', 'x', 0.8)], 'chime_3': [('rot', 'y', -0.8)],
+                              'chime_4': [('rot', 'x', -0.7)]}, '3/4 front-left'),
+    ],
+    'steam_chime_whistle': [
+        ('valve pulled -32 deg + spring stretch', {'valve_arm': [('rot', 'x', -32)],
+                                                   'valve_spring': [('scale', (1, 1.35, 1))],
+                                                   'chimes': [('move', (0, 0, -0.25))]}, 'side (east)'),
+        ('loop steam resonance', {'valve_arm': [('rot', 'x', -30)], 'valve_spring': [('scale', (1, 1.32, 1))],
+                                  'chimes': [('scale', (1.03, 1.03, 1.0))]}, '3/4 front-right'),
+    ],
+    'airship_tyfon': [
+        ('needle in red zone (-175 deg)', {'needle': [('rot', 'x', -175)],
+                                           'bell_left': [('move', (0, 0, 0.4))]}, 'side (east)'),
+        ('release bleed valve pop', {'needle': [('rot', 'x', -90)],
+                                     'valve': [('move', (-1.2, 0, 0))],
+                                     'bell_right': [('scale', (1.025, 1.025, 1))]}, '3/4 front-left'),
+    ],
+    'submarine_klaxon': [
+        ('louvers open +50 deg + lamp 45', {'lamp': [('rot', 'y', 45)],
+                                            'louver_top': [('rot', 'x', 50)],
+                                            'louver_mid': [('rot', 'x', 50)],
+                                            'louver_bot': [('rot', 'x', 50)]}, '3/4 front-right'),
+        ('dive pulse side view', {'lamp': [('rot', 'y', 135)],
+                                  'louver_top': [('rot', 'x', 50)],
+                                  'louver_mid': [('rot', 'x', 50)],
+                                  'louver_bot': [('rot', 'x', 50)]}, 'side (east)'),
     ],
 }
 

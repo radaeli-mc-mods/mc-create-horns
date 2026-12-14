@@ -4,9 +4,17 @@
 
 ## Audio
 
+- `airship_tyfon` (provisional placeholder, to be replaced): airship_tyfon placeholder tone by Create: Horns & Whistles (synthesized by tools/audio/build_sounds.py), CC0 1.0 (public domain). Changes: procedurally synthesized provisional sound.
 - `bike_bell` (provisional placeholder, to be replaced): bike_bell placeholder tone by Create: Horns & Whistles (synthesized by tools/audio/build_sounds.py), CC0 1.0 (public domain). Changes: procedurally synthesized provisional sound.
+- `brass_bugle` (provisional placeholder, to be replaced): brass_bugle placeholder tone by Create: Horns & Whistles (synthesized by tools/audio/build_sounds.py), CC0 1.0 (public domain). Changes: procedurally synthesized provisional sound.
+- `bulb_horn` (provisional placeholder, to be replaced): bulb_horn placeholder tone by Create: Horns & Whistles (synthesized by tools/audio/build_sounds.py), CC0 1.0 (public domain). Changes: procedurally synthesized provisional sound.
+- `car_dual_horn` (provisional placeholder, to be replaced): car_dual_horn placeholder tone by Create: Horns & Whistles (synthesized by tools/audio/build_sounds.py), CC0 1.0 (public domain). Changes: procedurally synthesized provisional sound.
+- `diesel_train_horn` (provisional placeholder, to be replaced): diesel_train_horn placeholder tone by Create: Horns & Whistles (synthesized by tools/audio/build_sounds.py), CC0 1.0 (public domain). Changes: procedurally synthesized provisional sound.
 - `klaxon_horn` (provisional placeholder, to be replaced): klaxon_horn placeholder tone by Create: Horns & Whistles (synthesized by tools/audio/build_sounds.py), CC0 1.0 (public domain). Changes: procedurally synthesized provisional sound.
+- `scooter_beep` (provisional placeholder, to be replaced): scooter_beep placeholder tone by Create: Horns & Whistles (synthesized by tools/audio/build_sounds.py), CC0 1.0 (public domain). Changes: procedurally synthesized provisional sound.
 - `ship_foghorn` (provisional placeholder, to be replaced): ship_foghorn placeholder tone by Create: Horns & Whistles (synthesized by tools/audio/build_sounds.py), CC0 1.0 (public domain). Changes: procedurally synthesized provisional sound.
+- `steam_chime_whistle` (provisional placeholder, to be replaced): steam_chime_whistle placeholder tone by Create: Horns & Whistles (synthesized by tools/audio/build_sounds.py), CC0 1.0 (public domain). Changes: procedurally synthesized provisional sound.
+- `submarine_klaxon` (provisional placeholder, to be replaced): submarine_klaxon placeholder tone by Create: Horns & Whistles (synthesized by tools/audio/build_sounds.py), CC0 1.0 (public domain). Changes: procedurally synthesized provisional sound.
 - `truck_airhorn` (provisional placeholder, to be replaced): truck_airhorn placeholder tone by Create: Horns & Whistles (synthesized by tools/audio/build_sounds.py), CC0 1.0 (public domain). Changes: procedurally synthesized provisional sound.
 
 <!-- END AUDIO CREDITS -->

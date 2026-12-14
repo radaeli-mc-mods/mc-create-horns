@@ -1,0 +1,46 @@
+{
+  "__comment": "Sequenced-assembly intermediate of submarine_klaxon: the static watertight casing (block/submarine_klaxon/block) without the louvers and beacon, with the full item display transforms.",
+  "parent": "create_horns:block/submarine_klaxon/block",
+  "display": {
+    "gui": {
+      "rotation": [30, 225, 0],
+      "translation": [0.52, 0.38, 0.04],
+      "scale": [0.732, 0.732, 0.732]
+    },
+    "ground": {
+      "rotation": [0, 0, 0],
+      "translation": [0.0, 2.88, -0.12],
+      "scale": [0.25, 0.25, 0.25]
+    },
+    "fixed": {
+      "rotation": [0, 0, 0],
+      "translation": [0.0, -0.5, -0.5],
+      "scale": [1.0, 1.0, 1.0]
+    },
+    "head": {
+      "rotation": [0, 180, 0],
+      "translation": [0.0, 9.53, 0.47],
+      "scale": [0.933, 0.933, 0.933]
+    },
+    "thirdperson_righthand": {
+      "rotation": [75, 45, 0],
+      "translation": [-0.27, 2.95, -0.22],
+      "scale": [0.375, 0.375, 0.375]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [75, 45, 0],
+      "translation": [-0.27, 2.95, -0.22],
+      "scale": [0.375, 0.375, 0.375]
+    },
+    "firstperson_righthand": {
+      "rotation": [0, 45, 0],
+      "translation": [-0.28, -0.2, -0.14],
+      "scale": [0.4, 0.4, 0.4]
+    },
+    "firstperson_lefthand": {
+      "rotation": [0, 45, 0],
+      "translation": [-0.28, -0.2, -0.14],
+      "scale": [0.4, 0.4, 0.4]
+    }
+  }
+}

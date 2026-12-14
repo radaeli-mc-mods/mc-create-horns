@@ -25,6 +25,10 @@ public final class ModItems {
     public static final DeferredItem<SequencedAssemblyItem> INCOMPLETE_TRUCK_AIRHORN = ITEMS.register("incomplete_truck_airhorn",
             () -> new SequencedAssemblyItem(new Item.Properties().stacksTo(1)));
 
+    /** Transitional item of the submarine_klaxon sequenced assembly. */
+    public static final DeferredItem<SequencedAssemblyItem> INCOMPLETE_SUBMARINE_KLAXON = ITEMS.register("incomplete_submarine_klaxon",
+            () -> new SequencedAssemblyItem(new Item.Properties().stacksTo(1)));
+
     private ModItems() {}
 
     public static void register(IEventBus modBus) {

@@ -6,6 +6,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.ModelBlockRenderer;
@@ -54,10 +55,11 @@ public class HornBlockEntityRenderer implements BlockEntityRenderer<HornBlockEnt
         for (int i = 0; i < set.parts().length; i++) {
             BakedModel baked = set.parts()[i].get();
             if (baked == null) continue;
+            int partLight = entry != null && entry.isPartEmissive(i) ? LightTexture.FULL_BRIGHT : light;
             ms.pushPose();
             ms.mulPose(facing);
             ms.mulPose(model[i]);
-            renderer.renderModel(ms.last(), vc, state, baked, 1f, 1f, 1f, light, overlay, ModelData.EMPTY, RenderType.solid());
+            renderer.renderModel(ms.last(), vc, state, baked, 1f, 1f, 1f, partLight, overlay, ModelData.EMPTY, RenderType.solid());
             ms.popPose();
         }
     }

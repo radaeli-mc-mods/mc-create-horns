@@ -1,7 +1,7 @@
-"""Builds the 4 pilot horns (models, textures, .bbmodel). Run: python blockbench/tools/build_horns.py
+"""Builds all 12 horns (models, textures, .bbmodel). Run: python blockbench/tools/build_horns.py
 
-All coordinates in block pixels, facing=north (mouth -> -Z). T1-T3 mount on the SOUTH face (z=16).
-ship_foghorn uses the BACK block as origin; the front block occupies z -16..0 in that space.
+All coordinates in block pixels, facing=north (mouth -> -Z). T1-T3 and submarine_klaxon mount on the SOUTH face (z=16).
+Two-block Tier 4 horns (ship_foghorn, airship_tyfon) use the BACK block as origin; the front block occupies z -16..0.
 """
 import json
 import sys
@@ -220,7 +220,407 @@ def ship_foghorn():
     return h
 
 
-HORNS = {f.__name__: f for f in (bike_bell, klaxon_horn, truck_airhorn, ship_foghorn)}
+# ============================================================== T1 bulb_horn
+def bulb_horn():
+    cy = 9
+    bulb = Group('bulb', (8, cy, 12.5), 'bulb', 'actuator', boxes=[
+        tube('bulb_ring', 8, cy, 10, 11, 3, 'brass', faces={'north': 'flat', 'south': 'flat'}),
+        tube('bulb_neck', 8, cy, 11, 12, 4, 'rubber', faces={'north': 'soft', 'south': 'soft'}),
+        tube('bulb_body', 8, cy, 12, 14, 5, 'rubber', faces={'north': 'dome', 'south': 'dome'}),
+        tube('bulb_rear', 8, cy, 14, 15, 3, 'rubber', faces={'south': 'dome'}),
+    ], motion='aggressive squash & stretch (scale Y/X/Z around bulb centre)',
+        motion_range='squeeze scale Y 0.65, X/Z 1.20 -> damped elastic spring return')
+    horn = Group('horn', (8, cy, 8), 'horn', 'bell', boxes=[
+        tube('horn_throat', 8, cy, 6, 8, 2, 'copper'),
+        tube('horn_collar', 8, cy, 5, 6, 3, 'brass', faces={'north': 'flat', 'south': 'flat'}),
+        tube('horn_flare', 8, cy, 4, 5, 4, 'copper', faces={'north': 'hole'}),
+        *ring('horn_mouth', 8, cy, 2, 4, 6, 'brass'),
+    ], locators=[Locator('emitter_mouth', (8, cy, 2), (0, 0, -1), 'horn mouth (discrete air puff)')],
+        motion='mouth dilation: scale X/Y around throat + slight Z pulse',
+        motion_range='scale X/Y 1.00..1.10 on honk peak, elastic decay')
+    body = Group('body', (8, cy, 12), 'block', 'body', boxes=[
+        Box('bracket_arm', (7, 5, 8), (9, 6, 15), 'iron', axis='z'),
+        Box('bracket_post', (7, 6, 8), (9, 8, 10), 'iron', axis='y'),
+        Box('throat_clamp', (6.5, 7.5, 8), (9.5, 10.5, 10), 'andesite', axis='z', faces={'north': 'rivets'}),
+    ], children=[horn, bulb])
+    root = Group('root', (8, 6, 16), 'block', 'root', boxes=[
+        Box('mount_plate', (6, 4, 15), (10, 8, 16), 'andesite', faces={'north': 'rivets'}),
+    ], children=[body])
+    h = Horn('bulb_horn', root, {}, particle_mat='brass')
+    h.display = centered_display(h, {
+        'gui': (GUI, None, [0, 0, 0], 13.5),
+        'ground': ([0, 0, 0], 0.45, [0, 3, 0], None),
+        'fixed': ([0, 0, 0], None, [0, 0, 0], 13.5),
+        'head': ([0, 180, 0], 0.9, [0, 12, 0], None),
+        'thirdperson_righthand': ([10, 135, 0], 0.65, [0, 3, 1], None),
+        'thirdperson_lefthand': ([10, 135, 0], 0.65, [0, 3, 1], None),
+        'firstperson_righthand': ([10, 135, 0], 0.9, [1, 3, 0], None),
+        'firstperson_lefthand': ([10, 135, 0], 0.9, [1, 3, 0], None),
+    })
+    return h
+
+
+# ============================================================== T1 scooter_beep
+def scooter_beep():
+    cy = 9
+    grille = Group('grille', (8, cy, 8.5), 'grille', 'actuator', boxes=[
+        Box('grille_face', (6, cy - 2, 8), (10, cy + 2, 9), 'iron', faces={'north': 'vent'}),
+        Box('grille_cap', (7, cy - 1, 7), (9, cy + 1, 8), 'brass', faces={'north': 'dome'}),
+    ], locators=[Locator('emitter_grille', (8, cy, 7), (0, 0, -1), 'front grille centre (high-freq buzz arcs)')],
+        motion='ultra-high-frequency vibration along Z + X/Y micro-buzz, dry stop',
+        motion_range='move Z +-0.12 px, scale X/Y 1.00..1.03 at ~38 Hz; dry snap to 0 on release')
+    disc = Group('disc', (8, cy, 11), 'disc', 'bell', boxes=[
+        *octo('disc_shell', 8, cy, 9, 11, 6, 'iron', cut=2, front='hole'),
+        Box('bezel_top', (6, cy + 2, 8), (10, cy + 3, 9), 'chrome', axis='z', faces={'north': 'flat'}),
+        Box('bezel_bot', (6, cy - 3, 8), (10, cy - 2, 9), 'chrome', axis='z', faces={'north': 'flat'}),
+        Box('bezel_w', (5, cy - 2, 8), (6, cy + 2, 9), 'chrome', axis='z', faces={'north': 'flat'}, skip=('up', 'down')),
+        Box('bezel_e', (10, cy - 2, 8), (11, cy + 2, 9), 'chrome', axis='z', faces={'north': 'flat'}, skip=('up', 'down')),
+    ], children=[grille],
+        motion='crisp forward push along -Z on attack',
+        motion_range='move -Z 0.4 px on attack, holds slightly forward in loop, snaps back dry on release')
+    body = Group('body', (8, 7, 13), 'block', 'body', boxes=[
+        Box('stem_h', (7, 4, 12), (9, 6, 15), 'iron', axis='z'),
+        Box('stem_v', (7, 6, 12), (9, 10, 14), 'iron', axis='y'),
+        tube('coil_cup', 8, cy, 11, 13, 4, 'copper'),
+        Box('coil_nut', (7.5, cy - 0.5, 13), (8.5, cy + 0.5, 14), 'brass'),
+    ], children=[disc])
+    root = Group('root', (8, 5, 16), 'block', 'root', boxes=[
+        Box('mount_plate', (6, 3, 15), (10, 7, 16), 'andesite', faces={'north': 'rivets'}),
+    ], children=[body])
+    h = Horn('scooter_beep', root, {}, particle_mat='chrome')
+    h.display = centered_display(h, BLOCKY_DISPLAY)
+    return h
+
+
+# ============================================================== T2 car_dual_horn
+def car_dual_horn():
+    shell_low = Group('shell_low', (7, 6, 13), 'shell_low', 'bell', boxes=[
+        Box('y_arm_low', (3, 5, 12), (7, 7, 13), 'iron', axis='x'),
+        Box('low_drum', (1, 7, 8), (6, 12, 13), 'iron', faces={'west': 'rivets', 'east': 'rivets'}),
+        Box('low_cap_w', (0, 8, 9), (1, 11, 12), 'brass', faces={'west': 'dome'}),
+        Box('low_cap_e', (6, 8, 9), (7, 11, 12), 'copper'),
+        Box('low_neck', (1.5, 5, 6), (5.5, 9, 8), 'iron', axis='z', faces={'north': 'hole'}),
+        *ring('low_mouth', 3.5, 7, 4, 6, 5, 'copper'),
+    ], locators=[Locator('emitter_low', (3.5, 7, 4), (0, 0, -1), 'low-tone snail mouth')],
+        motion='Y-bracket outward splay (+2 deg about Y) + wide slow vibration',
+        motion_range='rotY +2 deg on attack; slow wide wobble +-1.2 deg at ~6-8 Hz')
+    shell_high = Group('shell_high', (9, 6, 13), 'shell_high', 'bell', boxes=[
+        Box('y_arm_high', (9, 5, 12), (13, 7, 13), 'iron', axis='x'),
+        Box('high_drum', (10, 7, 9), (14, 11, 13), 'iron', faces={'east': 'rivets', 'west': 'rivets'}),
+        Box('high_cap_e', (14, 8, 10), (15, 10, 12), 'brass', faces={'east': 'dome'}),
+        Box('high_cap_w', (9, 8, 10), (10, 10, 12), 'copper'),
+        Box('high_neck', (10.5, 6, 7), (13.5, 9, 9), 'iron', axis='z', faces={'north': 'hole'}),
+        *ring('high_mouth', 12, 7.5, 5, 7, 4, 'copper'),
+    ], locators=[Locator('emitter_high', (12, 7.5, 5), (0, 0, -1), 'high-tone snail mouth')],
+        motion='Y-bracket outward splay (-2 deg about Y) + fast fine out-of-phase vibration',
+        motion_range='rotY -2 deg on attack; fast fine wobble +-0.7 deg at ~14-17 Hz')
+    body = Group('body', (8, 6, 14), 'block', 'body', boxes=[
+        Box('y_stem', (7, 5, 13), (9, 7, 15), 'iron', axis='z'),
+        Box('relay_box', (6.5, 7, 13), (9.5, 9, 15), 'copper', faces={'north': 'rivets'}),
+        Box('relay_post', (7.5, 9, 13.5), (8.5, 10, 14.5), 'brass'),
+    ], children=[shell_low, shell_high])
+    root = Group('root', (8, 6, 16), 'block', 'root', boxes=[
+        Box('mount_plate', (5, 3, 15), (11, 9, 16), 'andesite', faces={'north': 'rivets'}),
+    ], children=[body])
+    h = Horn('car_dual_horn', root, {}, particle_mat='copper')
+    h.display = centered_display(h, BLOCKY_DISPLAY)
+    return h
+
+
+# ============================================================== T2 brass_bugle
+def brass_bugle():
+    bell = Group('bell', (8, 10, 6), 'bell', 'bell', boxes=[
+        tube('bell_throat', 8, 10, 5, 6, 3, 'brass'),
+        tube('bell_collar', 8, 10, 4, 5, 4, 'copper', faces={'north': 'flat', 'south': 'flat'}),
+        tube('bell_flare', 8, 10, 3, 4, 6, 'brass', faces={'north': 'hole'}),
+        *ring('bell_mouth', 8, 10, 1, 3, 8, 'brass'),
+    ], locators=[Locator('emitter_mouth', (8, 10, 1), (0, 0, -1), 'wide brass bugle mouth')],
+        motion='delayed expansion wave arriving from loop (+3% scale) + loop pulse',
+        motion_range='scale X/Y/Z 1.00..1.045 lagged ~2 ticks behind loop, continuous pulse in sustain')
+    loop = Group('loop', (8, 8, 12), 'loop', 'bell', boxes=[
+        Box('loop_rear_bend', (7, 5, 11), (9, 11, 13), 'brass', axis='y'),
+        Box('loop_bottom', (7, 3, 6), (9, 5, 13), 'brass', axis='z'),
+        Box('loop_band_bot', (6.5, 2.5, 8.5), (9.5, 5.5, 9.5), 'copper', axis='z', faces={'north': 'flat', 'south': 'flat'}),
+        Box('loop_front_bend', (7, 5, 6), (9, 9, 8), 'brass', axis='y'),
+        Box('loop_upper_pipe', (7, 9, 6), (9, 11, 11), 'brass', axis='z'),
+        Box('loop_band_top', (6.5, 8.5, 8.5), (9.5, 11.5, 9.5), 'copper', axis='z', faces={'north': 'flat', 'south': 'flat'}),
+        Box('valve_boss', (9, 9, 11), (10, 11, 13), 'copper'),
+    ], children=[bell],
+        motion='expansion wave (+3% scale) starting from valve through the coil',
+        motion_range='scale 1.00..1.03 on attack wave + subtle harmonic pulse in loop')
+    valve = Group('valve', (10.5, 10, 12), 'valve', 'actuator', boxes=[
+        Box('valve_shaft', (10, 9.5, 11.5), (12, 10.5, 12.5), 'iron', axis='x'),
+        Box('valve_lever', (11, 9.5, 9.5), (12, 10.5, 11.5), 'brass', axis='z'),
+        Box('valve_handle_v', (11, 8.5, 8.5), (12, 11.5, 9.5), 'copper'),
+        Box('valve_handle_h', (10.5, 9.5, 8.5), (12.5, 10.5, 9.5), 'copper'),
+    ], motion='rotation about X (side rotary valve opens +35 deg)',
+        motion_range='0 deg closed -> +35 deg open on attack, trembles in loop, fast snap close on release')
+    body = Group('body', (8, 8, 14), 'block', 'body', boxes=[
+        Box('mount_clamp', (6.5, 6.5, 13), (9.5, 9.5, 15), 'iron', axis='z', faces={'north': 'rivets'}),
+        Box('inlet_pipe', (7, 1, 13), (9, 6, 15), 'copper', axis='y'),
+        Box('inlet_flange', (6, 0, 12.5), (10, 1, 15.5), 'copper'),
+    ], children=[loop, valve])
+    root = Group('root', (8, 8, 16), 'block', 'root', boxes=[
+        Box('mount_plate', (5, 3, 15), (11, 13, 16), 'andesite', faces={'north': 'rivets'}),
+    ], children=[body])
+    h = Horn('brass_bugle', root, {}, particle_mat='brass')
+    h.display = centered_display(h, BLOCKY_DISPLAY)
+    return h
+
+
+# ============================================================== T3 diesel_train_horn
+def _k5la_chime(idx, cx, cy, z_root, z_mouth, facing_north=True):
+    """One Nathan K5LA chime bell pointing north (-Z) or south (+Z)."""
+    name = f'chime_{idx}'
+    if facing_north:
+        zm = z_mouth
+        boxes = [
+            tube(f'{name}_tube', cx, cy, zm + 3, z_root, 2, 'iron'),
+            tube(f'{name}_band', cx, cy, z_root - 2, z_root - 1, 3, 'brass', faces={'north': 'flat', 'south': 'flat'}),
+            tube(f'{name}_flare', cx, cy, zm + 2, zm + 3, 3, 'iron', faces={'north': 'hole'}),
+            *ring(f'{name}_mouth', cx, cy, zm, zm + 2, 4, 'brass', face_dir='north'),
+        ]
+        loc = Locator(f'emitter_{idx}', (cx, cy, zm), (0, 0, -1), f'front chime {idx} mouth (forward blast)')
+    else:
+        zm = z_mouth
+        boxes = [
+            Box(f'{name}_riser', (cx - 1, 9, z_root - 1), (cx + 1, cy - 1, z_root + 1), 'iron', axis='y'),
+            tube(f'{name}_tube', cx, cy, z_root - 1, zm - 3, 2, 'iron'),
+            tube(f'{name}_band', cx, cy, z_root, z_root + 1, 3, 'brass', faces={'north': 'flat', 'south': 'flat'}),
+            tube(f'{name}_flare', cx, cy, zm - 3, zm - 2, 3, 'iron', faces={'south': 'hole'}),
+            *ring(f'{name}_mouth', cx, cy, zm - 2, zm, 4, 'brass', face_dir='south'),
+        ]
+        loc = Locator(f'emitter_{idx}', (cx, cy, zm), (0, 0, 1), f'rear chime {idx} mouth (backward blast)')
+    return Group(name, (cx, cy, z_root), name, 'bell', boxes=boxes, locators=[loc],
+                 motion='individual resonance jitter proportional to bell length (rotX/Y + micro move)',
+                 motion_range='rot +-0.8 deg, move +-0.12 px; chime 1 slowest -> chime 5 fastest')
+
+
+def diesel_train_horn():
+    c1 = _k5la_chime(1, 3, 8, 8, 0, facing_north=True)
+    c2 = _k5la_chime(2, 8, 8, 8, 1, facing_north=True)
+    c3 = _k5la_chime(3, 13, 8, 8, 3, facing_north=True)
+    c4 = _k5la_chime(4, 5, 12, 10, 14, facing_north=False)
+    c5 = _k5la_chime(5, 11, 12, 10, 13, facing_north=False)
+    manifold = Group('manifold', (8, 7.5, 10), 'manifold', 'body', boxes=[
+        Box('manifold_flange', (5, 5, 9), (11, 6, 11), 'brass'),
+        Box('manifold_bar', (1, 6, 8), (15, 9, 11), 'iron',
+            faces={'north': 'rivets', 'south': 'rivets', 'up': 'rivet_row'}),
+    ], children=[c1, c2, c3, c4, c5],
+        motion='solid structural recoil along +Z on attack (carries all 5 chimes)',
+        motion_range='move +Z 1.5 px on attack, settles with heavy damped spring')
+    body = Group('body', (8, 4, 12), 'block', 'body', boxes=[
+        Box('mount_bracket', (4, 2, 8), (12, 5, 15), 'iron', faces={'up': 'rivets', 'east': 'rivets', 'west': 'rivets'}),
+        Box('air_pipe', (7, 0, 10), (9, 2, 14), 'copper', axis='z'),
+    ], children=[manifold])
+    root = Group('root', (8, 4, 16), 'block', 'root', boxes=[
+        Box('mount_plate', (2, 1, 15), (14, 6, 16), 'andesite', faces={'north': 'rivets'}),
+    ], children=[body])
+    h = Horn('diesel_train_horn', root, {}, particle_mat='iron')
+    h.display = centered_display(h, BLOCKY_DISPLAY)
+    return h
+
+
+# ============================================================== T3 steam_chime_whistle
+def steam_chime_whistle():
+    chimes = Group('chimes', (8, 8, 10), 'chimes', 'bell', boxes=[
+        # Pipe 1 (tallest/deepest, top-center)
+        tube('pipe_low_slit', 8, 9.5, 8, 10, 3, 'copper', faces={'up': 'slit', 'east': 'slit', 'west': 'slit'}),
+        tube('pipe_low_body', 8, 9.5, 1, 8, 3, 'brass'),
+        tube('pipe_low_cap', 8, 9.5, 0, 1, 4, 'copper', faces={'north': 'dome'}),
+        # Pipe 2 (medium, bottom-left)
+        tube('pipe_mid_slit', 6, 6.5, 8, 10, 3, 'copper', faces={'down': 'slit', 'west': 'slit'}),
+        tube('pipe_mid_body', 6, 6.5, 3, 8, 3, 'brass'),
+        tube('pipe_mid_cap', 6, 6.5, 2, 3, 4, 'copper', faces={'north': 'dome'}),
+        # Pipe 3 (shortest/high, bottom-right)
+        tube('pipe_high_slit', 10, 6.5, 8, 10, 3, 'copper', faces={'down': 'slit', 'east': 'slit'}),
+        tube('pipe_high_body', 10, 6.5, 5, 8, 3, 'brass'),
+        tube('pipe_high_cap', 10, 6.5, 4, 5, 4, 'copper', faces={'north': 'dome'}),
+        # Central brass tie-column
+        Box('center_rod', (7.5, 6, 4), (8.5, 8, 10), 'iron', axis='z'),
+    ], locators=[
+        Locator('emitter_chime_1', (8, 11, 9), (0, 0.35, -0.94), 'top chamber labium slit (dense steam column)'),
+        Locator('emitter_chime_2', (4.5, 6.5, 9), (-0.35, -0.2, -0.91), 'left chamber labium slit (dense steam column)'),
+        Locator('emitter_chime_3', (11.5, 6.5, 9), (0.35, -0.2, -0.91), 'right chamber labium slit (dense steam column)'),
+    ], motion='steam resonance vibration: micro scale pulse + axial pressure lift (-Z)',
+        motion_range='move -Z 0.25 px under steam pressure, scale X/Y 1.00..1.03, wobble +-0.7 deg')
+    valve_arm = Group('valve_arm', (13.5, 8, 13), 'valve_arm', 'actuator', boxes=[
+        Box('valve_pivot', (13, 7, 12), (14, 9, 14), 'iron'),
+        Box('valve_lever', (13, 7.5, 8), (14, 8.5, 12), 'brass', axis='z'),
+        Box('valve_knob', (13, 7, 7), (15, 9, 8), 'copper'),
+    ], motion='rotation about X under tension (lever pulls down/back)',
+        motion_range='0 deg closed -> -32 deg pulled under steam tension, shudders +-1.5 deg, snaps back on release')
+    valve_spring = Group('valve_spring', (13.5, 11, 11.5), 'valve_spring', 'actuator', boxes=[
+        Box('spring_coil', (13, 8, 11), (14, 11, 12), 'chrome', axis='y',
+            faces={'east': 'vent', 'west': 'vent', 'north': 'vent', 'south': 'vent'}),
+    ], motion='scale Y stretching as the valve arm pulls down',
+        motion_range='scale Y 1.00..1.35 synced to valve_arm angle')
+    body = Group('body', (8, 8, 13), 'block', 'body', boxes=[
+        *octo('steam_chest', 8, 8, 12, 15, 6, 'iron', cut=2, side='rivet_row'),
+        *octo('steam_bowl', 8, 8, 10, 12, 8, 'brass', cut=2, front='flat'),
+        Box('valve_chest', (11, 6, 12), (13, 10, 15), 'copper', faces={'east': 'rivets'}),
+        Box('spring_anchor', (11, 10, 11), (14, 12, 12), 'iron'),
+    ], children=[chimes, valve_arm, valve_spring],
+        locators=[Locator('emitter_relief', (13, 8, 13.5), (1, 0, 0), 'side valve chest (final relief steam puff)')])
+    root = Group('root', (8, 8, 16), 'block', 'root', boxes=[
+        Box('base_flange', (4, 4, 15), (12, 12, 16), 'copper', faces={'north': 'rivets'}),
+    ], children=[body])
+    h = Horn('steam_chime_whistle', root, {}, particle_mat='brass')
+    h.display = centered_display(h, BLOCKY_DISPLAY)
+    return h
+
+
+# ============================================================== T4 airship_tyfon
+def airship_tyfon():
+    F = -16
+
+    def fz(b):
+        b.frm = (b.frm[0], b.frm[1], b.frm[2] + F)
+        b.to = (b.to[0], b.to[1], b.to[2] + F)
+        if b.rot:
+            b.rot = (b.rot[0], b.rot[1], (b.rot[2][0], b.rot[2][1], b.rot[2][2] + F))
+        return b
+
+    cy = 9
+
+    def _tyfon_bell(side, cx):
+        bxs = [
+            tube(f'{side}_neck', cx, cy, 13, 16, 4, 'iron'),
+            tube(f'{side}_band', cx, cy, 12, 13, 5, 'copper', faces={'north': 'flat', 'south': 'flat'}),
+            tube(f'{side}_flare_5', cx, cy, 9, 12, 5, 'brass'),
+            tube(f'{side}_flare_6', cx, cy, 5, 9, 6, 'brass'),
+            tube(f'{side}_flare_7', cx, cy, 2, 5, 7, 'copper', faces={'north': 'hole'}),
+            *ring(f'{side}_rim', cx, cy, 0, 2, 7, 'brass'),
+        ]
+        return Group(f'bell_{side}', (cx, cy, 0), f'bell_{side}', 'bell', boxes=[fz(b) for b in bxs],
+                     locators=[Locator(f'emitter_{side}', (cx, cy, -16), (0, 0, -1),
+                                       f'{side} giant resonator mouth (alternating condensation rings)')],
+                     motion='heavy alternating acoustic recoil + slow resonance breathing',
+                     motion_range='recoil +0.4 px Z on attack, scale X/Y 1.00..1.025 out-of-phase between bells')
+
+    bell_left = _tyfon_bell('left', 4)
+    bell_right = _tyfon_bell('right', 12)
+    needle = Group('needle', (15.5, cy, 8), 'needle', 'actuator', boxes=[
+        Box('needle_hub', (15, cy - 0.5, 7.5), (16, cy + 0.5, 8.5), 'iron'),
+        Box('needle_hand', (15, cy - 2, 7.5), (16, cy, 8.5), 'crimson', rot=('x', -45, (15.5, cy, 8))),
+    ], motion='rotation about X across the east manometer dial (negative = clockwise into red zone)',
+        motion_range='0 deg rest (bottom-left) -> -175 deg red zone (overshoot -190), trembles +-8 deg in loop')
+    valve = Group('valve', (1, cy, 8), 'valve', 'actuator', boxes=[
+        Box('bleed_cap', (0, cy - 1, 7), (1, cy + 1, 9), 'copper', faces={'west': 'rivets'}),
+    ], motion='translation along -X (side pressure-relief pop on release)',
+        motion_range='0 rest -> -1.2 px outward on pressure drop, damped spring return')
+    front_static = Group('cradle', (8, 0, -8), 'block_front', 'body', file_offset=(0, 0, 16), boxes=[fz(b) for b in [
+        Box('cradle_base', (1, 0, 2), (15, 2, 15), 'iron', faces={'up': 'rivets', 'north': 'rivets'}),
+        Box('cradle_saddle_l', (2, 2, 4), (6, 6, 13), 'andesite', faces={'west': 'rivets'}),
+        Box('cradle_saddle_r', (10, 2, 4), (14, 6, 13), 'andesite', faces={'east': 'rivets'}),
+        Box('cradle_bridge', (6, 2, 7), (10, 4, 11), 'brass'),
+    ]])
+    body = Group('body', (8, cy, 8), 'block_back', 'body', boxes=[
+        Box('manifold_tank', (2, 4, 2), (14, 13, 14), 'copper',
+            faces={'up': 'rivet_row', 'east': 'rivet_row', 'west': 'rivet_row'}),
+        Box('band_front', (1.5, 3.5, 3), (14.5, 13.5, 4), 'brass'),
+        Box('band_rear', (1.5, 3.5, 12), (14.5, 13.5, 13), 'brass'),
+        Box('top_dome', (5, 13, 5), (11, 15, 11), 'brass', faces={'up': 'dome'}),
+        Box('top_finial', (7, 15, 7), (9, 16, 9), 'copper'),
+        Box('rear_plate', (4, 6, 14), (12, 12, 15), 'brass', faces={'south': 'rivets'}),
+        Box('rear_boss', (6, 7, 15), (10, 11, 16), 'iron', faces={'south': 'rivets'}),
+        Box('gauge_case', (14, cy - 3, 5), (15, cy + 3, 11), 'brass', faces={'east': 'gauge'}),
+        Box('bleed_boss', (1, cy - 2, 6), (2, cy + 2, 10), 'brass', faces={'west': 'mouth'}),
+        tube('neck_l', 4, cy, 0, 2, 4, 'iron'),
+        tube('neck_r', 12, cy, 0, 2, 4, 'iron'),
+    ], children=[bell_left, bell_right, needle, valve],
+        locators=[Locator('emitter_bleed', (0, cy, 8), (-1, 0, 0), 'west bleed valve (fine jet on pressure drop)')])
+    root = Group('root', (8, 0, 8), 'block_back', 'root', boxes=[
+        Box('plinth_base', (1, 0, 1), (15, 2, 15), 'iron',
+            faces={'north': 'rivets', 'south': 'rivets', 'east': 'rivets', 'west': 'rivets'}),
+        Box('plinth_legs', (3, 2, 3), (13, 4, 14), 'andesite', faces={'east': 'rivets', 'west': 'rivets'}),
+    ], children=[body, front_static])
+    h = Horn('airship_tyfon', root, {}, particle_mat='brass')
+    h.display = centered_display(h, {
+        'gui': (GUI, None, [0, 0, 0], 15.0),
+        'ground': ([0, 0, 0], 0.18, [0, 3, 0], None),
+        'fixed': ([0, 90, 0], None, [0, 0, 0], 15.0),
+        'head': ([0, 180, 0], None, [0, 10, 0], 15.0),
+        'thirdperson_righthand': ([75, 45, 0], 0.25, [0, 2.5, 0], None),
+        'thirdperson_lefthand': ([75, 45, 0], 0.25, [0, 2.5, 0], None),
+        'firstperson_righthand': ([0, 45, 0], 0.25, [0, 0, 0], None),
+        'firstperson_lefthand': ([0, 45, 0], 0.25, [0, 0, 0], None),
+    })
+    return h
+
+
+# ============================================================== T4 submarine_klaxon
+def submarine_klaxon():
+    lamp = Group('lamp', (8, 13.5, 9), 'lamp', 'actuator', boxes=[
+        Box('lamp_core', (6.5, 12, 7.5), (9.5, 15, 10.5), 'crimson',
+            faces={d: 'beacon' for d in ('north', 'south', 'east', 'west', 'up', 'down')}),
+        Box('lamp_reflector', (6, 12.5, 8.5), (10, 14.5, 9.5), 'brass'),
+    ], motion='continuous Y rotation + fullbright emissive when sounding',
+        motion_range='rotY 420 deg/s while active (decelerates on release); fullbright light override when active')
+    louver_top = Group('louver_top', (8, 9.5, 3.5), 'louver_top', 'actuator', boxes=[
+        Box('louver_top_blade', (3, 7.5, 3), (13, 9.5, 4), 'andesite', faces={'north': 'flat'}),
+    ], motion='rotation about X (top hinge; positive swings louver open)',
+        motion_range='0 deg closed -> +50 deg open synced to rhythmic dive pulse')
+    louver_mid = Group('louver_mid', (8, 7.5, 3.5), 'louver_mid', 'actuator', boxes=[
+        Box('louver_mid_blade', (3, 5.5, 3), (13, 7.5, 4), 'andesite', faces={'north': 'flat'}),
+    ], motion='rotation about X (top hinge; positive swings louver open)',
+        motion_range='0 deg closed -> +50 deg open synced to rhythmic dive pulse')
+    louver_bot = Group('louver_bot', (8, 5.5, 3.5), 'louver_bot', 'actuator', boxes=[
+        Box('louver_bot_blade', (3, 3.5, 3), (13, 5.5, 4), 'andesite', faces={'north': 'flat'}),
+    ], motion='rotation about X (top hinge; positive swings louver open)',
+        motion_range='0 deg closed -> +50 deg open synced to rhythmic dive pulse')
+    cage = [
+        Box('cage_post_w', (2, 2, 1), (3, 11, 2), 'iron', axis='y'),
+        Box('cage_post_e', (13, 2, 1), (14, 11, 2), 'iron', axis='y'),
+        Box('cage_bar_top', (3, 10, 1), (13, 11, 2), 'iron', axis='x'),
+        Box('cage_bar_bot', (3, 2, 1), (13, 3, 2), 'iron', axis='x'),
+        Box('cage_tie_tl', (2, 10, 2), (3, 11, 3), 'iron'),
+        Box('cage_tie_tr', (13, 10, 2), (14, 11, 3), 'iron'),
+        Box('cage_tie_bl', (2, 2, 2), (3, 3, 3), 'iron'),
+        Box('cage_tie_br', (13, 2, 2), (14, 3, 3), 'iron'),
+        Box('cage_guard_1', (5.5, 3, 1), (6.5, 10, 2), 'iron', axis='y', faces={'north': 'grillebar'}),
+        Box('cage_guard_2', (9.5, 3, 1), (10.5, 10, 2), 'iron', axis='y', faces={'north': 'grillebar'}),
+    ]
+    beacon_cage = [
+        Box('beacon_base', (5, 11, 6), (11, 12, 12), 'brass', faces={'up': 'rivets'}),
+        Box('beacon_cap', (6, 15, 7), (10, 16, 11), 'iron', faces={'up': 'dome'}),
+        Box('beacon_post_nw', (5, 12, 6), (6, 15, 7), 'brass', axis='y'),
+        Box('beacon_post_ne', (10, 12, 6), (11, 15, 7), 'brass', axis='y'),
+        Box('beacon_post_sw', (5, 12, 11), (6, 15, 12), 'brass', axis='y'),
+        Box('beacon_post_se', (10, 12, 11), (11, 15, 12), 'brass', axis='y'),
+    ]
+    body = Group('body', (8, 6.5, 9), 'block', 'body', boxes=[
+        Box('casing', (2, 2, 5), (14, 11, 14), 'iron',
+            faces={'east': 'rivet_row', 'west': 'rivet_row', 'up': 'rivets', 'down': 'rivets'}),
+        Box('rib_front', (1.5, 1.5, 6), (14.5, 11.5, 7), 'copper'),
+        Box('rib_rear', (1.5, 1.5, 11), (14.5, 11.5, 12), 'copper'),
+        Box('speaker_back', (3, 3, 4), (13, 10, 5), 'interior', faces={'north': 'hole'}),
+        Box('frame_top', (2, 10, 3), (14, 11, 5), 'brass'),
+        Box('frame_bot', (2, 2, 3), (14, 3, 5), 'brass'),
+        Box('frame_w', (2, 3, 3), (3, 10, 5), 'brass', skip=('up', 'down')),
+        Box('frame_e', (13, 3, 3), (14, 10, 5), 'brass', skip=('up', 'down')),
+        *cage,
+        *beacon_cage,
+    ], children=[lamp, louver_top, louver_mid, louver_bot],
+        locators=[Locator('emitter_mouth', (8, 6.5, 1), (0, 0, -1),
+                          'front louvered mouth (dive sound pulse / underwater bubble bursts)')])
+    root = Group('root', (8, 6.5, 16), 'block', 'root', boxes=[
+        Box('mount_flange', (1, 1, 14), (15, 12, 16), 'iron',
+            faces={'north': 'rivets', 'east': 'rivets', 'west': 'rivets', 'up': 'rivets'}),
+    ], children=[body])
+    h = Horn('submarine_klaxon', root, {}, particle_mat='iron')
+    h.display = centered_display(h, BLOCKY_DISPLAY)
+    return h
+
+
+HORNS = {f.__name__: f for f in (
+    bike_bell, bulb_horn, scooter_beep,
+    klaxon_horn, car_dual_horn, brass_bugle,
+    truck_airhorn, diesel_train_horn, steam_chime_whistle,
+    ship_foghorn, airship_tyfon, submarine_klaxon,
+)}
+TWO_BLOCK_HORNS = {'ship_foghorn', 'airship_tyfon'}
+HANDHELD_HORNS = {'bike_bell', 'bulb_horn'}
 
 if __name__ == '__main__':
     ids = sys.argv[1:] or list(HORNS)

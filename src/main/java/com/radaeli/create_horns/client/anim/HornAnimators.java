@@ -22,9 +22,17 @@ public final class HornAnimators {
 
     static {
         register(CreateHorns.id("bike_bell"), BikeBellAnimator::new);
+        register(CreateHorns.id("bulb_horn"), BulbHornAnimator::new);
+        register(CreateHorns.id("scooter_beep"), ScooterBeepAnimator::new);
         register(CreateHorns.id("klaxon_horn"), KlaxonAnimator::new);
+        register(CreateHorns.id("car_dual_horn"), CarDualHornAnimator::new);
+        register(CreateHorns.id("brass_bugle"), BrassBugleAnimator::new);
         register(CreateHorns.id("truck_airhorn"), TruckAirhornAnimator::new);
+        register(CreateHorns.id("diesel_train_horn"), DieselTrainHornAnimator::new);
+        register(CreateHorns.id("steam_chime_whistle"), SteamChimeWhistleAnimator::new);
         register(CreateHorns.id("ship_foghorn"), ShipFoghornAnimator::new);
+        register(CreateHorns.id("airship_tyfon"), AirshipTyfonAnimator::new);
+        register(CreateHorns.id("submarine_klaxon"), SubmarineKlaxonAnimator::new);
     }
 
     private HornAnimators() {}

@@ -1,0 +1,38 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": true,
+  "category": "misc",
+  "key": {
+    "W": {
+      "item": "create:steam_whistle"
+    },
+    "P": {
+      "item": "create:precision_mechanism"
+    },
+    "T": {
+      "item": "create:fluid_tank"
+    },
+    "G": {
+      "tag": "c:storage_blocks/brass"
+    },
+    "B": {
+      "tag": "c:plates/brass"
+    },
+    "C": {
+      "item": "create:brass_casing"
+    },
+    "S": {
+      "item": "create:sturdy_sheet"
+    }
+  },
+  "pattern": [
+    "BWSWB",
+    "PTGTP",
+    " C C "
+  ],
+  "result": {
+    "count": 1,
+    "id": "create_horns:airship_tyfon"
+  },
+  "show_notification": true
+}

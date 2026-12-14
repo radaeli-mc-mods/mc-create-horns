@@ -69,6 +69,14 @@ public final class HornAnimationCache {
         public HornAnimator animator() {
             return animator;
         }
+
+        public synchronized boolean hasEmissiveParts() {
+            return animator.hasEmissiveParts();
+        }
+
+        public synchronized boolean isPartEmissive(int partIndex) {
+            return animator.isPartEmissive(partIndex);
+        }
     }
 
     /** The entry for {@code key}, created on first use; {@code null} if the horn has no animator. */

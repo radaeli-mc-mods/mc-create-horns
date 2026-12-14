@@ -94,6 +94,16 @@ public abstract class HornAnimator {
     /** True when idle and every spring and decay has settled (the frame pose equals the rest pose). */
     public abstract boolean isAtRest();
 
+    /** Whether any part can glow fullbright when active (e.g. warning beacons). */
+    public boolean hasEmissiveParts() {
+        return false;
+    }
+
+    /** Whether {@code partIndex} should render fullbright on the current frame. */
+    public boolean isPartEmissive(int partIndex) {
+        return false;
+    }
+
     /** Model-space matrices (block units, facing north) per part for this frame. Do not keep the array. */
     public final Matrix4f[] pose(EnvelopeProgress frame, float partialTick) {
         for (Motion m : motion) m.reset();

@@ -1,0 +1,94 @@
+{
+  "type": "create:sequenced_assembly",
+  "ingredient": {
+    "item": "create:copper_casing"
+  },
+  "loops": 1,
+  "results": [
+    {
+      "id": "create_horns:submarine_klaxon"
+    }
+  ],
+  "sequence": [
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "create_horns:incomplete_submarine_klaxon"
+        },
+        {
+          "item": "create:precision_mechanism"
+        }
+      ],
+      "results": [
+        {
+          "id": "create_horns:incomplete_submarine_klaxon"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "create_horns:incomplete_submarine_klaxon"
+        },
+        {
+          "item": "create:sturdy_sheet"
+        }
+      ],
+      "results": [
+        {
+          "id": "create_horns:incomplete_submarine_klaxon"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "create_horns:incomplete_submarine_klaxon"
+        },
+        {
+          "item": "create:electron_tube"
+        }
+      ],
+      "results": [
+        {
+          "id": "create_horns:incomplete_submarine_klaxon"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "create_horns:incomplete_submarine_klaxon"
+        },
+        {
+          "item": "create:rose_quartz_lamp"
+        }
+      ],
+      "results": [
+        {
+          "id": "create_horns:incomplete_submarine_klaxon"
+        }
+      ]
+    },
+    {
+      "type": "create:pressing",
+      "ingredients": [
+        {
+          "item": "create_horns:incomplete_submarine_klaxon"
+        }
+      ],
+      "results": [
+        {
+          "id": "create_horns:incomplete_submarine_klaxon"
+        }
+      ]
+    }
+  ],
+  "transitional_item": {
+    "id": "create_horns:incomplete_submarine_klaxon"
+  }
+}

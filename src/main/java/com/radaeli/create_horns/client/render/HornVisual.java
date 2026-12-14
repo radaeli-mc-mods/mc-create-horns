@@ -6,6 +6,7 @@ import org.jetbrains.annotations.Nullable;
 import org.joml.FrustumIntersection;
 import org.joml.Matrix4f;
 
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -34,6 +35,7 @@ import com.radaeli.create_horns.content.LargeHornBlock;
 public class HornVisual extends AbstractBlockEntityVisual<HornBlockEntity> implements SimpleDynamicVisual {
     private final TransformedInstance[] instances;
     private final Matrix4f[] model;
+    private final boolean[] emissive;
     private final @Nullable HornAnimationCache.Entry entry;
     private final boolean twoBlock;
     private final Matrix4f facing = new Matrix4f();
@@ -48,6 +50,7 @@ public class HornVisual extends AbstractBlockEntityVisual<HornBlockEntity> imple
         if (set == null) {
             instances = new TransformedInstance[0];
             model = new Matrix4f[0];
+            emissive = new boolean[0];
             entry = null;
             return;
         }
@@ -56,6 +59,7 @@ public class HornVisual extends AbstractBlockEntityVisual<HornBlockEntity> imple
             instances[i] = instancerProvider().instancer(InstanceTypes.TRANSFORMED, Models.partial(set.parts()[i])).createInstance();
         }
         model = HornPartials.matrices(instances.length);
+        emissive = new boolean[instances.length];
         entry = HornAnimationCache.get(blockEntity.hornClientState(), def);
         animate(partialTick, true);
     }
@@ -78,9 +82,19 @@ public class HornVisual extends AbstractBlockEntityVisual<HornBlockEntity> imple
         drawnAtRest = rest;
         BlockState state = blockEntity.getBlockState();
         HornPartials.facing(state, facing);
+        boolean hasEmissive = entry != null && entry.hasEmissiveParts();
         for (int i = 0; i < instances.length; i++) {
             scratch.translation(visualPos.getX(), visualPos.getY(), visualPos.getZ()).mul(facing).mul(model[i]);
-            instances[i].setTransform(scratch).setChanged();
+            instances[i].setTransform(scratch);
+            if (hasEmissive) {
+                boolean nowEmissive = entry.isPartEmissive(i);
+                if (nowEmissive != emissive[i]) {
+                    emissive[i] = nowEmissive;
+                    if (nowEmissive) instances[i].light(LightTexture.FULL_BRIGHT);
+                    else relight(instances[i]);
+                }
+            }
+            instances[i].setChanged();
         }
     }
 
@@ -103,6 +117,9 @@ public class HornVisual extends AbstractBlockEntityVisual<HornBlockEntity> imple
     @Override
     public void updateLight(float partialTick) {
         relight(instances);
+        for (int i = 0; i < instances.length; i++) {
+            if (emissive[i]) instances[i].light(LightTexture.FULL_BRIGHT).setChanged();
+        }
     }
 
     @Override

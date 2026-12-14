@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "K": {
+      "item": "minecraft:dried_kelp"
+    },
+    "C": {
+      "tag": "c:plates/copper"
+    },
+    "A": {
+      "item": "create:andesite_alloy"
+    }
+  },
+  "pattern": [
+    "KC ",
+    " AC"
+  ],
+  "result": {
+    "count": 1,
+    "id": "create_horns:bulb_horn"
+  }
+}

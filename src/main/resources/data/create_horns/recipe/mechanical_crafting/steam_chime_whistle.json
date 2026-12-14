@@ -1,0 +1,35 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": true,
+  "category": "misc",
+  "key": {
+    "W": {
+      "item": "create:steam_whistle"
+    },
+    "B": {
+      "tag": "c:plates/brass"
+    },
+    "C": {
+      "tag": "c:plates/copper"
+    },
+    "P": {
+      "item": "create:precision_mechanism"
+    },
+    "F": {
+      "item": "create:fluid_pipe"
+    },
+    "K": {
+      "item": "create:copper_casing"
+    }
+  },
+  "pattern": [
+    "BWB",
+    "CPC",
+    "FKB"
+  ],
+  "result": {
+    "count": 1,
+    "id": "create_horns:steam_chime_whistle"
+  },
+  "show_notification": true
+}

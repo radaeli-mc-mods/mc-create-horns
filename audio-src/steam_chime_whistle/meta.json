@@ -1,0 +1,15 @@
+{
+  "mode": "three_part",
+  "loop_start_ms": 500,
+  "loop_end_ms": 3250,
+  "attack_end_ms": 420,
+  "quality": 5,
+  "muffled_variant": false,
+  "placeholder": true,
+  "credits": {
+    "title": "steam_chime_whistle placeholder tone",
+    "author": "Create: Horns & Whistles (synthesized by tools/audio/build_sounds.py)",
+    "license": "CC0-1.0",
+    "modifications": "procedurally synthesized provisional sound"
+  }
+}

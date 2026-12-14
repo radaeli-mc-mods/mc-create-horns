@@ -98,7 +98,12 @@ MUFFLE_GAIN_DB = -6.0
 ALLOWED_LICENSES = {"CC0-1.0", "CC0", "CC-BY-4.0", "CC-BY-3.0", "CC-BY"}
 PARTS_THREE = ("start", "loop", "end")
 PARTS_ONESHOT = ("oneshot",)
-PILOTS = ("bike_bell", "klaxon_horn", "truck_airhorn", "ship_foghorn")
+PILOTS = (
+    "bike_bell", "bulb_horn", "scooter_beep",
+    "klaxon_horn", "car_dual_horn", "brass_bugle",
+    "truck_airhorn", "diesel_train_horn", "steam_chime_whistle",
+    "ship_foghorn", "airship_tyfon", "submarine_klaxon",
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 SRC_DIR = ROOT / "audio-src"
@@ -836,13 +841,220 @@ def synth_ship_foghorn() -> tuple[list[float], dict]:
         "attack_end_ms": 700, "quality": 5}
 
 
-SYNTHS = {"bike_bell": synth_bike_bell, "klaxon_horn": synth_klaxon,
-          "truck_airhorn": synth_truck_airhorn, "ship_foghorn": synth_ship_foghorn}
+def synth_bulb_horn() -> tuple[list[float], dict]:
+    dur = 0.75
+    def freq(t):
+        if t < 0.12:
+            return 270.0 + 115.0 * _smooth(t / 0.12)
+        if t < 0.42:
+            return 385.0 - 20.0 * _smooth((t - 0.12) / 0.30)
+        return 365.0 - 95.0 * _smooth((t - 0.42) / (dur - 0.42))
+    def amp(t):
+        if t < 0.04:
+            return _smooth(t / 0.04)
+        if t < 0.42:
+            return 1.0
+        return (1.0 - _smooth((t - 0.42) / (dur - 0.42))) ** 1.6
+    partials = [(k, 1.0 / k ** 0.85 * (1.8 if k in (2, 3, 5) else 1.0)) for k in range(1, 30)]
+    samples = _additive(freq, amp, dur, partials, bright_fn=lambda t: 0.90,
+                        noise_fn=lambda t: 0.08 * amp(t), seed=13)
+    return samples, {"mode": "oneshot", "quality": 4}
 
 
-def make_placeholders(force: bool) -> list[str]:
+def synth_scooter_beep() -> tuple[list[float], dict]:
+    a_end, s_end, dur = 0.12, 2.2, 2.55
+    f0 = 465.0
+    def freq(t):
+        if t < a_end:
+            return f0 * (0.94 + 0.06 * _smooth(t / a_end))
+        if t < s_end:
+            return f0
+        return f0 * (1.0 - 0.05 * _smooth((t - s_end) / (dur - s_end)))
+    def amp(t):
+        if t < 0.03:
+            return t / 0.03
+        if t < s_end:
+            return 1.0
+        return (1.0 - _smooth((t - s_end) / (dur - s_end))) ** 2.2
+    partials = [(k, 1.0 / k ** 0.8 * (1.7 if k % 2 == 1 and k <= 9 else 0.7)) for k in range(1, 32)]
+    samples = _additive(freq, amp, dur, partials, bright_fn=lambda t: 0.92, seed=17)
+    return samples, {"mode": "three_part", "loop_start_ms": 200, "loop_end_ms": 2100,
+                     "attack_end_ms": 120, "quality": 4}
+
+
+def synth_car_dual_horn() -> tuple[list[float], dict]:
+    a_end, s_end, dur = 0.18, 2.6, 3.15
+    tones = [(392.0, 1.0), (493.9, 0.92)]  # classic dual-tone major third (G4 + B4)
+    def env(t):
+        if t < a_end:
+            return _smooth(t / a_end)
+        if t < s_end:
+            return 1.0
+        return (1.0 - _smooth((t - s_end) / (dur - s_end))) ** 1.8
+    def pitch(t):
+        if t < a_end:
+            return 0.96 + 0.04 * _smooth(t / a_end)
+        if t < s_end:
+            return 1.0
+        return 1.0 - 0.04 * _smooth((t - s_end) / (dur - s_end))
+    partials = [(k, 1.0 / k ** 0.75 * (1.5 if k in (2, 3, 4) else 1.0)) for k in range(1, 36)]
+    mix = None
+    for idx, (f, a) in enumerate(tones):
+        s = _additive(lambda t, f=f: f * pitch(t), lambda t, a=a: a * env(t), dur, partials,
+                      bright_fn=lambda t: 0.88, seed=19 + idx)
+        mix = s if mix is None else [p + q for p, q in zip(mix, s)]
+    return mix, {"mode": "three_part", "loop_start_ms": 250, "loop_end_ms": 2500,
+                 "attack_end_ms": 180, "quality": 5}
+
+
+def synth_brass_bugle() -> tuple[list[float], dict]:
+    a_end, s_end, dur = 0.25, 2.8, 3.55
+    f0 = 293.66  # D4 coaching bugle
+    def env(t):
+        if t < a_end:
+            return _smooth(t / a_end) ** 0.8
+        if t < s_end:
+            return 1.0
+        return (1.0 - _smooth((t - s_end) / (dur - s_end))) ** 1.7
+    def freq(t):
+        if t < a_end:
+            return f0 * (0.92 + 0.08 * _smooth(t / a_end))
+        if t < s_end:
+            return f0
+        return f0 * (1.0 - 0.03 * _smooth((t - s_end) / (dur - s_end)))
+    partials = [(k, 1.0 / k ** 0.65 * (1.6 if k in (2, 3, 5, 6) else 1.0)) for k in range(1, 42)]
+    samples = _additive(freq, env, dur, partials, bright_fn=lambda t: 0.65 + 0.28 * env(t),
+                        noise_fn=lambda t: 0.04 * env(t), seed=23)
+    return samples, {"mode": "three_part", "loop_start_ms": 350, "loop_end_ms": 2700,
+                     "attack_end_ms": 250, "quality": 5}
+
+
+def synth_diesel_train_horn() -> tuple[list[float], dict]:
+    a_end, s_end, dur = 0.38, 3.4, 4.45
+    # Nathan K5LA chord (D#4, F#4, G#4, B4, D#5) scaled slightly warm for locomotive authority
+    tones = [(311.1, 1.0), (370.0, 0.85), (415.3, 0.82), (493.9, 0.72), (622.3, 0.60)]
+    def env(t):
+        if t < a_end:
+            return _smooth(t / a_end) ** 0.85
+        if t < s_end:
+            return 1.0
+        return (1.0 - _smooth((t - s_end) / (dur - s_end))) ** 1.8
+    def pitch(t):
+        if t < a_end:
+            return 0.94 + 0.06 * _smooth(t / a_end)
+        if t < s_end:
+            return 1.0
+        return 1.0 - 0.05 * _smooth((t - s_end) / (dur - s_end))
+    partials = [(k, 1.0 / k ** 0.75) for k in range(1, 32)]
+    mix = None
+    for idx, (f, a) in enumerate(tones):
+        s = _additive(lambda t, f=f: f * pitch(t), lambda t, a=a: a * env(t), dur, partials,
+                      bright_fn=lambda t: 0.62 + 0.30 * env(t), seed=31 + idx)
+        mix = s if mix is None else [p + q for p, q in zip(mix, s)]
+    return mix, {"mode": "three_part", "loop_start_ms": 500, "loop_end_ms": 3250,
+                 "attack_end_ms": 380, "quality": 5}
+
+
+def synth_steam_chime_whistle() -> tuple[list[float], dict]:
+    a_end, s_end, dur = 0.42, 3.4, 4.4
+    # 3-chime steam whistle chord (G4, B4, D5) with soft flute-like harmonics and breathy steam hiss
+    tones = [(392.0, 1.0), (493.9, 0.82), (587.3, 0.74)]
+    def env(t):
+        if t < a_end:
+            return _smooth(t / a_end)
+        if t < s_end:
+            return 1.0
+        return (1.0 - _smooth((t - s_end) / (dur - s_end))) ** 1.6
+    def pitch(t):
+        if t < a_end:
+            return 0.93 + 0.07 * _smooth(t / a_end)
+        if t < s_end:
+            return 1.0
+        return 1.0 - 0.06 * _smooth((t - s_end) / (dur - s_end))
+    partials = [(1, 1.0), (2, 0.45), (3, 0.28), (4, 0.14), (5, 0.08), (6, 0.04)]
+    mix = None
+    for idx, (f, a) in enumerate(tones):
+        s = _additive(lambda t, f=f: f * pitch(t), lambda t, a=a: a * env(t), dur, partials,
+                      noise_fn=lambda t: 0.12 * env(t), seed=41 + idx)
+        mix = s if mix is None else [p + q for p, q in zip(mix, s)]
+    return mix, {"mode": "three_part", "loop_start_ms": 500, "loop_end_ms": 3250,
+                 "attack_end_ms": 420, "quality": 5}
+
+
+def synth_airship_tyfon() -> tuple[list[float], dict]:
+    a_end, s_end, dur = 0.75, 5.1, 6.7
+    # Colossal dual-resonator dirigible Tyfon: deep 64 Hz + 96 Hz (power fifth) + 0.5 Hz beat
+    tones = [(64.0, 1.0), (96.0, 0.72), (64.5, 0.35)]
+    def env(t):
+        if t < a_end:
+            return _smooth(t / a_end) ** 0.85
+        if t < s_end:
+            return 1.0
+        return (1.0 - _smooth((t - s_end) / (dur - s_end))) ** 1.5
+    def pitch(t):
+        if t < a_end:
+            return 0.91 + 0.09 * _smooth(t / a_end)
+        if t < s_end:
+            return 1.0
+        return 1.0 - 0.07 * _smooth((t - s_end) / (dur - s_end))
+    partials = [(k, 1.0 / k ** 0.65 * (1.0 + 0.7 * math.exp(-((k * 64 - 420) / 160) ** 2)))
+                for k in range(1, 28)]
+    mix = None
+    for idx, (f, a) in enumerate(tones):
+        s = _additive(lambda t, f=f: f * pitch(t), lambda t, a=a: a * env(t), dur, partials,
+                      bright_fn=lambda t: 0.62 + 0.30 * env(t),
+                      noise_fn=lambda t: 0.04 * env(t), seed=51 + idx)
+        mix = s if mix is None else [p + q for p, q in zip(mix, s)]
+    return mix, {"mode": "three_part", "loop_start_ms": 900, "loop_end_ms": 4900,
+                 "attack_end_ms": 750, "crossfade_ms": 80, "quality": 5}
+
+
+def synth_submarine_klaxon() -> tuple[list[float], dict]:
+    a_end, s_end, dur = 0.50, 4.10, 5.10
+    # Rhythmic submarine dive alarm (1.25 Hz = exact 800 ms cycle; 4 cycles = 3200 ms exact loop)
+    # Trough of the pulse sits at loop_start/loop_end (500/3700 ms) for an ultra-clean muffled wrap
+    pulse_hz = 1.25
+    def freq(t):
+        if t < a_end:
+            return 220.0 + 40.0 * _smooth(t / a_end)
+        if t < s_end:
+            p = 0.5 * (1.0 - math.cos(2 * math.pi * pulse_hz * (t - a_end)))
+            return 260.0 + 150.0 * p
+        return 260.0 - 90.0 * _smooth((t - s_end) / (dur - s_end))
+    def amp(t):
+        if t < 0.08:
+            return t / 0.08
+        if t < s_end:
+            p = 0.5 * (1.0 - math.cos(2 * math.pi * pulse_hz * max(0.0, t - a_end)))
+            return 0.40 + 0.60 * (p ** 0.7)
+        return 0.40 * (1.0 - _smooth((t - s_end) / (dur - s_end))) ** 1.6
+    partials = [(k, 1.0 / k ** 0.8 * (1.7 if k in (2, 3, 5) else 1.0)) for k in range(1, 34)]
+    samples = _additive(freq, amp, dur, partials, bright_fn=lambda t: 0.90,
+                        noise_fn=lambda t: 0.05 * amp(t), seed=61)
+    return samples, {"mode": "three_part", "loop_start_ms": 500, "loop_end_ms": 3700,
+                     "attack_end_ms": 500, "crossfade_ms": 80, "quality": 5, "muffled_variant": True}
+
+
+SYNTHS = {
+    "bike_bell": synth_bike_bell,
+    "bulb_horn": synth_bulb_horn,
+    "scooter_beep": synth_scooter_beep,
+    "klaxon_horn": synth_klaxon,
+    "car_dual_horn": synth_car_dual_horn,
+    "brass_bugle": synth_brass_bugle,
+    "truck_airhorn": synth_truck_airhorn,
+    "diesel_train_horn": synth_diesel_train_horn,
+    "steam_chime_whistle": synth_steam_chime_whistle,
+    "ship_foghorn": synth_ship_foghorn,
+    "airship_tyfon": synth_airship_tyfon,
+    "submarine_klaxon": synth_submarine_klaxon,
+}
+
+
+def make_placeholders(force: bool, only: list[str] | None = None) -> list[str]:
     made = []
-    for horn_id in PILOTS:
+    targets = [h for h in PILOTS if not only or h in only]
+    for horn_id in targets:
         d = SRC_DIR / horn_id
         meta_path = d / "meta.json"
         if meta_path.is_file() and not force:
@@ -853,8 +1065,8 @@ def make_placeholders(force: bool) -> list[str]:
         print(f"synthesizing placeholder {horn_id} ...")
         samples, meta = SYNTHS[horn_id]()
         _write_wav(d / "master.wav", samples)
+        meta.setdefault("muffled_variant", False)
         meta.update({
-            "muffled_variant": False,
             "placeholder": True,
             "credits": {
                 "title": f"{horn_id} placeholder tone",
@@ -886,7 +1098,7 @@ def main(argv: list[str] | None = None) -> int:
         require_tools()
         do_build = not args.check or args.placeholder or args.only
         if args.placeholder:
-            make_placeholders(args.force)
+            make_placeholders(args.force, args.only)
         if do_build:
             dirs = horn_dirs(args.only)
             if not dirs:

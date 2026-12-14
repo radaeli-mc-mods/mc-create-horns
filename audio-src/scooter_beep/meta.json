@@ -1,0 +1,15 @@
+{
+  "mode": "three_part",
+  "loop_start_ms": 200,
+  "loop_end_ms": 2100,
+  "attack_end_ms": 120,
+  "quality": 4,
+  "muffled_variant": false,
+  "placeholder": true,
+  "credits": {
+    "title": "scooter_beep placeholder tone",
+    "author": "Create: Horns & Whistles (synthesized by tools/audio/build_sounds.py)",
+    "license": "CC0-1.0",
+    "modifications": "procedurally synthesized provisional sound"
+  }
+}

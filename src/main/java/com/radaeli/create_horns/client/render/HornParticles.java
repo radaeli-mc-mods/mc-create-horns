@@ -50,9 +50,17 @@ public final class HornParticles {
         Emitters e = new Emitters(level, pos, rot, rig == null ? List.of() : rig.emitters(), density);
         switch (def.animator().getPath()) {
             case "bike_bell" -> bikeBell(e, phase, ticksInPhase);
+            case "bulb_horn" -> bulbHorn(e, phase, ticksInPhase);
+            case "scooter_beep" -> scooterBeep(e, phase, ticksInPhase, entered, envelope);
             case "klaxon_horn" -> klaxon(e, phase, ticksInPhase, entered, envelope);
+            case "car_dual_horn" -> carDual(e, phase, ticksInPhase, entered, envelope);
+            case "brass_bugle" -> brassBugle(e, phase, ticksInPhase, entered, envelope);
             case "truck_airhorn" -> truck(e, phase, ticksInPhase, entered);
+            case "diesel_train_horn" -> dieselTrain(e, phase, ticksInPhase, entered);
+            case "steam_chime_whistle" -> steamChime(e, phase, ticksInPhase, entered);
             case "ship_foghorn" -> foghorn(e, phase, ticksInPhase, entered);
+            case "airship_tyfon" -> airshipTyfon(e, phase, ticksInPhase, entered);
+            case "submarine_klaxon" -> submarineKlaxon(level, source, e, phase, ticksInPhase, entered, envelope);
             default -> generic(e, def, phase);
         }
     }
@@ -122,21 +130,7 @@ public final class HornParticles {
         int mouth = 0, exhaust = 1;
         if (phase == HornPhase.ATTACK && entered) {
             // condensation ring + shock wave from the mouth rim
-            Vec3 centre = e.at(mouth, 0, 0, 0);
-            Vec3 fwd = e.dir(mouth), x = e.axis(1, 0, 0), y = e.axis(0, 1, 0);
-            int ring = e.count(18);
-            for (int i = 0; i < ring; i++) {
-                double a = Math.PI * 2 * i / ring;
-                Vec3 radial = x.scale(Math.cos(a)).add(y.scale(Math.sin(a)));
-                e.add(ParticleTypes.CLOUD, centre.add(radial.scale(0.38)), fwd.scale(0.26).add(radial.scale(0.13)));
-            }
-            int wave = e.count(12);
-            for (int i = 0; i < wave; i++) {
-                double a = Math.PI * 2 * (i + 0.5) / wave;
-                Vec3 radial = x.scale(Math.cos(a)).add(y.scale(Math.sin(a)));
-                e.add(new AirParticleData(0.4f, 0.2f), centre.add(radial.scale(0.3)), fwd.scale(3.2).add(radial.scale(1.7)));
-            }
-            for (int i = e.count(2); i > 0; i--) e.add(new SteamJetParticleData(1f), centre, fwd);
+            emitCondensationRing(e, mouth, 18, 12);
         } else if (phase == HornPhase.SUSTAIN && ticks % 4 == 0) {
             for (int i = e.count(1); i > 0; i--) {
                 e.add(ParticleTypes.CLOUD, e.at(mouth, e.jitter(0.25), e.jitter(0.25), 0),
@@ -153,6 +147,217 @@ public final class HornParticles {
                 for (int i = e.count(7); i > 0; i--) {
                     e.add(ParticleTypes.CLOUD, p, dir.scale(0.15 + e.random.nextDouble() * 0.1).add(e.jitter(0.04), e.jitter(0.04), e.jitter(0.04)));
                 }
+            }
+        }
+    }
+
+    private static void emitCondensationRing(Emitters e, int mouth, int ringCount, int waveCount) {
+        Vec3 centre = e.at(mouth, 0, 0, 0);
+        Vec3 fwd = e.dir(mouth), x = e.axis(1, 0, 0), y = e.axis(0, 1, 0);
+        int ring = e.count(ringCount);
+        for (int i = 0; i < ring; i++) {
+            double a = Math.PI * 2 * i / ring;
+            Vec3 radial = x.scale(Math.cos(a)).add(y.scale(Math.sin(a)));
+            e.add(ParticleTypes.CLOUD, centre.add(radial.scale(0.32)), fwd.scale(0.26).add(radial.scale(0.12)));
+        }
+        int wave = e.count(waveCount);
+        for (int i = 0; i < wave; i++) {
+            double a = Math.PI * 2 * (i + 0.5) / wave;
+            Vec3 radial = x.scale(Math.cos(a)).add(y.scale(Math.sin(a)));
+            e.add(new AirParticleData(0.4f, 0.2f), centre.add(radial.scale(0.25)), fwd.scale(3.0).add(radial.scale(1.5)));
+        }
+        for (int i = e.count(2); i > 0; i--) e.add(new SteamJetParticleData(1f), centre, fwd);
+    }
+
+    private static void bulbHorn(Emitters e, HornPhase phase, int ticks) {
+        if ((phase == HornPhase.ONESHOT || phase == HornPhase.ATTACK) && ticks == 1) {
+            Vec3 mouth = e.at(0, 0, 0, 0);
+            Vec3 fwd = e.dir(0);
+            for (int i = e.count(3); i > 0; i--) {
+                e.add(ParticleTypes.POOF, mouth, fwd.scale(0.08 + e.random.nextDouble() * 0.04)
+                        .add(e.jitter(0.02), e.jitter(0.02), e.jitter(0.02)));
+            }
+            for (int i = e.count(2); i > 0; i--) {
+                e.add(new AirParticleData(0.5f, 0.12f), mouth, fwd.scale(1.1).add(e.jitter(0.2), e.jitter(0.2), e.jitter(0.2)));
+            }
+        }
+    }
+
+    private static void scooterBeep(Emitters e, HornPhase phase, int ticks, boolean entered, float envelope) {
+        if (phase != HornPhase.ATTACK && phase != HornPhase.SUSTAIN) return;
+        if (!entered && ticks % 4 != 0) return;
+        Vec3 mouth = e.at(0, 0, 0, 0);
+        Vec3 fwd = e.dir(0);
+        for (int i = e.count(2 * Math.max(0.4f, envelope)); i > 0; i--) {
+            e.add(new AirParticleData(0.45f, 0.14f), mouth.add(e.jitter(0.05), e.jitter(0.05), 0),
+                    fwd.scale(1.3).add(e.jitter(0.25), e.jitter(0.25), e.jitter(0.25)));
+        }
+    }
+
+    private static void carDual(Emitters e, HornPhase phase, int ticks, boolean entered, float envelope) {
+        boolean emit = switch (phase) {
+            case ATTACK -> entered || ticks == 4;
+            case SUSTAIN -> ticks % 4 == 0;
+            case RELEASE -> ticks == 2 && envelope > 0.3f;
+            default -> false;
+        };
+        if (!emit) return;
+        int mouth = (ticks / 4) % 2;
+        int n = e.count(5 * Math.max(0.4f, envelope));
+        Vec3 p = e.at(mouth, 0, 0, 0);
+        Vec3 fwd = e.dir(mouth), up = e.axis(0, 1, 0);
+        for (int i = 0; i < n; i++) {
+            double a = Math.toRadians(-40 + 80 * (n == 1 ? 0.5 : i / (double) (n - 1)));
+            Vec3 target = fwd.scale(Math.cos(a)).add(up.scale(Math.sin(a))).scale(1.7);
+            e.add(new AirParticleData(0.5f, 0.14f), p, target);
+        }
+    }
+
+    private static void brassBugle(Emitters e, HornPhase phase, int ticks, boolean entered, float envelope) {
+        if (phase == HornPhase.ATTACK && ticks == 2) {
+            for (int i = e.count(2); i > 0; i--) {
+                e.add(ParticleTypes.ELECTRIC_SPARK, e.at(0, e.jitter(0.1), e.jitter(0.1), 0), e.dir(0).scale(0.04));
+            }
+        }
+        boolean arc = switch (phase) {
+            case ATTACK -> entered || ticks == 4;
+            case SUSTAIN -> ticks % 5 == 0;
+            case RELEASE -> ticks % 6 == 0 && envelope > 0.3f;
+            default -> false;
+        };
+        if (!arc) return;
+        int n = e.count(7 * Math.max(0.4f, envelope));
+        Vec3 mouth = e.at(0, 0, 0, 0);
+        Vec3 fwd = e.dir(0), right = e.axis(1, 0, 0);
+        for (int i = 0; i < n; i++) {
+            double a = Math.toRadians(-48 + 96 * (n == 1 ? 0.5 : i / (double) (n - 1)));
+            Vec3 target = fwd.scale(Math.cos(a)).add(right.scale(Math.sin(a))).scale(2.1);
+            e.add(new AirParticleData(0.55f, 0.15f), mouth, target);
+        }
+    }
+
+    private static void dieselTrain(Emitters e, HornPhase phase, int ticks, boolean entered) {
+        if (phase == HornPhase.ATTACK && entered) {
+            // bidirectional blast from all 5 chimes (3 front, 2 rear)
+            for (int m = 0; m < 5; m++) blast(e, m);
+        } else if (phase == HornPhase.SUSTAIN) {
+            int m = ticks % 5;
+            if (ticks % 2 == 0) {
+                for (int i = e.count(1); i > 0; i--) e.add(new SteamJetParticleData(1f), e.at(m, 0, 0, 0), e.dir(m));
+            }
+            for (int i = e.count(0.8f); i > 0; i--) {
+                e.add(new AirParticleData(0.6f, 0.22f), e.at(m, e.jitter(0.05), e.jitter(0.05), 0),
+                        e.dir(m).scale(2.8).add(e.jitter(0.3), e.jitter(0.3), e.jitter(0.3)));
+            }
+        } else if (phase == HornPhase.RELEASE && entered) {
+            for (int m = 0; m < 5; m++) {
+                for (int i = e.count(2); i > 0; i--) {
+                    e.add(ParticleTypes.POOF, e.at(m, 0, 0, 0),
+                            e.dir(m).scale(0.06).add(e.jitter(0.02), 0.02, e.jitter(0.02)));
+                }
+            }
+        }
+    }
+
+    private static void steamChime(Emitters e, HornPhase phase, int ticks, boolean entered) {
+        // 0..2 = 3 labium slits, 3 = side relief valve
+        if (phase == HornPhase.ATTACK || phase == HornPhase.SUSTAIN) {
+            for (int m = 0; m < 3; m++) {
+                if (entered || (ticks + m) % 2 == 0) {
+                    Vec3 p = e.at(m, 0, 0, 0);
+                    Vec3 dir = e.dir(m);
+                    for (int i = e.count(entered ? 2 : 1); i > 0; i--) e.add(new SteamJetParticleData(1f), p, dir);
+                    for (int i = e.count(1.2f); i > 0; i--) {
+                        e.add(ParticleTypes.CLOUD, p, dir.scale(0.24 + e.random.nextDouble() * 0.12)
+                                .add(e.jitter(0.03), e.jitter(0.03), e.jitter(0.03)));
+                    }
+                }
+            }
+        } else if (phase == HornPhase.RELEASE && ticks < 6) {
+            // final relief steam puff from the side valve chest
+            Vec3 p = e.at(3, 0, 0, 0);
+            Vec3 dir = e.dir(3).add(0, 0.2, 0).normalize();
+            if (entered || ticks % 2 == 0) {
+                for (int i = e.count(entered ? 2 : 1); i > 0; i--) e.add(new SteamJetParticleData(1f), p, dir);
+            }
+            if (entered) {
+                for (int i = e.count(6); i > 0; i--) {
+                    e.add(ParticleTypes.CLOUD, p, dir.scale(0.16 + e.random.nextDouble() * 0.08)
+                            .add(e.jitter(0.04), e.jitter(0.04), e.jitter(0.04)));
+                }
+            }
+        }
+    }
+
+    private static void airshipTyfon(Emitters e, HornPhase phase, int ticks, boolean entered) {
+        // 0 = left mouth, 1 = right mouth, 2 = west bleed valve
+        if (phase == HornPhase.ATTACK) {
+            if (entered) emitCondensationRing(e, 0, 14, 10);
+            if (ticks == 4) emitCondensationRing(e, 1, 14, 10);
+        } else if (phase == HornPhase.SUSTAIN) {
+            if (ticks % 12 == 0) emitCondensationRing(e, (ticks / 12) % 2, 12, 8);
+            if (ticks % 3 == 0) {
+                int m = ticks % 2;
+                for (int i = e.count(1); i > 0; i--) {
+                    e.add(ParticleTypes.CLOUD, e.at(m, e.jitter(0.18), e.jitter(0.18), 0),
+                            e.dir(m).scale(0.16).add(e.jitter(0.02), 0.01, e.jitter(0.02)));
+                }
+            }
+        } else if (phase == HornPhase.RELEASE && ticks < 10) {
+            // fine lateral bleed jet on pressure drop
+            Vec3 p = e.at(2, 0, 0, 0);
+            Vec3 dir = e.dir(2);
+            if (entered || ticks % 2 == 0) {
+                for (int i = e.count(entered ? 3 : 1); i > 0; i--) e.add(new SteamJetParticleData(1f), p, dir);
+                for (int i = e.count(2); i > 0; i--) {
+                    e.add(new AirParticleData(0.35f, 0.25f), p, dir.scale(2.6).add(e.jitter(0.1), e.jitter(0.1), e.jitter(0.1)));
+                }
+            }
+        }
+    }
+
+    private static void submarineKlaxon(ClientLevel level, HornSource source, Emitters e, HornPhase phase,
+                                        int ticks, boolean entered, float envelope) {
+        boolean underwater = false;
+        if (HornSource.BLOCK.equals(source.kind()) && level.isLoaded(source.pos())) {
+            BlockState state = level.getBlockState(source.pos());
+            underwater = state.hasProperty(BlockStateProperties.WATERLOGGED) && state.getValue(BlockStateProperties.WATERLOGGED);
+        }
+        // Sync bursts to the rhythmic dive pulse (1.25 Hz -> every 16 ticks)
+        boolean pulseBurst = (phase == HornPhase.ATTACK && entered)
+                || (phase == HornPhase.SUSTAIN && ticks % 16 == 0);
+        if (underwater) {
+            if (pulseBurst) {
+                Vec3 mouth = e.at(0, 0, 0, 0);
+                Vec3 fwd = e.dir(0);
+                for (int i = e.count(14); i > 0; i--) {
+                    Vec3 p = e.at(0, e.jitter(0.28), e.jitter(0.2), 0);
+                    e.add(ParticleTypes.BUBBLE, p, fwd.scale(0.22 + e.random.nextDouble() * 0.14)
+                            .add(e.jitter(0.05), 0.08 + e.random.nextDouble() * 0.06, e.jitter(0.05)));
+                }
+                for (int i = e.count(5); i > 0; i--) {
+                    e.add(ParticleTypes.BUBBLE_COLUMN_UP, mouth.add(e.jitter(0.2), e.jitter(0.15), e.jitter(0.2)),
+                            fwd.scale(0.12).add(0, 0.15, 0));
+                }
+            } else if ((phase == HornPhase.ATTACK || phase == HornPhase.SUSTAIN) && ticks % 3 == 0) {
+                for (int i = e.count(2); i > 0; i--) {
+                    e.add(ParticleTypes.BUBBLE, e.at(0, e.jitter(0.22), e.jitter(0.18), 0),
+                            e.dir(0).scale(0.1).add(0, 0.08, 0));
+                }
+            }
+        } else if (pulseBurst) {
+            Vec3 mouth = e.at(0, 0, 0, 0);
+            Vec3 fwd = e.dir(0), up = e.axis(0, 1, 0), right = e.axis(1, 0, 0);
+            int n = e.count(10 * Math.max(0.5f, envelope));
+            for (int i = 0; i < n; i++) {
+                double a = Math.PI * 2 * i / n;
+                Vec3 radial = right.scale(Math.cos(a)).add(up.scale(Math.sin(a)));
+                e.add(new AirParticleData(0.5f, 0.18f), mouth.add(radial.scale(0.18)),
+                        fwd.scale(2.4).add(radial.scale(0.9)));
+            }
+            for (int i = e.count(4); i > 0; i--) {
+                e.add(ParticleTypes.CLOUD, mouth.add(e.jitter(0.2), e.jitter(0.15), 0),
+                        fwd.scale(0.18).add(e.jitter(0.04), e.jitter(0.04), e.jitter(0.04)));
             }
         }
     }

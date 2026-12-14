@@ -40,6 +40,8 @@ RAMPS = {k: [_hex(c) for c in v.split()] for k, v in {
     'chrome':   '2c3138 525c67 7c8893 a6b2bc cfd9e0 f6fafc',
     'interior': '0f0c0c 1a1515 251e1d 312826 3c3230 4a3e3a',
     'rubber':   '1c1a1c 2a272a 363236 433e43 524c52 615a61',
+    'crimson':  '4a1019 7d1b2b b32b3e db4455 f56978 ffa8b2',
+    'cream':    '7a7160 9c927d bdb39c d6cdb8 e8e0cc f5f0e2',
 }.items()}
 
 BAYER = np.array([[0, 2], [3, 1]]) / 4.0 - 0.375
@@ -127,6 +129,39 @@ def paint(mat, variant, w, h, circ=None, seed=0):
                         v -= 0.12  # shadow under the top lip
                     v += BAYER[y % 2, x % 2] * 0.25
                     override[(x, y)] = ('interior', int(np.clip(round(v * 5), 0, 5)))
+    elif variant == 'beacon':
+        cx, cy = (w - 1) / 2, (h - 1) / 2
+        r = np.hypot(xs - cx, ys - cy) / max(1.0, 0.7 * max(w, h))
+        b = 1.0 - 0.55 * r
+        if w >= 3 and h >= 3:
+            b[0, :] -= 0.12; b[-1, :] -= 0.18; b[:, 0] -= 0.12; b[:, -1] -= 0.18
+    elif variant == 'gauge':
+        # Vintage brass-bezeled pressure gauge dial with crimson red danger zone on upper-right
+        cx, cy = (w - 1) / 2, (h - 1) / 2
+        for y in range(h):
+            for x in range(w):
+                border = (x == 0 or y == 0 or x == w - 1 or y == h - 1)
+                if border:
+                    v = 4 if (y == 0 or x == 0) else 1
+                    override[(x, y)] = ('brass', v)
+                else:
+                    dx, dy = x - cx, y - cy
+                    # upper-right quadrant red zone (near outer edge of dial)
+                    if dx > 0 and dy <= 0 and (x == w - 2 or y == 1):
+                        override[(x, y)] = ('crimson', 3 if y == 1 else 2)
+                    elif (x == 1 and y == h - 2) or (x == w // 2 and y == 1):
+                        override[(x, y)] = ('interior', 1)  # tick marks
+                    elif abs(dx) < 0.7 and abs(dy) < 0.7:
+                        override[(x, y)] = ('iron', 2)  # hub shadow
+                    else:
+                        v = 4 if (y <= 2 and x <= 2) else (3 if y < h - 2 else 2)
+                        override[(x, y)] = ('cream', v)
+    elif variant == 'slit':
+        # Whistle labium cutout slot across the pipe face
+        bevel(0.8)
+        for y in range(max(1, h // 2 - 1), min(h - 1, h // 2 + 1)):
+            for x in range(0 if w <= 2 else 1, w if w <= 2 else w - 1):
+                override[(x, y)] = ('interior', 0 if y == max(1, h // 2 - 1) else 2)
     else:
         bevel(1.0 if variant != 'soft' else 0.6)
         if mat != 'chrome':
@@ -246,10 +281,10 @@ def octo(name, cx, cy, z0, z1, d, mat, cut=2, front=None, back=None, side=None):
     return [mid, top, bot]
 
 
-def ring(name, cx, cy, z0, z1, outer, mat, t=1, front='flat'):
+def ring(name, cx, cy, z0, z1, outer, mat, t=1, front='flat', face_dir='north'):
     """Hollow square mouth rim (4 bars) along Z; the opening is (outer - 2t) wide."""
     r = outer / 2
-    f = {'north': front}
+    f = {face_dir: front}
     return [
         Box(name + '_top', (cx - r, cy + r - t, z0), (cx + r, cy + r, z1), mat, axis='z', faces=f),
         Box(name + '_bottom', (cx - r, cy - r, z0), (cx + r, cy - r + t, z1), mat, axis='z', faces=f),

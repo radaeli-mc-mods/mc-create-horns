@@ -27,6 +27,7 @@ public final class HornDefinition {
     private final AudioMode audioMode;
     private final boolean supportsTrainWhistle;
     private final boolean handheld;
+    private final boolean muffledVariant;
     private final List<HornNote> notes;
     private final int defaultNote;
     private final HornMultiblock multiblock;
@@ -46,6 +47,7 @@ public final class HornDefinition {
         this.audioMode = b.audioMode;
         this.supportsTrainWhistle = b.supportsTrainWhistle;
         this.handheld = b.handheld;
+        this.muffledVariant = b.muffledVariant;
         this.notes = List.copyOf(b.notes);
         this.defaultNote = Math.max(0, Math.min(b.defaultNote, notes.size() - 1));
         this.multiblock = b.multiblock;
@@ -74,6 +76,7 @@ public final class HornDefinition {
     public AudioMode audioMode() { return audioMode; }
     public boolean supportsTrainWhistle() { return supportsTrainWhistle; }
     public boolean handheld() { return handheld; }
+    public boolean hasMuffledVariant() { return muffledVariant; }
     public List<HornNote> notes() { return notes; }
     public int defaultNote() { return defaultNote; }
     public HornNote note(int index) { return notes.get(Math.floorMod(index, notes.size())); }
@@ -93,9 +96,14 @@ public final class HornDefinition {
         return ResourceLocation.fromNamespaceAndPath(id.getNamespace(), "horn." + id.getPath() + "." + part);
     }
 
-    /** Clip parts this horn uses. */
+    /** Clip parts this horn uses (including {@code *_muffled} variants when enabled). */
     public List<String> soundParts() {
-        return audioMode == AudioMode.ONESHOT ? List.of("oneshot") : List.of("start", "loop", "end");
+        if (audioMode == AudioMode.ONESHOT) {
+            return muffledVariant ? List.of("oneshot", "oneshot_muffled") : List.of("oneshot");
+        }
+        return muffledVariant
+                ? List.of("start", "loop", "end", "start_muffled", "loop_muffled", "end_muffled")
+                : List.of("start", "loop", "end");
     }
 
     @Override
@@ -111,6 +119,7 @@ public final class HornDefinition {
         private AudioMode audioMode = AudioMode.THREE_PART;
         private boolean supportsTrainWhistle;
         private boolean handheld;
+        private boolean muffledVariant;
         private List<HornNote> notes = List.of(HornNote.of("low", 0.84f), HornNote.of("mid", 1.0f), HornNote.of("high", 1.19f));
         private int defaultNote = 1;
         private HornMultiblock multiblock = HornMultiblock.SINGLE;
@@ -132,6 +141,7 @@ public final class HornDefinition {
         public Builder audioMode(AudioMode mode) { this.audioMode = mode; return this; }
         public Builder trainWhistle() { this.supportsTrainWhistle = true; return this; }
         public Builder handheld() { this.handheld = true; return this; }
+        public Builder muffledVariant() { this.muffledVariant = true; return this; }
         public Builder notes(int defaultNote, HornNote... notes) { this.notes = List.of(notes); this.defaultNote = defaultNote; return this; }
         public Builder multiblock(HornMultiblock multiblock) { this.multiblock = multiblock; return this; }
         public Builder animator(ResourceLocation key) { this.animator = key; return this; }

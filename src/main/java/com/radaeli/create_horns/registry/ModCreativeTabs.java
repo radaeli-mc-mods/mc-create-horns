@@ -2,9 +2,11 @@ package com.radaeli.create_horns.registry;
 
 import java.util.function.Supplier;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.neoforged.bus.api.IEventBus;
@@ -17,7 +19,10 @@ public final class ModCreativeTabs {
 
     public static final Supplier<CreativeModeTab> MAIN = TABS.register("main", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.create_horns"))
-            .icon(() -> ModItems.hornItems().size() > 1 ? new ItemStack(ModItems.hornItems().get(1).get()) : new ItemStack(Items.BELL))
+            .icon(() -> {
+                Item klaxon = BuiltInRegistries.ITEM.get(CreateHorns.id("klaxon_horn"));
+                return klaxon != Items.AIR ? new ItemStack(klaxon) : new ItemStack(Items.BELL);
+            })
             .displayItems((params, output) -> ModItems.hornItems().forEach(item -> output.accept(item.get())))
             .build());
 

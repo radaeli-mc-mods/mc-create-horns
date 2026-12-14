@@ -1,9 +1,126 @@
 {
+  "horn.airship_tyfon.start": {
+    "subtitle": "subtitles.create_horns.horn.airship_tyfon",
+    "sounds": [
+      {
+        "name": "create_horns:horns/airship_tyfon/start",
+        "stream": false
+      }
+    ]
+  },
+  "horn.airship_tyfon.loop": {
+    "subtitle": "subtitles.create_horns.horn.airship_tyfon",
+    "sounds": [
+      {
+        "name": "create_horns:horns/airship_tyfon/loop",
+        "stream": false
+      }
+    ]
+  },
+  "horn.airship_tyfon.end": {
+    "subtitle": "subtitles.create_horns.horn.airship_tyfon",
+    "sounds": [
+      {
+        "name": "create_horns:horns/airship_tyfon/end",
+        "stream": false
+      }
+    ]
+  },
   "horn.bike_bell.oneshot": {
     "subtitle": "subtitles.create_horns.horn.bike_bell",
     "sounds": [
       {
         "name": "create_horns:horns/bike_bell/oneshot",
+        "stream": false
+      }
+    ]
+  },
+  "horn.brass_bugle.start": {
+    "subtitle": "subtitles.create_horns.horn.brass_bugle",
+    "sounds": [
+      {
+        "name": "create_horns:horns/brass_bugle/start",
+        "stream": false
+      }
+    ]
+  },
+  "horn.brass_bugle.loop": {
+    "subtitle": "subtitles.create_horns.horn.brass_bugle",
+    "sounds": [
+      {
+        "name": "create_horns:horns/brass_bugle/loop",
+        "stream": false
+      }
+    ]
+  },
+  "horn.brass_bugle.end": {
+    "subtitle": "subtitles.create_horns.horn.brass_bugle",
+    "sounds": [
+      {
+        "name": "create_horns:horns/brass_bugle/end",
+        "stream": false
+      }
+    ]
+  },
+  "horn.bulb_horn.oneshot": {
+    "subtitle": "subtitles.create_horns.horn.bulb_horn",
+    "sounds": [
+      {
+        "name": "create_horns:horns/bulb_horn/oneshot",
+        "stream": false
+      }
+    ]
+  },
+  "horn.car_dual_horn.start": {
+    "subtitle": "subtitles.create_horns.horn.car_dual_horn",
+    "sounds": [
+      {
+        "name": "create_horns:horns/car_dual_horn/start",
+        "stream": false
+      }
+    ]
+  },
+  "horn.car_dual_horn.loop": {
+    "subtitle": "subtitles.create_horns.horn.car_dual_horn",
+    "sounds": [
+      {
+        "name": "create_horns:horns/car_dual_horn/loop",
+        "stream": false
+      }
+    ]
+  },
+  "horn.car_dual_horn.end": {
+    "subtitle": "subtitles.create_horns.horn.car_dual_horn",
+    "sounds": [
+      {
+        "name": "create_horns:horns/car_dual_horn/end",
+        "stream": false
+      }
+    ]
+  },
+  "horn.diesel_train_horn.start": {
+    "subtitle": "subtitles.create_horns.horn.diesel_train_horn",
+    "sounds": [
+      {
+        "name": "create_horns:horns/diesel_train_horn/start",
+        "stream": false
+      }
+    ]
+  },
+  "horn.diesel_train_horn.loop": {
+    "subtitle": "subtitles.create_horns.horn.diesel_train_horn",
+    "sounds": [
+      {
+        "name": "create_horns:horns/diesel_train_horn/loop",
+        "stream": false
+      }
+    ]
+  },
+  "horn.diesel_train_horn.end": {
+    "subtitle": "subtitles.create_horns.horn.diesel_train_horn",
+    "sounds": [
+      {
+        "name": "create_horns:horns/diesel_train_horn/end",
         "stream": false
       }
     ]
@@ -35,6 +152,33 @@
       }
     ]
   },
+  "horn.scooter_beep.start": {
+    "subtitle": "subtitles.create_horns.horn.scooter_beep",
+    "sounds": [
+      {
+        "name": "create_horns:horns/scooter_beep/start",
+        "stream": false
+      }
+    ]
+  },
+  "horn.scooter_beep.loop": {
+    "subtitle": "subtitles.create_horns.horn.scooter_beep",
+    "sounds": [
+      {
+        "name": "create_horns:horns/scooter_beep/loop",
+        "stream": false
+      }
+    ]
+  },
+  "horn.scooter_beep.end": {
+    "subtitle": "subtitles.create_horns.horn.scooter_beep",
+    "sounds": [
+      {
+        "name": "create_horns:horns/scooter_beep/end",
+        "stream": false
+      }
+    ]
+  },
   "horn.ship_foghorn.start": {
     "subtitle": "subtitles.create_horns.horn.ship_foghorn",
     "sounds": [
@@ -58,6 +202,87 @@
     "sounds": [
       {
         "name": "create_horns:horns/ship_foghorn/end",
+        "stream": false
+      }
+    ]
+  },
+  "horn.steam_chime_whistle.start": {
+    "subtitle": "subtitles.create_horns.horn.steam_chime_whistle",
+    "sounds": [
+      {
+        "name": "create_horns:horns/steam_chime_whistle/start",
+        "stream": false
+      }
+    ]
+  },
+  "horn.steam_chime_whistle.loop": {
+    "subtitle": "subtitles.create_horns.horn.steam_chime_whistle",
+    "sounds": [
+      {
+        "name": "create_horns:horns/steam_chime_whistle/loop",
+        "stream": false
+      }
+    ]
+  },
+  "horn.steam_chime_whistle.end": {
+    "subtitle": "subtitles.create_horns.horn.steam_chime_whistle",
+    "sounds": [
+      {
+        "name": "create_horns:horns/steam_chime_whistle/end",
+        "stream": false
+      }
+    ]
+  },
+  "horn.submarine_klaxon.start": {
+    "subtitle": "subtitles.create_horns.horn.submarine_klaxon",
+    "sounds": [
+      {
+        "name": "create_horns:horns/submarine_klaxon/start",
+        "stream": false
+      }
+    ]
+  },
+  "horn.submarine_klaxon.loop": {
+    "subtitle": "subtitles.create_horns.horn.submarine_klaxon",
+    "sounds": [
+      {
+        "name": "create_horns:horns/submarine_klaxon/loop",
+        "stream": false
+      }
+    ]
+  },
+  "horn.submarine_klaxon.end": {
+    "subtitle": "subtitles.create_horns.horn.submarine_klaxon",
+    "sounds": [
+      {
+        "name": "create_horns:horns/submarine_klaxon/end",
+        "stream": false
+      }
+    ]
+  },
+  "horn.submarine_klaxon.start_muffled": {
+    "subtitle": "subtitles.create_horns.horn.submarine_klaxon",
+    "sounds": [
+      {
+        "name": "create_horns:horns/submarine_klaxon/start_muffled",
+        "stream": false
+      }
+    ]
+  },
+  "horn.submarine_klaxon.loop_muffled": {
+    "subtitle": "subtitles.create_horns.horn.submarine_klaxon",
+    "sounds": [
+      {
+        "name": "create_horns:horns/submarine_klaxon/loop_muffled",
+        "stream": false
+      }
+    ]
+  },
+  "horn.submarine_klaxon.end_muffled": {
+    "subtitle": "subtitles.create_horns.horn.submarine_klaxon",
+    "sounds": [
+      {
+        "name": "create_horns:horns/submarine_klaxon/end_muffled",
         "stream": false
       }
     ]

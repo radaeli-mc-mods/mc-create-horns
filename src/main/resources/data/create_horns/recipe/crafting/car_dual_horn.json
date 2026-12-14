@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "I": {
+      "tag": "c:plates/iron"
+    },
+    "Z": {
+      "tag": "c:ingots/zinc"
+    },
+    "C": {
+      "tag": "c:plates/copper"
+    },
+    "E": {
+      "item": "create:electron_tube"
+    },
+    "A": {
+      "item": "create:andesite_alloy"
+    }
+  },
+  "pattern": [
+    "ICI",
+    "EZC",
+    "IAI"
+  ],
+  "result": {
+    "count": 1,
+    "id": "create_horns:car_dual_horn"
+  }
+}
