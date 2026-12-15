@@ -93,7 +93,7 @@ public final class HornDefinitions {
             .maxDistance(160)
             .volume(1.0f)
             .audioMode(AudioMode.THREE_PART)
-            .timing(9, 10, 21)
+            .timing(8, 10, 19)
             .trainWhistle()
             .notes(2, HornNote.of("lowest", 0.79f), HornNote.of("low", 0.89f), HornNote.of("mid", 1.0f), HornNote.of("high", 1.12f))
             .shape(Shapes.or(Block.box(1, 7, 0, 15, 14, 12), Block.box(1, 2, 12, 15, 15, 16))) // rig doc: horns + distributor
@@ -104,7 +104,7 @@ public final class HornDefinitions {
             .maxDistance(200)
             .volume(1.0f)
             .audioMode(AudioMode.THREE_PART)
-            .timing(10, 12, 24)
+            .timing(9, 12, 31)
             .trainWhistle()
             .notes(2, HornNote.of("lowest", 0.79f), HornNote.of("low", 0.89f), HornNote.of("mid", 1.0f), HornNote.of("high", 1.12f), HornNote.of("highest", 1.26f))
             .shape(1, 0, 0, 15, 14, 16) // rig doc: 5-chime manifold assembly
@@ -141,7 +141,7 @@ public final class HornDefinitions {
             .maxDistance(448)
             .volume(1.0f)
             .audioMode(AudioMode.THREE_PART)
-            .timing(18, 24, 36)
+            .timing(9, 24, 53)
             .multiblock(HornMultiblock.TWO_BLOCK)
             .notes(1, HornNote.of("low", 0.84f), HornNote.of("mid", 1.0f), HornNote.of("high", 1.19f))
             .shape(Shapes.block())
@@ -153,7 +153,7 @@ public final class HornDefinitions {
             .maxDistance(320)
             .volume(1.0f)
             .audioMode(AudioMode.THREE_PART)
-            .timing(10, 16, 28)
+            .timing(10, 16, 25)
             .muffledVariant()
             .notes(1, HornNote.of("low", 0.84f), HornNote.of("mid", 1.0f), HornNote.of("high", 1.19f))
             .shape(1, 1, 1, 15, 16, 16) // rig doc: watertight casing, cage and top beacon

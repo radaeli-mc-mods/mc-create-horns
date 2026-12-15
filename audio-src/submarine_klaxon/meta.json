@@ -1,16 +1,16 @@
 {
   "mode": "three_part",
   "loop_start_ms": 500,
-  "loop_end_ms": 3700,
-  "attack_end_ms": 500,
-  "crossfade_ms": 80,
+  "loop_end_ms": 5500,
+  "attack_end_ms": 220,
+  "crossfade_ms": 60,
   "quality": 5,
   "muffled_variant": true,
-  "placeholder": true,
   "credits": {
-    "title": "submarine_klaxon placeholder tone",
-    "author": "Create: Horns & Whistles (synthesized by tools/audio/build_sounds.py)",
+    "title": "Naval submarine dive-alarm klaxon horn (Take 2, -4 semitones)",
+    "author": "Create: Horns & Whistles (generated via ElevenLabs Sound Effects v3)",
+    "source_url": "https://elevenlabs.io/app/flows/PXchud7vxMC7N4CAwxUW",
     "license": "CC0-1.0",
-    "modifications": "procedurally synthesized provisional sound"
+    "modifications": "trimmed (0.075-5.450 s), pitched down -4 semitones via soxr resample (~230 Hz fundamental), 35 Hz highpass, -2.5 dB headroom gain, mixed to mono 44.1 kHz 24-bit WAV, normalized"
   }
 }

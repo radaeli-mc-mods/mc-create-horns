@@ -1,16 +1,16 @@
 {
   "mode": "three_part",
-  "loop_start_ms": 900,
-  "loop_end_ms": 4900,
-  "attack_end_ms": 750,
-  "crossfade_ms": 80,
+  "loop_start_ms": 450,
+  "loop_end_ms": 2150,
+  "attack_end_ms": 280,
+  "crossfade_ms": 60,
   "quality": 5,
   "muffled_variant": false,
-  "placeholder": true,
   "credits": {
-    "title": "airship_tyfon placeholder tone",
-    "author": "Create: Horns & Whistles (synthesized by tools/audio/build_sounds.py)",
+    "title": "Colossal twin-resonator brass airship tyfon horn (Take 4)",
+    "author": "Create: Horns & Whistles (generated via ElevenLabs Sound Effects v3)",
+    "source_url": "https://elevenlabs.io/app/flows/zbyxcJgfUFv8rriohPEx",
     "license": "CC0-1.0",
-    "modifications": "procedurally synthesized provisional sound"
+    "modifications": "trimmed (0.125-4.950 s), 30 Hz highpass, -4.5 dB headroom gain, mixed to mono 44.1 kHz 24-bit WAV, normalized"
   }
 }

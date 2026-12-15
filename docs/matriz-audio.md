@@ -2,12 +2,12 @@
 
 Acompanhamento da troca dos sons provisórios (`placeholder: true`) pelos SFX definitivos de cada buzina do catálogo (`PRD.md` §3), seguindo o fluxo da skill `create-horn-sfx`.
 
-**Progresso geral:** `8 / 12` concluídos (`67%`)
+**Progresso geral:** `12 / 12` concluídos (`100%`) 🎉
 
 - **Tier 1 (Leve):** `3 / 3` ✅
 - **Tier 2 (Médio):** `3 / 3` ✅
-- **Tier 3 (Pesado):** `1 / 3`
-- **Tier 4 (Colossal):** `1 / 3`
+- **Tier 3 (Pesado):** `3 / 3` ✅
+- **Tier 4 (Colossal):** `3 / 3` ✅
 
 ---
 
@@ -21,12 +21,12 @@ Acompanhamento da troca dos sons provisórios (`placeholder: true`) pelos SFX de
 | 2 Médio | `klaxon_horn` | Klaxon Clássico | `three_part` | ✅ Gerado | `7 / 8 / 14` | [ElevenLabs Flow](https://elevenlabs.io/app/flows/RDt2Ga2bIDDqomYAAIa1) (Take 3, +2 st) | [ ] | Piloto T2 · ~171 Hz · `350–3950 ms` · `CHECK PASSED` |
 | 2 Médio | `car_dual_horn` | Buzina Caracol Dupla | `three_part` | ✅ Gerado | `5 / 8 / 8` | [ElevenLabs Flow](https://elevenlabs.io/app/flows/VPWvmDoXyDsXOWX7Z4Q1) (Take 2) | [ ] | 404/501 Hz · `250–5060 ms` · `CHECK PASSED` |
 | 2 Médio | `brass_bugle` | Corneta Espiral de Latão | `three_part` | ✅ Gerado | `10 / 8 / 15` | [ElevenLabs Flow](https://elevenlabs.io/app/flows/lo0BiMxFOQ5xNSGPr3zk) (Take 1) | [ ] | ~459 Hz (Bb4) · `500–4500 ms` · `CHECK PASSED` |
-| 3 Pesado | `truck_airhorn` | Corneta Pneumática Dupla | `three_part` | ⏳ Placeholder | `9 / 10 / 21` | — | [ ] | Piloto T3 · apito de trem |
-| 3 Pesado | `diesel_train_horn` | Buzina Ferroviária 5-Chimes | `three_part` | ⏳ Placeholder | `10 / 12 / 24` | — | [ ] | Apito de trem · 5 chimes |
+| 3 Pesado | `truck_airhorn` | Corneta Pneumática Dupla | `three_part` | ✅ Gerado | `8 / 10 / 19` | [ElevenLabs Flow](https://elevenlabs.io/app/flows/jh9Kdur3lMUuvbJfzdI0) (Take 3) | [ ] | Piloto T3 · G#3+B3 · `400–4520 ms` · `CHECK PASSED` |
+| 3 Pesado | `diesel_train_horn` | Buzina Ferroviária 5-Chimes | `three_part` | ✅ Gerado | `9 / 12 / 31` | [ElevenLabs Flow](https://elevenlabs.io/app/flows/DrHtAXWcIQqtd6Ltamdw) (Take 1, -2 st) | [ ] | 5-chimes · ~240/285 Hz · `450–4880 ms` · `CHECK PASSED` |
 | 3 Pesado | `steam_chime_whistle` | Apito Multi-Tom a Vapor | `three_part` | ✅ Gerado | `10 / 12 / 39` | [ElevenLabs Flow](https://elevenlabs.io/app/flows/jyVaSHTpTxqqybtyZS8l) (Take 3) | [ ] | 3-chime · `500–3120 ms` · `CHECK PASSED` |
 | 4 Colossal | `ship_foghorn` | Foghorn de Cargueiro | `three_part` | ✅ Gerado | `16 / 24 / 40` | [ElevenLabs Flow](https://elevenlabs.io/app/flows/Ln93KXz7vZWZlXwoRuKB) (Take 3) | [ ] | Piloto T4 · `-5 st` (~85 Hz) · `800–4850 ms` · `CHECK PASSED` |
-| 4 Colossal | `airship_tyfon` | Tyfon de Dirigível | `three_part` | ⏳ Placeholder | `18 / 24 / 36` | — | [ ] | Multibloco 2×1 · `xf 80 ms` |
-| 4 Colossal | `submarine_klaxon` | Klaxon de Submarino | `three_part` | ⏳ Placeholder | `10 / 16 / 28` | — | [ ] | `muffled_variant: true` · `xf 80 ms` |
+| 4 Colossal | `airship_tyfon` | Tyfon de Dirigível | `three_part` | ✅ Gerado | `9 / 24 / 53` | [ElevenLabs Flow](https://elevenlabs.io/app/flows/zbyxcJgfUFv8rriohPEx) (Take 4) | [ ] | Multibloco 2×1 · ~130 Hz · `450–2150 ms` (`xf 60 ms`) · `CHECK PASSED` |
+| 4 Colossal | `submarine_klaxon` | Klaxon de Submarino | `three_part` | ✅ Gerado | `10 / 16 / 25` | [ElevenLabs Flow](https://elevenlabs.io/app/flows/PXchud7vxMC7N4CAwxUW) (Take 2, -4 st) | [ ] | `muffled_variant` · ~230 Hz · `500–5500 ms` (`xf 60 ms`) · `CHECK PASSED` |
 
 ---
 
