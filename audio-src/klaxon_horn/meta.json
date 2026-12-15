@@ -1,15 +1,15 @@
 {
   "mode": "three_part",
-  "loop_start_ms": 500,
-  "loop_end_ms": 2900,
-  "attack_end_ms": 450,
+  "loop_start_ms": 350,
+  "loop_end_ms": 3950,
+  "attack_end_ms": 220,
   "quality": 5,
   "muffled_variant": false,
-  "placeholder": true,
   "credits": {
-    "title": "klaxon_horn placeholder tone",
-    "author": "Create: Horns & Whistles (synthesized by tools/audio/build_sounds.py)",
+    "title": "Vintage 1920s klaxon horn (Take 3, +2 semitones)",
+    "author": "Create: Horns & Whistles (generated via ElevenLabs Sound Effects v3)",
+    "source_url": "https://elevenlabs.io/app/flows/RDt2Ga2bIDDqomYAAIa1",
     "license": "CC0-1.0",
-    "modifications": "procedurally synthesized provisional sound"
+    "modifications": "trimmed (0.120-5.360 s), pitched up +2 semitones via soxr resample (~171 Hz fundamental), 45 Hz highpass, +2.5 dB headroom gain, mixed to mono 44.1 kHz 24-bit WAV, normalized"
   }
 }

@@ -1,15 +1,15 @@
 {
   "mode": "three_part",
-  "loop_start_ms": 350,
-  "loop_end_ms": 2700,
-  "attack_end_ms": 250,
+  "loop_start_ms": 500,
+  "loop_end_ms": 4500,
+  "attack_end_ms": 420,
   "quality": 5,
   "muffled_variant": false,
-  "placeholder": true,
   "credits": {
-    "title": "brass_bugle placeholder tone",
-    "author": "Create: Horns & Whistles (synthesized by tools/audio/build_sounds.py)",
+    "title": "Brass coaching bugle horn (Take 1)",
+    "author": "Create: Horns & Whistles (generated via ElevenLabs Sound Effects v3)",
+    "source_url": "https://elevenlabs.io/app/flows/lo0BiMxFOQ5xNSGPr3zk",
     "license": "CC0-1.0",
-    "modifications": "procedurally synthesized provisional sound"
+    "modifications": "trimmed (0.080-5.320 s), 50 Hz highpass, +3.0 dB headroom gain, mixed to mono 44.1 kHz 24-bit WAV, normalized"
   }
 }

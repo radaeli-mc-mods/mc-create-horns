@@ -61,7 +61,7 @@ public final class HornDefinitions {
             .maxDistance(64)
             .volume(0.9f)
             .audioMode(AudioMode.THREE_PART)
-            .timing(10, 8, 17)
+            .timing(7, 8, 14)
             .notes(1, HornNote.of("low", 0.89f), HornNote.of("mid", 1.0f), HornNote.of("high", 1.12f))
             .shape(3, 2, 2, 13, 14, 16) // rig doc: one box
             .build());
@@ -71,7 +71,7 @@ public final class HornDefinitions {
             .maxDistance(72)
             .volume(0.92f)
             .audioMode(AudioMode.THREE_PART)
-            .timing(5, 8, 13)
+            .timing(5, 8, 8)
             .notes(1, HornNote.of("low", 0.89f), HornNote.of("mid", 1.0f), HornNote.of("high", 1.12f), HornNote.of("highest", 1.26f))
             .shape(0, 3, 4, 15, 12, 16) // rig doc: asymmetric snail pair + Y-bracket
             .build());
@@ -81,7 +81,7 @@ public final class HornDefinitions {
             .maxDistance(80)
             .volume(0.95f)
             .audioMode(AudioMode.THREE_PART)
-            .timing(7, 8, 17)
+            .timing(10, 8, 15)
             .notes(1, HornNote.of("low", 0.84f), HornNote.of("mid", 1.0f), HornNote.of("high", 1.19f), HornNote.of("highest", 1.33f))
             .shape(4, 0, 1, 13, 14, 16) // rig doc: bugle loop, wide mouth and side valve
             .build());

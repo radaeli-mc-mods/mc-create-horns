@@ -1,15 +1,15 @@
 {
   "mode": "three_part",
   "loop_start_ms": 250,
-  "loop_end_ms": 2500,
-  "attack_end_ms": 180,
+  "loop_end_ms": 5060,
+  "attack_end_ms": 100,
   "quality": 5,
   "muffled_variant": false,
-  "placeholder": true,
   "credits": {
-    "title": "car_dual_horn placeholder tone",
-    "author": "Create: Horns & Whistles (synthesized by tools/audio/build_sounds.py)",
+    "title": "Classic dual-tone automotive snail horn (Take 2)",
+    "author": "Create: Horns & Whistles (generated via ElevenLabs Sound Effects v3)",
+    "source_url": "https://elevenlabs.io/app/flows/VPWvmDoXyDsXOWX7Z4Q1",
     "license": "CC0-1.0",
-    "modifications": "procedurally synthesized provisional sound"
+    "modifications": "trimmed (0.000-5.475 s), 60 Hz highpass, -2.5 dB headroom gain, mixed to mono 44.1 kHz 24-bit WAV, normalized"
   }
 }
