@@ -24,6 +24,8 @@ after the project identity has been replaced.
 - VS Code: use `Create Horns: Build` or `Create Horns: Run NeoForge Client` from
   the task runner.
 
+Page art (hero and showcase images) is documented in [docs/MEDIA_KIT.md](docs/MEDIA_KIT.md) (Portuguese).
+
 ## CI and releases
 
 The workflows in `.github/workflows` only call the shared pipelines in
