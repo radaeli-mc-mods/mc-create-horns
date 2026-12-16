@@ -24,16 +24,23 @@ public class HornSoundInstance extends AbstractTickableSoundInstance {
     private float fade = 1f;
     private int fadeInTicks;
     private int fadeInProgress;
+    private boolean fadeInLinear;
     private int fadeOutTicks;
     private int fadeOutProgress;
     private float fadeOutStart = 1f;
+    private boolean fadeOutLinear;
 
     public HornSoundInstance(SoundEvent event, SoundSource category, GainSource owner, float pitch, boolean looping) {
-        this(event, category, owner, pitch, looping, 0);
+        this(event, category, owner, pitch, looping, 0, false);
     }
 
     public HornSoundInstance(SoundEvent event, SoundSource category, GainSource owner, float pitch, boolean looping,
                              int fadeInTicks) {
+        this(event, category, owner, pitch, looping, fadeInTicks, false);
+    }
+
+    public HornSoundInstance(SoundEvent event, SoundSource category, GainSource owner, float pitch, boolean looping,
+                             int fadeInTicks, boolean linearFadeIn) {
         super(event, category, RandomSource.create());
         this.owner = owner;
         this.pitch = pitch;
@@ -43,6 +50,7 @@ public class HornSoundInstance extends AbstractTickableSoundInstance {
         this.relative = false;
         if (fadeInTicks > 0) {
             this.fadeInTicks = fadeInTicks;
+            this.fadeInLinear = linearFadeIn;
             this.fade = 0f;
         }
         apply();
@@ -52,13 +60,16 @@ public class HornSoundInstance extends AbstractTickableSoundInstance {
     public void tick() {
         if (fadeOutTicks > 0) {
             fadeOutProgress++;
-            if (fadeOutProgress >= fadeOutTicks) {
-                fade = 0f;
+            if (fadeOutProgress > fadeOutTicks) {
                 stop();
                 return;
             }
-            float t = fadeOutProgress / (float) fadeOutTicks;
-            fade = fadeOutStart * (float) Math.cos(0.5 * Math.PI * t);
+            if (fadeOutProgress == fadeOutTicks) {
+                fade = 0f;
+            } else {
+                float t = fadeOutProgress / (float) fadeOutTicks;
+                fade = fadeOutStart * (fadeOutLinear ? (1f - t) : (float) Math.cos(0.5 * Math.PI * t));
+            }
         } else if (fadeInTicks > 0) {
             fadeInProgress++;
             if (fadeInProgress >= fadeInTicks) {
@@ -66,7 +77,7 @@ public class HornSoundInstance extends AbstractTickableSoundInstance {
                 fadeInTicks = 0;
             } else {
                 float t = fadeInProgress / (float) fadeInTicks;
-                fade = (float) Math.sin(0.5 * Math.PI * t);
+                fade = fadeInLinear ? t : (float) Math.sin(0.5 * Math.PI * t);
             }
         }
         apply();
@@ -82,6 +93,11 @@ public class HornSoundInstance extends AbstractTickableSoundInstance {
 
     /** Equal-power fade to silence over {@code ticks} and stops (pairs with {@code fadeInTicks} on the incoming clip). */
     public void fadeOut(int ticks) {
+        fadeOut(ticks, false);
+    }
+
+    /** Fade to silence over {@code ticks} (linear equal-gain for phase-matched start->loop, equal-power otherwise). */
+    public void fadeOut(int ticks, boolean linear) {
         if (ticks <= 0) {
             stop();
         } else if (fadeOutTicks == 0) {
@@ -89,6 +105,7 @@ public class HornSoundInstance extends AbstractTickableSoundInstance {
             fadeOutStart = fade;
             fadeOutTicks = ticks;
             fadeOutProgress = 0;
+            fadeOutLinear = linear;
         }
     }
 

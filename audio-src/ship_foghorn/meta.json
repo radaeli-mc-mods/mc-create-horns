@@ -1,8 +1,11 @@
 {
   "mode": "three_part",
-  "loop_start_ms": 800,
-  "loop_end_ms": 4850,
+  "loop_start_ms": 750.39,
+  "loop_end_ms": 4894.33,
   "attack_end_ms": 550,
+  "start_overlap_ms": 150,
+  "crossfade_ms": 80,
+  "crossfade_curve": "equal_gain",
   "quality": 5,
   "muffled_variant": false,
   "credits": {

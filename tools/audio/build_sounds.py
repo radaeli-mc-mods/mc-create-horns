@@ -408,8 +408,15 @@ def cut_parts(x: array, meta: dict, ls: int, le: int, xf: int) -> dict[str, tupl
     curve = meta.get("crossfade_curve", "equal_power")
     loop = make_loop(x, ls, le, xf, curve)
     head = loop[: ms_to_samples(POST_ROLL_MS)]
+    start_ov = ms_to_samples(float(meta.get("start_overlap_ms", 0)))
+    if start_ov > 0:
+        start_end = min(le, ls + start_ov)
+        start_fo = min(ms_to_samples(15.0), max(0, (start_end - ls) // 4))
+        start_seg, start_post = fade(x[0:start_end], fi, start_fo), None
+    else:
+        start_seg, start_post = fade(x[0:ls], fi, 0), head
     return {
-        "start": (fade(x[0:ls], fi, 0), head),   # ends on a rising zero crossing -> flows into loop
+        "start": (start_seg, start_post),        # flows into loop (with optional overlap tail)
         "loop": (loop, head),                    # wraps onto itself
         "end": (fade(x[le:], 0, fo), None),      # begins on a rising zero crossing
     }
