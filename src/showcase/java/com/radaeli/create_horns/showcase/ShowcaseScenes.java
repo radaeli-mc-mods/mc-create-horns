@@ -70,7 +70,9 @@ public final class ShowcaseScenes {
         /** Floor/pedestal-mounted 2-block multiblock facing SOUTH (+Z). */
         FLOOR_TWO_BLOCK_SOUTH,
         /** Dedicated side-by-side Tier 2 + Tier 4 range-comparison runway stage. */
-        RANGE_STAGE
+        RANGE_STAGE,
+        /** Dedicated clean 1x2 Smooth Quartz pedestal bay for 1:1 square animated logo capture. */
+        LOGO_PEDESTAL
     }
 
     public enum ActionType {
@@ -81,7 +83,9 @@ public final class ShowcaseScenes {
         /** First-person Create Wrench cycling every note with full preview per note. */
         WRENCH_CYCLE,
         /** Tier 2 + Tier 4 held simultaneously while camera pulls back from close-up to 150 blocks. */
-        DUAL_RANGE_PULLBACK
+        DUAL_RANGE_PULLBACK,
+        /** One crisp 20-tick stone-button pulse (HELD 20t -> full RELEASE). */
+        BUTTON_PULSE_ONCE
     }
 
     public record Bay(
@@ -110,7 +114,7 @@ public final class ShowcaseScenes {
         /** World position of the primary horn's controller block (back block for 2-block horns). */
         public BlockPos hornPos() {
             return switch (mountType) {
-                case WALL_SOUTH -> new BlockPos(centerX(), centerY() + 3, centerZ());
+                case WALL_SOUTH, LOGO_PEDESTAL -> new BlockPos(centerX(), centerY() + 3, centerZ());
                 case FLOOR_UP, FLOOR_TWO_BLOCK_SOUTH -> new BlockPos(centerX(), centerY() + 2, centerZ());
                 case RANGE_STAGE -> rangeT4Pos(ORIGIN_Y);
             };
@@ -250,12 +254,14 @@ public final class ShowcaseScenes {
     public static final Bay SUBMARINE_KLAXON = new Bay("submarine_klaxon", 4, 3, 2, MountType.WALL_SOUTH);
 
     public static final Bay RANGE_STAGE = new Bay("ship_foghorn", 4, 0, -2, MountType.RANGE_STAGE);
+    public static final Bay LOGO_SHIP_FOGHORN = new Bay("ship_foghorn", 4, 3, 3, MountType.LOGO_PEDESTAL);
 
     public static final List<Bay> BAYS = List.of(
             BIKE_BELL, BULB_HORN, SCOOTER_BEEP,
             KLAXON_HORN, CAR_DUAL_HORN, BRASS_BUGLE,
             TRUCK_AIRHORN, DIESEL_TRAIN_HORN, STEAM_CHIME_WHISTLE,
-            SHIP_FOGHORN, AIRSHIP_TYFON, SUBMARINE_KLAXON
+            SHIP_FOGHORN, AIRSHIP_TYFON, SUBMARINE_KLAXON,
+            LOGO_SHIP_FOGHORN
     );
 
     // --- The 17 Automated Scenes (calibrated for 9:16 vertical framing) ---
@@ -318,7 +324,17 @@ public final class ShowcaseScenes {
                     235,  // 11.75s continuous dual blast (1.75s close + 7.5s pullback + 2.5s hold at 4th pillar)
                     55,   // start pullback at tick 55 (20t lead-in + 35t close-up blast)
                     150,  // 7.5s straight glide to the 4th pillar (Z=75)
-                    null, RANGE_T2_ID)
+                    null, RANGE_T2_ID),
+
+            // Animated logo scene: Cargo Ship Foghorn on a clean 1x2 white quartz pedestal, framed for 1:1 square
+            // matching the reference hero angle (piston left, grille right), firing one 20-tick stone-button pulse.
+            new Scene("logo_ship_foghorn", "Logo - Cargo Ship Foghorn (Button Pulse)", LOGO_SHIP_FOGHORN,
+                    ActionType.BUTTON_PULSE_ONCE,
+                    new Vec3(0.50, 0.45, 1.05),
+                    3.65, -52.0, -52.0, 2.0, 46.0f,
+                    20,   // 1.0s idle lead-in
+                    28,   // 1.4s clean settle after pulse
+                    20)   // 20-tick stone button pulse
     );
 
     public static Optional<Scene> byId(String id) {

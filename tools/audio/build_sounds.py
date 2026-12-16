@@ -400,7 +400,7 @@ def parts_for(meta: dict) -> tuple[str, ...]:
 POST_ROLL_MS = 25.0
 
 
-def cut_parts(x: array, meta: dict, ls: int, le: int, xf: int) -> dict[str, tuple[array, array | None]]:
+def cut_parts(x: array, meta: dict, ls: int, le: int, xf: int, es: int | None = None) -> dict[str, tuple[array, array | None]]:
     """part -> (samples, post_roll). post_roll is what the engine plays right after the part."""
     fi, fo = ms_to_samples(EDGE_FADE_IN_MS), ms_to_samples(EDGE_FADE_OUT_MS)
     if meta["mode"] == "oneshot":
@@ -408,17 +408,23 @@ def cut_parts(x: array, meta: dict, ls: int, le: int, xf: int) -> dict[str, tupl
     curve = meta.get("crossfade_curve", "equal_power")
     loop = make_loop(x, ls, le, xf, curve)
     head = loop[: ms_to_samples(POST_ROLL_MS)]
+    start_end_ms = meta.get("start_end_ms")
     start_ov = ms_to_samples(float(meta.get("start_overlap_ms", 0)))
-    if start_ov > 0:
+    if start_end_ms is not None:
+        start_end = min(len(x), ms_to_samples(float(start_end_ms)))
+        start_fo = min(ms_to_samples(15.0), max(0, start_end // 8))
+        start_seg, start_post = fade(x[0:start_end], fi, start_fo), None
+    elif start_ov > 0:
         start_end = min(le, ls + start_ov)
         start_fo = min(ms_to_samples(15.0), max(0, (start_end - ls) // 4))
         start_seg, start_post = fade(x[0:start_end], fi, start_fo), None
     else:
         start_seg, start_post = fade(x[0:ls], fi, 0), head
+    end_start = le if es is None else es
     return {
-        "start": (start_seg, start_post),        # flows into loop (with optional overlap tail)
-        "loop": (loop, head),                    # wraps onto itself
-        "end": (fade(x[le:], 0, fo), None),      # begins on a rising zero crossing
+        "start": (start_seg, start_post),            # flows into loop (with optional overlap tail)
+        "loop": (loop, head),                        # wraps onto itself
+        "end": (fade(x[end_start:], 0, fo), None),   # begins on a rising zero crossing
     }
 
 
@@ -438,6 +444,7 @@ def build_horn(horn_dir: Path) -> dict:
 
     # Loop points (snapped on the un-gained master; gain does not move zero crossings).
     ls = le = xf = 0
+    es: int | None = None
     if meta["mode"] == "three_part":
         radius = ms_to_samples(SNAP_WINDOW_MS)
         ls = snap_rising_zero(x, ms_to_samples(meta["loop_start_ms"]), radius)
@@ -445,6 +452,10 @@ def build_horn(horn_dir: Path) -> dict:
         if not (0 < ls < le < len(x)):
             raise BuildError(f"{horn_id}: loop points outside the master ({len(x) / SR * 1000:.0f} ms long)")
         xf = min(ms_to_samples(float(meta.get("crossfade_ms", 40))), ls, (le - ls) // 4)
+        if meta.get("end_start_ms") is not None:
+            es = snap_rising_zero(x, ms_to_samples(float(meta["end_start_ms"])), radius)
+            if not (0 < es < len(x)):
+                raise BuildError(f"{horn_id}: end_start_ms outside the master ({len(x) / SR * 1000:.0f} ms long)")
 
     muffled = bool(meta.get("muffled_variant"))
     out_dir = SOUNDS_DIR / horn_id
@@ -465,7 +476,7 @@ def build_horn(horn_dir: Path) -> dict:
         worst_tp = float("-inf")
         written = []
         for suffix, sig in variants.items():
-            for part, (seg, post) in cut_parts(sig, meta, ls, le, xf).items():
+            for part, (seg, post) in cut_parts(sig, meta, ls, le, xf, es).items():
                 out = out_dir / f"{part}{suffix}.ogg"
                 encode_ogg(seg, out, meta["quality"], post)
                 written.append(out)

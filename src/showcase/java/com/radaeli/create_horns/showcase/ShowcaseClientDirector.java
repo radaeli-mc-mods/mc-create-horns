@@ -267,8 +267,9 @@ public final class ShowcaseClientDirector {
         }
 
         if (m == ShowcaseNetwork.MODE_PREVIEW) {
-            // Draw translucent 9:16 vertical safe-frame guides when previewing on a wider monitor
-            int targetWidth = Math.round(height * (9.0f / 16.0f));
+            // Draw translucent 1:1 square guides for logo_* scenes, or 9:16 vertical guides for all other scenes
+            boolean square = state.sceneId().startsWith("logo_");
+            int targetWidth = square ? height : Math.round(height * (9.0f / 16.0f));
             if (targetWidth < width - 4) {
                 int sideBar = (width - targetWidth) / 2;
                 graphics.fill(0, 0, sideBar, height, 0x88000000);
@@ -277,7 +278,8 @@ public final class ShowcaseClientDirector {
                 graphics.fill(width - sideBar, 0, width - sideBar + 1, height, 0xCCFFFFFF);
             }
             Minecraft mc = Minecraft.getInstance();
-            graphics.drawString(mc.font, "PREVIEW 9:16 | " + state.sceneId() + " (" + state.displayName() + ")",
+            String aspectLabel = square ? "1:1" : "9:16";
+            graphics.drawString(mc.font, "PREVIEW " + aspectLabel + " | " + state.sceneId() + " (" + state.displayName() + ")",
                     8, 8, 0xFFFFFFFF, true);
         }
     }

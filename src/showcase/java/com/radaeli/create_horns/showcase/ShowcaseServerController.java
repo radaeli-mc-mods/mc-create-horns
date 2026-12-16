@@ -156,19 +156,24 @@ public final class ShowcaseServerController {
     }
 
     private static void ensureStudioReady(ServerLevel level) {
-        // Check if main studio and grounded range plaza/horns exist; if not, build automatically
+        // Check if main studio, logo pedestal, and grounded range plaza/horns exist; if not, build automatically
         BlockPos first = ShowcaseScenes.BIKE_BELL.hornPos();
         BlockPos last = ShowcaseScenes.SUBMARINE_KLAXON.hornPos();
+        BlockPos logo = ShowcaseScenes.LOGO_SHIP_FOGHORN.hornPos();
         int ry = ShowcaseScenes.rangeY(level);
         boolean firstOk = level.getBlockState(first).is(BuiltInRegistries.BLOCK.get(ShowcaseScenes.BIKE_BELL.hornId()));
         boolean lastOk = level.getBlockState(last).is(BuiltInRegistries.BLOCK.get(ShowcaseScenes.SUBMARINE_KLAXON.hornId()));
+        boolean logoOk = level.getBlockState(logo).is(BuiltInRegistries.BLOCK.get(ShowcaseScenes.LOGO_SHIP_FOGHORN.hornId()))
+                && level.getBlockState(new BlockPos(ShowcaseScenes.LOGO_SHIP_FOGHORN.centerX(),
+                        ShowcaseScenes.LOGO_SHIP_FOGHORN.centerY() + 5,
+                        ShowcaseScenes.LOGO_SHIP_FOGHORN.centerZ() - 6)).isAir();
         boolean rangeT2Ok = level.getBlockState(ShowcaseScenes.rangeT2Pos(ry)).is(BuiltInRegistries.BLOCK.get(ShowcaseScenes.RANGE_T2_ID));
         boolean rangeT4Ok = level.getBlockState(ShowcaseScenes.rangeT4Pos(ry)).is(BuiltInRegistries.BLOCK.get(ShowcaseScenes.RANGE_T4_ID));
         boolean rangeWingOk = level.getBlockState(new BlockPos(ShowcaseScenes.RANGE_X - 130, ry, ShowcaseScenes.RANGE_Z + 40))
                 .is(net.minecraft.world.level.block.Blocks.SMOOTH_QUARTZ);
         boolean rangeTallWallOk = level.getBlockState(new BlockPos(ShowcaseScenes.RANGE_X, ry + 35, ShowcaseScenes.RANGE_Z - 6))
                 .is(net.minecraft.world.level.block.Blocks.SMOOTH_QUARTZ);
-        if (!firstOk || !lastOk) {
+        if (!firstOk || !lastOk || !logoOk) {
             StudioBuilder.buildStudio(level);
         } else if (!rangeT2Ok || !rangeT4Ok || !rangeWingOk || !rangeTallWallOk) {
             StudioBuilder.configureEnvironment(level);
@@ -416,7 +421,7 @@ public final class ShowcaseServerController {
             HornDefinition def = HornRegistry.get(scene.bay().hornId());
             totalActionSteps = switch (scene.action()) {
                 case REPEAT_THREE -> 3;
-                case CONTINUOUS_5S, DUAL_RANGE_PULLBACK -> 1;
+                case CONTINUOUS_5S, DUAL_RANGE_PULLBACK, BUTTON_PULSE_ONCE -> 1;
                 case WRENCH_CYCLE -> def != null ? def.notes().size() : 3;
             };
             actionStep = 0;
@@ -449,10 +454,10 @@ public final class ShowcaseServerController {
                     phase = Phase.ACTION_WAIT_IDLE;
                     phaseTicks = 0;
                 }
-                case CONTINUOUS_5S -> {
+                case CONTINUOUS_5S, BUTTON_PULSE_ONCE -> {
                     HornsApi.start(level, primarySource, center, def.id(), be.noteIndex(), HornTrigger.HELD);
                     phase = Phase.ACTION_HOLDING;
-                    phaseTicks = scene.holdOrGapTicks(); // 100 ticks = 5.0 seconds
+                    phaseTicks = scene.holdOrGapTicks(); // 100 ticks = 5.0s, or 20 ticks = stone button pulse
                 }
                 case DUAL_RANGE_PULLBACK -> {
                     HornsApi.start(level, primarySource, center, def.id(), be.noteIndex(), HornTrigger.HELD);
@@ -586,7 +591,7 @@ public final class ShowcaseServerController {
                             : def.startTicks() + def.minSustainTicks() + def.endTicks();
                     yield single * 3 + scene.holdOrGapTicks() * 2;
                 }
-                case CONTINUOUS_5S, DUAL_RANGE_PULLBACK -> scene.holdOrGapTicks() + def.endTicks();
+                case CONTINUOUS_5S, DUAL_RANGE_PULLBACK, BUTTON_PULSE_ONCE -> scene.holdOrGapTicks() + def.endTicks();
                 case WRENCH_CYCLE -> {
                     int total = 0;
                     for (int i = 0; i < def.notes().size(); i++) {

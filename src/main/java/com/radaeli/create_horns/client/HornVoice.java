@@ -180,16 +180,15 @@ final class HornVoice implements HornSoundInstance.GainSource {
 
     private void enterSustain(long now) {
         boolean crossfade = main != null && isActive(main);
-        // Low-frequency pure-fundamental horns (85 Hz foghorn) stay phase-locked across the overlap -> linear gain avoids +2.7 dB swell;
-        // bright multi-tone horns (470-1400 Hz) decorrelate under OpenAL jitter -> equal-power avoids a -2 dB handoff dip.
-        boolean linear = "ship_foghorn".equals(definition.name());
+        // Independent OpenAL channels are never sample-phase-locked across tick/executor jitter, so always use
+        // equal-power crossfade to avoid destructive phase dips (even on low-fundamental horns with strong H2/H3).
         if (crossfade) {
-            main.fadeOut(CROSSFADE_TICKS, linear);
+            main.fadeOut(CROSSFADE_TICKS);
             fading.add(main);
         }
         phase = HornPhase.SUSTAIN;
         phaseStart = now;
-        main = play("loop", true, crossfade ? CROSSFADE_TICKS : 0, linear);
+        main = play("loop", true, crossfade ? CROSSFADE_TICKS : 0);
     }
 
     private void enterRelease(long now) {

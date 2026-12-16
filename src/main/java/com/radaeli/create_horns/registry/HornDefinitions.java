@@ -128,7 +128,7 @@ public final class HornDefinitions {
             .maxDistance(384)
             .volume(1.0f)
             .audioMode(AudioMode.THREE_PART)
-            .timing(18, 24, 39)
+            .timing(16, 24, 39)
             .multiblock(HornMultiblock.TWO_BLOCK)
             .notes(1, HornNote.of("low", 0.84f), HornNote.of("mid", 1.0f), HornNote.of("high", 1.19f))
             // back = chamber/diaphragm on the placed block, front = mouth one block further north

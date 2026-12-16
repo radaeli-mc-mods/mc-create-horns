@@ -50,7 +50,7 @@ public final class StudioBuilder {
     }
 
     private static void clearNonPlayerEntities(ServerLevel level) {
-        int maxX = ShowcaseScenes.ORIGIN_X + 2 * ShowcaseScenes.BAY_SPACING + 20;
+        int maxX = ShowcaseScenes.ORIGIN_X + 3 * ShowcaseScenes.BAY_SPACING + 20;
         int maxZ = ShowcaseScenes.ORIGIN_Z + 3 * ShowcaseScenes.BAY_SPACING + 20;
         AABB mainGrid = new AABB(
                 ShowcaseScenes.ORIGIN_X - 20, ShowcaseScenes.ORIGIN_Y - 10, ShowcaseScenes.ORIGIN_Z - 20,
@@ -110,16 +110,18 @@ public final class StudioBuilder {
             }
         }
 
-        // 3. Tall white Smooth Quartz cyclorama back wall (open-air E/S/W for clean SE sunlight)
-        for (int x = cx - HALF_WIDTH; x <= cx + HALF_WIDTH; x++) {
-            for (int y = cy + 1; y <= cy + WALL_HEIGHT; y++) {
-                // Subtle architectural quartz pillar pilasters far from center (outside 9:16 crop but nice in wide views)
-                boolean pilaster = (x == cx - 8 || x == cx + 8);
-                BlockState wallBlock = pilaster ? quartzPillar : smoothQuartz;
-                level.setBlock(cursor.set(x, y, backWallZ), wallBlock, Block.UPDATE_CLIENTS);
+        // 3. Tall white Smooth Quartz cyclorama back wall (skipped for LOGO_PEDESTAL to give a clear sky backdrop)
+        if (bay.mountType() != ShowcaseScenes.MountType.LOGO_PEDESTAL) {
+            for (int x = cx - HALF_WIDTH; x <= cx + HALF_WIDTH; x++) {
+                for (int y = cy + 1; y <= cy + WALL_HEIGHT; y++) {
+                    // Subtle architectural quartz pillar pilasters far from center (outside 9:16 crop but nice in wide views)
+                    boolean pilaster = (x == cx - 8 || x == cx + 8);
+                    BlockState wallBlock = pilaster ? quartzPillar : smoothQuartz;
+                    level.setBlock(cursor.set(x, y, backWallZ), wallBlock, Block.UPDATE_CLIENTS);
+                }
+                // Cyclorama cove at base of back wall
+                level.setBlock(cursor.set(x, cy + 1, backWallZ + 1), coveStair, Block.UPDATE_CLIENTS);
             }
-            // Cyclorama cove at base of back wall
-            level.setBlock(cursor.set(x, cy + 1, backWallZ + 1), coveStair, Block.UPDATE_CLIENTS);
         }
 
         // 4. Mount-specific architectural plinth / mounting block
@@ -136,6 +138,14 @@ public final class StudioBuilder {
                 // Sleek 3x4 stepped white quartz pedestal for 2-block Colossal horns
                 buildPedestal(level, cx - 1, cx + 1, cz - 1, cz + 2, cy + 1, smoothQuartz, smoothQuartz, cx, cz);
             }
+            case LOGO_PEDESTAL -> {
+                // Clean flush 1x2 Smooth Quartz pedestal (2 blocks tall) matching the square logo reference framing
+                level.setBlock(cursor.set(cx, cy + 1, cz), smoothQuartz, Block.UPDATE_CLIENTS);
+                level.setBlock(cursor.set(cx, cy + 1, cz + 1), smoothQuartz, Block.UPDATE_CLIENTS);
+                level.setBlock(cursor.set(cx, cy + 2, cz), smoothQuartz, Block.UPDATE_CLIENTS);
+                level.setBlock(cursor.set(cx, cy + 2, cz + 1), smoothQuartz, Block.UPDATE_CLIENTS);
+            }
+            case RANGE_STAGE -> {}
         }
 
         // 5. Place the horn block(s)
