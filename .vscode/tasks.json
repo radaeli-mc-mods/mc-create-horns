@@ -48,6 +48,30 @@
         "panel": "dedicated",
         "clear": true
       }
+    },
+    {
+      "label": "Create Horns: Run Showcase Client",
+      "type": "process",
+      "command": "${workspaceFolder}\\gradlew.bat",
+      "args": [
+        "--no-daemon",
+        "--no-parallel",
+        "runShowcase",
+        "--console=plain"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}",
+        "env": {
+          "GRADLE_USER_HOME": "${workspaceFolder}\\.gradle-create_horns"
+        }
+      },
+      "group": "test",
+      "problemMatcher": "$gradle",
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      }
     }
   ]
 }

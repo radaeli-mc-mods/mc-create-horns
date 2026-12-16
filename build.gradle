@@ -22,9 +22,19 @@ repositories {
 }
 
 // Dev-run-only mods: on the run classpath, never on the compile/published classpath nor bundled in our JAR.
+sourceSets {
+    showcase {
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
+    }
+}
+
 configurations {
     localRuntime
     runtimeClasspath.extendsFrom localRuntime
+    showcaseCompileOnly.extendsFrom compileOnly
+    showcaseImplementation.extendsFrom implementation
+    showcaseRuntimeOnly.extendsFrom runtimeOnly, localRuntime
 }
 
 // Same local baselines as the other Create/Aeronautics addons in this workspace; never bundled in our JAR.
@@ -59,22 +69,33 @@ def extractTasks = []
 
 neoForge {
     version = neoforge_version
+    addModdingDependenciesTo sourceSets.showcase
+
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+        }
+        "${mod_id}_showcase" {
+            sourceSet sourceSets.showcase
+        }
+    }
 
     runs {
         client {
             client()
             gameDirectory = project.file('runs/client')
+            loadedMods = [mods."${mod_id}"]
+        }
+        showcase {
+            client()
+            gameDirectory = project.file('runs/client')
+            loadedMods = [mods."${mod_id}", mods."${mod_id}_showcase"]
         }
         server {
             server()
             gameDirectory = project.file('runs/server')
             programArgument '--nogui'
-        }
-    }
-
-    mods {
-        "${mod_id}" {
-            sourceSet sourceSets.main
+            loadedMods = [mods."${mod_id}"]
         }
     }
 }
