@@ -22,3 +22,5 @@ reference/visual/
 reference/create-textures/
 reference/minecraft-textures/
 /tools/media-kit/.cache/
+__pycache__/
+*.pyc

@@ -46,7 +46,7 @@ Locators in the `.bbmodel`; positions in rig space at rest. They move with their
 
 | Name | Parent part | Position (px) | Direction | Use |
 | :-- | :-- | :-- | :-- | :-- |
-| `emitter_exhaust` | `body` | (0, 11, 9) | (-1, 0, 0) | side exhaust port (release puff, west side) |
+| `emitter_exhaust` | `body` | (0, 11, 10.5) | (-1, 0, 0) | side exhaust port (release puff, west side) |
 | `emitter_mouth` | `bell` | (8, 9, -16) | (0, 0, -1) | mouth centre, front face of the front block (condensation ring / shock wave) |
 
 ## Collision / selection box suggestions (facing north, px)

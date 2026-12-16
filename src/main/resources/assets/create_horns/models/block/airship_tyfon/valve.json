@@ -8,7 +8,7 @@
     "0": "create_horns:block/airship_tyfon/atlas",
     "1": "create_horns:block/airship_tyfon/atlas_2",
     "2": "create_horns:block/airship_tyfon/atlas_3",
-    "particle": "create_horns:block/airship_tyfon/atlas"
+    "particle": "create_horns:block/airship_tyfon/particle"
   },
   "elements": [
     {
@@ -26,57 +26,57 @@
       "faces": {
         "north": {
           "uv": [
-            13.0,
-            7.5,
+            15.5,
             13.5,
-            8.5
+            16.0,
+            14.5
           ],
-          "texture": "#2"
+          "texture": "#1"
         },
         "east": {
           "uv": [
-            15.0,
-            3.0,
-            16.0,
-            4.0
+            14.5,
+            13.5,
+            15.5,
+            14.5
           ],
-          "texture": "#2"
+          "texture": "#1"
         },
         "south": {
           "uv": [
-            13.0,
-            7.5,
+            15.5,
             13.5,
-            8.5
+            16.0,
+            14.5
           ],
-          "texture": "#2"
+          "texture": "#1"
         },
         "west": {
           "uv": [
-            12.0,
-            7.5,
-            13.0,
-            8.5
+            15.0,
+            0.0,
+            16.0,
+            1.0
           ],
           "texture": "#2"
         },
         "up": {
           "uv": [
-            13.0,
-            7.5,
+            15.5,
             13.5,
-            8.5
+            16.0,
+            14.5
           ],
-          "texture": "#2"
+          "texture": "#1"
         },
         "down": {
           "uv": [
-            13.0,
-            7.5,
+            15.5,
             13.5,
-            8.5
+            16.0,
+            14.5
           ],
-          "texture": "#2"
+          "texture": "#1"
         }
       }
     }

@@ -6,7 +6,7 @@
   ],
   "textures": {
     "0": "create_horns:block/scooter_beep/atlas",
-    "particle": "create_horns:block/scooter_beep/atlas"
+    "particle": "create_horns:block/scooter_beep/particle"
   },
   "elements": [
     {

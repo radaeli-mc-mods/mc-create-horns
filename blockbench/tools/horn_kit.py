@@ -98,11 +98,43 @@ def paint(mat, variant, w, h, circ=None, seed=0):
         if variant == 'tube' and mat != 'chrome':
             speckle(0.05)
     elif variant == 'dome':
-        cx, cy = 0.36 * (w - 1), 0.34 * (h - 1)
-        r = np.hypot(xs - cx, ys - cy) / max(1.0, 0.75 * max(w, h))
-        b = 0.98 - 0.75 * r
+        if w <= 2 and h <= 2:
+            cx, cy = 0.25 * (w - 1), 0.25 * (h - 1)
+            r = np.hypot(xs - cx, ys - cy) / max(1.0, 0.9 * max(w, h))
+            b = 0.96 - 0.45 * r
+        else:
+            cx, cy = 0.36 * (w - 1), 0.34 * (h - 1)
+            r = np.hypot(xs - cx, ys - cy) / max(1.0, 0.75 * max(w, h))
+            b = 0.98 - (0.55 if mat == 'chrome' else 0.75) * r
+            if w >= 4:
+                if mat == 'chrome':
+                    b[0, :] -= 0.03; b[-1, :] -= 0.12; b[:, -1] -= 0.08; b[:, 0] -= 0.02
+                else:
+                    b[0, :] -= 0.05; b[-1, :] -= 0.22; b[:, -1] -= 0.15; b[:, 0] -= 0.03
+        if mat == 'chrome':
+            b = np.maximum(b, 0.38)
+    elif variant == 'coil':
+        # Helical spring coils (works down to 1x2)
+        for y in range(h):
+            for x in range(w):
+                if y % 2 == 0:
+                    override[(x, y)] = (mat, 5 if x == 0 else 4)
+                else:
+                    override[(x, y)] = (mat, 0 if mat == 'chrome' else 1)
+    elif variant == 'louver':
+        # Armored horizontal louver slat with crisp top highlight, deep bottom shadow, and corner rivets
+        b[:] = 0.56
+        if h >= 2:
+            b[0, :] += 0.22
+            b[-1, :] -= 0.24
         if w >= 4:
-            b[0, :] -= 0.05; b[-1, :] -= 0.22; b[:, -1] -= 0.15; b[:, 0] -= 0.03
+            b[:, 0] += 0.10
+            b[:, -1] -= 0.12
+            override[(1, 0)] = (mat, 5)
+            override[(w - 2, 0)] = (mat, 5)
+            if h >= 2:
+                override[(1, 1)] = (mat, 1)
+                override[(w - 2, 1)] = (mat, 1)
     elif variant == 'hole':
         cx, cy = (w - 1) / 2, (h - 1) / 2
         r = np.maximum(np.abs(xs - cx) / max(cx, 0.5), np.abs(ys - cy) / max(cy, 0.5))
@@ -111,24 +143,34 @@ def paint(mat, variant, w, h, circ=None, seed=0):
                 v = 0.05 + 0.5 * r[y, x] ** 1.8 - (0.12 if y == 0 else 0) + BAYER[y % 2, x % 2] * 0.25
                 override[(x, y)] = ('interior', int(np.clip(round(v * 5), 0, 5)))
     elif variant == 'mouth':
-        cx, cy = (w - 1) / 2, (h - 1) / 2
-        r = np.maximum(np.abs(xs - cx) / max(cx, 0.5), np.abs(ys - cy) / max(cy, 0.5))
-        ring = (xs == 0) | (ys == 0) | (xs == w - 1) | (ys == h - 1)
-        inner_ring = ((xs == 1) | (ys == 1) | (xs == w - 2) | (ys == h - 2)) & ~ring
-        for y in range(h):
-            for x in range(w):
-                if ring[y, x]:
-                    v = 0.82 if (y == 0 or x == 0) else 0.42
-                    override[(x, y)] = (mat, int(np.clip(round(v * 5), 0, 5)))
-                elif inner_ring[y, x] and w >= 8:
-                    v = 0.5 if (y == 1 or x == 1) else 0.3
-                    override[(x, y)] = (mat, int(np.clip(round(v * 5), 0, 5)))
-                else:
-                    v = 0.08 + 0.55 * r[y, x] ** 1.6
-                    if y <= 1 + (w >= 8):
-                        v -= 0.12  # shadow under the top lip
-                    v += BAYER[y % 2, x % 2] * 0.25
-                    override[(x, y)] = ('interior', int(np.clip(round(v * 5), 0, 5)))
+        if w <= 2 and h <= 2:
+            for y in range(h):
+                for x in range(w):
+                    if x == w - 1 and y == h - 1:
+                        override[(x, y)] = ('interior', 0)
+                    elif x == 0 and y == 0:
+                        override[(x, y)] = (mat, 4)
+                    else:
+                        override[(x, y)] = (mat, 2)
+        else:
+            cx, cy = (w - 1) / 2, (h - 1) / 2
+            r = np.maximum(np.abs(xs - cx) / max(cx, 0.5), np.abs(ys - cy) / max(cy, 0.5))
+            ring = (xs == 0) | (ys == 0) | (xs == w - 1) | (ys == h - 1)
+            inner_ring = ((xs == 1) | (ys == 1) | (xs == w - 2) | (ys == h - 2)) & ~ring
+            for y in range(h):
+                for x in range(w):
+                    if ring[y, x]:
+                        v = 0.82 if (y == 0 or x == 0) else 0.42
+                        override[(x, y)] = (mat, int(np.clip(round(v * 5), 0, 5)))
+                    elif inner_ring[y, x] and w >= 8:
+                        v = 0.5 if (y == 1 or x == 1) else 0.3
+                        override[(x, y)] = (mat, int(np.clip(round(v * 5), 0, 5)))
+                    else:
+                        v = 0.08 + 0.55 * r[y, x] ** 1.6
+                        if y <= 1 + (w >= 8):
+                            v -= 0.12  # shadow under the top lip
+                        v += BAYER[y % 2, x % 2] * 0.25
+                        override[(x, y)] = ('interior', int(np.clip(round(v * 5), 0, 5)))
     elif variant == 'beacon':
         cx, cy = (w - 1) / 2, (h - 1) / 2
         r = np.hypot(xs - cx, ys - cy) / max(1.0, 0.7 * max(w, h))
@@ -157,40 +199,96 @@ def paint(mat, variant, w, h, circ=None, seed=0):
                         v = 4 if (y <= 2 and x <= 2) else (3 if y < h - 2 else 2)
                         override[(x, y)] = ('cream', v)
     elif variant == 'slit':
-        # Whistle labium cutout slot across the pipe face
+        # Whistle labium cutout slot centered on the pipe face (respects tube circumference axis)
         bevel(0.8)
-        for y in range(max(1, h // 2 - 1), min(h - 1, h // 2 + 1)):
-            for x in range(0 if w <= 2 else 1, w if w <= 2 else w - 1):
-                override[(x, y)] = ('interior', 0 if y == max(1, h // 2 - 1) else 2)
+        if circ == 'u' or (circ is None and w >= h):
+            # Pipe axis along V (e.g. 3x2 up/down faces): centered dark mouth + highlighted bottom lip
+            xs_s = range(1, w - 1) if w >= 3 else range(w)
+            y_cut = 0 if h <= 2 else max(1, h // 2 - 1)
+            for x in xs_s:
+                override[(x, y_cut)] = ('interior', 0)
+                if y_cut + 1 < h:
+                    override[(x, y_cut + 1)] = (mat, 4)
+        else:
+            # Pipe axis along U (e.g. 2x3 east/west faces): centered dark mouth + chamfered lip, never edge-bleeding
+            ys_s = range(1, h - 1) if h >= 3 else range(h)
+            x_cut = 0 if w <= 2 else max(1, w // 2 - 1)
+            for y in ys_s:
+                override[(x_cut, y)] = ('interior', 0)
+                if x_cut + 1 < w:
+                    override[(x_cut + 1, y)] = (mat, 4)
     else:
         bevel(1.0 if variant != 'soft' else 0.6)
         if mat != 'chrome':
             speckle()
 
     if variant == 'vent':
-        for y in range(1, h - 1):
-            for x in range(1, w - 1):
+        if w >= 3 and h >= 3:
+            for y in range(1, h - 1):
+                for x in range(1, w - 1):
+                    if y % 2 == 1:
+                        override[(x, y)] = ('interior', 1 if x > 1 else 0)
+                    else:
+                        b[y, x] = 0.62
+        elif w == 2 and h >= 4:
+            for y in range(1, h - 1):
                 if y % 2 == 1:
-                    override[(x, y)] = ('interior', 1 if x > 1 else 0)
-                else:
-                    b[y, x] = 0.62
+                    override[(0, y)] = ('interior', 0)
+                    override[(1, y)] = ('interior', 2)
+        elif h == 2 and w >= 4:
+            for x in range(1, w - 1):
+                if x % 2 == 1:
+                    override[(x, 0)] = ('interior', 0)
+                    override[(x, 1)] = ('interior', 2)
     if variant == 'slots':  # vertical slots
         for y in range(1, h - 1):
             for x in range(1, w - 1):
                 if x % 2 == 1:
                     override[(x, y)] = ('interior', 1 if y > 1 else 0)
-    if variant in ('rivets', 'rivet_row') and w >= 4 and h >= 4:
+    if variant in ('rivets', 'rivet_row'):
         pts = []
-        if variant == 'rivets':
-            xs_r = [1, w - 2] + ([w // 2] if w >= 9 else [])
-            ys_r = [1, h - 2] + ([h // 2] if h >= 9 else [])
-            pts = [(x, y) for x in xs_r for y in ys_r if (x in (1, w - 2) or y in (1, h - 2))]
-        else:
-            for x in range(1, w - 1, 3):
-                pts += [(x, 1), (x, h - 2)]
+        if w >= 4 and h >= 4:
+            if variant == 'rivets':
+                xs_r = [1, w - 2] + ([w // 2] if w >= 9 else [])
+                ys_r = [1, h - 2] + ([h // 2] if h >= 9 else [])
+                pts = [(x, y) for x in xs_r for y in ys_r if (x in (1, w - 2) or y in (1, h - 2))]
+            else:
+                for x in range(1, w - 1, 3):
+                    pts += [(x, 1), (x, h - 2)]
+        elif max(w, h) >= 3 and min(w, h) >= 2:
+            if w == 3 and h == 3:
+                pts = [(1, 1)]
+            elif w >= h:
+                ry = 0 if h == 2 else 1
+                if variant == 'rivet_row':
+                    pts = [(x, ry) for x in range(1, w - 1, 3)]
+                else:
+                    xs_r = [1, w - 2] + ([w // 2] if w >= 7 else [])
+                    pts = [(x, ry) for x in xs_r]
+            else:
+                rx = 0 if w == 2 else 1
+                if variant == 'rivet_row':
+                    pts = [(rx, y) for y in range(1, h - 1, 3)]
+                else:
+                    ys_r = [1, h - 2] + ([h // 2] if h >= 7 else [])
+                    pts = [(rx, y) for y in ys_r]
+        elif max(w, h) >= 4 and min(w, h) == 1:
+            if w >= h:
+                for x in range(1, w - 1, 3):
+                    override[(x, 0)] = (mat, 5)
+                    if x + 1 < w:
+                        override[(x + 1, 0)] = (mat, 1)
+            else:
+                for y in range(1, h - 1, 3):
+                    override[(0, y)] = (mat, 5)
+                    if y + 1 < h:
+                        override[(0, y + 1)] = (mat, 1)
+        elif w == 2 and h == 2:
+            override[(0, 0)] = (mat, 5)
+            override[(1, 1)] = (mat, 1)
         for x, y in pts:
             override[(x, y)] = (mat, 5)
-            if x + 1 < w and y + 1 < h:
+            if x + 1 < w and y + 1 < h and min(w, h) >= 4:
                 override[(x + 1, y + 1)] = (mat, 0 if mat != 'chrome' else 1)
             if y + 1 < h:
                 override.setdefault((x, y + 1), (mat, 1))
@@ -355,30 +453,131 @@ class Atlas:
         return self.cache[key]
 
 
+def _is_occluded_in_file(box, d, peers):
+    """True if face `d` of axis-aligned `box` is 100% covered by another axis-aligned box in the same static file."""
+    if box.rot:
+        return False
+    na, sg = FACE_NORMAL[d]
+    p = box.to[na] if sg > 0 else box.frm[na]
+    axes = [k for k in range(3) if k != na]
+    r0, r1, r2, r3 = box.frm[axes[0]], box.to[axes[0]], box.frm[axes[1]], box.to[axes[1]]
+    eps = 1e-4
+    for other in peers:
+        if other is box or other.rot:
+            continue
+        if other.frm[na] - eps <= p <= other.to[na] + eps:
+            extends_out = (other.to[na] > p + eps) if sg > 0 else (other.frm[na] < p - eps)
+            if (extends_out
+                    and other.frm[axes[0]] <= r0 + eps and other.to[axes[0]] >= r1 - eps
+                    and other.frm[axes[1]] <= r2 + eps and other.to[axes[1]] >= r3 - eps):
+                return True
+    return False
+
+
 def resolve_faces(horn):
-    """Assign atlas regions to every face. Returns atlas + {id(box): {dir: (sheet, uv)}}."""
+    """Assign atlas regions to every visible face. Returns atlas + {id(box): {dir: (sheet, uv)}}."""
     atlas = Atlas()
     faces = {}
-    allboxes = [b for g, _ in horn.groups() for b in g.boxes]
+    static_peers = {}
+    for g, _ in horn.groups():
+        if g.file.startswith('block'):
+            static_peers.setdefault(g.file, []).extend(g.boxes)
     # big faces first for better packing
     reqs = []
-    for b in allboxes:
-        for d in DIRS:
-            v = face_variant(b, d)
-            if v is None:
-                continue
-            w, h = face_size(b, d)
-            if w <= 0 or h <= 0:
-                continue
-            reqs.append((h * 100 + w, b, d, v, w, h))
+    for g, _ in horn.groups():
+        peers = static_peers.get(g.file, ()) if g.file.startswith('block') else ()
+        for b in g.boxes:
+            faces.setdefault(id(b), {})
+            for d in DIRS:
+                v = face_variant(b, d)
+                if v is None:
+                    continue
+                w, h = face_size(b, d)
+                if w <= 0 or h <= 0:
+                    continue
+                if peers and _is_occluded_in_file(b, d, peers):
+                    continue
+                reqs.append((h * 100 + w, b, d, v, w, h))
     reqs.sort(key=lambda r: -r[0])
     for _, b, d, v, w, h in reqs:
         if abs(w - round(w)) > 1e-6 or abs(h - round(h)) > 1e-6:
             raise ValueError(f'{horn.id}:{b.name}.{d} has non-integer size {w}x{h}')
         si, x, y, iw, ih = atlas.get(b.mat, v, w, h, circ_dir(b, d), b.seed)
         s = 16 / SHEET
-        faces.setdefault(id(b), {})[d] = (si, [x * s, y * s, (x + iw) * s, (y + ih) * s])
+        faces[id(b)][d] = (si, [x * s, y * s, (x + iw) * s, (y + ih) * s])
     return atlas, faces
+
+
+def _box_world_faces(box):
+    a, y0, z0 = box.frm
+    A, y1, z1 = box.to
+    raw = {
+        'north': ((0, 0, -1), [(A, y1, z0), (a, y1, z0), (a, y0, z0), (A, y0, z0)]),
+        'south': ((0, 0, 1), [(a, y1, z1), (A, y1, z1), (A, y0, z1), (a, y0, z1)]),
+        'east': ((1, 0, 0), [(A, y1, z1), (A, y1, z0), (A, y0, z0), (A, y0, z1)]),
+        'west': ((-1, 0, 0), [(a, y1, z0), (a, y1, z1), (a, y0, z1), (a, y0, z0)]),
+        'up': ((0, 1, 0), [(a, y1, z0), (A, y1, z0), (A, y1, z1), (a, y1, z1)]),
+        'down': ((0, -1, 0), [(a, y0, z1), (A, y0, z1), (A, y0, z0), (a, y0, z0)]),
+    }
+    if not box.rot:
+        return {d: (np.array(n, float), np.array(pts, float)) for d, (n, pts) in raw.items()}
+    ax, ang, org = box.rot
+    rad = math.radians(ang)
+    c, s = math.cos(rad), math.sin(rad)
+    if ax == 'x':
+        R = np.array([[1, 0, 0], [0, c, -s], [0, s, c]])
+    elif ax == 'y':
+        R = np.array([[c, 0, s], [0, 1, 0], [-s, 0, c]])
+    else:
+        R = np.array([[c, -s, 0], [s, c, 0], [0, 0, 1]])
+    org = np.array(org, float)
+    return {d: (R @ np.array(n, float), np.array([org + R @ (np.array(p, float) - org) for p in pts]))
+            for d, (n, pts) in raw.items()}
+
+
+def check_zfighting(horn, faces):
+    """Raise ValueError if any two visible faces in `horn` are coplanar, same-facing, and overlapping."""
+    eps = 1e-4
+    items = [(g.name, b, faces[id(b)]) for g, _ in horn.groups() for b in g.boxes]
+    wf_cache = {}
+    errors = []
+    for i in range(len(items)):
+        g1, b1, fm1 = items[i]
+        for j in range(i + 1, len(items)):
+            g2, b2, fm2 = items[j]
+            if not b1.rot and not b2.rot:
+                for d in DIRS:
+                    if d not in fm1 or d not in fm2:
+                        continue
+                    na, sg = FACE_NORMAL[d]
+                    p1 = b1.to[na] if sg > 0 else b1.frm[na]
+                    p2 = b2.to[na] if sg > 0 else b2.frm[na]
+                    if abs(p1 - p2) >= eps:
+                        continue
+                    axes = [k for k in range(3) if k != na]
+                    ox = min(b1.to[axes[0]], b2.to[axes[0]]) - max(b1.frm[axes[0]], b2.frm[axes[0]])
+                    oy = min(b1.to[axes[1]], b2.to[axes[1]]) - max(b1.frm[axes[1]], b2.frm[axes[1]])
+                    if ox > eps and oy > eps:
+                        errors.append(f'{horn.id}: z-fighting on {d}@{round(p1, 2)} between {g1}.{b1.name} and {g2}.{b2.name}')
+            else:
+                fc1 = wf_cache.setdefault(i, _box_world_faces(b1))
+                fc2 = wf_cache.setdefault(j, _box_world_faces(b2))
+                for d1 in fm1:
+                    n1, p1 = fc1[d1]
+                    for d2 in fm2:
+                        n2, p2 = fc2[d2]
+                        if np.dot(n1, n2) > 1.0 - 1e-3 and abs(np.dot(p2[0] - p1[0], n1)) < eps:
+                            u = p1[1] - p1[0]
+                            u = u / np.linalg.norm(u)
+                            v = np.cross(n1, u)
+                            q1u, q1v = (p1 - p1[0]) @ u, (p1 - p1[0]) @ v
+                            q2u, q2v = (p2 - p1[0]) @ u, (p2 - p1[0]) @ v
+                            ox = min(q1u.max(), q2u.max()) - max(q1u.min(), q2u.min())
+                            oy = min(q1v.max(), q2v.max()) - max(q1v.min(), q2v.min())
+                            if ox > eps and oy > eps:
+                                errors.append(f'{horn.id}: rotated z-fighting {d1}/{d2} between {g1}.{b1.name} and {g2}.{b2.name}')
+    if errors:
+        raise ValueError('Z-fighting detected:\n  ' + '\n  '.join(errors))
 
 
 # ---------------------------------------------------------------- exporters
@@ -416,7 +615,7 @@ def java_element(box, fmap, offset=(0, 0, 0), cull=False):
 def model_json(horn, atlas, elements, display=None, comment=''):
     names = tex_names(horn, atlas)
     tex = {str(i): f'{MODID}:block/{horn.id}/{n}' for i, n in enumerate(names)}
-    tex['particle'] = f'{MODID}:block/{horn.id}/atlas'
+    tex['particle'] = f'{MODID}:block/{horn.id}/particle'
     m = {}
     if comment:
         m['__comment'] = comment
@@ -476,12 +675,19 @@ def export_java(horn, atlas, faces):
     item.parent.mkdir(parents=True, exist_ok=True)
     item.write_text(json.dumps({'parent': f'{MODID}:block/{horn.id}/item'}, indent=2) + '\n', encoding='utf8')
     written.append(item)
-    # textures
+    # textures (clean stale extra atlas_*.png if sheet count shrank)
     tdir = ASSETS / 'textures/block' / horn.id
     tdir.mkdir(parents=True, exist_ok=True)
+    expected_atlas = {f'{n}.png' for n in tex_names(horn, atlas)}
+    for old in tdir.glob('atlas*.png'):
+        if old.name not in expected_atlas:
+            old.unlink()
     for name, sheet in zip(tex_names(horn, atlas), atlas.sheets):
         Image.fromarray(sheet, 'RGBA').save(tdir / f'{name}.png')
         written.append(tdir / f'{name}.png')
+    particle = paint(horn.particle_mat, 'flat', 16, 16, seed=7)
+    Image.fromarray(particle, 'RGBA').save(tdir / 'particle.png')
+    written.append(tdir / 'particle.png')
     return written
 
 
@@ -591,6 +797,7 @@ def centered_display(horn, specs):
 
 def build(horn):
     atlas, faces = resolve_faces(horn)
+    check_zfighting(horn, faces)
     written = export_java(horn, atlas, faces)
     written.append(export_bbmodel(horn, atlas, faces))
     return atlas, faces, written

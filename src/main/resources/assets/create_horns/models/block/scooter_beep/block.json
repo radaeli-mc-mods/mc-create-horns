@@ -7,7 +7,7 @@
   ],
   "textures": {
     "0": "create_horns:block/scooter_beep/atlas",
-    "particle": "create_horns:block/scooter_beep/atlas"
+    "particle": "create_horns:block/scooter_beep/particle"
   },
   "elements": [
     {
@@ -111,15 +111,6 @@
           ],
           "texture": "#0"
         },
-        "south": {
-          "uv": [
-            14.5,
-            2.0,
-            15.5,
-            3.0
-          ],
-          "texture": "#0"
-        },
         "west": {
           "uv": [
             13.0,
@@ -206,15 +197,6 @@
             3.0
           ],
           "texture": "#0"
-        },
-        "down": {
-          "uv": [
-            14.5,
-            2.0,
-            15.5,
-            3.0
-          ],
-          "texture": "#0"
         }
       }
     },
@@ -292,23 +274,14 @@
       "from": [
         7.5,
         8.5,
-        13.0
+        14.0
       ],
       "to": [
         8.5,
         9.5,
-        14.0
+        15.0
       ],
       "faces": {
-        "north": {
-          "uv": [
-            14.0,
-            4.0,
-            14.5,
-            4.5
-          ],
-          "texture": "#0"
-        },
         "east": {
           "uv": [
             14.0,

@@ -17,7 +17,7 @@ public final class ShipFoghornAnimator extends HornAnimator {
             new Part("piston", 15, 10, 5, -1));
     private static final List<Emitter> EMITTERS = List.of(
             new Emitter("emitter_mouth", 8, 9, -16, 0, 0, -1),
-            new Emitter("emitter_exhaust", 0, 11, 9, -1, 0, 0));
+            new Emitter("emitter_exhaust", 0, 11, 10.5f, -1, 0, 0));
 
     // --- tuning (mirrored in blockbench/tools/render_anim.py) ---
     static final float PISTON_PX = 2f;
