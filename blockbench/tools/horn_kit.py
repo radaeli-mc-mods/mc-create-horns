@@ -719,7 +719,9 @@ def export_bbmodel(horn, atlas, faces):
                 'name': b.name, 'box_uv': False, 'rescale': False, 'locked': False, 'render_order': 'default',
                 'allow_mirror_modeling': True, 'from': r3(b.frm), 'to': r3(b.to), 'autouv': 0, 'color': 0,
                 'rotation': rot, 'origin': r3(org),
-                'faces': {d: {'uv': r3(uv), 'texture': si} for d, (si, uv) in faces[id(b)].items()},
+                # Blockbench reads all six directions; hidden faces are written with texture null.
+                'faces': {d: ({'uv': r3(faces[id(b)][d][1]), 'texture': faces[id(b)][d][0]}
+                              if d in faces[id(b)] else {'uv': [0, 0, 0, 0], 'texture': None}) for d in DIRS},
                 'type': 'cube', 'uuid': u})
             ch.append(u)
         for loc in g.locators:

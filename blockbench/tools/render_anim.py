@@ -10,16 +10,22 @@ Not in-game evidence: orthographic offline raster, seeds = 0 (the game desynchro
 
 Usage: python blockbench/tools/render_anim.py [horn_id ...]
 Output: docs/models/previews/<id>_anim.png
+
+Video export (transparent frame sequences for the Remotion showcase, see SHOTS):
+  python blockbench/tools/render_anim.py --scene                 rest | mid-animation composite over the title
+  python blockbench/tools/render_anim.py --export [shot_id ...]   videos/public/anim/<shot>/NNNN.png + <shot>.json
 """
+import json
 import math
+import shutil
 import sys
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 from build_horns import HORNS
-from horn_kit import resolve_faces, model_bounds
-from render_preview import CELL, OUT, VIEWS, basis, render
+from horn_kit import PROJECT, SHEET, resolve_faces, model_bounds
+from render_preview import CELL, OUT, VIEWS, Canvas, basis, emitters, norm, render, world_quads
 
 TICK = 0.05
 SUBSTEPS = 8
@@ -27,10 +33,12 @@ FPS = 60
 
 # clip timings: registry/HornDefinitions.java
 TIMING = {
-    'bike_bell': dict(mode='oneshot', oneshot=36),
+    'bike_bell': dict(mode='oneshot', oneshot=19),
+    'bulb_horn': dict(mode='oneshot', oneshot=10),
+    'scooter_beep': dict(mode='three', start=6, sustain=6, end=8),
     'klaxon_horn': dict(mode='three', start=10, end=17),
     'truck_airhorn': dict(mode='three', start=9, end=21),
-    'ship_foghorn': dict(mode='three', start=18, end=34),
+    'ship_foghorn': dict(mode='three', start=16, sustain=24, end=39),
 }
 SUSTAIN_TICKS = 30
 
@@ -174,6 +182,89 @@ class BikeBell(Animator):
     def channels(self, pose):
         return {'lever rotZ (deg)': pose['lever'][3][2], 'dome scale X/Y x100-100': (pose['dome'][0][1][0] - 1) * 100,
                 'dome rotX (deg)': pose['dome'][1][2]}
+
+
+class BulbHorn(Animator):
+    parts = ['horn', 'bulb']
+    # TUNING: BulbHornAnimator
+    SQ_W, SQ_Z, RET_W, RET_Z, HOLD = 55, 0.85, 22, 0.38, 3
+    BULB_Y, BULB_XZ = -0.35, 0.20
+    MOUTH_W, MOUTH_Z, MOUTH_PEAK, MOUTH_DELAY = 28, 0.35, 0.10, 1
+
+    def __init__(self):
+        super().__init__()
+        self.squeeze = Spring(self.RET_W, self.RET_Z)
+        self.mouth = Spring(self.MOUTH_W, self.MOUTH_Z)
+        self.honk, self.squeezing = -1, False
+
+    def on_phase(self, prev, to, e):
+        if to in ('ONESHOT', 'ATTACK'):
+            self.honk, self.squeezing = 0, True
+            self.squeeze.tune(self.SQ_W, self.SQ_Z).set_target(1.0)
+
+    def on_tick(self, e):
+        if self.honk >= 0:
+            if self.honk == self.MOUTH_DELAY:
+                self.mouth.kick_to_peak(self.MOUTH_PEAK)
+            if self.squeezing and self.honk >= self.HOLD:
+                self.squeezing = False
+                self.squeeze.tune(self.RET_W, self.RET_Z).set_target(0.0)
+            self.honk += 1
+        self.squeeze.tick()
+        self.mouth.tick()
+
+    def animate(self, e, pt, m):
+        s = self.squeeze.value(pt)
+        m['bulb']['scale'][1] = max(0.55, 1 + self.BULB_Y * s)
+        m['bulb']['scale'][0] = m['bulb']['scale'][2] = max(0.85, 1 + self.BULB_XZ * s)
+        mo = self.mouth.value(pt)
+        m['horn']['scale'][0] = m['horn']['scale'][1] = 1 + mo
+        m['horn']['scale'][2] = 1 + mo * 0.4
+
+    def channels(self, pose):
+        return {'bulb scale Y x100-100': (pose['bulb'][0][1][1] - 1) * 100,
+                'bulb scale XZ x100-100': (pose['bulb'][0][1][0] - 1) * 100,
+                'mouth scale x100-100': (pose['horn'][0][1][0] - 1) * 100}
+
+
+class ScooterBeep(Animator):
+    parts = ['disc', 'grille']
+    # TUNING: ScooterBeepAnimator
+    PUSH, HOLD, PUSH_W, PUSH_Z, STOP_W, STOP_Z = -0.4, -0.15, 60, 0.85, 55, 1.0
+    HZ, BZ, BS = 38, 0.12, 0.03
+    BUZZ = [(0.7, 38, 0), (0.3, 53, 1.2)]
+
+    def __init__(self):
+        super().__init__()
+        self.push = Spring(self.STOP_W, self.STOP_Z)
+        self.sounding, self.env = False, 0.0
+
+    def on_phase(self, prev, to, e):
+        now = e.sounding()
+        if now and not self.sounding:
+            self.push.tune(self.PUSH_W, self.PUSH_Z).set_target(self.HOLD)
+            if to != 'SUSTAIN':
+                self.push.kick_to_peak(self.PUSH - self.HOLD)
+        elif not now and self.sounding:
+            self.push.tune(self.STOP_W, self.STOP_Z).set_target(0)
+        self.sounding = now
+
+    def on_tick(self, e):
+        self.env = e.envelope
+        self.push.tick()
+
+    def animate(self, e, pt, m):
+        m['disc']['move'][2] = self.push.value(pt)
+        a = e.envelope
+        if a > 0.01:
+            t = e.seconds
+            m['grille']['move'][2] = self.BZ * a * jitter(self.BUZZ, t)
+            s = 1 + self.BS * 0.5 * a * (1 + math.sin(2 * math.pi * self.HZ * t))
+            m['grille']['scale'][0] = m['grille']['scale'][1] = s
+
+    def channels(self, pose):
+        return {'disc moveZ x10 (px)': pose['disc'][4][1][2] * 10, 'grille moveZ x10 (px)': pose['grille'][4][1][2] * 10,
+                'grille scale x100-100': (pose['grille'][0][1][0] - 1) * 100}
 
 
 class Klaxon(Animator):
@@ -328,7 +419,7 @@ class Foghorn(Animator):
                 'bell rotX x4 (deg)': pose['bell'][1][2] * 4}
 
 
-ANIMATORS = {'bike_bell': BikeBell, 'klaxon_horn': Klaxon, 'truck_airhorn': Truck, 'ship_foghorn': Foghorn}
+ANIMATORS = {'bike_bell': BikeBell, 'bulb_horn': BulbHorn, 'scooter_beep': ScooterBeep, 'klaxon_horn': Klaxon, 'truck_airhorn': Truck, 'ship_foghorn': Foghorn}
 
 
 # ---------------------------------------------------------------- voice timeline (HornVoice phases + envelope)
@@ -364,9 +455,9 @@ def envelope(tm, phase, t):
     return 0.0
 
 
-def simulate(hid):
+def simulate(hid, tl=None):
     """Samples at FPS: list of (time_ticks, phase, channels, pose). Same tick/frame order as HornAnimationCache."""
-    tl = timeline(hid)
+    tl = tl or timeline(hid)
     anim = ANIMATORS[hid]()
     frames = []
     total = len(tl)
@@ -387,7 +478,11 @@ def simulate(hid):
 
 KEYS = {  # (label, tick) of the frames shown; ticks follow timeline(): IDLE 0-4, then the phases
     'bike_bell': [('rest', 0), ('ring t+1 (pressing)', 6), ('t+2 pressed -45', 7), ('t+3 strike, return', 8),
-                  ('t+5 overshoot', 10), ('t+8 dome ring', 13), ('t+14', 19), ('settled', 70)],
+                  ('t+5 overshoot', 10), ('t+8 dome ring', 13), ('t+14', 19), ('settled', 60)],
+    'bulb_horn': [('rest', 0), ('honk t+1 squeezing', 6), ('t+2 mouth kick', 7), ('t+3 squeeze peak', 8),
+                  ('t+5 release', 10), ('t+7 rebound', 12), ('t+10', 15), ('settled', 50)],
+    'scooter_beep': [('rest', 0), ('attack t+1 push', 6), ('t+3', 8), ('attack end', 10), ('sustain buzz', 20),
+                     ('sustain +5', 25), ('release t+2', 43), ('idle', 70)],
     'klaxon_horn': [('rest', 0), ('attack t+3 spin-up', 8), ('attack end', 14), ('loop', 25), ('loop +5', 30),
                     ('release t+5', 50), ('release t+12', 57), ('idle', 70)],
     'truck_airhorn': [('rest', 0), ('attack t+2 L overshoot', 7), ('t+4 R overshoot', 9), ('t+6 both open', 11),
@@ -395,7 +490,7 @@ KEYS = {  # (label, tick) of the frames shown; ticks follow timeline(): IDLE 0-4
     'ship_foghorn': [('rest', 0), ('attack t+1 snap', 6), ('t+2 jolt', 7), ('attack t+10', 15),
                      ('loop wobble', 40), ('release t+2', 55), ('release t+10', 63), ('settled', 100)],
 }
-VIEW = {'bike_bell': '3/4 front-right', 'klaxon_horn': '3/4 front-right', 'truck_airhorn': 'side (east)',
+VIEW = {'bike_bell': '3/4 front-right', 'bulb_horn': '3/4 front-left', 'scooter_beep': 'side (east)', 'klaxon_horn': '3/4 front-right', 'truck_airhorn': 'side (east)',
         'ship_foghorn': 'side (east)'}
 COLORS = [(240, 190, 90), (110, 200, 240), (200, 130, 230)]
 PHASE_COL = {'IDLE': (44, 48, 56), 'ONESHOT': (70, 60, 40), 'ATTACK': (80, 58, 40), 'SUSTAIN': (45, 70, 52),
@@ -485,6 +580,299 @@ def sheet(hid):
     return frames
 
 
+# ---------------------------------------------------------------- video export (Remotion showcase)
+#
+# Placement and angles come from blockbench/all_horns.bbmodel: the title is a reference image (plane) and each
+# horn group carries the rotation picked there. The camera is a perspective camera on -Z whose axis is square to the
+# title plane, so the title stays an undistorted rectangle (a sprite drops onto the flat 2D title by its placement
+# fractions alone) while horns standing out of the plane keep the size and angle they had in the Blockbench view.
+# CAMERA was fitted to a screenshot of that view (2026-12-16): the title registered into it, then the camera searched
+# until the bulb mouth and the scooter cap landed on the same pixels. Re-fit it if the scene is re-framed.
+# Frames: transparent, unfiltered, framed once over every frame so nothing jitters.
+
+EXPORT_OUT = PROJECT / 'videos/public/anim'
+SCENE = PROJECT / 'blockbench/all_horns.bbmodel'
+TITLE = PROJECT / 'docs/gallery/horns_&_whistles.png'
+PPU = 40          # screen px per model px in exported frames (a 16 px block = 640 px)
+EXPORT_MARGIN = 8  # transparent border, screen px
+# Camera position relative to the title centre, in model px: x/y offsets and distance in front of the plane.
+CAMERA = dict(x=-9.0, y=20.25, distance=85.62)
+
+SHOTS = {
+    # Left of the title, beeps "beep-beep" forever: one steady-state period cut after warm-up cycles.
+    # 60 ticks = 3 s keeps the 38/53 Hz buzz periodic, so the loop has no seam.
+    'scooter_beep_title': dict(horn='scooter_beep', mode='loop', period=60, triggers=[0, 22], layer='behind'),
+    # Slides out of the top-right corner behind the title (Remotion) and honks once.
+    'bulb_horn_title': dict(horn='bulb_horn', mode='once', lead=10, triggers=[0], tail=40, layer='behind'),
+    # Lands on top of the title and blasts until the reveal: side view (mouth to the right), orthographic, at the
+    # 13 deg elevation of the fitted scene camera. Attack from frame 0 (= impact), held sustain, cut before release.
+    'ship_foghorn_side': dict(horn='ship_foghorn', view=dict(yaw=90, pitch=13), mode='once', lead=0, triggers=[0],
+                              sustain=60, tail=0, frames=156, layer='front'),
+}
+
+
+def euler(rx, ry, rz):
+    """Blockbench rotation (degrees, Euler order ZYX: X applied first)."""
+    from render_preview import axis_rot
+    return axis_rot('z', rz) @ axis_rot('y', ry) @ axis_rot('x', rx)
+
+
+def camera(yaw, pitch):
+    """Orthographic view direction (towards the viewer), right and up. yaw 0 = from -Z (front), 90 = from +X."""
+    y, p = math.radians(yaw), math.radians(pitch)
+    return basis((math.sin(y) * math.cos(p), math.sin(p), -math.cos(y) * math.cos(p)))
+
+
+def gui_shade(n):
+    # media-kit "gui" face brightness: top 1, front (+-Z) 0.8, side (+-X) 0.62, bottom 0.5
+    return n[0] ** 2 * 0.62 + n[2] ** 2 * 0.8 + n[1] ** 2 * (1.0 if n[1] > 0 else 0.5)
+
+
+def load_scene():
+    return json.loads(SCENE.read_text(encoding='utf-8'))
+
+
+def scene_transform(hid, scene):
+    """(R, t): build_horns model px -> scene, from the horn's top group in all_horns.bbmodel."""
+    els = {e['uuid']: e for e in scene['elements']}
+    groups = {g['uuid']: g for g in scene['groups']}
+    top = next(n for n in scene['outliner'] if isinstance(n, dict) and groups[n['uuid']]['name'] == hid)
+    cubes = []
+
+    def walk(node):
+        for c in node.get('children', []):
+            if isinstance(c, str):
+                if els[c].get('type', 'cube') == 'cube':
+                    cubes.append(els[c])
+            else:
+                if any(abs(v) > 1e-6 for v in groups[c['uuid']].get('rotation', (0, 0, 0))):
+                    raise SystemExit(f'{hid}: only the top group may be rotated in {SCENE.name}')
+                walk(c)
+    walk(top)
+    boxes = [b for g, _ in HORNS[hid]().groups() for b in g.boxes]
+    offsets = {tuple(np.round(np.subtract(e['from'], b.frm), 4)) for e, b in zip(cubes, boxes)}
+    offsets |= {tuple(np.round(np.subtract(e['to'], b.to), 4)) for e, b in zip(cubes, boxes)}
+    if len(cubes) != len(boxes) or len(offsets) != 1:
+        raise SystemExit(f'{hid}: {SCENE.name} geometry no longer matches build_horns (re-sync the scene)')
+    g = groups[top['uuid']]
+    o, R = np.array(g['origin'], float), euler(*g['rotation'])
+    return R, o + R @ (np.array(offsets.pop()) - o)
+
+
+def title_rect(scene, ppu=PPU):
+    """Title plane: screen px box (left, top, width, height) at ppu, and its centre in the scene."""
+    ref = next(r for r in scene['reference_images'] if r['name'] == TITLE.name)
+    if [round(v) % 360 for v in ref['plane_rotation']] != [0, 180, 0]:
+        raise SystemExit('title plane must stay at rotation [0, 180, 0] (facing the camera)')
+    w, h = (v * 16 / 128 for v in ref['size'])  # Blockbench scales the plane by block_size / 128
+    c = np.array(ref['plane_position'], float)
+    return np.array([(-c[0] - w / 2) * ppu, (-c[1] - h / 2) * ppu, w * ppu, h * ppu]), c
+
+
+class Shot:
+    def __init__(self, sid, scene=None, camera=None, ppu=PPU):
+        scene = scene or load_scene()
+        self.ppu = ppu
+        self.sid, self.cfg = sid, SHOTS[sid]
+        self.hid = self.cfg['horn']
+        self.horn = HORNS[self.hid]()
+        atlas, self.faces = resolve_faces(self.horn)
+        self.sheets = [s.astype(np.float32) for s in atlas.sheets]
+        view = self.cfg.get('view')
+        if view:
+            # free-standing shot: model centred, orthographic camera
+            self.R = euler(*view.get('model_rot', (0, 0, 0)))
+            lo, hi = model_bounds(self.horn)
+            self.t = -self.R @ ((lo + hi) / 2)
+            self.cam, self.right, self.up = globals()['camera'](view['yaw'], view['pitch'])
+            self.title = self.eye = None
+            return
+        self.R, self.t = scene_transform(self.hid, scene)
+        self.title, centre = title_rect(scene, ppu)
+        cam = {**CAMERA, **(camera or {})}
+        # perspective camera on -Z looking +Z (screen right = -X, up = +Y); the title plane maps at exactly ppu
+        self.eye = centre + [cam['x'], cam['y'], -cam['distance']]
+        self.dist = cam['distance']
+
+    def world(self, p):
+        return self.R @ np.asarray(p, float) + self.t
+
+    def proj(self, p):
+        if self.eye is None:
+            q = self.world(p)
+            return np.array([q @ self.right * self.ppu, -(q @ self.up) * self.ppu, q @ self.cam * self.ppu])
+        q = self.world(p) - self.eye
+        k = self.ppu * self.dist / q[2]
+        return np.array([-q[0] * k - self.eye[0] * self.ppu, -q[1] * k - self.eye[1] * self.ppu, -q[2] * self.ppu])
+
+    def quads(self, pose):
+        """(world normal, projected corners, sheet, uv, facing camera) per face."""
+        for n, P, si, uv in world_quads(self.horn, self.faces, pose):
+            W = np.array([self.world(c) for c in P])
+            n = self.R @ n
+            facing = n @ self.cam > 1e-6 if self.eye is None else n @ (self.eye - W.mean(0)) > 1e-6
+            yield n, np.array([self.proj(c) for c in P]), si, uv, facing
+
+    def beep(self):
+        tm = TIMING[self.hid]
+        if tm['mode'] == 'oneshot':
+            return tm, [('ONESHOT', tm['oneshot'])]
+        return tm, [('ATTACK', tm['start']), ('SUSTAIN', self.cfg.get('sustain', tm['sustain'])),
+                    ('RELEASE', tm['end'])]
+
+    def timeline(self):
+        c = self.cfg
+        tm, seq = self.beep()
+        length = sum(n for _, n in seq)
+        if c['mode'] == 'loop':
+            cycles = 4
+            trig = [k * c['period'] + t for k in range(cycles) for t in c['triggers']]
+            total, keep = cycles * c['period'], (cycles - 1) * c['period']
+        else:
+            trig = [c['lead'] + t for t in c['triggers']]
+            total, keep = c['lead'] + max(c['triggers']) + length + c['tail'], 0
+        out = [('IDLE', 0, 0.0)] * total
+        for t in trig:
+            g = t
+            for phase, n in seq:
+                for i in range(n):
+                    if g + i < total:
+                        out[g + i] = (phase, g, envelope(tm, phase, i))
+                g += n
+        trig_frames = [(t - keep) * (FPS // 20) for t in trig if t >= keep]
+        return out, keep * (FPS // 20), trig_frames
+
+    def poses(self):
+        tl, skip, trig = self.timeline()
+        poses = [fr[3] for fr in simulate(self.hid, tl)][skip:]
+        return poses[:self.cfg.get('frames', len(poses))], trig
+
+    def frame_bounds(self, poses):
+        lo, hi = np.full(2, np.inf), np.full(2, -np.inf)
+        for pose in poses:
+            for _, P, _, _, _ in self.quads(pose):
+                lo, hi = np.minimum(lo, P[:, :2].min(0)), np.maximum(hi, P[:, :2].max(0))
+        lo = np.floor(lo) - EXPORT_MARGIN
+        return lo, (np.ceil(hi) + EXPORT_MARGIN - lo).astype(int)
+
+    def render(self, pose, origin, size):
+        cv = ExportCanvas(*size)
+        for n, P, si, uv, facing in self.quads(pose):
+            if not facing:
+                continue
+            u0, v0, u1, v1 = [c * SHEET / 16 for c in uv]
+            base = [(u0, v0), (u1, v0), (u1, v1), (u0, v1)]
+            pts = [(P[i][0] - origin[0], P[i][1] - origin[1], P[i][2], *base[i]) for i in range(4)]
+            lit = gui_shade(norm(n))
+            cv.tri(pts[0], pts[1], pts[2], self.sheets[si], lit)
+            cv.tri(pts[0], pts[2], pts[3], self.sheets[si], lit)
+        return cv.rgba()
+
+    def placement(self, origin, size):
+        """Sprite box as fractions of the title box: x, y (top-left), w, h."""
+        L, T, W, H = self.title
+        return dict(x=round((origin[0] - L) / W, 5), y=round((origin[1] - T) / H, 5),
+                    w=round(size[0] / W, 5), h=round(size[1] / H, 5))
+
+    def anchors(self, poses, origin):
+        """Frame px of the root block centre, the base (centre of the lowest rest geometry) and the emitters."""
+        to_px = lambda p: [round(float(v), 2) for v in (self.proj(p)[:2] - origin)]
+        rb = self.horn.groups()[0][0].boxes[0]
+        root = (np.array(rb.frm) + np.array(rb.to)) / 2
+        corners = np.array([(x, y, z) for g, _ in self.horn.groups() for b in g.boxes
+                            for x in (b.frm[0], b.to[0]) for y in (b.frm[1], b.to[1]) for z in (b.frm[2], b.to[2])], float)
+        wy = np.array([self.world(c)[1] for c in corners])
+        base = corners[wy <= wy.min() + 1e-6].mean(0)
+        return {'root': to_px(root), 'base': to_px(base),
+                'emitters': [[to_px(e) for e in emitters(self.horn, pose)] for pose in poses]}
+
+
+class ExportCanvas(Canvas):
+    def __init__(self, w, h):
+        self.W, self.H = w, h
+        self.px = np.zeros((h, w, 3), np.float32)
+        self.depth = np.full((h, w), -np.inf)
+
+    def rgba(self):
+        alpha = np.isfinite(self.depth).astype(np.uint8) * 255
+        return Image.fromarray(np.dstack([np.clip(self.px, 0, 255).astype(np.uint8), alpha]), 'RGBA')
+
+
+def export(sid):
+    shot = Shot(sid)
+    poses, trig = shot.poses()
+    origin, size = shot.frame_bounds(poses)
+    out = EXPORT_OUT / sid
+    if out.exists():
+        shutil.rmtree(out)
+    out.mkdir(parents=True)
+    content = None
+    for i, pose in enumerate(poses):
+        img = shot.render(pose, origin, size)
+        img.save(out / f'{i:04d}.png', optimize=True)
+        b = img.getbbox()
+        content = b if content is None else (min(content[0], b[0]), min(content[1], b[1]),
+                                             max(content[2], b[2]), max(content[3], b[3]))
+    c = shot.cfg
+    meta = dict(id=sid, horn=shot.hid, fps=FPS, frames=len(poses), width=int(size[0]), height=int(size[1]), ppu=PPU,
+                loop=c['mode'] == 'loop', triggerFrames=trig, layer=c['layer'],
+                placement=shot.placement(origin, size) if shot.title is not None else None,
+                content=list(content), anchors=shot.anchors(poses, origin),
+                note='Generated by blockbench/tools/render_anim.py --export from blockbench/all_horns.bbmodel. '
+                     'placement = sprite box in fractions of the title box (scene shots only); content = '
+                     'opaque px box over all frames; triggerFrames = sound start.')
+    (EXPORT_OUT / f'{sid}.json').write_text(json.dumps(meta, indent=1), encoding='utf-8')
+    print(f'exported {sid}: {len(poses)} frames {size[0]}x{size[1]} -> {out}')
+
+
+def scene_preview(width=1400):
+    """The title with every shot placed: rest pose | mid-animation pose."""
+    scene = load_scene()
+    title = Image.open(TITLE).convert('RGBA')
+    title = title.resize((width, round(title.height * width / title.width)), Image.LANCZOS)
+    shots = [Shot(sid, scene) for sid in SHOTS if 'view' not in SHOTS[sid]]
+    k = width / shots[0].title[2]
+    prepared = []
+    for sh in shots:
+        poses, trig = sh.poses()
+        origin, size = sh.frame_bounds(poses)
+        pl = sh.placement(origin, size)
+        mid = poses[trig[0] + (FPS // 20) * 3]
+        sprites = [sh.render(p, origin, size).resize((round(size[0] * k), round(size[1] * k)), Image.NEAREST)
+                   for p in ({}, mid)]
+        prepared.append((sh.cfg['layer'], pl, sprites))
+    boxes = [(pl['x'], pl['y'], pl['x'] + pl['w'], pl['y'] + pl['h']) for _, pl, _ in prepared] + [(0, 0, 1, 1)]
+    lo = np.array([min(b[0] for b in boxes), min(b[1] for b in boxes)])
+    hi = np.array([max(b[2] for b in boxes), max(b[3] for b in boxes)])
+    pad = 30
+    org = -lo * [title.width, title.height] + pad
+    cw, ch = (np.ceil((hi - lo) * [title.width, title.height]) + 2 * pad).astype(int)
+    out = Image.new('RGB', (cw * 2, ch + 30), (30, 34, 41))
+    dr = ImageDraw.Draw(out)
+    for j, label in enumerate(('rest', 'mid-animation (trigger + 3 ticks)')):
+        bg = Image.new('RGBA', (cw, ch), (52, 58, 70, 255))
+        for front in (False, True):
+            if front:
+                bg.alpha_composite(title, tuple(np.round(org).astype(int)))
+            for layer, pl, sprites in prepared:
+                if (layer == 'front') == front:
+                    pos = np.round(org + [pl['x'] * title.width, pl['y'] * title.height]).astype(int)
+                    bg.alpha_composite(sprites[j], tuple(pos))
+        out.paste(bg.convert('RGB'), (j * cw, 30))
+        dr.text((j * cw + 8, 7), label, fill=(225, 220, 205), font=font(15, True))
+    OUT.mkdir(parents=True, exist_ok=True)
+    p = OUT / 'title_scene.png'
+    out.save(p)
+    print('saved', p)
+
+
 if __name__ == '__main__':
-    for hid in sys.argv[1:] or list(ANIMATORS):
-        sheet(hid)
+    args = sys.argv[1:]
+    if args and args[0] == '--export':
+        for sid in args[1:] or list(SHOTS):
+            export(sid)
+    elif args and args[0] == '--scene':
+        scene_preview()
+    else:
+        for hid in args or list(ANIMATORS):
+            sheet(hid)
