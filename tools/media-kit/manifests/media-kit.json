@@ -1,0 +1,86 @@
+{
+  "theme": "pastel",
+  "outputDir": "../../../docs/gallery/media-kit",
+  "provenanceFile": "../assets/renders/provenance.json",
+  "blockAssetDefaults": {
+    "source": { "type": "resources", "dir": "../../../src/main/resources" },
+    "view": { "rotation": [30, 225, 0] },
+    "size": 1024,
+    "margin": 0.06,
+    "antialias": false,
+    "shading": "gui"
+  },
+  "blockAssets": [
+    { "id": "bike_bell",           "model": "create_horns:block/bike_bell/item",           "output": "../assets/renders/bike_bell.png" },
+    { "id": "bulb_horn",           "model": "create_horns:block/bulb_horn/item",           "output": "../assets/renders/bulb_horn.png" },
+    { "id": "scooter_beep",        "model": "create_horns:block/scooter_beep/item",        "output": "../assets/renders/scooter_beep.png" },
+    { "id": "klaxon_horn",         "model": "create_horns:block/klaxon_horn/item",         "output": "../assets/renders/klaxon_horn.png" },
+    { "id": "car_dual_horn",       "model": "create_horns:block/car_dual_horn/item",       "output": "../assets/renders/car_dual_horn.png" },
+    { "id": "brass_bugle",         "model": "create_horns:block/brass_bugle/item",         "output": "../assets/renders/brass_bugle.png" },
+    { "id": "truck_airhorn",       "model": "create_horns:block/truck_airhorn/item",       "output": "../assets/renders/truck_airhorn.png" },
+    { "id": "diesel_train_horn",   "model": "create_horns:block/diesel_train_horn/item",   "output": "../assets/renders/diesel_train_horn.png" },
+    { "id": "steam_chime_whistle", "model": "create_horns:block/steam_chime_whistle/item", "output": "../assets/renders/steam_chime_whistle.png" },
+    { "id": "ship_foghorn",        "model": "create_horns:block/ship_foghorn/item",        "output": "../assets/renders/ship_foghorn.png" },
+    { "id": "airship_tyfon",       "model": "create_horns:block/airship_tyfon/item",       "output": "../assets/renders/airship_tyfon.png" },
+    { "id": "submarine_klaxon",    "model": "create_horns:block/submarine_klaxon/item",    "output": "../assets/renders/submarine_klaxon.png" }
+  ],
+  "sections": {
+    "hero": {
+      "layout": "hero-group",
+      "pre": "Create:",
+      "title": "Horns & Whistles",
+      "description": "Twelve mechanical horns, from a polite bike bell to a massive ship foghorn.",
+      "aside": "Ear protection sold separately.",
+      "lineup": [
+        { "image": "../assets/renders/truck_airhorn.png", "alt": "Dual Truck Air Horn", "x": 280, "floor": 352, "width": 290, "row": 0, "tint": "#E7E2F7" },
+        { "image": "../assets/renders/ship_foghorn.png",  "alt": "Cargo Ship Foghorn",  "x": 610, "floor": 366, "width": 370, "row": 0, "tint": "#DBEAF5" },
+        { "image": "../assets/renders/bike_bell.png",     "alt": "Bike Bell",           "x": 120, "floor": 464, "width": 164, "row": 1, "tint": "#DDF0E5" },
+        { "image": "../assets/renders/klaxon_horn.png",   "alt": "Classic Klaxon",      "x": 462, "floor": 488, "width": 206, "row": 1, "tint": "#FAE3CF" }
+      ]
+    },
+    "light": {
+      "layout": "showcase",
+      "title": "Light",
+      "description": "Small, cheerful and polite. Made for bikes, carts and saying hi to the neighbours.",
+      "tokens": { "wash": "#E9F5EE", "wash-edge": "#D6EBDF", "tint": "#DDF0E5", "accent": "#86C9A8" },
+      "entries": [
+        { "title": "Bike Bell",    "image": "../assets/renders/bike_bell.png",    "description": "Chrome dome, brass thumb lever. Ring it on a wall or straight from your hand." },
+        { "title": "Bulb Horn",    "image": "../assets/renders/bulb_horn.png",    "description": "Squeeze the rubber bulb for a proper clown-car honk. Works from your hand too." },
+        { "title": "Scooter Horn", "image": "../assets/renders/scooter_beep.png", "description": "A compact grille disc with a copper coil. Short, bright and a little impatient." }
+      ]
+    },
+    "medium": {
+      "layout": "showcase",
+      "title": "Medium",
+      "description": "Old-school honks with character. The whole street will notice, like it or not.",
+      "tokens": { "wash": "#FCEEE2", "wash-edge": "#F5DDC9", "tint": "#FAE3CF", "accent": "#EFAA7C" },
+      "entries": [
+        { "title": "Classic Klaxon",     "image": "../assets/renders/klaxon_horn.png",   "description": "Brass cone, motor drum, open cage. Watch the rotor spin while it goes awooga." },
+        { "title": "Dual Snail Horn",    "image": "../assets/renders/car_dual_horn.png", "description": "Two coiled snail horns, one low and one high, honking in close harmony." },
+        { "title": "Coiled Brass Bugle", "image": "../assets/renders/brass_bugle.png",   "description": "A looped coaching bugle with a rotary valve. Fanfare included, horse optional." }
+      ]
+    },
+    "heavy": {
+      "layout": "showcase",
+      "title": "Heavy",
+      "description": "Serious air for trucks and trains. All three double as a Create train whistle.",
+      "tokens": { "wash": "#F0EDFA", "wash-edge": "#E1DBF3", "tint": "#E7E2F7", "accent": "#A99DE3" },
+      "entries": [
+        { "title": "Dual Truck Air Horn",      "image": "../assets/renders/truck_airhorn.png",       "description": "Twin chrome trumpets. The weather caps flip open every time it blows." },
+        { "title": "5-Chime Train Horn",       "image": "../assets/renders/diesel_train_horn.png",   "description": "Five chimes on a cast-iron manifold, made for level crossings and long goodbyes." },
+        { "title": "Multi-Tone Steam Whistle", "image": "../assets/renders/steam_chime_whistle.png", "description": "Three brass chambers on a steam chest. Pull the arm and let off some steam." }
+      ]
+    },
+    "colossal": {
+      "layout": "showcase",
+      "title": "Colossal",
+      "description": "Giants for ships, airships and submarines. Subtlety was never on the menu.",
+      "tokens": { "wash": "#EAF2F9", "wash-edge": "#D5E5F1", "tint": "#DBEAF5", "accent": "#86BCE2" },
+      "entries": [
+        { "title": "Cargo Ship Foghorn", "image": "../assets/renders/ship_foghorn.png",     "description": "A copper bell driven by a piston diaphragm. Long, loud and impossible to miss." },
+        { "title": "Airship Tyfon",      "image": "../assets/renders/airship_tyfon.png",    "description": "Twin brass resonators on a pressure tank. Yes, the gauge needle really moves." },
+        { "title": "Submarine Klaxon",   "image": "../assets/renders/submarine_klaxon.png", "description": "Louvers, red beacon, fully watertight. Sounds muffled from dry land when it dives." }
+      ]
+    }
+  }
+}
