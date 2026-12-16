@@ -1,0 +1,28 @@
+{
+  "name": "create-horns-videos",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Remotion video project for Create: Horns & Whistles",
+  "scripts": {
+    "dev": "remotion studio",
+    "studio": "remotion studio",
+    "build": "remotion bundle",
+    "render": "remotion render ShowcaseTrailer out/showcase-trailer.mp4",
+    "still": "remotion still ShowcaseTrailer out/thumbnail.png --frame=90",
+    "typecheck": "tsc --noEmit",
+    "prepare-assets": "node scripts/prepare-assets.mjs",
+    "upgrade": "remotion upgrade"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.550",
+    "@remotion/google-fonts": "4.0.550",
+    "@remotion/transitions": "4.0.550",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "4.0.550"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "typescript": "^7.0.2"
+  }
+}

@@ -1,0 +1,10 @@
+node_modules/
+out/
+.remotion/
+public/clips/
+public/sfx/
+public/icons/
+*.mp4
+*.mov
+*.mkv
+*.webm

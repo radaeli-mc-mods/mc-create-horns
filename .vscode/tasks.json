@@ -72,6 +72,120 @@
         "panel": "dedicated",
         "clear": true
       }
+    },
+    {
+      "label": "Create Horns: Regenerate Media Kit",
+      "type": "process",
+      "command": "cmd.exe",
+      "args": [
+        "/c",
+        "node tools/media-kit/cli.mjs prepare-assets && node tools/media-kit/cli.mjs render --all && node tools/media-kit/verify.mjs"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "group": "build",
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      }
+    },
+    {
+      "label": "Create Horns: Remotion Dev",
+      "type": "shell",
+      "command": "npm",
+      "args": [
+        "run",
+        "dev"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}\\videos"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      }
+    },
+    {
+      "label": "Create Horns: Remotion Studio",
+      "type": "shell",
+      "command": "npm",
+      "args": [
+        "run",
+        "studio"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}\\videos"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      }
+    },
+    {
+      "label": "Create Horns: Remotion Still",
+      "type": "shell",
+      "command": "npm",
+      "args": [
+        "run",
+        "still"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}\\videos"
+      },
+      "group": "build",
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      }
+    },
+    {
+      "label": "Create Horns: Remotion Render",
+      "type": "shell",
+      "command": "npm",
+      "args": [
+        "run",
+        "render"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}\\videos"
+      },
+      "group": "build",
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      }
+    },
+    {
+      "label": "Create Horns: Remotion Typecheck",
+      "type": "shell",
+      "command": "npm",
+      "args": [
+        "run",
+        "typecheck"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}\\videos"
+      },
+      "group": "test",
+      "problemMatcher": [
+        "$tsc"
+      ],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      }
     }
   ]
 }
