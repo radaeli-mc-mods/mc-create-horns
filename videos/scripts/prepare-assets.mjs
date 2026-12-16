@@ -18,6 +18,14 @@ const timestampsPath = resolve(videosDir, 'timestamps.txt');
 const clipsOutDir = resolve(videosDir, 'public', 'clips');
 const sfxOutDir = resolve(videosDir, 'public', 'sfx');
 const iconsOutDir = resolve(videosDir, 'public', 'icons');
+const titleOutDir = resolve(videosDir, 'public', 'title');
+const skyRawPath = resolve(videosDir, 'sky-background-raw.mp4');
+const bgOutDir = resolve(videosDir, 'public', 'bg');
+// Generated SFX (ElevenLabs): every take is versioned in sfx-src/elevenlabs; sources.json names the picks.
+const elevenSfxDir = resolve(videosDir, 'sfx-src', 'elevenlabs');
+const animDir = resolve(videosDir, 'public', 'anim');
+// Intro sprites: transparent frame sequences rendered by the Blockbench tooling.
+const INTRO_SHOTS = ['scooter_beep_title', 'bulb_horn_title', 'ship_foghorn_side'];
 const rendersSrcDir = resolve(
   repoRoot,
   'tools',
@@ -39,6 +47,10 @@ const DEFAULT_CLIP_IDS = [
   't4_ship_foghorn',
   't4_airship_tyfon',
   't4_submarine_klaxon',
+  'wrench_t1',
+  'wrench_t2',
+  'wrench_t3',
+  'wrench_t4',
 ];
 
 function parseTimestampToSeconds(ts) {
@@ -86,6 +98,76 @@ function runFfmpeg(args, label) {
   execFileSync('ffmpeg', args, { stdio: 'inherit' });
 }
 
+function prepareIntroAssets() {
+  const missing = INTRO_SHOTS.filter(
+    (id) => !existsSync(resolve(animDir, `${id}.json`)),
+  );
+  if (missing.length > 0) {
+    throw new Error(
+      `Missing intro frame sequences (${missing.join(', ')}). Run from the repo root:\n` +
+        '  python blockbench/tools/render_anim.py --export',
+    );
+  }
+
+  if (!existsSync(skyRawPath)) {
+    throw new Error(`Sky background footage not found: ${skyRawPath}`);
+  }
+  mkdirSync(bgOutDir, { recursive: true });
+  // Landscape sky -> centre crop to the 9:16 frame, silent H.264 (the raw file is HEVC with audio).
+  runFfmpeg(
+    [
+      '-y',
+      '-v',
+      'error',
+      '-i',
+      skyRawPath,
+      '-vf',
+      'crop=ih*9/16:ih,scale=1080:1920:flags=lanczos',
+      '-an',
+      '-c:v',
+      'libx264',
+      '-preset',
+      'slow',
+      '-crf',
+      '16',
+      '-pix_fmt',
+      'yuv420p',
+      '-r',
+      '60',
+      '-g',
+      '30',
+      '-movflags',
+      '+faststart',
+      resolve(bgOutDir, 'sky.mp4'),
+    ],
+    'Building bg/sky.mp4',
+  );
+
+  const { picked } = JSON.parse(
+    readFileSync(resolve(elevenSfxDir, 'sources.json'), 'utf8'),
+  );
+  for (const [out, take] of Object.entries(picked)) {
+    copyFileSync(resolve(elevenSfxDir, take), resolve(sfxOutDir, out));
+  }
+  console.log(`[prepare-assets] Copied ${Object.keys(picked).length} ElevenLabs SFX to public/sfx/.`);
+
+  mkdirSync(titleOutDir, { recursive: true });
+  runFfmpeg(
+    [
+      '-y',
+      '-v',
+      'error',
+      '-i',
+      resolve(repoRoot, 'docs', 'gallery', 'horns_&_whistles.png'),
+      '-vf',
+      'scale=2048:-1:flags=lanczos',
+      resolve(titleOutDir, 'horns_and_whistles.png'),
+    ],
+    'Building title/horns_and_whistles.png',
+  );
+
+}
+
 function main() {
   if (!existsSync(rawVideoPath)) {
     throw new Error(`Raw footage not found: ${rawVideoPath}`);
@@ -105,6 +187,8 @@ function main() {
     copyFileSync(resolve(rendersSrcDir, file), resolve(iconsOutDir, file));
   }
   console.log(`[prepare-assets] Copied ${pngFiles.length} icons to public/icons/.`);
+
+  prepareIntroAssets();
 
   const allClips = loadClipsFromTimestamps();
   const selectedIds = getSelectedIds();

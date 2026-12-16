@@ -8,3 +8,6 @@ public/icons/
 *.mov
 *.mkv
 *.webm
+public/anim/
+public/title/
+public/bg/

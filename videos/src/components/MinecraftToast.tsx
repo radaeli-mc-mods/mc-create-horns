@@ -2,7 +2,8 @@ import React from 'react';
 import { Easing, Img, interpolate, staticFile, useCurrentFrame } from 'remotion';
 
 export interface MinecraftToastProps {
-  iconSrc: string;
+  iconSrc?: string;
+  icon?: React.ReactNode;
   title: string;
   description: string;
 }
@@ -11,6 +12,7 @@ const MINECRAFT_FONT = '"Minecraft", "Courier New", monospace';
 
 export const MinecraftToast: React.FC<MinecraftToastProps> = ({
   iconSrc,
+  icon,
   title,
   description,
 }) => {
@@ -76,17 +78,33 @@ export const MinecraftToast: React.FC<MinecraftToastProps> = ({
           boxSizing: 'border-box',
         }}
       >
-        <Img
-          src={staticFile(iconSrc)}
-          style={{
-            width: 156,
-            height: 156,
-            objectFit: 'contain',
-            imageRendering: 'pixelated',
-            flexShrink: 0,
-            filter: 'drop-shadow(0 4px 0 rgba(0, 0, 0, 0.5))',
-          }}
-        />
+        {icon ? (
+          <div
+            style={{
+              width: 156,
+              height: 156,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexShrink: 0,
+              filter: 'drop-shadow(0 4px 0 rgba(0, 0, 0, 0.5))',
+            }}
+          >
+            {icon}
+          </div>
+        ) : iconSrc ? (
+          <Img
+            src={staticFile(iconSrc)}
+            style={{
+              width: 156,
+              height: 156,
+              objectFit: 'contain',
+              imageRendering: 'pixelated',
+              flexShrink: 0,
+              filter: 'drop-shadow(0 4px 0 rgba(0, 0, 0, 0.5))',
+            }}
+          />
+        ) : null}
 
         <div
           style={{

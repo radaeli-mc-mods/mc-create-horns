@@ -1,0 +1,18 @@
+{
+  "note": "Sound effects generated with ElevenLabs (eleven_text_to_sound_v3, prompt influence 0.3) on 2026-12-16, flow d2OlAPXM7FPLdjAh5NhZ. All takes are kept; scripts/prepare-assets.mjs copies the picked ones into public/sfx/.",
+  "takes": {
+    "title_woosh": {
+      "prompt": "Fast cartoony whoosh of a heavy object falling from the sky, short air rush that rises in pitch and ends abruptly, punchy, clean, no impact, no music, about 0.5 seconds",
+      "files": ["title_woosh_1.mp3", "title_woosh_2.mp3", "title_woosh_3.mp3", "title_woosh_4.mp3"]
+    },
+    "mini_woosh": {
+      "prompt": "Tiny quick swish, small object popping out sideways, light airy whoosh, soft and playful, very short, clean, no music, about 0.3 seconds",
+      "files": ["mini_woosh_1.mp3", "mini_woosh_2.mp3", "mini_woosh_3.mp3", "mini_woosh_4.mp3"]
+    }
+  },
+  "picked": {
+    "title_woosh.mp3": "title_woosh_1.mp3",
+    "horn_woosh_a.mp3": "mini_woosh_1.mp3",
+    "horn_woosh_b.mp3": "mini_woosh_3.mp3"
+  }
+}
