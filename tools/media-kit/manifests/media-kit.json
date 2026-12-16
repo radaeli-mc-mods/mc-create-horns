@@ -22,7 +22,9 @@
     { "id": "steam_chime_whistle", "model": "create_horns:block/steam_chime_whistle/item", "output": "../assets/renders/steam_chime_whistle.png" },
     { "id": "ship_foghorn",        "model": "create_horns:block/ship_foghorn/item",        "output": "../assets/renders/ship_foghorn.png" },
     { "id": "airship_tyfon",       "model": "create_horns:block/airship_tyfon/item",       "output": "../assets/renders/airship_tyfon.png" },
-    { "id": "submarine_klaxon",    "model": "create_horns:block/submarine_klaxon/item",    "output": "../assets/renders/submarine_klaxon.png" }
+    { "id": "submarine_klaxon",    "model": "create_horns:block/submarine_klaxon/item",    "output": "../assets/renders/submarine_klaxon.png" },
+    { "id": "bike_bell_up",        "model": "create_horns:block/bike_bell/item",           "output": "../assets/renders/bike_bell_up.png",        "view": { "rotation": [120, 0, 135] } },
+    { "id": "truck_airhorn_up",    "model": "create_horns:block/truck_airhorn/item",       "output": "../assets/renders/truck_airhorn_up.png",    "view": { "rotation": [120, 0, 135] } }
   ],
   "sections": {
     "hero": {
@@ -32,10 +34,10 @@
       "description": "Twelve mechanical horns, from a polite bike bell to a massive ship foghorn.",
       "aside": "Ear protection sold separately.",
       "lineup": [
-        { "image": "../assets/renders/truck_airhorn.png", "alt": "Dual Truck Air Horn", "x": 280, "floor": 352, "width": 290, "row": 0, "tint": "#E7E2F7" },
-        { "image": "../assets/renders/ship_foghorn.png",  "alt": "Cargo Ship Foghorn",  "x": 610, "floor": 366, "width": 370, "row": 0, "tint": "#DBEAF5" },
-        { "image": "../assets/renders/bike_bell.png",     "alt": "Bike Bell",           "x": 120, "floor": 464, "width": 164, "row": 1, "tint": "#DDF0E5" },
-        { "image": "../assets/renders/klaxon_horn.png",   "alt": "Classic Klaxon",      "x": 462, "floor": 488, "width": 206, "row": 1, "tint": "#FAE3CF" }
+        { "image": "../assets/renders/truck_airhorn_up.png", "alt": "Dual Truck Air Horn", "x": 280, "floor": 366, "width": 245, "row": 0, "tint": "#E7E2F7" },
+        { "image": "../assets/renders/ship_foghorn.png",     "alt": "Cargo Ship Foghorn",  "x": 610, "floor": 366, "width": 370, "row": 0, "tint": "#DBEAF5" },
+        { "image": "../assets/renders/bike_bell_up.png",     "alt": "Bike Bell",           "x": 120, "floor": 464, "width": 164, "row": 1, "tint": "#DDF0E5" },
+        { "image": "../assets/renders/klaxon_horn.png",      "alt": "Classic Klaxon",      "x": 462, "floor": 488, "width": 206, "row": 1, "tint": "#FAE3CF" }
       ]
     },
     "light": {

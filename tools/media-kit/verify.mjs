@@ -24,7 +24,7 @@ const check = (ok, message) => {
 };
 
 async function renderedAssets(sharp, manifest) {
-  check(manifest.blockAssets.length === 12, "K-C1: expected 12 recipes");
+  check(manifest.blockAssets.length === 14, "K-C1: expected 14 recipes");
   const provenance = JSON.parse(
     await readFile(path.join(renders, "provenance.json"), "utf8"),
   );
