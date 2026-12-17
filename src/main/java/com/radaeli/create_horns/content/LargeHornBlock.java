@@ -70,9 +70,13 @@ public class LargeHornBlock extends Block implements EntityBlock, IWrenchable, H
         return state.getValue(PART) == HornPart.BACK ? pos : pos.relative(state.getValue(FACING).getOpposite());
     }
 
-    public static BlockPos partnerPos(BlockPos pos, BlockState state) {
+    public static Direction partnerDirection(BlockState state) {
         Direction facing = state.getValue(FACING);
-        return state.getValue(PART) == HornPart.BACK ? pos.relative(facing) : pos.relative(facing.getOpposite());
+        return state.getValue(PART) == HornPart.BACK ? facing : facing.getOpposite();
+    }
+
+    public static BlockPos partnerPos(BlockPos pos, BlockState state) {
+        return pos.relative(partnerDirection(state));
     }
 
     @Override
@@ -101,7 +105,7 @@ public class LargeHornBlock extends Block implements EntityBlock, IWrenchable, H
     protected BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor level,
                                      BlockPos pos, BlockPos neighborPos) {
         Direction facing = state.getValue(FACING);
-        Direction towardsPartner = state.getValue(PART) == HornPart.BACK ? facing : facing.getOpposite();
+        Direction towardsPartner = partnerDirection(state);
         if (direction == towardsPartner) {
             boolean intact = neighborState.is(this) && neighborState.getValue(FACING) == facing
                     && neighborState.getValue(PART) != state.getValue(PART);
