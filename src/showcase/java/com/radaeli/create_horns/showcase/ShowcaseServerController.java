@@ -23,6 +23,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.Vec3;
@@ -234,6 +235,7 @@ public final class ShowcaseServerController {
         ACTION_WAIT_IDLE,
         ACTION_GAP,
         SETTLE,
+        SKY_OUTRO,
         FINAL_BLACK_CUT,
         PREVIEW
     }
@@ -315,6 +317,11 @@ public final class ShowcaseServerController {
                 }
                 case LEAD_IN -> {
                     phaseTicks--;
+                    ShowcaseScenes.SkyBookend sky = ShowcaseScenes.skyFor(currentScene());
+                    if (sky != null && sky.hasIntro() && phaseTicks == currentScene().leadInTicks()) {
+                        // The camera has landed from the sky intro: freeze the studio clock again.
+                        setDaylightCycle(false);
+                    }
                     if (phaseTicks <= 0) {
                         enterAction();
                     }
@@ -343,7 +350,12 @@ public final class ShowcaseServerController {
                     if (phaseTicks >= 3 && (!stillActive || phaseTicks >= 200)) {
                         actionStep++;
                         ShowcaseScenes.Scene scene = currentScene();
-                        if (actionStep < totalActionSteps) {
+                        ShowcaseScenes.SkyBookend sky = ShowcaseScenes.skyFor(scene);
+                        if (sky != null && sky.hasOutro() && actionStep >= sky.outroAfterStep()) {
+                            // Short beat after the last tone, then crane up to the sky and hold it (scene ends there).
+                            phase = Phase.SKY_OUTRO;
+                            phaseTicks = scene.holdOrGapTicks() + sky.outroMoveTicks() + sky.outroHoldTicks();
+                        } else if (actionStep < totalActionSteps) {
                             phase = Phase.ACTION_GAP;
                             phaseTicks = scene.holdOrGapTicks();
                         } else {
@@ -362,11 +374,19 @@ public final class ShowcaseServerController {
                 case SETTLE -> {
                     phaseTicks--;
                     if (phaseTicks <= 0) {
-                        if (sceneIndex + 1 < scenes.size()) {
-                            enterBlackCutForScene(sceneIndex + 1);
-                        } else {
-                            enterFinalBlackCut();
-                        }
+                        advanceToNextScene();
+                    }
+                }
+                case SKY_OUTRO -> {
+                    ShowcaseScenes.SkyBookend sky = ShowcaseScenes.skyFor(currentScene());
+                    if (sky != null && phaseTicks == sky.outroMoveTicks() + sky.outroHoldTicks()) {
+                        setDaylightCycle(true);
+                        PacketDistributor.sendToPlayer(player,
+                                new ShowcaseNetwork.ShowcaseSkyOutroPayload(sky.outroMoveTicks()));
+                    }
+                    phaseTicks--;
+                    if (phaseTicks <= 0) {
+                        advanceToNextScene();
                     }
                 }
                 case FINAL_BLACK_CUT -> {
@@ -377,6 +397,19 @@ public final class ShowcaseServerController {
                 }
                 case PREVIEW -> {}
             }
+        }
+
+        private void advanceToNextScene() {
+            if (sceneIndex + 1 < scenes.size()) {
+                enterBlackCutForScene(sceneIndex + 1);
+            } else {
+                enterFinalBlackCut();
+            }
+        }
+
+        /** doDaylightCycle runs only while the sky bookends are on screen (moving clouds); black cuts reset it. */
+        private void setDaylightCycle(boolean enabled) {
+            level.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(enabled, level.getServer());
         }
 
         private ShowcaseScenes.Scene currentScene() {
@@ -413,6 +446,12 @@ public final class ShowcaseServerController {
                     mode, scene, scene.resolveTargetWorld(level), estimated));
             phase = Phase.LEAD_IN;
             phaseTicks = scene.leadInTicks();
+            ShowcaseScenes.SkyBookend sky = ShowcaseScenes.skyFor(scene);
+            if (sky != null && sky.hasIntro()) {
+                // Opens locked on the sky (clouds moving), then cranes down before the usual lead-in.
+                phaseTicks += sky.introTotalTicks();
+                setDaylightCycle(true);
+            }
             actionStep = 0;
         }
 
@@ -503,6 +542,7 @@ public final class ShowcaseServerController {
 
         void abort(boolean notify) {
             stopActiveHornIfAny();
+            setDaylightCycle(false);
             restorePlayer();
             PacketDistributor.sendToPlayer(player, ShowcaseNetwork.ShowcaseStatePayload.idle());
             if (notify) {

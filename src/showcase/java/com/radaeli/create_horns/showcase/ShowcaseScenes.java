@@ -340,4 +340,44 @@ public final class ShowcaseScenes {
     public static Optional<Scene> byId(String id) {
         return SCENES.stream().filter(s -> s.id().equals(id)).findFirst();
     }
+
+    // --- Sky bookends (video intro/outro backgrounds) ---
+
+    /** Sky pose: camera craned up from its scene pose and tilted up so only clouds fill the 9:16 crop. */
+    public static final double SKY_RISE_BLOCKS = 8.0;
+    public static final float SKY_PITCH_DEG = -75.0f;
+
+    /**
+     * Optional sky bookend of a scene. {@code introHoldTicks > 0}: the scene opens locked on the sky for that long,
+     * then cranes/tilts down onto its normal shot over {@code introMoveTicks}. {@code outroAfterStep > 0}: after that
+     * many actions (e.g. the 2nd Wrench click) the camera tilts back up to the sky over {@code outroMoveTicks} and
+     * holds it for {@code outroHoldTicks}, ending the scene there. doDaylightCycle runs while the sky is on screen.
+     */
+    public record SkyBookend(int introHoldTicks, int introMoveTicks,
+                             int outroAfterStep, int outroMoveTicks, int outroHoldTicks) {
+        public boolean hasIntro() {
+            return introHoldTicks > 0;
+        }
+
+        public int introTotalTicks() {
+            return hasIntro() ? introHoldTicks + introMoveTicks : 0;
+        }
+
+        public boolean hasOutro() {
+            return outroAfterStep > 0;
+        }
+    }
+
+    /** 5.2 s on the sky (the Remotion title intro plays over it), then a 2.5 s crane down onto the Bike Bell. */
+    private static final SkyBookend BIKE_BELL_SKY_INTRO = new SkyBookend(104, 50, 0, 0, 0);
+    /** After the 2nd Wrench adjustment, a 2.5 s crane up to the sky held for 5 s (the outro background). */
+    private static final SkyBookend SHIP_FOGHORN_SKY_OUTRO = new SkyBookend(0, 0, 2, 50, 100);
+
+    public static @Nullable SkyBookend skyFor(Scene scene) {
+        return switch (scene.id()) {
+            case "t1_bike_bell" -> BIKE_BELL_SKY_INTRO;
+            case "wrench_t4" -> SHIP_FOGHORN_SKY_OUTRO;
+            default -> null;
+        };
+    }
 }

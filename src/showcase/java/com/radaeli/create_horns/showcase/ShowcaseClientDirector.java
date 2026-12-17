@@ -36,6 +36,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
+import net.neoforged.neoforge.client.event.RenderHandEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -65,6 +66,14 @@ public final class ShowcaseClientDirector {
     private static int sceneTicks;
     private static Vec3 prevCamPos;
     private static Vec3 currCamPos;
+    private static float prevYaw;
+    private static float prevPitch;
+    private static float currYaw;
+    private static float currPitch;
+
+    // Sky outro (sceneTicks when it started, -1 = none); the sky intro rides on the state payload.
+    private static int skyOutroStartTick = -1;
+    private static int skyOutroMoveTicks = 1;
 
     // Timestamp logging
     private static long runStartNanos = -1L;
@@ -124,6 +133,7 @@ public final class ShowcaseClientDirector {
 
         state = payload;
         sceneTicks = 0;
+        skyOutroStartTick = -1;
 
         if (nextMode == ShowcaseNetwork.MODE_IDLE) {
             if (hasSavedHideGui) {
@@ -157,11 +167,18 @@ public final class ShowcaseClientDirector {
         }
 
         if (isCameraControlled(nextMode)) {
-            Vec3 start = cameraPosAt(payload, 0.0);
-            prevCamPos = start;
-            currCamPos = start;
-            snapLocalPlayer(mc.player, start, targetOf(payload), nextMode != ShowcaseNetwork.MODE_WRENCH);
+            Pose start = poseAt(payload, 0.0, skyBlend(payload, 0.0));
+            prevCamPos = start.pos();
+            currCamPos = start.pos();
+            prevYaw = currYaw = start.yaw();
+            prevPitch = currPitch = start.pitch();
+            snapLocalPlayer(mc.player, start, nextMode != ShowcaseNetwork.MODE_WRENCH);
         }
+    }
+
+    public static void onSkyOutro(ShowcaseNetwork.ShowcaseSkyOutroPayload payload) {
+        skyOutroStartTick = sceneTicks;
+        skyOutroMoveTicks = Math.max(1, payload.moveTicks());
     }
 
     public static void onWrenchSwing(ShowcaseNetwork.ShowcaseWrenchSwingPayload payload) {
@@ -196,17 +213,22 @@ public final class ShowcaseClientDirector {
                 ? Mth.clamp((double) (sceneTicks - state.moveDelayTicks()) / Math.max(1, state.moveDurationTicks()), 0.0, 1.0)
                 : 0.0;
 
-        Vec3 next = cameraPosAt(state, progress);
+        Pose next = poseAt(state, progress, skyBlend(state, sceneTicks));
         if (currCamPos == null) {
-            prevCamPos = next;
+            prevCamPos = next.pos();
+            prevYaw = next.yaw();
+            prevPitch = next.pitch();
         } else {
             prevCamPos = currCamPos;
+            prevYaw = currYaw;
+            prevPitch = currPitch;
         }
-        currCamPos = next;
+        currCamPos = next.pos();
+        currYaw = next.yaw();
+        currPitch = next.pitch();
         sceneTicks++;
 
-        applyLocalPlayerPose(mc.player, prevCamPos, currCamPos, targetOf(state),
-                state.mode() != ShowcaseNetwork.MODE_WRENCH);
+        applyLocalPlayerPose(mc.player, state.mode() != ShowcaseNetwork.MODE_WRENCH);
     }
 
     /**
@@ -217,11 +239,21 @@ public final class ShowcaseClientDirector {
     public static void onCameraAngles(ViewportEvent.ComputeCameraAngles event) {
         if (!isCameraControlled(state.mode()) || prevCamPos == null || currCamPos == null) return;
         float pt = (float) event.getPartialTick();
-        Vec3 cam = prevCamPos.lerp(currCamPos, pt);
-        float[] angles = lookAngles(cam, targetOf(state));
-        event.setYaw(angles[0]);
-        event.setPitch(angles[1]);
+        event.setYaw(Mth.rotLerp(pt, prevYaw, currYaw));
+        event.setPitch(Mth.lerp(pt, prevPitch, currPitch));
         event.setRoll(0.0f);
+    }
+
+    /** Slides the Wrench hand out of frame while the camera cranes up to the sky outro. */
+    @SubscribeEvent
+    public static void onRenderHand(RenderHandEvent event) {
+        if (state.mode() != ShowcaseNetwork.MODE_WRENCH || skyOutroStartTick < 0) return;
+        double b = skyBlend(state, sceneTicks - 2 + event.getPartialTick());
+        if (b >= 0.999) {
+            event.setCanceled(true);
+            return;
+        }
+        event.getPoseStack().translate(0.0, -0.9 * b, 0.0);
     }
 
     @SubscribeEvent
@@ -240,6 +272,10 @@ public final class ShowcaseClientDirector {
             return;
         }
         if (m == ShowcaseNetwork.MODE_WRENCH) {
+            if (skyOutroStartTick >= 0) {
+                event.setCanceled(true); // clean sky background: no Note action bar either
+                return;
+            }
             // Keep ONLY the action bar ("Note: High (3/3)") alongside the first-person Wrench hand!
             if (!event.getName().equals(VanillaGuiLayers.OVERLAY_MESSAGE)) {
                 event.setCanceled(true);
@@ -298,6 +334,7 @@ public final class ShowcaseClientDirector {
         state = ShowcaseNetwork.ShowcaseStatePayload.idle();
         prevCamPos = null;
         currCamPos = null;
+        skyOutroStartTick = -1;
         runStartNanos = -1L;
         timestamps.clear();
     }
@@ -309,6 +346,41 @@ public final class ShowcaseClientDirector {
                 || mode == ShowcaseNetwork.MODE_CINEMA
                 || mode == ShowcaseNetwork.MODE_WRENCH
                 || mode == ShowcaseNetwork.MODE_PREVIEW;
+    }
+
+    private record Pose(Vec3 pos, float yaw, float pitch) {}
+
+    /**
+     * Scene camera pose blended toward the sky pose by {@code sky01} (1 = only clouds): the camera cranes up
+     * {@link ShowcaseScenes#SKY_RISE_BLOCKS} and tilts up to {@link ShowcaseScenes#SKY_PITCH_DEG}, keeping its yaw.
+     */
+    private static Pose poseAt(ShowcaseNetwork.ShowcaseStatePayload p, double progress01, double sky01) {
+        Vec3 base = cameraPosAt(p, progress01);
+        float[] angles = lookAngles(base, targetOf(p));
+        if (sky01 <= 0.0) {
+            return new Pose(base, angles[0], angles[1]);
+        }
+        Vec3 pos = base.add(0.0, ShowcaseScenes.SKY_RISE_BLOCKS * sky01, 0.0);
+        float pitch = (float) Mth.lerp(sky01, angles[1], ShowcaseScenes.SKY_PITCH_DEG);
+        return new Pose(pos, angles[0], pitch);
+    }
+
+    /** How much of the sky pose is on screen at scene time {@code t} (ticks): intro hold/descent, outro ascent. */
+    private static double skyBlend(ShowcaseNetwork.ShowcaseStatePayload p, double t) {
+        double blend = 0.0;
+        if (p.skyIntroHoldTicks() > 0) {
+            double move = Math.max(1, p.skyIntroMoveTicks());
+            blend = 1.0 - smootherstep((t - p.skyIntroHoldTicks()) / move);
+        }
+        if (skyOutroStartTick >= 0) {
+            blend = Math.max(blend, smootherstep((t - skyOutroStartTick) / skyOutroMoveTicks));
+        }
+        return blend;
+    }
+
+    private static double smootherstep(double t) {
+        double c = Mth.clamp(t, 0.0, 1.0);
+        return c * c * c * (c * (c * 6.0 - 15.0) + 10.0);
     }
 
     private static Vec3 targetOf(ShowcaseNetwork.ShowcaseStatePayload p) {
@@ -339,10 +411,11 @@ public final class ShowcaseClientDirector {
         );
     }
 
-    private static void snapLocalPlayer(LocalPlayer player, Vec3 cam, Vec3 target, boolean noclip) {
+    private static void snapLocalPlayer(LocalPlayer player, Pose pose, boolean noclip) {
         if (player == null) return;
+        Vec3 cam = pose.pos();
         double footY = cam.y - player.getEyeHeight();
-        float[] angles = lookAngles(cam, target);
+        float[] angles = {pose.yaw(), pose.pitch()};
         player.noPhysics = noclip;
         player.setDeltaMovement(Vec3.ZERO);
         player.xo = cam.x;
@@ -360,10 +433,12 @@ public final class ShowcaseClientDirector {
         player.yHeadRot = angles[0];
     }
 
-    private static void applyLocalPlayerPose(LocalPlayer player, Vec3 prevCam, Vec3 currCam, Vec3 target, boolean noclip) {
+    private static void applyLocalPlayerPose(LocalPlayer player, boolean noclip) {
+        Vec3 prevCam = prevCamPos;
+        Vec3 currCam = currCamPos;
         double eye = player.getEyeHeight();
-        float[] prevAngles = lookAngles(prevCam, target);
-        float[] currAngles = lookAngles(currCam, target);
+        float[] prevAngles = {prevYaw, prevPitch};
+        float[] currAngles = {currYaw, currPitch};
         player.noPhysics = noclip;
         player.getAbilities().flying = true;
         player.setDeltaMovement(Vec3.ZERO);

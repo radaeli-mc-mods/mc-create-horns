@@ -22,7 +22,7 @@ public final class ShowcaseNetwork {
     private ShowcaseNetwork() {}
 
     public static void register(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar("1");
+        PayloadRegistrar registrar = event.registrar("2");
         registrar.playToClient(
                 ShowcaseStatePayload.TYPE,
                 ShowcaseStatePayload.STREAM_CODEC,
@@ -32,6 +32,11 @@ public final class ShowcaseNetwork {
                 ShowcaseWrenchSwingPayload.TYPE,
                 ShowcaseWrenchSwingPayload.STREAM_CODEC,
                 (payload, ctx) -> ctx.enqueueWork(() -> ShowcaseClientDirector.onWrenchSwing(payload))
+        );
+        registrar.playToClient(
+                ShowcaseSkyOutroPayload.TYPE,
+                ShowcaseSkyOutroPayload.STREAM_CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> ShowcaseClientDirector.onSkyOutro(payload))
         );
         registrar.playToServer(
                 ShowcaseCommandPayload.TYPE,
@@ -60,7 +65,9 @@ public final class ShowcaseNetwork {
             float fov,
             int moveDelayTicks,
             int moveDurationTicks,
-            int countdownSeconds
+            int countdownSeconds,
+            int skyIntroHoldTicks,
+            int skyIntroMoveTicks
     ) implements CustomPacketPayload {
         public static final Type<ShowcaseStatePayload> TYPE =
                 new Type<>(ResourceLocation.fromNamespaceAndPath(CreateHornsShowcaseMod.MOD_ID, "state"));
@@ -83,6 +90,8 @@ public final class ShowcaseNetwork {
                     buf.writeVarInt(p.moveDelayTicks);
                     buf.writeVarInt(p.moveDurationTicks);
                     buf.writeVarInt(p.countdownSeconds);
+                    buf.writeVarInt(p.skyIntroHoldTicks);
+                    buf.writeVarInt(p.skyIntroMoveTicks);
                 },
                 buf -> new ShowcaseStatePayload(
                         buf.readVarInt(),
@@ -100,21 +109,27 @@ public final class ShowcaseNetwork {
                         buf.readFloat(),
                         buf.readVarInt(),
                         buf.readVarInt(),
+                        buf.readVarInt(),
+                        buf.readVarInt(),
                         buf.readVarInt()
                 )
         );
 
         public static ShowcaseStatePayload idle() {
-            return new ShowcaseStatePayload(MODE_IDLE, "", "", 0, 0, 0, 1, 1, 0, 0, 0, 0, 60f, 0, 1, 0);
+            return new ShowcaseStatePayload(MODE_IDLE, "", "", 0, 0, 0, 1, 1, 0, 0, 0, 0, 60f, 0, 1, 0, 0, 0);
         }
 
         public static ShowcaseStatePayload countdown(int seconds) {
-            return new ShowcaseStatePayload(MODE_COUNTDOWN, "", "", 0, 0, 0, 1, 1, 0, 0, 0, 0, 60f, 0, 1, seconds);
+            return new ShowcaseStatePayload(MODE_COUNTDOWN, "", "", 0, 0, 0, 1, 1, 0, 0, 0, 0, 60f, 0, 1, seconds, 0, 0);
         }
 
         public static ShowcaseStatePayload forScene(int mode, ShowcaseScenes.Scene scene,
                                                     net.minecraft.world.phys.Vec3 target, int estimatedTicks) {
-            int delay = Math.max(0, scene.moveDelayTicks());
+            ShowcaseScenes.SkyBookend sky = ShowcaseScenes.skyFor(scene);
+            int skyHold = sky != null && sky.hasIntro() ? sky.introHoldTicks() : 0;
+            int skyMove = sky != null && sky.hasIntro() ? sky.introMoveTicks() : 0;
+            // The orbit only starts once the camera has landed from the sky intro.
+            int delay = Math.max(0, scene.moveDelayTicks()) + skyHold + skyMove;
             int duration = scene.moveDurationTicks() > 0 ? scene.moveDurationTicks() : Math.max(1, estimatedTicks);
             return new ShowcaseStatePayload(
                     mode,
@@ -130,7 +145,9 @@ public final class ShowcaseNetwork {
                     scene.fov(),
                     delay,
                     duration,
-                    0
+                    0,
+                    skyHold,
+                    skyMove
             );
         }
 
@@ -151,6 +168,22 @@ public final class ShowcaseNetwork {
                     buf.writeDouble(p.z);
                 },
                 buf -> new ShowcaseWrenchSwingPayload(buf.readDouble(), buf.readDouble(), buf.readDouble())
+        );
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    /** Starts the current scene's sky outro: crane/tilt up to the sky over moveTicks, then hold it. */
+    public record ShowcaseSkyOutroPayload(int moveTicks) implements CustomPacketPayload {
+        public static final Type<ShowcaseSkyOutroPayload> TYPE =
+                new Type<>(ResourceLocation.fromNamespaceAndPath(CreateHornsShowcaseMod.MOD_ID, "sky_outro"));
+
+        public static final StreamCodec<FriendlyByteBuf, ShowcaseSkyOutroPayload> STREAM_CODEC = StreamCodec.of(
+                (buf, p) -> buf.writeVarInt(p.moveTicks),
+                buf -> new ShowcaseSkyOutroPayload(buf.readVarInt())
         );
 
         @Override
