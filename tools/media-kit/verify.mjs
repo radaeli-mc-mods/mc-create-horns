@@ -7,10 +7,10 @@ import { findKitRoot } from "./shared.mjs";
 
 const SECTIONS = {
   hero: { height: 520, tolerance: 0 },
-  light: { height: 835, tolerance: 2 },
-  medium: { height: 835, tolerance: 2 },
-  heavy: { height: 877, tolerance: 2 },
-  colossal: { height: 836, tolerance: 2 },
+  light: { height: 703, tolerance: 2 },
+  medium: { height: 703, tolerance: 2 },
+  heavy: { height: 744, tolerance: 2 },
+  colossal: { height: 703, tolerance: 2 },
 };
 const FORBIDDEN = ["tier", "blocks", "range", "hearing"];
 
@@ -24,7 +24,7 @@ const check = (ok, message) => {
 };
 
 async function renderedAssets(sharp, manifest) {
-  check(manifest.blockAssets.length === 14, "K-C1: expected 14 recipes");
+  check(manifest.blockAssets.length === 13, "K-C1: expected 13 recipes");
   const provenance = JSON.parse(
     await readFile(path.join(renders, "provenance.json"), "utf8"),
   );
@@ -121,9 +121,8 @@ function luminance(hex) {
 function contrast(manifest, theme) {
   for (const [id, section] of Object.entries(manifest.sections)) {
     const tokens = { ...theme.tokens, ...section.tokens };
-    // The hero is painted with the cream vignette instead of a section wash.
-    const edge =
-      section.layout === "hero-group" ? tokens["cream-edge"] : tokens["wash-edge"];
+    // Every section is painted with the same cream vignette.
+    const edge = tokens["cream-edge"];
     const [light, dark] = [luminance(edge), luminance(tokens["ink-soft"])].sort(
       (a, b) => b - a,
     );
@@ -143,7 +142,7 @@ try {
   const manifest = JSON.parse(manifestText);
   const theme = JSON.parse(
     await readFile(
-      path.join(kitRoot, "themes", manifest.theme, "theme.json"),
+      path.resolve(here, "manifests", manifest.theme, "theme.json"),
       "utf8",
     ),
   );

@@ -12,7 +12,7 @@ O mod não tem `node_modules` próprio: todas as dependências vêm do motor.
 
 ### Dependência temporária
 
-Até o merge da [PR #1 do motor](https://github.com/radaeli-mc-mods/mc-mods-media-kit/pull/1), o checkout precisa estar na branch `feat/pastel-theme-and-mod-resources` (tema `pastel` e renders a partir de `src/main/resources`). Depois do merge, basta o `main`. O commit do motor usado em cada render fica em `tools/media-kit/assets/renders/provenance.json`.
+Até o merge da [PR #1 do motor](https://github.com/radaeli-mc-mods/mc-mods-media-kit/pull/1), o checkout precisa estar na branch `feat/pastel-theme-and-mod-resources` (renders a partir de `src/main/resources`). Depois do merge, basta o `main`. O commit do motor usado em cada render fica em `tools/media-kit/assets/renders/provenance.json`.
 
 ## Onde o motor é procurado
 
@@ -25,7 +25,8 @@ Até o merge da [PR #1 do motor](https://github.com/radaeli-mc-mods/mc-mods-medi
 Na raiz do repositório:
 
 ```sh
-node tools/media-kit/cli.mjs prepare-assets   # 12 renders + provenance.json
+node tools/media-kit/cli.mjs prepare-assets   # 13 renders + provenance.json
+node tools/media-kit/render-title.mjs         # título com as duas horns (precisa de videos/public/anim)
 node tools/media-kit/cli.mjs render --all     # 5 PNGs + preview.html
 node tools/media-kit/verify.mjs               # critérios de aceite
 ```
@@ -40,7 +41,11 @@ export MEDIA_KIT_GL=swiftshader
 
 | Caminho | Conteúdo |
 | --- | --- |
-| `tools/media-kit/manifests/media-kit.json` | Textos, cores por seção e receitas dos renders |
+| `tools/media-kit/manifests/media-kit.json` | Textos, lineup do hero e receitas dos renders |
+| `tools/media-kit/theme/` | Tema próprio do mod (derivado do `pastel` do motor): título em imagem no hero e seções sem cabeçalho, com o mesmo fundo creme |
+| `tools/media-kit/render-title.mjs` | Compõe o título com a Scooter Horn e a Bulb Horn atrás, na mesma posição de repouso da intro do vídeo |
+| `docs/gallery/horns_&_whistles_horns.png` | Essa composição em tamanho cheio, para usar em outros lugares |
+| `tools/media-kit/assets/title.png` | A mesma composição com 1400 px de largura, usada no hero |
 | `tools/media-kit/assets/renders/` | Renders transparentes (1024×1024) e proveniência |
 | `docs/gallery/media-kit/` | `hero.png`, `light.png`, `medium.png`, `heavy.png`, `colossal.png` e `preview.html` |
 
@@ -53,7 +58,7 @@ O idioma principal é `en_us` e nenhum arquivo `pt_br` é versionado até existi
 ```json
 {
   "sections": {
-    "light": { "title": "Leves", "description": "..." }
+    "hero": { "description": "...", "aside": "..." }
   }
 }
 ```

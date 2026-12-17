@@ -216,9 +216,9 @@
     },
     "view": {
       "rotation": [
-        30,
-        225,
-        0
+        120,
+        0,
+        135
       ]
     },
     "size": 1024,
@@ -286,9 +286,9 @@
     },
     "view": {
       "rotation": [
-        30,
-        225,
-        0
+        120,
+        0,
+        135
       ]
     },
     "size": 1024,
@@ -469,41 +469,6 @@
       },
       {
         "path": "assets/create_horns/textures/block/bike_bell/particle.png",
-        "sha256": "afda21f92a72eb64078a27f07ce242c9758eb5385d1e27f39ee2e655f4578456"
-      }
-    ],
-    "engine": "2b99dc83caebe4ec397bb5cf86fbe11536f52546"
-  },
-  {
-    "source": {
-      "type": "resources",
-      "dir": "../../../src/main/resources"
-    },
-    "view": {
-      "rotation": [
-        120,
-        0,
-        135
-      ]
-    },
-    "size": 1024,
-    "margin": 0.06,
-    "antialias": false,
-    "shading": "gui",
-    "id": "truck_airhorn_up",
-    "model": "create_horns:block/truck_airhorn/item",
-    "output": "../assets/renders/truck_airhorn_up.png",
-    "files": [
-      {
-        "path": "assets/create_horns/models/block/truck_airhorn/item.json",
-        "sha256": "423d61cf08f479168e628e6144fef95a45d2f16ee45bfbe360c2619ba71c81a6"
-      },
-      {
-        "path": "assets/create_horns/textures/block/truck_airhorn/atlas.png",
-        "sha256": "fc9ae543fb9f476b31275f09d842e3ba9c4855893f59789e17fe8614109ca040"
-      },
-      {
-        "path": "assets/create_horns/textures/block/truck_airhorn/particle.png",
         "sha256": "afda21f92a72eb64078a27f07ce242c9758eb5385d1e27f39ee2e655f4578456"
       }
     ],
