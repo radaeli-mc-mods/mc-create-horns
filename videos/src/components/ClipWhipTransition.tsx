@@ -9,18 +9,36 @@ import {
 } from 'remotion';
 import { HORN_META, HornMeta, TIER_COLORS, VIDEO_WIDTH } from '../data/clips';
 import { HornClipCard } from './HornClipCard';
+import {
+  BIKE_SKY_DESCENT_CLIP_FRAME,
+  BIKE_SKY_LANDED_CLIP_FRAME,
+  EXIT_START,
+} from '../data/intro';
 
 export const WHIP_TRANSITION_FRAMES = 14;
 
-interface HornClipConfig {
+export interface HornClipConfig {
   id: string;
   startFrom: number;
   duration: number;
   fadeOutFrames: number;
+  /** Local frame where the toast slides in (default: right away). */
+  toastEnterAt?: number;
 }
 
+// The Bike Bell take opens on the in-game sky (the title intro plays over it): offset it so the camera starts
+// craning down exactly at EXIT_START, and keep the old cut point (185 frames after the first ring, clip f532).
+const BIKE_START_FROM = BIKE_SKY_DESCENT_CLIP_FRAME - EXIT_START;
+const BIKE_CUT_CLIP_FRAME = 532 + 185;
+
 const SHOWCASE_HORNS: HornClipConfig[] = [
-  { id: 't1_bike_bell', startFrom: 12, duration: 228, fadeOutFrames: 6 },
+  {
+    id: 't1_bike_bell',
+    startFrom: BIKE_START_FROM,
+    duration: BIKE_CUT_CLIP_FRAME - BIKE_START_FROM,
+    fadeOutFrames: 6,
+    toastEnterAt: BIKE_SKY_LANDED_CLIP_FRAME - BIKE_START_FROM,
+  },
   { id: 't1_bulb_horn', startFrom: 12, duration: 192, fadeOutFrames: 6 },
   { id: 't1_scooter_beep', startFrom: 16, duration: 238, fadeOutFrames: 6 },
   { id: 't2_klaxon_horn', startFrom: 17, duration: 406, fadeOutFrames: 6 },
@@ -39,13 +57,13 @@ const SHOWCASE_HORNS: HornClipConfig[] = [
   { id: 't4_submarine_klaxon', startFrom: 16, duration: 428, fadeOutFrames: 6 },
 ];
 
-interface ScheduledClip extends HornClipConfig {
+export interface ScheduledClip extends HornClipConfig {
   from: number;
   end: number;
   meta: HornMeta;
 }
 
-const SCHEDULED_CLIPS: ScheduledClip[] = SHOWCASE_HORNS.reduce<ScheduledClip[]>(
+export const SCHEDULED_CLIPS: ScheduledClip[] = SHOWCASE_HORNS.reduce<ScheduledClip[]>(
   (acc, item, index) => {
     const from =
       index === 0 ? 0 : acc[index - 1].end - WHIP_TRANSITION_FRAMES;
@@ -62,7 +80,7 @@ const SCHEDULED_CLIPS: ScheduledClip[] = SHOWCASE_HORNS.reduce<ScheduledClip[]>(
 );
 
 export const CONTENT_DURATION_FRAMES =
-  SCHEDULED_CLIPS[SCHEDULED_CLIPS.length - 1].end; // 4345
+  SCHEDULED_CLIPS[SCHEDULED_CLIPS.length - 1].end;
 
 export const ClipWhipTransition: React.FC = () => {
   const frame = useCurrentFrame();
@@ -162,6 +180,7 @@ export const ClipWhipTransition: React.FC = () => {
                 iconSrc={clip.meta.iconFile}
                 title={clip.meta.displayName}
                 description={clip.meta.description}
+                toastEnterAt={clip.toastEnterAt}
               />
             </AbsoluteFill>
           </Sequence>

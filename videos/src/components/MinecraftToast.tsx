@@ -6,7 +6,17 @@ export interface MinecraftToastProps {
   icon?: React.ReactNode;
   title: string;
   description: string;
+  /** Local frame where it starts sliding in from the right. */
+  enterAt?: number;
+  /** Local frame where it starts sliding back out to the right (stays on screen when omitted). */
+  exitAt?: number;
+  /** Extra elements laid out in toast coordinates (1020x312), moving with it (e.g. a chip on its border). */
+  children?: React.ReactNode;
 }
+
+/** Toast height and the centre line of its bottom border (frame rows 48-52 of 52, at 6x). */
+export const TOAST_HEIGHT = 312;
+export const TOAST_BOTTOM_BORDER_CENTER_Y = 300;
 
 const MINECRAFT_FONT = '"Minecraft", "Courier New", monospace';
 
@@ -15,15 +25,27 @@ export const MinecraftToast: React.FC<MinecraftToastProps> = ({
   icon,
   title,
   description,
+  enterAt = 4,
+  exitAt,
+  children,
 }) => {
   const frame = useCurrentFrame();
 
-  const slideRaw = interpolate(frame, [4, 22], [0, 1], {
+  const slideRaw = interpolate(frame, [enterAt, enterAt + 18], [0, 1], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
   });
   const slideProgress = Easing.out(Easing.cubic)(slideRaw);
-  const translateX = interpolate(slideProgress, [0, 1], [1080, 0]);
+  const exitProgress =
+    exitAt === undefined
+      ? 0
+      : Easing.in(Easing.cubic)(
+          interpolate(frame, [exitAt, exitAt + 18], [0, 1], {
+            extrapolateLeft: 'clamp',
+            extrapolateRight: 'clamp',
+          }),
+        );
+  const translateX = interpolate(slideProgress - exitProgress, [0, 1], [1080, 0]);
 
   return (
     <div
@@ -142,6 +164,8 @@ export const MinecraftToast: React.FC<MinecraftToastProps> = ({
           </div>
         </div>
       </div>
+
+      {children}
     </div>
   );
 };

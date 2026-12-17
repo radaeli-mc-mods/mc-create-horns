@@ -8,9 +8,11 @@
     "studio": "remotion studio",
     "build": "remotion bundle",
     "render": "remotion render ShowcaseTrailer out/showcase-trailer.mp4",
+    "render:shorts": "remotion render ShowcaseTrailer out/showcase-trailer-shorts.mp4 --codec=h264 --crf=14 --x264-preset=slow --pixel-format=yuv420p --color-space=bt709 --image-format=png --audio-codec=aac --audio-bitrate=320k",
     "still": "remotion still ShowcaseTrailer out/thumbnail.png --frame=90",
     "typecheck": "tsc --noEmit",
     "prepare-assets": "node scripts/prepare-assets.mjs",
+    "measure-horns": "node scripts/measure-horn-activity.mjs",
     "upgrade": "remotion upgrade"
   },
   "dependencies": {

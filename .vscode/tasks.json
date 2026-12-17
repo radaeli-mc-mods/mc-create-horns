@@ -167,6 +167,26 @@
       }
     },
     {
+      "label": "Create Horns: Remotion Render (Shorts, max quality)",
+      "detail": "Prepares assets, then renders 1080x1920 60 fps H.264 (CRF 14, x264 slow, BT.709, PNG frames) + AAC 320k to videos/out/showcase-trailer-shorts.mp4",
+      "type": "process",
+      "command": "cmd.exe",
+      "args": [
+        "/c",
+        "npm run prepare-assets && npm run render:shorts"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}\\videos"
+      },
+      "group": "build",
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      }
+    },
+    {
       "label": "Create Horns: Remotion Typecheck",
       "type": "shell",
       "command": "npm",

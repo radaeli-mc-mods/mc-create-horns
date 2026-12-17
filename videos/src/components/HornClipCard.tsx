@@ -10,6 +10,7 @@ export interface HornClipCardProps {
   iconSrc: string;
   title: string;
   description: string;
+  toastEnterAt?: number;
 }
 
 export const HornClipCard: React.FC<HornClipCardProps> = ({
@@ -20,6 +21,7 @@ export const HornClipCard: React.FC<HornClipCardProps> = ({
   iconSrc,
   title,
   description,
+  toastEnterAt,
 }) => {
   const safeFade = Math.min(Math.max(0, fadeOutFrames), durationInFrames - 1);
 
@@ -54,6 +56,7 @@ export const HornClipCard: React.FC<HornClipCardProps> = ({
         iconSrc={iconSrc}
         title={title}
         description={description}
+        enterAt={toastEnterAt}
       />
     </AbsoluteFill>
   );

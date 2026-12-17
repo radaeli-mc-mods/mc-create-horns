@@ -1,28 +1,22 @@
 import React from 'react';
+import { AbsoluteFill, Easing, interpolate, useCurrentFrame } from 'remotion';
 import {
-  AbsoluteFill,
-  Easing,
-  OffthreadVideo,
-  Sequence,
-  interpolate,
-  staticFile,
-  useCurrentFrame,
-} from 'remotion';
-import { TIER_COLORS } from '../data/clips';
-import {
+  EXIT_END,
+  EXIT_START,
   FROG_BLAST,
   FROG_IMPACT,
-  REVEAL_END,
-  REVEAL_START,
   SHAKE_END,
   TITLE_IMPACT,
 } from '../data/intro';
+import { VIDEO_HEIGHT } from '../data/clips';
 import { TitleIntroStage } from './TitleIntroStage';
 
-export { REVEAL_START };
+export { EXIT_START };
 
 const FONT_STACK =
   '"Montserrat", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+
+const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
 
 const decay = (frame: number, at: number, length: number, peak: number) =>
   frame < at || frame > at + length
@@ -36,19 +30,16 @@ const getShakeAmplitude = (frame: number) => {
     if (frame < FROG_BLAST) {
       // Frogship landing slam spike, settling before the blast
       amplitude = interpolate(frame, [FROG_IMPACT, FROG_IMPACT + 4, FROG_BLAST], [0.55, 0.72, 0]);
-    } else if (frame <= REVEAL_START + 4) {
+    } else if (frame <= EXIT_START) {
       // Escalating blast rumble
       amplitude = interpolate(
         frame,
-        [FROG_BLAST, FROG_BLAST + 6, FROG_BLAST + 56, REVEAL_START + 4],
+        [FROG_BLAST, FROG_BLAST + 6, FROG_BLAST + 56, EXIT_START],
         [0, 0.38, 0.75, 1],
       );
     } else {
-      // Decaying tail handed off into Clip 1
-      amplitude = interpolate(frame, [REVEAL_START + 4, SHAKE_END], [1, 0], {
-        extrapolateLeft: 'clamp',
-        extrapolateRight: 'clamp',
-      });
+      // Rumble dies out as the camera starts craning down
+      amplitude = interpolate(frame, [EXIT_START, SHAKE_END], [1, 0], clamp);
     }
   }
   return amplitude;
@@ -70,24 +61,26 @@ const getCameraShake = (frame: number) => {
   return { x, y, rotate, scale };
 };
 
+/**
+ * Plays the content (whose first take opens on the in-game sky) from frame 0 and lays the title intro over it.
+ * No cut or wipe: when the in-game camera starts craning down (EXIT_START), the whole title group slides down
+ * out of frame with it, accelerating, while a pitched-down title whoosh plays.
+ */
 export const FoghornIntroTransition: React.FC<{
   children: React.ReactNode;
 }> = ({ children }) => {
   const frame = useCurrentFrame();
 
   const shake = getCameraShake(frame);
-  const shakeTransform = `translate(${shake.x.toFixed(2)}px, ${shake.y.toFixed(2)}px) rotate(${shake.rotate.toFixed(3)}deg) scale(${shake.scale.toFixed(4)})`;
+  const shakeTransform =
+    shake.scale === 1
+      ? undefined
+      : `translate(${shake.x.toFixed(2)}px, ${shake.y.toFixed(2)}px) rotate(${shake.rotate.toFixed(3)}deg) scale(${shake.scale.toFixed(4)})`;
 
-  // Shockwave reveal mask
-  const revealRaw = interpolate(frame, [REVEAL_START, REVEAL_END], [0, 1], {
-    extrapolateLeft: 'clamp',
-    extrapolateRight: 'clamp',
-  });
-  const revealProgress = Easing.inOut(Easing.cubic)(revealRaw);
-  const revealRadius = interpolate(revealProgress, [0, 1], [0, 1280]);
-
-  const showIntroStage = frame <= REVEAL_END;
-  const showShockwaveRings = frame >= REVEAL_START && frame <= REVEAL_END + 2;
+  const exit = Easing.in(Easing.cubic)(
+    interpolate(frame, [EXIT_START, EXIT_END], [0, 1], clamp),
+  );
+  const exitY = exit * (VIDEO_HEIGHT * 1.1);
 
   return (
     <AbsoluteFill
@@ -97,76 +90,15 @@ export const FoghornIntroTransition: React.FC<{
         fontFamily: FONT_STACK,
       }}
     >
-      {/* INTRO STAGE: empty -> title -> horns -> Frogship blast */}
-      {showIntroStage && (
-        <AbsoluteFill
-          style={{
-            transform: shakeTransform,
-          }}
-        >
-          {/* Minecraft sky (prepare-assets crops it to 9:16); slightly oversized so the shake never shows an edge */}
-          <OffthreadVideo
-            src={staticFile('bg/sky.mp4')}
-            muted
-            style={{
-              position: 'absolute',
-              inset: -40,
-              width: 'calc(100% + 80px)',
-              height: 'calc(100% + 80px)',
-              objectFit: 'cover',
-            }}
-          />
-          <TitleIntroStage />
-        </AbsoluteFill>
-      )}
-
-      {/* CONTENT LAYER (revealed radially by shockwave, inherits shake tail) */}
-      <Sequence from={REVEAL_START}>
-        <AbsoluteFill
-          style={{
-            transform: shakeTransform,
-            clipPath:
-              frame < REVEAL_END
-                ? `circle(${revealRadius}px at 50% 50%)`
-                : undefined,
-          }}
-        >
-          {children}
-        </AbsoluteFill>
-      </Sequence>
-
-      {/* SHOCKWAVE WIPE RINGS riding the reveal perimeter */}
-      {showShockwaveRings && (
-        <AbsoluteFill
-          style={{
-            pointerEvents: 'none',
-            justifyContent: 'center',
-            alignItems: 'center',
-            transform: shakeTransform,
-          }}
-        >
-          <div
-            style={{
-              position: 'absolute',
-              width: Math.max(0, revealRadius * 2),
-              height: Math.max(0, revealRadius * 2),
-              borderRadius: '50%',
-              border: `20px solid ${TIER_COLORS.colossal.accent}`,
-              boxShadow: '0 0 0 6px #161412, inset 0 0 0 6px #161412',
-            }}
-          />
-          <div
-            style={{
-              position: 'absolute',
-              width: Math.max(0, revealRadius * 2 - 48),
-              height: Math.max(0, revealRadius * 2 - 48),
-              borderRadius: '50%',
-              border: '8px solid #F4ECD0',
-              opacity: 0.9,
-            }}
-          />
-        </AbsoluteFill>
-      )}
+      <AbsoluteFill style={{ transform: shakeTransform }}>
+        {children}
+        {/* Stays mounted a bit past the exit (off screen) so the exit whoosh finishes */}
+        {frame < EXIT_END + 24 && (
+          <AbsoluteFill style={{ transform: `translateY(${exitY.toFixed(2)}px)` }}>
+            <TitleIntroStage />
+          </AbsoluteFill>
+        )}
+      </AbsoluteFill>
     </AbsoluteFill>
   );
 };

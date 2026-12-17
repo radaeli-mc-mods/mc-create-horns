@@ -22,8 +22,7 @@ import {
   FROG_PUSH_PX,
   GROUP_MARGIN_X,
   INTRO_SHOTS,
-  REVEAL_END,
-  REVEAL_START,
+  EXIT_START,
   SCOOTER_EMERGE,
   SFX,
   TITLE_ASPECT,
@@ -223,12 +222,12 @@ export const TitleIntroStage: React.FC = () => {
     <AbsoluteFill style={{ transform: `translateY(${pushY.toFixed(2)}px)` }}>
       {/* Whooshes: title arriving, then each horn popping out */}
       {Object.entries(SFX).map(([key, sfx]) => (
-        <Sequence key={key} from={sfx.at - sfx.lead} durationInFrames={40}>
+        <Sequence key={key} from={sfx.at - sfx.lead} durationInFrames={60}>
           <Audio src={staticFile(sfx.src)} volume={sfx.volume} />
         </Sequence>
       ))}
       {/* Frogship blast: Cargo Ship Foghorn start + loop, once the landing has settled */}
-      <Sequence from={FROG_BLAST} durationInFrames={REVEAL_START - FROG_BLAST + 36}>
+      <Sequence from={FROG_BLAST} durationInFrames={EXIT_START - FROG_BLAST + 36}>
         <Audio
           src={staticFile('sfx/ship_foghorn_blast.wav')}
           volume={(f) =>

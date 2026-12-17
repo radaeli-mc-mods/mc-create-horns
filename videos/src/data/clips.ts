@@ -65,7 +65,7 @@ export const HORN_META: Record<string, HornMeta> = {
     rangeBlocks: 24,
     description:
       'Chrome dome, brass thumb lever. Ring it on a wall or straight from your hand.',
-    iconFile: 'icons/bike_bell.png',
+    iconFile: 'icons/bike_bell_up.png',
   },
   t1_bulb_horn: {
     displayName: 'Bulb Horn',

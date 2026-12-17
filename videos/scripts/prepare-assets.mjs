@@ -15,10 +15,20 @@ const repoRoot = resolve(videosDir, '..');
 
 const rawVideoPath = resolve(videosDir, 'raw-footage-complete.mp4');
 const timestampsPath = resolve(videosDir, 'timestamps.txt');
+// Takes re-recorded on their own (sky bookends): cut from their dedicated raw instead of the full session.
+// start/end = scene start (end of the black cut) and the last frame before the closing black cut, at 60 fps.
+const RAW_OVERRIDES = {
+  t1_bike_bell: { raw: 'bike-with-sky-raw.mp4', startSec: 58 / 60, endSec: 897 / 60 },
+  wrench_t4: { raw: 'wrench-t4-with-sky-raw.mp4', startSec: 25 / 60, endSec: 1141 / 60 },
+};
+// Intro exit whoosh: the title whoosh pitched down (asetrate also slows it, like a tape).
+const EXIT_WOOSH_RATE = 0.75;
 const clipsOutDir = resolve(videosDir, 'public', 'clips');
 const sfxOutDir = resolve(videosDir, 'public', 'sfx');
 const iconsOutDir = resolve(videosDir, 'public', 'icons');
 const titleOutDir = resolve(videosDir, 'public', 'title');
+const outroOutDir = resolve(videosDir, 'public', 'outro');
+const availableNowPath = resolve(videosDir, 'available_now_on_curseforge.png');
 const skyRawPath = resolve(videosDir, 'sky-background-raw.mp4');
 const bgOutDir = resolve(videosDir, 'public', 'bg');
 // Generated SFX (ElevenLabs): every take is versioned in sfx-src/elevenlabs; sources.json names the picks.
@@ -143,13 +153,45 @@ function prepareIntroAssets() {
     'Building bg/sky.mp4',
   );
 
-  const { picked } = JSON.parse(
+  const { picked, trims = {} } = JSON.parse(
     readFileSync(resolve(elevenSfxDir, 'sources.json'), 'utf8'),
   );
   for (const [out, take] of Object.entries(picked)) {
-    copyFileSync(resolve(elevenSfxDir, take), resolve(sfxOutDir, out));
+    const trim = trims[out];
+    if (!trim) {
+      copyFileSync(resolve(elevenSfxDir, take), resolve(sfxOutDir, out));
+      continue;
+    }
+    // Trimmed picks: cut to [start, end] (seconds) with a fade-out over the last `fadeOut` seconds.
+    const length = trim.end - trim.start;
+    runFfmpeg(
+      [
+        '-y',
+        '-v',
+        'error',
+        '-i',
+        resolve(elevenSfxDir, take),
+        '-af',
+        `atrim=${trim.start}:${trim.end},asetpts=PTS-STARTPTS,afade=t=out:st=${(length - trim.fadeOut).toFixed(3)}:d=${trim.fadeOut}`,
+        resolve(sfxOutDir, out),
+      ],
+      `Trimming sfx/${out}`,
+    );
   }
   console.log(`[prepare-assets] Copied ${Object.keys(picked).length} ElevenLabs SFX to public/sfx/.`);
+  runFfmpeg(
+    [
+      '-y',
+      '-v',
+      'error',
+      '-i',
+      resolve(sfxOutDir, 'title_woosh.mp3'),
+      '-af',
+      `asetrate=44100*${EXIT_WOOSH_RATE},aresample=44100`,
+      resolve(sfxOutDir, 'title_woosh_exit.mp3'),
+    ],
+    'Building sfx/title_woosh_exit.mp3',
+  );
 
   mkdirSync(titleOutDir, { recursive: true });
   runFfmpeg(
@@ -166,6 +208,28 @@ function prepareIntroAssets() {
     'Building title/horns_and_whistles.png',
   );
 
+}
+
+/** Outro artwork: the "Available now" badge, scaled down for the 1080-wide frame. */
+function prepareOutroAssets() {
+  mkdirSync(outroOutDir, { recursive: true });
+
+  if (!existsSync(availableNowPath)) {
+    throw new Error(`"Available now" artwork not found: ${availableNowPath}`);
+  }
+  runFfmpeg(
+    [
+      '-y',
+      '-v',
+      'error',
+      '-i',
+      availableNowPath,
+      '-vf',
+      'scale=2048:-1:flags=lanczos',
+      resolve(outroOutDir, 'available_now.png'),
+    ],
+    'Building outro/available_now.png',
+  );
 }
 
 function main() {
@@ -189,6 +253,7 @@ function main() {
   console.log(`[prepare-assets] Copied ${pngFiles.length} icons to public/icons/.`);
 
   prepareIntroAssets();
+  prepareOutroAssets();
 
   const allClips = loadClipsFromTimestamps();
   const selectedIds = getSelectedIds();
@@ -202,7 +267,9 @@ function main() {
 
   const force = process.argv.includes('--force');
 
-  for (const clip of clipsToProcess) {
+  for (const timed of clipsToProcess) {
+    const override = RAW_OVERRIDES[timed.id];
+    const clip = override ? { ...timed, ...override } : timed;
     const outFile = resolve(clipsOutDir, `${clip.id}.mp4`);
     if (!force && existsSync(outFile)) {
       console.log(`[prepare-assets] Skipping existing ${clip.id}.mp4`);
@@ -218,7 +285,7 @@ function main() {
         '-to',
         clip.endSec.toFixed(3),
         '-i',
-        rawVideoPath,
+        clip.raw ? resolve(videosDir, clip.raw) : rawVideoPath,
         '-c:v',
         'libx264',
         '-preset',
