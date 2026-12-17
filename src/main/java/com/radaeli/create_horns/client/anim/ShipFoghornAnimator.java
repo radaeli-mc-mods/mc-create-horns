@@ -55,11 +55,11 @@ public final class ShipFoghornAnimator extends HornAnimator {
         boolean now = e.sounding();
         if (now && !pressurised) {
             piston.tune(SNAP_OMEGA, SNAP_ZETA).target(PISTON_PX);
-            if (to != HornPhase.SUSTAIN) jolt.kickToPeak(JOLT_PX);
         } else if (!now && pressurised) {
             piston.tune(RETURN_OMEGA, RETURN_ZETA).target(0);
             jolt.kickToPeak(RELEASE_JOLT_PX);
         }
+        if (now && to != HornPhase.SUSTAIN) jolt.kickToPeak(JOLT_PX);
         pressurised = now;
     }
 

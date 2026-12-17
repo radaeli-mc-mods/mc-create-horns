@@ -64,14 +64,14 @@ public final class AirshipTyfonAnimator extends HornAnimator {
         boolean now = e.sounding();
         if (now && !pressurised) {
             needle.tune(NEEDLE_UP_W, NEEDLE_UP_Z).target(NEEDLE_RED);
-            if (to != HornPhase.SUSTAIN) {
-                joltLeft.kickToPeak(BELL_JOLT_PX);
-                rightPending = RIGHT_DELAY;
-            }
         } else if (!now && pressurised) {
             needle.tune(NEEDLE_DN_W, NEEDLE_DN_Z).target(0f);
             valve.kickToPeak(VALVE_POP_PX);
             rightPending = -1;
+        }
+        if (now && to != HornPhase.SUSTAIN) {
+            joltLeft.kickToPeak(BELL_JOLT_PX);
+            rightPending = RIGHT_DELAY;
         }
         pressurised = now;
     }

@@ -55,13 +55,13 @@ public final class BrassBugleAnimator extends HornAnimator {
         boolean now = e.sounding();
         if (now && !open) {
             valve.tune(VALVE_OPEN_W, VALVE_OPEN_Z).target(VALVE_OPEN);
-            if (to != HornPhase.SUSTAIN) {
-                loopWave.kickToPeak(LOOP_WAVE);
-                bellPending = BELL_DELAY;
-            }
         } else if (!now && open) {
             valve.tune(VALVE_CLOSE_W, VALVE_CLOSE_Z).target(0f);
             bellPending = -1;
+        }
+        if (now && to != HornPhase.SUSTAIN) {
+            loopWave.kickToPeak(LOOP_WAVE);
+            bellPending = BELL_DELAY;
         }
         open = now;
     }

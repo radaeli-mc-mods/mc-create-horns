@@ -60,6 +60,11 @@ public final class HornsApi {
         return HornService.phase(level, source);
     }
 
+    /** Whether {@code source} is currently held by a continuous input (redstone, vehicle key or train whistle). */
+    public static boolean isHeld(ServerLevel level, HornSource source) {
+        return HornService.isHeld(level, source);
+    }
+
     /** Looks up a definition by id; {@code null} if unknown. */
     public static @Nullable HornDefinition definition(ResourceLocation hornId) {
         return HornRegistry.get(hornId);

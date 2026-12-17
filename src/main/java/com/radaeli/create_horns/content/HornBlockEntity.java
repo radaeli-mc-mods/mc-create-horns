@@ -1,5 +1,7 @@
 package com.radaeli.create_horns.content;
 
+import java.util.List;
+
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
@@ -15,6 +17,9 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+
+import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
+import com.simibubi.create.foundation.utility.CreateLang;
 
 import com.radaeli.create_horns.api.HornClientState;
 import com.radaeli.create_horns.api.HornDefinition;
@@ -32,7 +37,7 @@ import com.radaeli.create_horns.registry.ModBlockEntities;
  * {@link HornClientState} on the client. For two-block horns the {@code back} part is the controller; the
  * {@code front} part delegates to it.
  */
-public class HornBlockEntity extends BlockEntity implements HornStateHolder {
+public class HornBlockEntity extends BlockEntity implements HornStateHolder, IHaveGoggleInformation {
     /** Input shorter than this is a pulse: the short cycle plays to its natural end (PRD §4.1). */
     public static final int PULSE_THRESHOLD_TICKS = 5;
 
@@ -92,22 +97,33 @@ public class HornBlockEntity extends BlockEntity implements HornStateHolder {
         return HornsApi.start(server, source(), Vec3.atCenterOf(getBlockPos()), def.id(), noteIndex(), HornTrigger.CLICK);
     }
 
-    /** Wrench (not sneaking): next note, then a short preview. */
+    /** Wrench (not sneaking): interrupt any preview/tap cycle, advance to the next note, then preview it. */
     public void cycleNote(@Nullable Player player) {
         if (!(level instanceof ServerLevel server)) return;
         HornDefinition def = definition();
         if (def == null) return;
+        HornSource source = source();
+        boolean held = HornsApi.isHeld(server, source);
+        if (!held && HornsApi.isActive(server, source)) HornsApi.stop(server, source);
+
         note = (noteIndex() + 1) % def.notes().size();
         setChanged();
         sendData();
-        HornNote selected = def.note(note);
-        if (player != null) {
-            player.displayClientMessage(Component.translatable("create_horns.message.note",
-                    Component.translatable("create_horns.note." + selected.key()), note + 1, def.notes().size()), true);
+        if (!held) {
+            HornsApi.start(server, source, Vec3.atCenterOf(getBlockPos()), def.id(), note, HornTrigger.PREVIEW);
         }
-        if (!HornsApi.isActive(server, source())) {
-            HornsApi.start(server, source(), Vec3.atCenterOf(getBlockPos()), def.id(), note, HornTrigger.PREVIEW);
-        }
+    }
+
+    @Override
+    public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
+        HornBlockEntity ctrl = controller();
+        if (ctrl == null) return false;
+        HornDefinition def = ctrl.definition();
+        if (def == null) return false;
+        HornNote selected = def.note(ctrl.noteIndex());
+        CreateLang.translate("generic.pitch", Component.translatable("create_horns.note." + selected.key()))
+                .forGoggles(tooltip);
+        return true;
     }
 
     /** Called from neighbour updates with the combined signal of the horn's blocks. */
