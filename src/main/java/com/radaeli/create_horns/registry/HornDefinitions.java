@@ -94,7 +94,6 @@ public final class HornDefinitions {
             .volume(1.0f)
             .audioMode(AudioMode.THREE_PART)
             .timing(8, 10, 19)
-            .trainWhistle()
             .notes(2, HornNote.of("lowest", 0.79f), HornNote.of("low", 0.89f), HornNote.of("mid", 1.0f), HornNote.of("high", 1.12f))
             .shape(Shapes.or(Block.box(1, 7, 0, 15, 14, 12), Block.box(1, 2, 12, 15, 15, 16))) // rig doc: horns + distributor
             .build());
@@ -105,7 +104,6 @@ public final class HornDefinitions {
             .volume(1.0f)
             .audioMode(AudioMode.THREE_PART)
             .timing(9, 12, 31)
-            .trainWhistle()
             .notes(2, HornNote.of("lowest", 0.79f), HornNote.of("low", 0.89f), HornNote.of("mid", 1.0f), HornNote.of("high", 1.12f), HornNote.of("highest", 1.26f))
             .shape(1, 0, 0, 15, 14, 16) // rig doc: 5-chime manifold assembly
             .build());
@@ -116,7 +114,6 @@ public final class HornDefinitions {
             .volume(1.0f)
             .audioMode(AudioMode.THREE_PART)
             .timing(14, 12, 45)
-            .trainWhistle()
             .notes(2, HornNote.of("lowest", 0.75f), HornNote.of("low", 0.89f), HornNote.of("mid", 1.0f), HornNote.of("high", 1.19f))
             .shape(4, 4, 0, 15, 12, 16) // rig doc: 3-chamber pipes + side valve arm
             .build());

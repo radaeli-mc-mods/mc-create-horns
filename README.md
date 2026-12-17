@@ -28,7 +28,7 @@
 
     - **Range & tuning:** `160–200` blocks (`Dual Truck Air Horn` 160, `Multi-Tone Steam Whistle` 192, `5-Chime Train Horn` 200) · **4–5 pitch notes**.
     - **Crafting:** **Dual Truck Air Horn** via **Sequenced Assembly**; **5-Chime Train Horn** and **Multi-Tone Steam Whistle** via **Mechanical Crafters**.
-    - **Mechanics:** All three double as native **Create train whistles**—triggered manually with the **Sprint** key at **Train Controls** and automatically on scheduled train arrival announcements.
+    - **Mechanics:** Like every horn in the mod, all three double as native **Create train whistles**—triggered manually with the **Sprint** key at **Train Controls** and automatically on scheduled train arrival announcements.
     - **World impact:** Animals look (**24 blocks**) and flee (**16 blocks**); wakes villagers (**16 blocks**) and **sleeping players** (**12 blocks**).
 
     <p align="center" style="text-align: center;"><img src="https://raw.githubusercontent.com/radaeli-mc-mods/mc-create-horns/main/docs/gallery/media-kit/colossal.png" alt="Colossal tier horns: Cargo Ship Foghorn, Airship Tyfon, Submarine Klaxon" width="1600"></p>
@@ -42,7 +42,7 @@
 
     **Every horn moves with your build and can be triggered from the driver's seat.**
 
-    - **Train whistles:** All three **Heavy** horns respond to **Create** train whistle controls (hold your **Sprint** key at **Train Controls**) and automatic schedule arrival announcements, just like Create's Steam Whistle.
+    - **Train whistles:** Every horn responds to **Create** train whistle controls (hold your **Sprint** key at **Train Controls**) and automatic schedule arrival announcements, just like Create's Steam Whistle.
     - **Vehicle horn key:** While seated on a **Create** train, contraption, or **Create Aeronautics** vehicle, hold **`H`** (**Vehicle Horn**, rebindable) to sound every horn on that vehicle at once.
     - **Contraption redstone:** Levers, Redstone Contacts, Redstone Blocks, and Redstone Torches mounted on moving contraptions trigger attached horns directly.
 
@@ -51,9 +51,9 @@
     1. **Place or hold a horn:** Mount any horn onto a block face. **Bike Bell** and **Bulb Horn** can also be used straight from your hand with **Right-Click**.
     2. **Sound it:** **Right-Click** a placed horn for a short blast, or power it with **Redstone**—a short pulse plays a clean blast, while a continuous signal sustains the horn until power drops.
     3. **Tune the pitch:** **Right-Click** with a **Wrench** to cycle through 3–5 built-in notes (saved on the horn, even on trains and airships). Use **Sneak + Wrench** to pick it up.
-    4. **Honk from the seat:** Hold **`H`** (**Vehicle Horn**) while seated on a vehicle to blast all mounted horns, or use the **Sprint** key at **Train Controls** for **Heavy** train whistles.
+    4. **Honk from the seat:** Hold **`H`** (**Vehicle Horn**) while seated on a vehicle to blast all mounted horns, or use the **Sprint** key at **Train Controls** to sound all train horns like Create's Steam Whistle.
 
-    > **Heads up:** **Cargo Ship Foghorn** and **Airship Tyfon** require **2 horizontal blocks** of space—breaking either half breaks the whole horn. Only the three **Heavy** horns respond to Create's train whistle key and arrival announcements; all 12 horns respond to **`H`**, hand clicks, and redstone.
+    > **Heads up:** **Cargo Ship Foghorn** and **Airship Tyfon** require **2 horizontal blocks** of space—breaking either half breaks the whole horn. All 12 horns respond to Create's train whistle key and arrival announcements, **`H`**, hand clicks, and redstone.
 
     ---
 
