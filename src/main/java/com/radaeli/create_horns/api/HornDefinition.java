@@ -121,7 +121,7 @@ public final class HornDefinition {
         private int maxDistance = 64;
         private float volume = 1.0f;
         private AudioMode audioMode = AudioMode.THREE_PART;
-        private boolean supportsTrainWhistle;
+        private boolean supportsTrainWhistle = true;
         private boolean handheld;
         private boolean muffledVariant;
         private List<HornNote> notes = List.of(HornNote.of("low", 0.84f), HornNote.of("mid", 1.0f), HornNote.of("high", 1.19f));
@@ -144,7 +144,10 @@ public final class HornDefinition {
         public Builder maxDistance(int blocks) { this.maxDistance = blocks; return this; }
         public Builder volume(float volume) { this.volume = volume; return this; }
         public Builder audioMode(AudioMode mode) { this.audioMode = mode; return this; }
+        /** Opt-in no-op (enabled by default for all horns). */
         public Builder trainWhistle() { this.supportsTrainWhistle = true; return this; }
+        /** Excludes this horn from Create's train whistle (sprint key and scheduled arrival). */
+        public Builder noTrainWhistle() { this.supportsTrainWhistle = false; return this; }
         public Builder handheld() { this.handheld = true; return this; }
         public Builder muffledVariant() { this.muffledVariant = true; return this; }
         public Builder notes(int defaultNote, HornNote... notes) { this.notes = List.of(notes); this.defaultNote = defaultNote; return this; }

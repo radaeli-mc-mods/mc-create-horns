@@ -27,7 +27,7 @@ Não existe "apito de partida". O único evento automático é o **anúncio de c
 
 ## 2. Como as buzinas reproduzem isso
 
-Só buzinas com `supportsTrainWhistle` (piloto: `truck_airhorn`) entram no apito do trem. Código em `compat/create/TrainHornEvents.java` e `client/VehicleHornKeys.java`.
+Por padrão, todas as buzinas nascem com `supportsTrainWhistle = true` (opt-out via `noTrainWhistle()`) e entram no apito do trem. Código em `compat/create/TrainHornEvents.java` e `client/VehicleHornKeys.java`.
 
 ### 2.1. Manual
 
