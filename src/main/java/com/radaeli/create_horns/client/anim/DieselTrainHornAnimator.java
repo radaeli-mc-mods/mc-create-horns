@@ -66,7 +66,7 @@ public final class DieselTrainHornAnimator extends HornAnimator {
     @Override
     protected void onPhase(HornPhase from, HornPhase to, EnvelopeProgress e) {
         boolean now = e.sounding();
-        if (now && !sounding) {
+        if (now && (!sounding || to != HornPhase.SUSTAIN)) {
             recoil.tune(RECOIL_OMEGA, RECOIL_ZETA).target(THRUST_PX);
             if (to != HornPhase.SUSTAIN) recoil.kickToPeak(RECOIL_PX - THRUST_PX);
         } else if (!now && sounding) {

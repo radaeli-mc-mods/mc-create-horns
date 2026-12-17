@@ -31,7 +31,6 @@
   "create_horns.note.mid": "Middle",
   "create_horns.note.high": "High",
   "create_horns.note.highest": "Highest",
-  "create_horns.message.note": "Note: %s (%s/%s)",
   "create_horns.configuration.title": "Create: Horns & Whistles",
   "key.categories.create_horns": "Create: Horns & Whistles",
   "key.create_horns.vehicle_horn": "Vehicle Horn (hold)"

@@ -73,12 +73,12 @@ public final class TruckAirhornAnimator extends HornAnimator {
         boolean nowOpen = e.sounding();
         if (nowOpen && !open) {
             setCap(capLeft, true);
-            if (to != HornPhase.SUSTAIN) { // a fresh attack kicks the trumpets back
-                recoilLeft.kickToPeak(RECOIL_PX);
-                recoilRight.kickToPeak(RECOIL_PX * 0.85f);
-            }
         } else if (!nowOpen && open) {
             setCap(capLeft, false);
+        }
+        if (nowOpen && to != HornPhase.SUSTAIN) { // a fresh attack kicks the trumpets back
+            recoilLeft.kickToPeak(RECOIL_PX);
+            recoilRight.kickToPeak(RECOIL_PX * 0.85f);
         }
         if (nowOpen != open) rightPending = RIGHT_DELAY_TICKS;
         open = nowOpen;

@@ -44,7 +44,7 @@ public final class ScooterBeepAnimator extends HornAnimator {
     @Override
     protected void onPhase(HornPhase from, HornPhase to, EnvelopeProgress e) {
         boolean now = e.sounding();
-        if (now && !sounding) {
+        if (now && (!sounding || to != HornPhase.SUSTAIN)) {
             push.tune(PUSH_OMEGA, PUSH_ZETA).target(HOLD_PX);
             if (to != HornPhase.SUSTAIN) push.kickToPeak(PUSH_PX - HOLD_PX);
         } else if (!now && sounding) {

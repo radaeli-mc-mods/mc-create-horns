@@ -5,7 +5,6 @@ import java.util.Map;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
@@ -16,7 +15,6 @@ import com.simibubi.create.api.behaviour.interaction.MovingInteractionBehaviour;
 import com.simibubi.create.content.contraptions.AbstractContraptionEntity;
 
 import com.radaeli.create_horns.api.HornDefinition;
-import com.radaeli.create_horns.api.HornNote;
 import com.radaeli.create_horns.api.HornSource;
 import com.radaeli.create_horns.api.HornTrigger;
 import com.radaeli.create_horns.api.HornsApi;
@@ -48,14 +46,14 @@ public class HornMovingInteraction extends MovingInteractionBehaviour {
         HornSource source = ContraptionHorns.source(entity, controllerPos);
         int note = ContraptionHorns.note(info.nbt(), def);
         if (wrench) {
+            boolean held = HornsApi.isHeld(level, source);
+            if (!held && HornsApi.isActive(level, source)) HornsApi.stop(level, source);
+
             note = (note + 1) % def.notes().size();
             CompoundTag nbt = info.nbt() == null ? new CompoundTag() : info.nbt().copy();
             nbt.putInt("Note", note);
             setContraptionBlockData(entity, controllerPos, new StructureBlockInfo(controllerPos, info.state(), nbt));
-            HornNote selected = def.note(note);
-            player.displayClientMessage(Component.translatable("create_horns.message.note",
-                    Component.translatable("create_horns.note." + selected.key()), note + 1, def.notes().size()), true);
-            if (!HornsApi.isActive(level, source)) {
+            if (!held) {
                 HornsApi.start(level, source, entity.toGlobalVector(controllerPos.getCenter(), 1f), def.id(), note, HornTrigger.PREVIEW);
             }
             return true;

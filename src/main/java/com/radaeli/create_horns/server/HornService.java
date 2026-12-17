@@ -111,6 +111,11 @@ public final class HornService {
         return horn == null ? HornPhase.IDLE : horn.phase;
     }
 
+    public static boolean isHeld(ServerLevel level, HornSource source) {
+        ActiveHorn horn = horns(level).get(source);
+        return horn != null && horn.held;
+    }
+
     /** Current resolved position of an active horn, or {@code null}. */
     public static @Nullable Vec3 position(ServerLevel level, HornSource source) {
         ActiveHorn horn = horns(level).get(source);

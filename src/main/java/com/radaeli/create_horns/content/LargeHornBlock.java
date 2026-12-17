@@ -35,6 +35,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+import com.simibubi.create.api.equipment.goggles.IProxyHoveringInformation;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
 
 import com.radaeli.create_horns.api.HornDefinition;
@@ -45,7 +46,7 @@ import com.radaeli.create_horns.api.HornsApi;
  * player clicked; the front (mouth) is one block further along {@code facing}, i.e. away from the player.
  * Breaking either part breaks both and drops one item (the back part's loot table).
  */
-public class LargeHornBlock extends Block implements EntityBlock, IWrenchable, HornDefinitionHolder {
+public class LargeHornBlock extends Block implements EntityBlock, IWrenchable, HornDefinitionHolder, IProxyHoveringInformation {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final EnumProperty<HornPart> PART = EnumProperty.create("part", HornPart.class);
 
@@ -229,6 +230,11 @@ public class LargeHornBlock extends Block implements EntityBlock, IWrenchable, H
             HornsApi.stop(server, com.radaeli.create_horns.api.PositionResolvers.blockSource(level, pos));
         }
         super.onRemove(state, level, pos, newState, movedByPiston);
+    }
+
+    @Override
+    public BlockPos getInformationSource(Level level, BlockPos pos, BlockState state) {
+        return backPos(pos, state);
     }
 
     @Override
