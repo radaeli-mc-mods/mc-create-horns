@@ -78,8 +78,12 @@ public final class ShowcaseScenes {
     public enum ActionType {
         /** Tier 1: 3 complete CLICK repetitions with full decay + crisp gap between each. */
         REPEAT_THREE,
+        /** Tier 1 (short): 2 complete CLICK repetitions with full decay + crisp gap between each. */
+        REPEAT_TWO,
         /** Tiers 2-4: 5.0s continuous HELD blast + full natural RELEASE tail. */
         CONTINUOUS_5S,
+        /** Short showcase: minimum HELD blast (startTicks + minSustainTicks) + full natural RELEASE tail. */
+        CONTINUOUS_MIN,
         /** First-person Create Wrench cycling every note with full preview per note. */
         WRENCH_CYCLE,
         /** Tier 2 + Tier 4 held simultaneously while camera pulls back from close-up to 150 blocks. */
@@ -337,8 +341,42 @@ public final class ShowcaseScenes {
                     20)   // 20-tick stone button pulse
     );
 
+    /** Short showcase variant: 2x clicks on the first two Light horns, minimum hold on all THREE_PART horns. */
+    public static final List<Scene> SHORT_SCENES = SCENES.stream()
+            .map(ShowcaseScenes::toShortScene)
+            .toList();
+
+    private static Scene toShortScene(Scene s) {
+        if ("t1_bike_bell".equals(s.id()) || "t1_bulb_horn".equals(s.id())) {
+            return withAction(s, ActionType.REPEAT_TWO, s.displayName().replace("(3x)", "(2x)"));
+        }
+        if ("t1_scooter_beep".equals(s.id()) || s.action() == ActionType.CONTINUOUS_5S) {
+            String name = s.displayName().replace("(3x)", "(Min)").replace("(5s)", "(Min)");
+            return withAction(s, ActionType.CONTINUOUS_MIN, name);
+        }
+        return s;
+    }
+
+    private static Scene withAction(Scene s, ActionType action, String displayName) {
+        return new Scene(
+                s.id(), displayName, s.bay(), action,
+                s.targetOffsetFromHornPos(),
+                s.distanceStart(), s.distanceEnd(),
+                s.azimuthStartDeg(), s.azimuthEndDeg(),
+                s.elevationStartDeg(), s.elevationEndDeg(),
+                s.fov(),
+                s.leadInTicks(), s.settleTicks(), s.holdOrGapTicks(),
+                s.moveDelayTicks(), s.moveDurationTicks(),
+                s.secondaryHornPos(), s.secondaryHornId()
+        );
+    }
+
     public static Optional<Scene> byId(String id) {
-        return SCENES.stream().filter(s -> s.id().equals(id)).findFirst();
+        return byId(SCENES, id);
+    }
+
+    public static Optional<Scene> byId(List<Scene> scenes, String id) {
+        return scenes.stream().filter(s -> s.id().equals(id)).findFirst();
     }
 
     // --- Sky bookends (video intro/outro backgrounds) ---
