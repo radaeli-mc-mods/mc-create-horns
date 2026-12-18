@@ -4,11 +4,15 @@
 
 ---
 
+<p align="center" style="background-color: #f7f1e8; text-align: center; padding-top: 6px;"><img src="https://raw.githubusercontent.com/radaeli-mc-mods/mc-create-horns/main/docs/gallery/section-titles/what_it_is.png" alt="WHAT IT IS?" width="240"></p>
+
 Builds with trains, trucks, ships, and airships deserve more than a generic note block. **Create: Horns & Whistles** adds **12 mechanical horns** across 4 tiers—from a pocket-sized **Bike Bell** to a 2-block **Cargo Ship Foghorn**—each with its own 3D model, moving parts, pitch tuning, and realistic long-range audio.
 
 Every horn works on static blocks, **Create** trains and contraptions, and **Create Aeronautics** vehicles. Larger horns carry for hundreds of blocks, wake nearby villagers and players, startle animals, and even rumble your camera when you stand too close.
 
 ---
+
+<p align="center" style="background-color: #f7f1e8; text-align: center; padding-top: 6px;"><img src="https://raw.githubusercontent.com/radaeli-mc-mods/mc-create-horns/main/docs/gallery/section-titles/what_can_it_do.png" alt="WHAT CAN IT DO?" width="240"></p>
 
 <p align="center" style="text-align: center;"><img src="https://raw.githubusercontent.com/radaeli-mc-mods/mc-create-horns/main/docs/gallery/media-kit/light.png" alt="Light tier horns: Bike Bell, Bulb Horn, Scooter Horn" width="1600"></p>
 
@@ -48,6 +52,8 @@ Every horn works on static blocks, **Create** trains and contraptions, and **Cre
 
 ---
 
+<p align="center" style="background-color: #f7f1e8; text-align: center; padding-top: 6px;"><img src="https://raw.githubusercontent.com/radaeli-mc-mods/mc-create-horns/main/docs/gallery/section-titles/how-do-i-use-it.png" alt="HOW DO I USE IT?" width="440"></p>
+
 1. **Place or hold a horn:** Mount any horn onto a block face. **Bike Bell** and **Bulb Horn** can also be used straight from your hand with **Right-Click**.
 2. **Sound it:** **Right-Click** a placed horn for a short blast, or power it with **Redstone**—a short pulse plays a clean blast, while a continuous signal sustains the horn until power drops.
 3. **Tune the pitch:** **Right-Click** with a **Wrench** to cycle through 3–5 built-in notes (saved on the horn, even on trains and airships). Use **Sneak + Wrench** to pick it up.
@@ -56,6 +62,8 @@ Every horn works on static blocks, **Create** trains and contraptions, and **Cre
 > **Heads up:** **Cargo Ship Foghorn** and **Airship Tyfon** require **2 horizontal blocks** of space—breaking either half breaks the whole horn. All 12 horns respond to Create's train whistle key and arrival announcements, **`H`**, hand clicks, and redstone.
 
 ---
+
+<p align="center" style="background-color: #f7f1e8; text-align: center; padding-top: 6px;"><img src="https://raw.githubusercontent.com/radaeli-mc-mods/mc-create-horns/main/docs/gallery/section-titles/can_i_config.png" alt="CAN I CONFIG?" width="440"></p>
 
 Client options live in `config/create_horns-client.toml` and server options in `serverconfig/create_horns-server.toml`:
 
@@ -74,6 +82,8 @@ Client options live in `config/create_horns-client.toml` and server options in `
 
 ---
 
+<p align="center" style="background-color: #f7f1e8; text-align: center; padding-top: 6px;"><img src="https://raw.githubusercontent.com/radaeli-mc-mods/mc-create-horns/main/docs/gallery/section-titles/requirements.png" alt="REQUIREMENTS" width="340"></p>
+
 - **Minecraft:** `1.21.1`
 - **Mod Loader:** NeoForge (`21.1.236+`)
 - **Required:** **Create** (`6.0.10+`)
@@ -82,6 +92,8 @@ Client options live in `config/create_horns-client.toml` and server options in `
 
 ---
 
+<p align="center" style="background-color: #f7f1e8; text-align: center; padding-top: 6px;"><img src="https://raw.githubusercontent.com/radaeli-mc-mods/mc-create-horns/main/docs/gallery/section-titles/found_a_bug.png" alt="FOUND A BUG?" width="240"></p>
+
 Open an issue on [GitHub Issues](https://github.com/radaeli-mc-mods/mc-create-horns/issues) and include:
 
 - Your **Minecraft**, **NeoForge**, and **Create** versions (plus whether **Sable** or **Create Aeronautics** is installed)
@@ -89,6 +101,8 @@ Open an issue on [GitHub Issues](https://github.com/radaeli-mc-mods/mc-create-ho
 - Your `latest.log` if the game crashed or a sound failed to play
 
 ---
+
+<p align="center" style="background-color: #f7f1e8; text-align: center; padding-top: 6px;"><img src="https://raw.githubusercontent.com/radaeli-mc-mods/mc-create-horns/main/docs/gallery/section-titles/can_i_use.png" alt="CAN I USE THIS IN A MODPACK?" width="440"></p>
 
 Yes. **Create: Horns & Whistles** is licensed under **MIT**—feel free to include it in any modpack, public or private. Audio assets are **CC0 1.0** (see [CREDITS.md](https://github.com/radaeli-mc-mods/mc-create-horns/blob/main/CREDITS.md)).
 

@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to **Create: Horns & Whistles** are documented in this file.
+All notable changes to Create: Horns & Whistles are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this
 project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
@@ -9,23 +9,23 @@ project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
-- **Engineer's Goggles pitch tooltip** — Looking at any placed horn (including either half of 2-block horns) while wearing Engineer's Goggles now displays the current `Pitch` in Create's overlay, replacing the actionbar message.
+- **Engineer's Goggles pitch tooltip** — Looking at a placed horn (or either block of a 2-block horn) while wearing Engineer's Goggles now shows its current pitch in the Create overlay, replacing the on-screen message when tuning.
 
 ### Changed
 
-- **All horns work as train whistles** — Every horn (and any new horn by default) now responds to Create's train whistle controls (**Sprint** at **Train Controls**) and automatic scheduled arrival announcements, instead of only the three Heavy horns.
-- **Immediate pitch preview restart** — Right-clicking a horn with a Wrench while its previous preview or tap cycle is still playing now interrupts the current cycle, advances to the next pitch, and immediately plays and animates the new preview.
+- **All horns work as train whistles** — Every horn now responds to the train whistle key (**Sprint** at **Train Controls**) and automatic scheduled arrival announcements, instead of only the three Heavy horns.
+- **Immediate pitch preview on retuning** — Right-clicking a horn with a Wrench while it is still playing a previous preview now cuts that preview short, switches to the next pitch, and immediately plays and animates the new preview.
 
 ### Fixed
 
-- **Super Glue on 2-block horns** — Fixed **Cargo Ship Foghorn** and **Airship Tyfon** failing to attach to Create contraptions and trains with Super Glue (`PushReaction.BLOCK`), keeping both halves attached together and intact across assembly and disassembly.
+- **Super Glue on 2-block horns** — Fixed **Cargo Ship Foghorn** and **Airship Tyfon** failing to attach to Create contraptions and trains with Super Glue; both halves now stay together when assembled and disassembled.
 
 ## [0.1.0] - 2026-12-16
 
 ### Added
 
-- Initial release with **12 mechanical horns across 4 tiers** (Light, Medium, Heavy, Colossal), each with custom 3D models, spring-damper animations, particles, and 3–5 selectable pitch notes tuned with a Wrench.
-- **Handheld support** for **Bike Bell** and **Bulb Horn** (Right-Click in air) and **2-block multiblock** support for **Cargo Ship Foghorn** and **Airship Tyfon**, plus a muffled underwater alarm mode for **Submarine Klaxon**.
-- **Long-range spatial audio** with `start` / `loop` / `end` crossfades, distance rolloff, and client/server configuration.
-- **Create & Create Aeronautics / Sable integration** — Moving contraptions, trains (manual whistle + scheduled arrival announcements + contraption redstone), vehicle horn key (`H`), and Sublevel seating support.
+- **12 mechanical horns across 4 tiers** (Light, Medium, Heavy, and Colossal), each with its own 3D model, moving parts, particles, and 3–5 selectable pitch notes tuned with a Wrench.
+- **Handheld horns and multiblocks** — **Bike Bell** and **Bulb Horn** can be sounded straight from your hand, **Cargo Ship Foghorn** and **Airship Tyfon** span 2 blocks, and **Submarine Klaxon** plays a muffled underwater alarm when submerged.
+- **Long-range spatial audio** — Horns sustain smoothly while powered or held, trail off naturally when released, and carry up to 448 blocks depending on tier, with client and server options in `create_horns-client.toml` and `create_horns-server.toml`.
+- **Create & Create Aeronautics integration** — Horns work on moving contraptions and trains (triggered by contraption redstone, train whistle controls, scheduled station arrivals, or the **`H`** **Vehicle Horn** keybind) as well as Create Aeronautics vehicles.
 - **World effects** — Nearby animals look or flee, sleeping villagers and players wake up, and Colossal horns gently shake the camera at close range.
