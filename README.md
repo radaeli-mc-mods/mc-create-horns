@@ -8,7 +8,7 @@
 
 Builds with trains, trucks, ships, and airships deserve more than a generic note block. **Create: Horns & Whistles** adds **12 mechanical horns** across 4 tiers—from a pocket-sized **Bike Bell** to a 2-block **Cargo Ship Foghorn**—each with its own 3D model, moving parts, pitch tuning, and realistic long-range audio.
 
-Every horn works on static blocks, **Create** trains and contraptions, and **Create Aeronautics** vehicles. Larger horns carry for hundreds of blocks, wake nearby villagers and players, startle animals, and even rumble your camera when you stand too close.
+Every horn works on static blocks, **Create** trains and contraptions, including **Loconautics**, and **Create Aeronautics** vehicles. Larger horns carry for hundreds of blocks, wake nearby villagers and players, startle animals, and even rumble your camera when you stand too close.
 
 ---
 
