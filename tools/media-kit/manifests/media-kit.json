@@ -11,7 +11,7 @@
     "shading": "gui"
   },
   "blockAssets": [
-    { "id": "bike_bell",           "model": "create_horns:block/bike_bell/item",           "output": "../assets/renders/bike_bell.png" },
+    { "id": "bike_bell",           "model": "create_horns:block/bike_bell/item",           "output": "../assets/renders/bike_bell.png",           "view": { "rotation": [120, 0, 135] } },
     { "id": "bulb_horn",           "model": "create_horns:block/bulb_horn/item",           "output": "../assets/renders/bulb_horn.png" },
     { "id": "scooter_beep",        "model": "create_horns:block/scooter_beep/item",        "output": "../assets/renders/scooter_beep.png" },
     { "id": "klaxon_horn",         "model": "create_horns:block/klaxon_horn/item",         "output": "../assets/renders/klaxon_horn.png" },
