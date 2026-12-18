@@ -5,6 +5,12 @@ All notable changes to Create: Horns & Whistles are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this
 project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.2] - 2026-12-18
+
+### Changed
+
+- **Bulb Horn handheld use** — Holding right-click now repeats the horn's short ring with a matching squeeze animation; holding a Bulb Horn in each hand produces an alternating two-beat pattern.
+
 ## [0.1.1] - 2026-12-17
 
 ### Added
