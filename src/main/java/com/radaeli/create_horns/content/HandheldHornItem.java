@@ -14,9 +14,11 @@ import com.radaeli.create_horns.api.HornSource;
 import com.radaeli.create_horns.api.HornTrigger;
 import com.radaeli.create_horns.api.HornsApi;
 import com.radaeli.create_horns.config.HornsServerConfig;
+import com.radaeli.create_horns.registry.HornDefinitions;
+import com.radaeli.create_horns.server.BulbHornCycle;
 
 /**
- * Block item of a handheld horn ({@code bike_bell}, later {@code bulb_horn}): right-click on a block places it,
+ * Block item of a handheld horn ({@code bike_bell}, {@code bulb_horn}): right-click on a block places it,
  * right-click in the air rings it at the player, following them ({@link HornSource#entity}).
  */
 public class HandheldHornItem extends BlockItem implements HornDefinitionHolder {
@@ -35,6 +37,10 @@ public class HandheldHornItem extends BlockItem implements HornDefinitionHolder 
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
+        if (definition == HornDefinitions.BULB_HORN) {
+            if (level instanceof ServerLevel server) BulbHornCycle.press(server, player, hand);
+            return InteractionResultHolder.consume(stack);
+        }
         if (level instanceof ServerLevel server) {
             boolean played = HornsApi.start(server, HornSource.entity(player.getId()), player.getEyePosition(),
                     definition.id(), definition.defaultNote(), HornTrigger.CLICK);

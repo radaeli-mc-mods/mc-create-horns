@@ -1,0 +1,19 @@
+{
+  "parent": "block/block",
+  "textures": { "0": "create_horns:block/bulb_horn/atlas", "particle": "create_horns:block/bulb_horn/particle" },
+  "elements": [
+    {
+      "name": "throat_clamp",
+      "from": [6.5, 7.5, 8],
+      "to": [9.5, 10.5, 10],
+      "faces": {
+        "north": { "uv": [1.5, 3.5, 3, 5], "texture": "#0" },
+        "east":  { "uv": [9, 3.5, 10, 5], "texture": "#0" },
+        "south": { "uv": [3, 3.5, 4.5, 5], "texture": "#0" },
+        "west":  { "uv": [9, 3.5, 10, 5], "texture": "#0" },
+        "up":    { "uv": [14, 3.5, 15.5, 4.5], "texture": "#0" },
+        "down":  { "uv": [14, 3.5, 15.5, 4.5], "texture": "#0" }
+      }
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "entries": [
+    {
+      "enum": "net/minecraft/client/model/HumanoidModel$ArmPose",
+      "name": "CREATE_HORNS_BULB_HONK",
+      "constructor": "(ZLnet/neoforged/neoforge/client/IArmPoseTransformer;)V",
+      "parameters": {
+        "class": "com/radaeli/create_horns/client/render/BulbHornPose",
+        "field": "POSE"
+      }
+    }
+  ]
+}

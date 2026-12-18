@@ -15,6 +15,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 
+import com.radaeli.create_horns.CreateHorns;
 import com.radaeli.create_horns.api.HornDefinition;
 import com.radaeli.create_horns.api.HornRegistry;
 import com.radaeli.create_horns.client.anim.HornAnimator;
@@ -32,6 +33,7 @@ public final class HornPartials {
     public record Set(PartialModel[] parts, @Nullable PartialModel body) {}
 
     private static final Map<ResourceLocation, Set> BY_HORN = new HashMap<>();
+    static final PartialModel BULB_GRIP = PartialModel.of(CreateHorns.id("block/bulb_horn/grip"));
 
     private HornPartials() {}
 
