@@ -9,6 +9,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.InteractionHand;
 
 /**
  * Identity of something that sounds a horn. A source is the key of the active-horn registry on both sides and
@@ -38,6 +39,12 @@ public record HornSource(ResourceLocation kind, BlockPos pos, int entityId, Opti
     /** A horn carried by an entity (handheld item); follows the entity. */
     public static HornSource entity(int entityId) {
         return new HornSource(ENTITY, BlockPos.ZERO, entityId, Optional.empty());
+    }
+
+    /** Entity resolution ignores pos, so use it as a channel key for independent offhand audio. */
+    public static HornSource handheld(int entityId, InteractionHand hand) {
+        return hand == InteractionHand.MAIN_HAND ? entity(entityId)
+                : new HornSource(ENTITY, BlockPos.ZERO.above(), entityId, Optional.empty());
     }
 
     /**

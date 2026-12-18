@@ -23,6 +23,7 @@ import com.radaeli.create_horns.network.HornPhasePayload;
 import com.radaeli.create_horns.network.HornPositionPayload;
 import com.radaeli.create_horns.network.HornStartPayload;
 import com.radaeli.create_horns.network.HornStopPayload;
+import com.radaeli.create_horns.registry.HornDefinitions;
 
 /**
  * Client registry of sounding horns: receives the server payloads, ticks every {@link HornVoice}, keeps at most
@@ -44,7 +45,9 @@ public final class ClientHornManager {
         if (level == null || def == null) return;
         checkLevel(level);
         HornVoice previous = VOICES.remove(payload.source());
-        if (previous != null) previous.stop();
+        // Let the previous handheld clip finish even if two server beats arrive close together.
+        if (previous != null && !(previous.definition == HornDefinitions.BULB_HORN
+                && HornSource.ENTITY.equals(payload.source().kind()))) previous.stop();
         HornVoice voice = new HornVoice(def, payload, level.getGameTime());
         voice.begin(level, camera());
         VOICES.put(payload.source(), voice);

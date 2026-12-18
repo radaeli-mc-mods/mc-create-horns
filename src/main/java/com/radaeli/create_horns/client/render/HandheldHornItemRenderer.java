@@ -23,11 +23,12 @@ import com.radaeli.create_horns.api.HornSource;
 import com.radaeli.create_horns.client.ClientHornManager;
 import com.radaeli.create_horns.client.anim.HornAnimationCache;
 import com.radaeli.create_horns.content.HornDefinitionHolder;
+import com.radaeli.create_horns.registry.HornDefinitions;
 
 /**
  * Item renderer of handheld horns (Create's {@code CustomRenderedItemModel} pattern): draws the static body plus
- * the moving partials, animated in first and third person from the holder's detached horn state
- * ({@link ClientHornManager#stateFor} with {@link HornSource#entity}). GUI, ground and frames show the rest pose.
+ * the moving partials. The bulb horn follows the synchronized hand gesture, other horns follow the
+ * holder's sound state. GUI, ground and frames show the rest pose.
  */
 public class HandheldHornItemRenderer extends CustomRenderedItemModelRenderer {
     private Matrix4f[] model = new Matrix4f[0];
@@ -45,13 +46,17 @@ public class HandheldHornItemRenderer extends CustomRenderedItemModelRenderer {
         for (Matrix4f m : model) m.identity();
 
         Entity holder = holder(context);
-        if (holder != null) {
+        boolean heldBulb = def == HornDefinitions.BULB_HORN && (context.firstPerson()
+                || context == ItemDisplayContext.THIRD_PERSON_LEFT_HAND || context == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND);
+        if (heldBulb) {
+            BulbHornPose.transform(holder, context, ms, model, buffer, light);
+        } else if (holder != null) {
             HornAnimationCache.Entry entry = HornAnimationCache.get(holder, def);
             HornClientState state = ClientHornManager.stateFor(HornSource.entity(holder.getId()));
             if (entry != null) entry.sample(state, HornPartials.gameTime(), AnimationTickHolder.getPartialTicks(), model);
         }
 
-        renderer.renderSolid(set.body().get(), light);
+        renderer.renderSolid(heldBulb ? HornPartials.BULB_GRIP.get() : set.body().get(), light);
         for (int i = 0; i < set.parts().length; i++) {
             BakedModel part = set.parts()[i].get();
             if (part == null) continue;

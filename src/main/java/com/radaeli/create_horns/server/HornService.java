@@ -132,9 +132,11 @@ public final class HornService {
     @SubscribeEvent
     public static void onServerStopped(ServerStoppedEvent event) {
         ACTIVE.clear();
+        BulbHornCycle.clear();
     }
 
     private static void tick(ServerLevel level) {
+        BulbHornCycle.tick(level);
         Map<HornSource, ActiveHorn> horns = ACTIVE.get(level.dimension());
         if (horns == null || horns.isEmpty()) return;
         long now = level.getGameTime();
