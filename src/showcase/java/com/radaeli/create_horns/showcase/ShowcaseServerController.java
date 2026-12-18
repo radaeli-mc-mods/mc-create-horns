@@ -49,9 +49,10 @@ public final class ShowcaseServerController {
     private static final int BLACK_CUT_TICKS = 20; // 1.0s clean black cut between scenes
     private static final int DEFAULT_COUNTDOWN_SECONDS = 3;
 
-    private static final SuggestionProvider<CommandSourceStack> SCENE_SUGGESTIONS =
-            (ctx, builder) -> SharedSuggestionProvider.suggest(
-                    ShowcaseScenes.SCENES.stream().map(ShowcaseScenes.Scene::id), builder);
+    private static SuggestionProvider<CommandSourceStack> sceneSuggestions(List<ShowcaseScenes.Scene> scenes) {
+        return (ctx, builder) -> SharedSuggestionProvider.suggest(
+                scenes.stream().map(ShowcaseScenes.Scene::id), builder);
+    }
 
     private static ActiveRun activeRun;
 
@@ -85,7 +86,16 @@ public final class ShowcaseServerController {
     }
 
     private static void registerCommands(CommandDispatcher<CommandSourceStack> dispatcher) {
-        dispatcher.register(Commands.literal("showcase")
+        registerShowcaseCommand(dispatcher, "showcase", ShowcaseScenes.SCENES, "[Showcase]");
+        registerShowcaseCommand(dispatcher, "showcase_short", ShowcaseScenes.SHORT_SCENES, "[Showcase Short]");
+    }
+
+    private static void registerShowcaseCommand(CommandDispatcher<CommandSourceStack> dispatcher,
+                                                String literal,
+                                                List<ShowcaseScenes.Scene> scenes,
+                                                String tag) {
+        SuggestionProvider<CommandSourceStack> suggestions = sceneSuggestions(scenes);
+        dispatcher.register(Commands.literal(literal)
                 .requires(src -> src.hasPermission(2))
                 .then(Commands.literal("build")
                         .executes(ctx -> {
@@ -93,32 +103,32 @@ public final class ShowcaseServerController {
                             StudioBuilder.buildStudio(player.serverLevel());
                             teleportOverview(player);
                             ctx.getSource().sendSuccess(() -> Component.literal(
-                                    "[Showcase] White quartz studio built (12 bays + 150m range runway at Y=" + ShowcaseScenes.ORIGIN_Y
-                                            + "). Press F8 or run /showcase start to record!"), false);
+                                    tag + " White quartz studio built (12 bays + 150m range runway at Y=" + ShowcaseScenes.ORIGIN_Y
+                                            + "). Press F8 or run /" + literal + " start to record!"), false);
                             return 1;
                         }))
                 .then(Commands.literal("start")
                         .executes(ctx -> {
                             ServerPlayer player = ctx.getSource().getPlayerOrException();
-                            startSequence(player, ShowcaseScenes.SCENES, DEFAULT_COUNTDOWN_SECONDS);
+                            startSequence(player, scenes, DEFAULT_COUNTDOWN_SECONDS);
                             return 1;
                         })
                         .then(Commands.argument("countdownSeconds", IntegerArgumentType.integer(0, 15))
                                 .executes(ctx -> {
                                     ServerPlayer player = ctx.getSource().getPlayerOrException();
                                     int countdown = IntegerArgumentType.getInteger(ctx, "countdownSeconds");
-                                    startSequence(player, ShowcaseScenes.SCENES, countdown);
+                                    startSequence(player, scenes, countdown);
                                     return 1;
                                 })))
                 .then(Commands.literal("play")
                         .then(Commands.argument("sceneId", StringArgumentType.word())
-                                .suggests(SCENE_SUGGESTIONS)
+                                .suggests(suggestions)
                                 .executes(ctx -> {
                                     ServerPlayer player = ctx.getSource().getPlayerOrException();
                                     String id = StringArgumentType.getString(ctx, "sceneId");
-                                    Optional<ShowcaseScenes.Scene> scene = ShowcaseScenes.byId(id);
+                                    Optional<ShowcaseScenes.Scene> scene = ShowcaseScenes.byId(scenes, id);
                                     if (scene.isEmpty()) {
-                                        ctx.getSource().sendFailure(Component.literal("[Showcase] Unknown scene: " + id));
+                                        ctx.getSource().sendFailure(Component.literal(tag + " Unknown scene: " + id));
                                         return 0;
                                     }
                                     startSequence(player, List.of(scene.get()), 2);
@@ -126,13 +136,13 @@ public final class ShowcaseServerController {
                                 })))
                 .then(Commands.literal("preview")
                         .then(Commands.argument("sceneId", StringArgumentType.word())
-                                .suggests(SCENE_SUGGESTIONS)
+                                .suggests(suggestions)
                                 .executes(ctx -> {
                                     ServerPlayer player = ctx.getSource().getPlayerOrException();
                                     String id = StringArgumentType.getString(ctx, "sceneId");
-                                    Optional<ShowcaseScenes.Scene> scene = ShowcaseScenes.byId(id);
+                                    Optional<ShowcaseScenes.Scene> scene = ShowcaseScenes.byId(scenes, id);
                                     if (scene.isEmpty()) {
-                                        ctx.getSource().sendFailure(Component.literal("[Showcase] Unknown scene: " + id));
+                                        ctx.getSource().sendFailure(Component.literal(tag + " Unknown scene: " + id));
                                         return 0;
                                     }
                                     startPreview(player, scene.get());
@@ -146,9 +156,9 @@ public final class ShowcaseServerController {
                         }))
                 .then(Commands.literal("list")
                         .executes(ctx -> {
-                            StringBuilder sb = new StringBuilder("[Showcase] " + ShowcaseScenes.SCENES.size() + " scenes:\n");
-                            for (int i = 0; i < ShowcaseScenes.SCENES.size(); i++) {
-                                ShowcaseScenes.Scene s = ShowcaseScenes.SCENES.get(i);
+                            StringBuilder sb = new StringBuilder(tag + " " + scenes.size() + " scenes:\n");
+                            for (int i = 0; i < scenes.size(); i++) {
+                                ShowcaseScenes.Scene s = scenes.get(i);
                                 sb.append(String.format("  %02d. %s (%s)%n", i + 1, s.id(), s.displayName()));
                             }
                             ctx.getSource().sendSuccess(() -> Component.literal(sb.toString().trim()), false);
@@ -460,7 +470,8 @@ public final class ShowcaseServerController {
             HornDefinition def = HornRegistry.get(scene.bay().hornId());
             totalActionSteps = switch (scene.action()) {
                 case REPEAT_THREE -> 3;
-                case CONTINUOUS_5S, DUAL_RANGE_PULLBACK, BUTTON_PULSE_ONCE -> 1;
+                case REPEAT_TWO -> 2;
+                case CONTINUOUS_5S, CONTINUOUS_MIN, DUAL_RANGE_PULLBACK, BUTTON_PULSE_ONCE -> 1;
                 case WRENCH_CYCLE -> def != null ? def.notes().size() : 3;
             };
             actionStep = 0;
@@ -488,7 +499,7 @@ public final class ShowcaseServerController {
             Vec3 center = Vec3.atCenterOf(be.controllerPos());
 
             switch (scene.action()) {
-                case REPEAT_THREE -> {
+                case REPEAT_THREE, REPEAT_TWO -> {
                     HornsApi.start(level, primarySource, center, def.id(), be.noteIndex(), HornTrigger.CLICK);
                     phase = Phase.ACTION_WAIT_IDLE;
                     phaseTicks = 0;
@@ -497,6 +508,13 @@ public final class ShowcaseServerController {
                     HornsApi.start(level, primarySource, center, def.id(), be.noteIndex(), HornTrigger.HELD);
                     phase = Phase.ACTION_HOLDING;
                     phaseTicks = scene.holdOrGapTicks(); // 100 ticks = 5.0s, or 20 ticks = stone button pulse
+                }
+                case CONTINUOUS_MIN -> {
+                    HornsApi.start(level, primarySource, center, def.id(), be.noteIndex(), HornTrigger.HELD);
+                    phase = Phase.ACTION_HOLDING;
+                    phaseTicks = def.audioMode() == AudioMode.ONESHOT
+                            ? def.oneshotTicks()
+                            : def.startTicks() + def.minSustainTicks();
                 }
                 case DUAL_RANGE_PULLBACK -> {
                     HornsApi.start(level, primarySource, center, def.id(), be.noteIndex(), HornTrigger.HELD);
@@ -631,7 +649,16 @@ public final class ShowcaseServerController {
                             : def.startTicks() + def.minSustainTicks() + def.endTicks();
                     yield single * 3 + scene.holdOrGapTicks() * 2;
                 }
+                case REPEAT_TWO -> {
+                    int single = def.audioMode() == AudioMode.ONESHOT
+                            ? def.oneshotTicks()
+                            : def.startTicks() + def.minSustainTicks() + def.endTicks();
+                    yield single * 2 + scene.holdOrGapTicks();
+                }
                 case CONTINUOUS_5S, DUAL_RANGE_PULLBACK, BUTTON_PULSE_ONCE -> scene.holdOrGapTicks() + def.endTicks();
+                case CONTINUOUS_MIN -> def.audioMode() == AudioMode.ONESHOT
+                        ? def.oneshotTicks()
+                        : def.startTicks() + def.minSustainTicks() + def.endTicks();
                 case WRENCH_CYCLE -> {
                     int total = 0;
                     for (int i = 0; i < def.notes().size(); i++) {
