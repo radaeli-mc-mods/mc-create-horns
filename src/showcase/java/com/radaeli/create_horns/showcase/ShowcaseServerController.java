@@ -364,7 +364,8 @@ public final class ShowcaseServerController {
                         if (sky != null && sky.hasOutro() && actionStep >= sky.outroAfterStep()) {
                             // Short beat after the last tone, then crane up to the sky and hold it (scene ends there).
                             phase = Phase.SKY_OUTRO;
-                            phaseTicks = scene.holdOrGapTicks() + sky.outroMoveTicks() + sky.outroHoldTicks();
+                            int outroDelay = scene.isWrench() ? scene.holdOrGapTicks() : scene.settleTicks();
+                            phaseTicks = outroDelay + sky.outroMoveTicks() + sky.outroHoldTicks();
                         } else if (actionStep < totalActionSteps) {
                             phase = Phase.ACTION_GAP;
                             phaseTicks = scene.holdOrGapTicks();

@@ -408,13 +408,13 @@ public final class ShowcaseScenes {
 
     /** 5.2 s on the sky (the Remotion title intro plays over it), then a 2.5 s crane down onto the Bike Bell. */
     private static final SkyBookend BIKE_BELL_SKY_INTRO = new SkyBookend(104, 50, 0, 0, 0);
-    /** After the 2nd Wrench adjustment, a 2.5 s crane up to the sky held for 5 s (the outro background). */
-    private static final SkyBookend SHIP_FOGHORN_SKY_OUTRO = new SkyBookend(0, 0, 2, 50, 100);
+    /** After the range demo's release tail, a 2.5 s crane up to the sky held for 5 s (the outro background). */
+    private static final SkyBookend RANGE_SKY_OUTRO = new SkyBookend(0, 0, 1, 50, 100);
 
     public static @Nullable SkyBookend skyFor(Scene scene) {
         return switch (scene.id()) {
             case "t1_bike_bell" -> BIKE_BELL_SKY_INTRO;
-            case "wrench_t4" -> SHIP_FOGHORN_SKY_OUTRO;
+            case "range_comparison" -> RANGE_SKY_OUTRO;
             default -> null;
         };
     }

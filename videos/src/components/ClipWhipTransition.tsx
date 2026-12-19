@@ -7,7 +7,7 @@ import {
   staticFile,
   useCurrentFrame,
 } from 'remotion';
-import { HORN_META, HornMeta, TIER_COLORS, VIDEO_WIDTH } from '../data/clips';
+import { clipLength, HORN_META, HornMeta, TIER_COLORS, VIDEO_WIDTH } from '../data/clips';
 import { HornClipCard } from './HornClipCard';
 import {
   BIKE_SKY_DESCENT_CLIP_FRAME,
@@ -26,35 +26,34 @@ export interface HornClipConfig {
   toastEnterAt?: number;
 }
 
-// The Bike Bell take opens on the in-game sky (the title intro plays over it): offset it so the camera starts
-// craning down exactly at EXIT_START, and keep the old cut point (185 frames after the first ring, clip f532).
+// Align the opening camera move with the title exit.
 const BIKE_START_FROM = BIKE_SKY_DESCENT_CLIP_FRAME - EXIT_START;
-const BIKE_CUT_CLIP_FRAME = 532 + 185;
-
 const SHOWCASE_HORNS: HornClipConfig[] = [
   {
     id: 't1_bike_bell',
     startFrom: BIKE_START_FROM,
-    duration: BIKE_CUT_CLIP_FRAME - BIKE_START_FROM,
+    duration: clipLength('t1_bike_bell') - BIKE_START_FROM - 28,
     fadeOutFrames: 6,
     toastEnterAt: BIKE_SKY_LANDED_CLIP_FRAME - BIKE_START_FROM,
   },
-  { id: 't1_bulb_horn', startFrom: 12, duration: 192, fadeOutFrames: 6 },
-  { id: 't1_scooter_beep', startFrom: 16, duration: 238, fadeOutFrames: 6 },
-  { id: 't2_klaxon_horn', startFrom: 17, duration: 406, fadeOutFrames: 6 },
-  { id: 't2_car_dual_horn', startFrom: 9, duration: 412, fadeOutFrames: 6 },
-  { id: 't2_brass_bugle', startFrom: 17, duration: 409, fadeOutFrames: 6 },
-  { id: 't3_truck_airhorn', startFrom: 14, duration: 414, fadeOutFrames: 6 },
-  { id: 't3_diesel_train_horn', startFrom: 13, duration: 426, fadeOutFrames: 6 },
-  {
-    id: 't3_steam_chime_whistle',
-    startFrom: 17,
-    duration: 439,
+  ...([
+    't1_bulb_horn',
+    't1_scooter_beep',
+    't2_klaxon_horn',
+    't2_car_dual_horn',
+    't2_brass_bugle',
+    't3_truck_airhorn',
+    't3_diesel_train_horn',
+    't3_steam_chime_whistle',
+    't4_ship_foghorn',
+    't4_airship_tyfon',
+    't4_submarine_klaxon',
+  ] as const).map((id) => ({
+    id,
+    startFrom: 14,
+    duration: clipLength(id) - 14 - 30,
     fadeOutFrames: 6,
-  },
-  { id: 't4_ship_foghorn', startFrom: 14, duration: 448, fadeOutFrames: 6 },
-  { id: 't4_airship_tyfon', startFrom: 15, duration: 459, fadeOutFrames: 6 },
-  { id: 't4_submarine_klaxon', startFrom: 16, duration: 428, fadeOutFrames: 6 },
+  })),
 ];
 
 export interface ScheduledClip extends HornClipConfig {
@@ -173,7 +172,7 @@ export const ClipWhipTransition: React.FC = () => {
               }}
             >
               <HornClipCard
-                src={staticFile(`clips/${clip.id}.mp4`)}
+                src={staticFile(`clips/shorter/${clip.id}.mp4`)}
                 startFrom={clip.startFrom}
                 durationInFrames={clip.duration}
                 fadeOutFrames={clip.fadeOutFrames}
