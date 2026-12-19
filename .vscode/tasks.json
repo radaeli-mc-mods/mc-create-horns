@@ -130,6 +130,7 @@
     },
     {
       "label": "Create Horns: Remotion Still",
+      "detail": "Renders the thumbnail using ANGLE GPU rendering.",
       "type": "shell",
       "command": "npm",
       "args": [
@@ -149,6 +150,7 @@
     },
     {
       "label": "Create Horns: Remotion Render",
+      "detail": "Renders with ANGLE GPU rendering and CPU H.264 encoding to videos/out/showcase-shorter.mp4.",
       "type": "shell",
       "command": "npm",
       "args": [
@@ -168,7 +170,7 @@
     },
     {
       "label": "Create Horns: Remotion Render (Shorts, max quality)",
-      "detail": "Prepares assets, then renders 1080x1920 60 fps H.264 (CRF 14, x264 slow, BT.709, PNG frames) + AAC 320k to videos/out/showcase-trailer-shorts.mp4",
+      "detail": "Prepares assets, then renders 1080x1920 60 fps with ANGLE GPU rendering and CPU H.264 encoding (CRF 14, x264 slow, BT.709, PNG frames) + AAC 320k to videos/out/showcase-shorter-shorts.mp4",
       "type": "process",
       "command": "cmd.exe",
       "args": [

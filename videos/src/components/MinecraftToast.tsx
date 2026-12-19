@@ -3,6 +3,7 @@ import { Easing, Img, interpolate, staticFile, useCurrentFrame } from 'remotion'
 
 export interface MinecraftToastProps {
   iconSrc?: string;
+  rightIconSrc?: string;
   icon?: React.ReactNode;
   title: string;
   description: string;
@@ -20,8 +21,23 @@ export const TOAST_BOTTOM_BORDER_CENTER_Y = 300;
 
 const MINECRAFT_FONT = '"Minecraft", "Courier New", monospace';
 
+const ToastIcon: React.FC<{ src: string }> = ({ src }) => (
+  <Img
+    src={staticFile(src)}
+    style={{
+      width: 156,
+      height: 156,
+      objectFit: 'contain',
+      imageRendering: 'pixelated',
+      flexShrink: 0,
+      filter: 'drop-shadow(0 4px 0 rgba(0, 0, 0, 0.5))',
+    }}
+  />
+);
+
 export const MinecraftToast: React.FC<MinecraftToastProps> = ({
   iconSrc,
+  rightIconSrc,
   icon,
   title,
   description,
@@ -115,17 +131,7 @@ export const MinecraftToast: React.FC<MinecraftToastProps> = ({
             {icon}
           </div>
         ) : iconSrc ? (
-          <Img
-            src={staticFile(iconSrc)}
-            style={{
-              width: 156,
-              height: 156,
-              objectFit: 'contain',
-              imageRendering: 'pixelated',
-              flexShrink: 0,
-              filter: 'drop-shadow(0 4px 0 rgba(0, 0, 0, 0.5))',
-            }}
-          />
+          <ToastIcon src={iconSrc} />
         ) : null}
 
         <div
@@ -135,6 +141,7 @@ export const MinecraftToast: React.FC<MinecraftToastProps> = ({
             gap: 12,
             flex: 1,
             minWidth: 0,
+            textAlign: rightIconSrc ? 'center' : undefined,
           }}
         >
           <div
@@ -163,6 +170,7 @@ export const MinecraftToast: React.FC<MinecraftToastProps> = ({
             {description}
           </div>
         </div>
+        {rightIconSrc && <ToastIcon src={rightIconSrc} />}
       </div>
 
       {children}

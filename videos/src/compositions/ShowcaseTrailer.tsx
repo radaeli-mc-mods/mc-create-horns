@@ -16,9 +16,9 @@ import {
 import { FoghornIntroTransition } from '../components/FoghornIntroTransition';
 import {
   WRENCH_SECTION_DURATION_FRAMES,
-  WRENCH_SKY_OUTRO_FROM,
   WrenchPitchSection,
 } from '../components/WrenchPitchSection';
+import { RangeComparison, RANGE_DURATION, RANGE_END } from '../components/RangeComparison';
 import { OutroStage } from '../components/OutroStage';
 import { HORN_ACTIVITY } from '../data/hornActivity';
 import { EXIT_START, FROG_BLAST } from '../data/intro';
@@ -28,11 +28,9 @@ export const ACT2_START_LOCAL = CONTENT_DURATION_FRAMES - ACT1_TO_ACT2_OVERLAP;
 // The content starts at frame 0 (the intro is laid over the Bike Bell take's sky shot).
 export const ACT2_START_GLOBAL = ACT2_START_LOCAL;
 
-export const SHOWCASE_DURATION_FRAMES =
-  ACT2_START_LOCAL + WRENCH_SECTION_DURATION_FRAMES;
-
-// The outro starts as the camera cranes up from the Ship Foghorn into the closing sky shot.
-export const OUTRO_START_GLOBAL = ACT2_START_GLOBAL + WRENCH_SKY_OUTRO_FROM;
+export const RANGE_START = ACT2_START_GLOBAL + WRENCH_SECTION_DURATION_FRAMES;
+export const OUTRO_START_GLOBAL = RANGE_START + RANGE_END;
+export const SHOWCASE_DURATION_FRAMES = RANGE_START + RANGE_DURATION;
 
 const ShowcaseContent: React.FC = () => {
   const frame = useCurrentFrame();
@@ -82,6 +80,9 @@ const ShowcaseContent: React.FC = () => {
         <AbsoluteFill style={{ opacity: act2EnterOpacity }}>
           <WrenchPitchSection />
         </AbsoluteFill>
+      </Sequence>
+      <Sequence from={RANGE_START} durationInFrames={RANGE_DURATION}>
+        <RangeComparison />
       </Sequence>
     </AbsoluteFill>
   );
@@ -146,7 +147,12 @@ const musicVolume = (f: number) =>
     ],
     [0, MUSIC_VOLUME, MUSIC_VOLUME, 0, 0, MUSIC_VOLUME, MUSIC_VOLUME, 0],
     { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' },
-  ) * hornDuck(f);
+  ) * hornDuck(f) * interpolate(
+    f,
+    [RANGE_START - 12, RANGE_START, OUTRO_START_GLOBAL - 4, OUTRO_START_GLOBAL],
+    [1, 0.25, 0.25, 1],
+    { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' },
+  );
 
 const BackgroundMusic: React.FC = () => (
   <Audio

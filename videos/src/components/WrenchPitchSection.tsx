@@ -2,7 +2,6 @@ import React from 'react';
 import {
   AbsoluteFill,
   Easing,
-  Freeze,
   OffthreadVideo,
   Sequence,
   interpolate,
@@ -25,16 +24,9 @@ interface WrenchTakeConfig {
   /** Local frames (relative to take start) where Note 1 and Note 2 trigger */
   noteTriggerFrames: [number, number];
   /**
-   * Local frame where the in-game camera starts craning up to the sky (re-recorded take with a sky outro).
-   * The toast and pitch chip leave there; the take then holds the sky for the outro, built later on top.
-   */
-  skyFrom?: number;
-  /** Frames to hold the take's last frame after it ends (the closing outro shot). */
-  holdLastFrames?: number;
-  /**
    * Jump cut that shortens the silent wait between the two notes: `frames` clip frames are dropped at local
-   * frame `at` (picked where the shot is still, so the cut is invisible). `duration`, `noteTriggerFrames` and
-   * `skyFrom` are given in uncut clip time; the cut is applied when the takes are scheduled.
+   * frame `at` (picked where the shot is still, so the cut is invisible). `duration`, `noteTriggerFrames`
+   * are given in uncut clip time; the cut is applied when the takes are scheduled.
    */
   cut?: { at: number; frames: number };
 }
@@ -44,40 +36,38 @@ const WRENCH_TAKES: WrenchTakeConfig[] = [
   {
     id: 'wrench_t1',
     startFrom: 48,
-    duration: 141,
+    duration: 160,
     fadeOutFrames: 6,
     totalNotes: 3,
-    noteTriggerFrames: [9, 93],
-  }, // Bulb Horn: 1/3 -> 2/3 (2.35s)
+    noteTriggerFrames: [20, 108],
+  },
   {
     id: 'wrench_t2',
-    startFrom: 45,
-    duration: 267,
+    startFrom: 50,
+    duration: 284,
     fadeOutFrames: 6,
     totalNotes: 4,
-    noteTriggerFrames: [9, 174],
-    cut: { at: 101, frames: 57 }, // 1.35 s pause -> 0.4 s
-  }, // Coiled Brass Bugle: 1/4 -> 2/4 (4.45s)
+    noteTriggerFrames: [20, 185],
+    cut: { at: 116, frames: 54 },
+  },
   {
     id: 'wrench_t3',
-    startFrom: 45,
-    duration: 360,
+    startFrom: 50,
+    duration: 442,
     fadeOutFrames: 6,
     totalNotes: 5,
-    noteTriggerFrames: [9, 243],
-    cut: { at: 159, frames: 78 }, // 1.7 s pause -> 0.4 s
-  }, // 5-Chime Train Horn: 1/5 -> 2/5 (6.00s)
+    noteTriggerFrames: [19, 256],
+    cut: { at: 211, frames: 33 },
+  },
   {
     id: 'wrench_t4',
-    startFrom: 62,
-    duration: 1050,
+    startFrom: 50,
+    duration: 590,
     fadeOutFrames: 6,
     totalNotes: 3,
-    noteTriggerFrames: [9, 327],
-    cut: { at: 254, frames: 61 }, // 1.4 s pause -> 0.4 s
-    skyFrom: 610,
-    holdLastFrames: 180, // the outro's final frame stays up 3 s longer
-  }, // Cargo Ship Foghorn: 1/3 -> 2/3, crane up at clip f672 (local 610), sky held to clip f1112 (~5.0s)
+    noteTriggerFrames: [19, 337],
+    cut: { at: 291, frames: 34 },
+  },
 ];
 
 interface ScheduledWrenchTake extends WrenchTakeConfig {
@@ -97,7 +87,6 @@ const applyCut = (take: WrenchTakeConfig): WrenchTakeConfig => {
       shift(take.noteTriggerFrames[0]),
       shift(take.noteTriggerFrames[1]),
     ],
-    skyFrom: take.skyFrom === undefined ? undefined : shift(take.skyFrom),
   };
 };
 
@@ -105,7 +94,7 @@ const SCHEDULED_TAKES: ScheduledWrenchTake[] = WRENCH_TAKES.map(applyCut).reduce
   ScheduledWrenchTake[]
 >((acc, item, index) => {
   const from = index === 0 ? 0 : acc[index - 1].end - WRENCH_SHUTTER_FRAMES;
-  const end = from + item.duration + (item.holdLastFrames ?? 0);
+  const end = from + item.duration;
   acc.push({
     ...item,
     from,
@@ -116,12 +105,6 @@ const SCHEDULED_TAKES: ScheduledWrenchTake[] = WRENCH_TAKES.map(applyCut).reduce
 
 export const WRENCH_SECTION_DURATION_FRAMES =
   SCHEDULED_TAKES[SCHEDULED_TAKES.length - 1].end;
-
-/** Section frame where the last take's camera starts craning up to the sky (the outro starts there). */
-const SKY_OUTRO_TAKE = SCHEDULED_TAKES.find((t) => t.skyFrom !== undefined);
-export const WRENCH_SKY_OUTRO_FROM = SKY_OUTRO_TAKE
-  ? SKY_OUTRO_TAKE.from + (SKY_OUTRO_TAKE.skyFrom ?? 0)
-  : WRENCH_SECTION_DURATION_FRAMES;
 
 /** Pixel-framed Minecraft pitch indicator chip, centred on the Wrench toast's bottom border (toast coordinates) */
 const MinecraftPitchChip: React.FC<{
@@ -214,11 +197,6 @@ export const WrenchPitchSection: React.FC = () => {
   }
 
   const localTakeFrame = Math.max(0, frame - currentTake.from);
-  // Section frame where the overlays leave for the sky outro (if the current take has one)
-  const overlaysExitAt =
-    currentTake.skyFrom !== undefined
-      ? currentTake.from + currentTake.skyFrom
-      : undefined;
   const currentStep =
     localTakeFrame >= currentTake.noteTriggerFrames[1] ? 2 : 1;
 
@@ -277,7 +255,7 @@ export const WrenchPitchSection: React.FC = () => {
           <Sequence
             key={take.id}
             from={take.from}
-            durationInFrames={take.duration + (take.holdLastFrames ?? 0)}
+            durationInFrames={take.duration}
           >
             <AbsoluteFill
               style={{
@@ -287,63 +265,54 @@ export const WrenchPitchSection: React.FC = () => {
                   brightness < 1 ? `brightness(${brightness})` : undefined,
               }}
             >
-              <Freeze
-                frame={take.duration - 1}
-                active={frame - take.from >= take.duration}
-              >
-                {(take.cut
-                  ? [
-                      { from: 0, length: take.cut.at, skip: 0 },
-                      {
-                        from: take.cut.at,
-                        length: take.duration - take.cut.at,
-                        skip: take.cut.frames,
-                      },
-                    ]
-                  : [{ from: 0, length: take.duration, skip: 0 }]
-                ).map((piece) => (
-                  <Sequence
-                    key={piece.from}
-                    from={piece.from}
-                    durationInFrames={
-                      piece.from + piece.length >= take.duration
-                        ? piece.length + (take.holdLastFrames ?? 0)
-                        : piece.length
-                    }
-                  >
-                    <OffthreadVideo
-                      src={staticFile(`clips/${take.id}.mp4`)}
-                      startFrom={take.startFrom + piece.from + piece.skip}
-                      volume={(f) => {
-                        const t = f + piece.from; // take-local frame
-                        const fadeIn = interpolate(t, [0, 4], [0, 1], {
-                          extrapolateLeft: 'clamp',
-                          extrapolateRight: 'clamp',
-                        });
-                        const fadeOut =
-                          safeFade > 0
-                            ? interpolate(
-                                t,
-                                [take.duration - safeFade, take.duration],
-                                [1, 0],
-                                {
-                                  extrapolateLeft: 'clamp',
-                                  extrapolateRight: 'clamp',
-                                },
-                              )
-                            : 1;
-                        return Math.min(fadeIn, fadeOut);
-                      }}
-                      style={{
-                        width: '100%',
-                        height: '100%',
-                        objectFit: 'cover',
-                        objectPosition: '54% 50%',
-                      }}
-                    />
-                  </Sequence>
-                ))}
-              </Freeze>
+              {(take.cut
+                ? [
+                    { from: 0, length: take.cut.at, skip: 0 },
+                    {
+                      from: take.cut.at,
+                      length: take.duration - take.cut.at,
+                      skip: take.cut.frames,
+                    },
+                  ]
+                : [{ from: 0, length: take.duration, skip: 0 }]
+              ).map((piece) => (
+                <Sequence
+                  key={piece.from}
+                  from={piece.from}
+                  durationInFrames={piece.length}
+                >
+                  <OffthreadVideo
+                    src={staticFile(`clips/shorter/${take.id}.mp4`)}
+                    startFrom={take.startFrom + piece.from + piece.skip}
+                    volume={(f) => {
+                      const t = f + piece.from; // take-local frame
+                      const fadeIn = interpolate(t, [0, 4], [0, 1], {
+                        extrapolateLeft: 'clamp',
+                        extrapolateRight: 'clamp',
+                      });
+                      const fadeOut =
+                        safeFade > 0
+                          ? interpolate(
+                              t,
+                              [take.duration - safeFade, take.duration],
+                              [1, 0],
+                              {
+                                extrapolateLeft: 'clamp',
+                                extrapolateRight: 'clamp',
+                              },
+                            )
+                          : 1;
+                      return Math.min(fadeIn, fadeOut);
+                    }}
+                    style={{
+                      width: '100%',
+                      height: '100%',
+                      objectFit: 'cover',
+                      objectPosition: '54% 50%',
+                    }}
+                  />
+                </Sequence>
+              ))}
             </AbsoluteFill>
           </Sequence>
         );
@@ -385,9 +354,9 @@ export const WrenchPitchSection: React.FC = () => {
           iconSrc="icons/create_wrench.png"
           title="Wrench Pitch Tuning"
           description="Right-click any horn with a Wrench to change its pitch."
-          exitAt={overlaysExitAt}
+          exitAt={WRENCH_SECTION_DURATION_FRAMES - 18}
         >
-          {/* Pitch chip on the toast's bottom border: slides in/out with it (incl. the sky outro) */}
+          {/* Pitch chip on the toast's bottom border: slides in/out with it */}
           <MinecraftPitchChip
             step={currentStep}
             totalNotes={currentTake.totalNotes}

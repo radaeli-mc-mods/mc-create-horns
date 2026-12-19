@@ -13,21 +13,16 @@ import {
 import { VIDEO_HEIGHT, VIDEO_WIDTH } from '../data/clips';
 import { TITLE_ASPECT } from '../data/intro';
 
-// Outro, laid over the closing sky shot (the sequence starts as the in-game camera cranes up from the Ship
-// Foghorn; the elements wait 2 s so the camera is well into the move): the title rises from below into the upper
-// half (no horns), then the "Available now" artwork rises from below into the footer.
-
-/** The elements wait this long (2 s) after the camera starts craning up. */
-export const OUTRO_ENTRY_DELAY = 120;
-export const OUTRO_TITLE_RISE = OUTRO_ENTRY_DELAY + 12;
-export const OUTRO_BADGE_RISE = OUTRO_ENTRY_DELAY + 64;
+// Start the title immediately and preserve the original stagger.
+export const OUTRO_TITLE_RISE = 0;
+export const OUTRO_BADGE_RISE = 52;
 
 const TITLE_WIDTH = 1010; // ~35 px from each edge
 const TITLE_HEIGHT = TITLE_WIDTH * TITLE_ASPECT;
 const TITLE_CENTER_Y = 620; // upper half
-// "Available now" artwork (public/outro/available_now.png, 8192x1804 source) sitting in the footer.
+// "Available now" artwork (public/outro/available_now.png, 8192x1511 source) sitting in the footer.
 const BADGE_WIDTH = 1000;
-const BADGE_HEIGHT = (BADGE_WIDTH * 1804) / 8192;
+const BADGE_HEIGHT = (BADGE_WIDTH * 1511) / 8192;
 const BADGE_BOTTOM_MARGIN = 60;
 const BADGE_REST_TOP = VIDEO_HEIGHT - BADGE_BOTTOM_MARGIN - BADGE_HEIGHT;
 
