@@ -1,0 +1,19 @@
+{
+  "t1_bike_bell": [172, 917],
+  "t1_bulb_horn": [977, 1211],
+  "t1_scooter_beep": [1271, 1460],
+  "t2_klaxon_horn": [1519, 1736],
+  "t2_car_dual_horn": [1796, 1988],
+  "t2_brass_bugle": [2048, 2276],
+  "t3_truck_airhorn": [2336, 2582],
+  "t3_diesel_train_horn": [2642, 2933],
+  "t3_steam_chime_whistle": [2992, 3346],
+  "t4_ship_foghorn": [3406, 3790],
+  "t4_airship_tyfon": [3851, 4255],
+  "t4_submarine_klaxon": [4315, 4603],
+  "wrench_t1": [4664, 4985],
+  "wrench_t2": [5044, 5708],
+  "wrench_t3": [5767, 6895],
+  "wrench_t4": [6955, 7913],
+  "range_comparison": [8032, 9452]
+}

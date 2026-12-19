@@ -13,22 +13,17 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const videosDir = resolve(__dirname, '..');
 const repoRoot = resolve(videosDir, '..');
 
-const rawVideoPath = resolve(videosDir, 'raw-footage-complete.mp4');
-const timestampsPath = resolve(videosDir, 'timestamps.txt');
-// Takes re-recorded on their own (sky bookends): cut from their dedicated raw instead of the full session.
-// start/end = scene start (end of the black cut) and the last frame before the closing black cut, at 60 fps.
-const RAW_OVERRIDES = {
-  t1_bike_bell: { raw: 'bike-with-sky-raw.mp4', startSec: 58 / 60, endSec: 897 / 60 },
-  wrench_t4: { raw: 'wrench-t4-with-sky-raw.mp4', startSec: 25 / 60, endSec: 1141 / 60 },
-};
+const rawVideoPath = resolve(videosDir, 'base-full-clip-shorter.mp4');
+// Absolute 60 fps frame ranges, excluding black separators and the end frame.
+const ranges = JSON.parse(readFileSync(resolve(videosDir, 'src/data/shorter.json'), 'utf8'));
 // Intro exit whoosh: the title whoosh pitched down (asetrate also slows it, like a tape).
 const EXIT_WOOSH_RATE = 0.75;
-const clipsOutDir = resolve(videosDir, 'public', 'clips');
+const clipsOutDir = resolve(videosDir, 'public', 'clips', 'shorter');
 const sfxOutDir = resolve(videosDir, 'public', 'sfx');
 const iconsOutDir = resolve(videosDir, 'public', 'icons');
 const titleOutDir = resolve(videosDir, 'public', 'title');
 const outroOutDir = resolve(videosDir, 'public', 'outro');
-const availableNowPath = resolve(videosDir, 'available_now_on_curseforge.png');
+const availableNowPath = resolve(videosDir, 'available_now_on_curseforge_and_modrinth.png');
 const skyRawPath = resolve(videosDir, 'sky-background-raw.mp4');
 const bgOutDir = resolve(videosDir, 'public', 'bg');
 // Generated SFX (ElevenLabs): every take is versioned in sfx-src/elevenlabs; sources.json names the picks.
@@ -44,49 +39,6 @@ const rendersSrcDir = resolve(
   'renders',
 );
 
-const DEFAULT_CLIP_IDS = [
-  't1_bike_bell',
-  't1_bulb_horn',
-  't1_scooter_beep',
-  't2_klaxon_horn',
-  't2_car_dual_horn',
-  't2_brass_bugle',
-  't3_truck_airhorn',
-  't3_diesel_train_horn',
-  't3_steam_chime_whistle',
-  't4_ship_foghorn',
-  't4_airship_tyfon',
-  't4_submarine_klaxon',
-  'wrench_t1',
-  'wrench_t2',
-  'wrench_t3',
-  'wrench_t4',
-];
-
-function parseTimestampToSeconds(ts) {
-  const [minutes, seconds] = ts.split(':').map(Number);
-  return minutes * 60 + seconds;
-}
-
-function loadClipsFromTimestamps() {
-  const content = readFileSync(timestampsPath, 'utf8');
-  const clips = [];
-  const lineRegex =
-    /^\d+\.\s+\[(\d{2}:\d{2}\.\d{3})\s+->\s+(\d{2}:\d{2}\.\d{3})\]\s+\([^)]+\)\s+(\S+)\s+(.+)$/;
-
-  for (const rawLine of content.split(/\r?\n/)) {
-    const match = rawLine.trim().match(lineRegex);
-    if (!match) continue;
-    clips.push({
-      startSec: parseTimestampToSeconds(match[1]),
-      endSec: parseTimestampToSeconds(match[2]),
-      id: match[3],
-      title: match[4].trim(),
-    });
-  }
-  return clips;
-}
-
 function getSelectedIds() {
   const args = process.argv.slice(2);
   if (args.includes('--all')) {
@@ -100,7 +52,7 @@ function getSelectedIds() {
       .map((s) => s.trim())
       .filter(Boolean);
   }
-  return DEFAULT_CLIP_IDS;
+  return null;
 }
 
 function runFfmpeg(args, label) {
@@ -255,7 +207,11 @@ function main() {
   prepareIntroAssets();
   prepareOutroAssets();
 
-  const allClips = loadClipsFromTimestamps();
+  const allClips = Object.entries(ranges).map(([id, [start, end]]) => ({
+    id,
+    startSec: start / 60,
+    endSec: end / 60,
+  }));
   const selectedIds = getSelectedIds();
   const clipsToProcess = selectedIds
     ? allClips.filter((clip) => selectedIds.includes(clip.id))
@@ -267,9 +223,7 @@ function main() {
 
   const force = process.argv.includes('--force');
 
-  for (const timed of clipsToProcess) {
-    const override = RAW_OVERRIDES[timed.id];
-    const clip = override ? { ...timed, ...override } : timed;
+  for (const clip of clipsToProcess) {
     const outFile = resolve(clipsOutDir, `${clip.id}.mp4`);
     if (!force && existsSync(outFile)) {
       console.log(`[prepare-assets] Skipping existing ${clip.id}.mp4`);
@@ -281,11 +235,11 @@ function main() {
         '-v',
         'error',
         '-ss',
-        clip.startSec.toFixed(3),
+        clip.startSec.toFixed(6),
         '-to',
-        clip.endSec.toFixed(3),
+        clip.endSec.toFixed(6),
         '-i',
-        clip.raw ? resolve(videosDir, clip.raw) : rawVideoPath,
+        rawVideoPath,
         '-c:v',
         'libx264',
         '-preset',
@@ -308,7 +262,7 @@ function main() {
         '+faststart',
         outFile,
       ],
-      `Transcoding ${clip.id}.mp4 (${clip.startSec.toFixed(3)}s -> ${clip.endSec.toFixed(3)}s)`,
+      `Transcoding ${clip.id}.mp4 (${clip.startSec.toFixed(6)}s -> ${clip.endSec.toFixed(6)}s)`,
     );
   }
 
