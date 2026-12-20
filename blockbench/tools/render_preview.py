@@ -227,7 +227,7 @@ def sheet(horn_id):
     horn = HORNS[horn_id]()
     atlas, faces = resolve_faces(horn)
     sheets = [s.astype(np.float32) for s in atlas.sheets]
-    poses = POSES[horn_id]
+    poses = POSES[horn_id.removeprefix('new_')]
     is_t4 = horn_id in TWO_BLOCK_HORNS
     blocks = [((0, 0, 0), (16, 16, 16))] + ([((0, 0, -16), (16, 16, 0))] if is_t4 else [])
     from horn_kit import model_bounds

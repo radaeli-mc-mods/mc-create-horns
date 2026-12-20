@@ -45,7 +45,7 @@ public class HornVisual extends AbstractBlockEntityVisual<HornBlockEntity> imple
     public HornVisual(VisualizationContext ctx, HornBlockEntity blockEntity, float partialTick) {
         super(ctx, blockEntity, partialTick);
         HornDefinition def = blockEntity.definition();
-        HornPartials.Set set = def == null || !HornPartials.drawsParts(blockState) ? null : HornPartials.get(def);
+        HornPartials.Set set = def == null || !HornPartials.drawsParts(blockState) ? null : HornPartials.get(blockState);
         twoBlock = def != null && def.multiblock() == HornMultiblock.TWO_BLOCK;
         if (set == null) {
             instances = new TransformedInstance[0];

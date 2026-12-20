@@ -1,12 +1,19 @@
 ---
 name: create-horn-visuals
 description: >-
-  Renderizar no Minecraft, diagnosticar, planejar e comparar o polimento visual de uma buzina por vez em Create Horns. Use para inspeção in-game, excesso de modelagem, estilo Minecraft/Create, malha, UVs, texturas, VoxelShapes, animações e partículas. Para produção de áudio use create-horn-sfx.
+  Diagnosticar, planejar e implementar o polimento visual de uma buzina por vez em Create Horns. Comparar o original e a prévia new_ lado a lado no Minecraft. Use para inspeção in-game, excesso de modelagem, estilo Minecraft/Create, malha, UVs, texturas, VoxelShapes, animações e partículas. Para produção de áudio use create-horn-sfx.
 ---
 
 # Revisão visual de uma horn
 
 Respeite a etapa solicitada. Diagnóstico termina na avaliação. Plano termina na proposta salva. Só altere o mod quando solicitado e limite o trabalho à horn e aos pontos escolhidos. Preserve alterações anteriores, inclusive áudio e timings.
+
+## Regra de polimento e promoção
+
+- Use `<id>` para a horn original e `new_<id>` para a prévia. Ao implementar o primeiro ajuste, crie a prévia a partir do original. Se já existir, continue nela, preservando o progresso. Nunca recrie a prévia por cima do trabalho anterior nem duplique o prefixo.
+- Durante todo o polimento, altere exclusivamente a prévia. Mantenha o bloco original disponível e inalterado para comparação no mesmo mundo. Isso vale também para pedidos que mencionem só o nome da horn ou um ponto do plano.
+- **Nunca promova sem solicitação explícita do usuário para substituir o original pela prévia daquela horn**, como “tombe a nova Ship Foghorn”. Aprovação visual, conclusão do plano, testes, commit ou release não autorizam a troca. Sem esse pedido, mantenha os dois blocos.
+- Na promoção solicitada, transfira o resultado para o ID original, preservando mundos, receitas e progressão. Confira a geração e o funcionamento pelo ID original. Considere referências existentes ao ID de teste antes de removê-lo.
 
 ## Identificar e capturar
 
@@ -44,6 +51,7 @@ Ao citar feedback, distinga crítica à horn específica, crítica ao catálogo,
 
 ## Quando a alteração for solicitada
 
-Confirme a fonte de cada peça antes de editar. Para os modelos gerados use a função da horn em `blockbench/tools/build_horns.py` e execute o gerador com o ID explícito. Confira BBModel, JSONs, item, atlas e parciais. Isole variantes de textura com impacto local. `build_docs.py` percorre o catálogo inteiro, portanto chame apenas `build_docs.doc(id)` no diretório das ferramentas depois de atualizar a fonte da ficha. Passe o ID a `render_preview.py` e, se aplicável, `render_anim.py`.
-
-Sincronize pivôs, emissores e parciais. Rode a suíte automatizada (`$env:GRADLE_USER_HOME = "$PWD\.gradle-create_horns"; .\gradlew test` — valida modelos, texturas, parciais, animadores e partículas) e o build, repita a captura com a mesma câmera, luz e escala e compare antes/depois por critério. Verifique orientações, item e renderizadores pertinentes. Registre limitações e confira o diff sem desfazer mudanças de terceiros.
+1. Registre bloco e item `create_horns:new_<id>` com prefixo visível `NEW` nos idiomas suportados. Disponibilize a prévia somente por `/give`, sem receita, aba criativa, drop ou coleta pelo botão do meio. Use `new_ship_foghorn` como exemplo de registro em `ModBlocks` e `ModItems`.
+2. Confirme a fonte de cada peça. Isole gerador, BBModel, blockstate, modelos de bloco e item, atlas e parciais da prévia. Reutilize a definição original para manter som, notas e timings. Se precisar mudar comportamento visual compartilhado, isole a mudança pelo ID da prévia. Confira a escolha das parciais em `HornPartials`, no Flywheel e no renderizador alternativo.
+3. Para modelos gerados, edite a função `new_<id>()` em `blockbench/tools/build_horns.py`. Passe explicitamente `new_<id>` a esse gerador, a `render_preview.py` e, quando aplicável, a `render_anim.py`. Atualize a fonte da ficha e chame apenas `build_docs.doc("new_<id>")` no diretório das ferramentas. Mantenha o plano em `docs/polimento/<id>.md`.
+4. Sincronize pivôs, emissores e parciais. Rode o build, confira no diff que o original permaneceu intacto e teste os dois comandos `/give`. Compare os blocos lado a lado em repouso e durante o toque, com a mesma luz, orientação e escala. Identifique cada versão na entrega e inclua os comandos. Verifique item, orientações e renderizadores pertinentes. Registre limitações.

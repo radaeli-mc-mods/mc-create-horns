@@ -38,6 +38,10 @@ public final class ModItems {
                     ? new HandheldHornItem(block.get(), def, new Item.Properties().stacksTo(16))
                     : new BlockItem(block.get(), new Item.Properties().stacksTo(def.tier().level() >= 4 ? 16 : 64))));
         }
+        // Command-only preview. Keep it out of HORN_ITEMS and the creative tab.
+        var preview = ModBlocks.all().get(ModBlocks.NEW_SHIP_FOGHORN);
+        ITEMS.register(ModBlocks.NEW_SHIP_FOGHORN.getPath(),
+                () -> new BlockItem(preview.get(), new Item.Properties().stacksTo(16)));
         ITEMS.register(modBus);
     }
 

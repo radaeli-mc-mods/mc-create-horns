@@ -136,12 +136,11 @@ INTENT = {
                     'distributor (1,2,12)->(15,15,16)')],
     ),
     'ship_foghorn': dict(
-        title='Freighter Foghorn (`ship_foghorn`) - Tier 4', size='16 x 16 x 30 px (2 blocks)',
-        summary='Back block: dark iron chamber with two brass bands, painted centre hoop, brass diaphragm cover '
-                'with raised copper boss and painted radial ribs, side pneumatic piston (copper cylinder, chrome rod) '
-                'on the east side and copper exhaust port on the west side. Front block: flared copper bell with '
-                'three recessed iron bars inside a brass rim. The neck extends 1 px into the fixed socket at rest. '
-                'A single saddle supports the bell above a continuous two-block iron plinth.',
+        title='Freighter Foghorn (`ship_foghorn`) - Tier 4', size='16 x 16 x 32 px (2 blocks)',
+        summary='Back block: dark iron riveted diaphragm chamber with brass/iron ribs, brass diaphragm cover with '
+                'copper boss and radial ribs at the rear, side pneumatic piston (copper cylinder, chrome rod) on the '
+                'east side, copper exhaust port on the west side, iron plinth. Front block: big copper flared bell '
+                'with brass hollow rim and a heavy iron grille, resting on an iron cradle.',
         intent=[
             ('Piston recoils 2 px with a structural jolt', '`piston`: translate **+Z 2 px** in 1-2 ticks, hold during '
              'the loop, damped spring back on release. Jolt: `bell` translate +Z 0.5 px with a fast spring.'),
@@ -256,6 +255,17 @@ INTENT = {
         collision=[('shape (facing north)', '(1, 1, 1) -> (15, 16, 16)', 'watertight casing, cage and top beacon')],
     ),
 }
+
+
+INTENT['new_ship_foghorn'] = dict(
+    INTENT['ship_foghorn'],
+    title='NEW Freighter Foghorn (`new_ship_foghorn`) - Tier 4', size='16 x 16 x 30 px (2 blocks)',
+    summary='Back block: dark iron chamber with two brass bands, painted centre hoop, brass diaphragm cover '
+            'with raised copper boss and painted radial ribs, side pneumatic piston (copper cylinder, chrome rod) '
+            'on the east side and copper exhaust port on the west side. Front block: flared copper bell with '
+            'three recessed iron bars inside a brass rim. The neck extends 1 px into the fixed socket at rest. '
+            'A single saddle supports the bell above a continuous two-block iron plinth.',
+)
 
 
 def fmt(v):

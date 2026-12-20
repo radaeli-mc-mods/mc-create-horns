@@ -10,6 +10,7 @@
   "block.create_horns.diesel_train_horn": "5-Chime Train Horn",
   "block.create_horns.steam_chime_whistle": "Multi-Tone Steam Whistle",
   "block.create_horns.ship_foghorn": "Cargo Ship Foghorn",
+  "block.create_horns.new_ship_foghorn": "NEW Cargo Ship Foghorn",
   "block.create_horns.airship_tyfon": "Airship Tyfon",
   "block.create_horns.submarine_klaxon": "Submarine Klaxon",
   "item.create_horns.incomplete_truck_airhorn": "Incomplete Dual Truck Air Horn",
