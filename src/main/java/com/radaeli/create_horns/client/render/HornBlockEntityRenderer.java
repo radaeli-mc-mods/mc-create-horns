@@ -42,7 +42,7 @@ public class HornBlockEntityRenderer implements BlockEntityRenderer<HornBlockEnt
         BlockState state = be.getBlockState();
         HornDefinition def = be.definition();
         if (def == null || !HornPartials.drawsParts(state)) return;
-        HornPartials.Set set = HornPartials.get(def);
+        HornPartials.Set set = HornPartials.get(state);
         if (set == null) return;
         if (model.length < set.parts().length) model = HornPartials.matrices(set.parts().length);
         HornAnimationCache.Entry entry = HornAnimationCache.get(be.hornClientState(), def);

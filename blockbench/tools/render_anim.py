@@ -537,23 +537,24 @@ def plot(frames, keys, width, height=300):
 
 
 def sheet(hid):
+    rig = hid.removeprefix('new_')
     horn = HORNS[hid]()
     atlas, faces = resolve_faces(horn)
     sheets = [s.astype(np.float32) for s in atlas.sheets]
-    is_t4 = hid == 'ship_foghorn'
+    is_t4 = rig == 'ship_foghorn'
     blocks = [((0, 0, 0), (16, 16, 16))] + ([((0, 0, -16), (16, 16, 0))] if is_t4 else [])
     lo, hi = model_bounds(horn)
     center = (lo + hi) / 2
-    cam = VIEWS[VIEW[hid]]
+    cam = VIEWS[VIEW[rig]]
     c, r, u = basis(cam)
     pts = np.array([[x, y, z] for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])], float) - center
     ext = max(np.abs(pts @ r).max(), np.abs(pts @ u).max(), 7.0) * 1.15
     scale = CELL * 0.44 / ext
 
-    frames = simulate(hid)
+    frames = simulate(rig)
     by_tick = {round(fr[0] * 3): fr for fr in frames}
     cells = []
-    for label, tk in KEYS[hid]:
+    for label, tk in KEYS[rig]:
         fr = by_tick[round(tk * 3)]
         ch = '  '.join(f'{v:.1f}' for v in fr[2].values())
         cells.append((f'{label}  [{fr[1].lower()}]', ch, render(horn, faces, sheets, fr[3], cam, center, scale, blocks)))
@@ -561,10 +562,10 @@ def sheet(hid):
     rows = math.ceil(len(cells) / cols)
     head, title_h = 40, 40
     width = cols * CELL
-    curve = plot(frames, KEYS[hid], width)
+    curve = plot(frames, KEYS[rig], width)
     out = Image.new('RGB', (width, title_h + rows * (CELL + head) + curve.height), (30, 34, 41))
     dr = ImageDraw.Draw(out)
-    dr.text((10, 9), f'{hid}  -  animation frame sheet ({VIEW[hid]}), offline, same constants and tick timeline as '
+    dr.text((10, 9), f'{hid}  -  animation frame sheet ({VIEW[rig]}), offline, same constants and tick timeline as '
                      f'client/anim (seed 0).', fill=(225, 220, 205), font=font(18, True))
     f = font(13)
     for i, (label, ch, img) in enumerate(cells):

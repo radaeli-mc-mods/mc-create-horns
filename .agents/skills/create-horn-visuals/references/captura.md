@@ -5,9 +5,10 @@ Na raiz do projeto, use Java 21 e o wrapper local. Confira `runShowcase` e o sou
 Use somente uma cópia de um mundo descartável de desenvolvimento fechado. Se o exemplo não existir, crie um mundo plano de teste pelo cliente isolado. Nunca aponte o diretor para um save de uso real. Verifique ID e montagem em ShowcaseScenes e substitua as variáveis abaixo. Use `double` para dois blocos, `up` para montagem vertical e `wall` para a parede. A captura horizontal aponta ao norte. Escolha um nome novo para cada sessão.
 
 ```powershell
-$id = 'ship_foghorn'
+$original = 'ship_foghorn'
+$id = "new_$original"
 $mount = 'double'
-$take = 'baseline'
+$take = 'polimento01'
 $world = 'build/honktest/saves/probe'
 $skill = '.agents/skills/create-horn-visuals'
 $dir = "build/horn-review/$id/$take"
@@ -28,6 +29,13 @@ bobView:false
 enableVsync:false
 clouds:false
 '@ | Set-Content "$dir/game/options.txt" -Encoding ascii
+```
+
+Para diagnóstico sem prévia, use `$id = $original` e uma tomada própria. O diretor padrão captura um bloco por vez. Para comparar lado a lado, faça uma passagem adicional manualmente ou adapte apenas a cópia em `$dir/src`. Posicione as duas versões em paralelo, sem sobrepor as metades. Enquadre as duas e acione cada uma pela própria entidade de bloco. Registre qual está à esquerda em cada vista. Para a Ship Foghorn, teste também os comandos no jogo.
+
+```mcfunction
+/give @s create_horns:ship_foghorn
+/give @s create_horns:new_ship_foghorn
 ```
 
 Ajuste apenas a cópia de HornReview.java em `$dir/src` se o objeto for pequeno, o suporte ocultar a traseira ou se o mecanismo exigir outros ângulos. Para montagem vertical, o topo mostra a boca. Em modelos de parede, use vista oblíqua para o encaixe. Os tempos padrão reproduzem a Ship Foghorn. Verifique a duração de cada fase antes de usar em outra horn, ajustando gatilhos, intervalos e encerramento juntos. O diretor usa CLICK para disparo único e HELD seguido de release para toque contínuo. O volume do cliente de teste fica baixo e positivo porque HornVoice pode antecipar transições com som inativo. Preserve o volume do sistema.

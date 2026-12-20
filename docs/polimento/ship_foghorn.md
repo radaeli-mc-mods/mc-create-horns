@@ -2,6 +2,17 @@
 
 Proposta revisada para `ship_foghorn`. A meta é uma máquina naval pesada, reconhecível a quatro blocos pela campânula de cobre, pelo corpo pressurizado e pela base. Priorizar poucos volumes funcionais, materiais legíveis e movimento com propósito.
 
+## Comparação no jogo
+
+Coloque os dois blocos no chão, na mesma direção, com um bloco livre à frente de cada um. O primeiro comando entrega o modelo original e o segundo entrega a [versão em polimento](../models/new_ship_foghorn.md), identificada por **NEW**.
+
+```mcfunction
+/give @s create_horns:ship_foghorn
+/give @s create_horns:new_ship_foghorn
+```
+
+O ID original continua nos mundos existentes e na receita. A prévia não tem receita, aba criativa, coleta pelo botão do meio ou drop. Som, notas e movimento são compartilhados. A substituição do modelo original aguarda aprovação.
+
 ## Evidências e limites
 
 A [ficha do modelo](../models/ship_foghorn.md) documenta montagem e pivôs. A sessão local em `runs/ship-foghorn-review/` contém `index.html`, `ship-foghorn.mp4` e PNGs originais. As vistas `principal.png`, `boca.png`, `grade.png`, `direita.png`, `esquerda.png`, `topo.png` e `traseira.png` servem de referência. `C59.png` mostra a junta durante o retorno, `C3.png` e `C10.png` mostram o ataque, e `A14.png` e `B66.png` mostram vapor. Capturas anteriores em Minecraft 1.21.1, NeoForge 21.1.236 e Create 6.0.10, sem shaders externos.
@@ -84,8 +95,8 @@ O build passou. Conferidos os recursos no JAR, os UVs, a vista norte no estúdio
 
 ## Execução futura
 
-1. Alterar somente `ship_foghorn()` em [build_horns.py](../../blockbench/tools/build_horns.py). Gerar com `python blockbench/tools/build_horns.py ship_foghorn`. Conferir BBModel, JSONs, parciais, item e atlas. Isolar alterações de textura nesta horn.
-2. Sincronizar pivôs e emissores em [ShipFoghornAnimator.java](../../src/main/java/com/radaeli/create_horns/client/anim/ShipFoghornAnimator.java) se a geometria mudar. Limitar ajustes de partículas à rotina da Foghorn.
+1. Durante a comparação, alterar somente `new_ship_foghorn()` em [build_horns.py](../../blockbench/tools/build_horns.py). Gerar com `python blockbench/tools/build_horns.py new_ship_foghorn`. Conferir BBModel, JSONs, parciais, item e atlas da prévia.
+2. Preservar a referência original. Se um ajuste exigir novos pivôs, emissores, partículas ou contornos, isolar o comportamento no bloco de prévia antes de comparar.
 3. Atualizar a ficha e gerar prévias offline identificadas como tal. Rodar o build e repetir a captura com `$create-horn-visuals` em mundo descartável. Conferir quatro orientações, item, junta, renderização Flywheel e alternativa quando disponível.
 4. Entregar pares antes/depois na mesma câmera, ciclo completo e vistas de contexto e seleção. Registrar testes pendentes e preservar alterações anteriores.
 
