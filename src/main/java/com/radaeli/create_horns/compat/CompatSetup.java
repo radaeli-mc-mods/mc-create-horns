@@ -13,6 +13,7 @@ import com.radaeli.create_horns.compat.create.TrainHornEvents;
 import com.radaeli.create_horns.compat.network.TrainWhistlePayload;
 import com.radaeli.create_horns.compat.network.VehicleHornPayload;
 import com.radaeli.create_horns.compat.sable.SableCompat;
+import com.radaeli.create_horns.compat.loconautics.LoconauticsCompat;
 import com.radaeli.create_horns.network.HornNetwork;
 
 /**
@@ -27,6 +28,7 @@ public final class CompatSetup {
     public static void onCommonSetup(FMLCommonSetupEvent event) {
         CreateCompat.registerResolvers();
         if (ModList.get().isLoaded("sable")) SableCompat.init();
+        if (ModList.get().isLoaded("loconautics")) LoconauticsCompat.init();
         event.enqueueWork(CreateCompat::registerBehaviours);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.register(VehicleHornSessions.class);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.register(TrainHornEvents.class);

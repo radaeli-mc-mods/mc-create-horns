@@ -1,0 +1,8 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.radaeli.create_horns.compat.loconautics.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["TrainHornMixin", "ArrivalChimeMixin", "BoilerWhistlesMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

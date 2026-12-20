@@ -10,6 +10,9 @@ authors="${mod_authors}"
 enumExtensions="META-INF/enumextensions.json"
 description='''${mod_description}'''
 
+[[mixins]]
+config="create_horns.loconautics.mixins.json"
+
 [[dependencies.${mod_id}]]
 modId="neoforge"
 type="required"
@@ -42,5 +45,12 @@ side="BOTH"
 modId="aeronautics_bundled"
 type="optional"
 versionRange="[1.3,)"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.${mod_id}]]
+modId="loconautics"
+type="optional"
+versionRange="[0.1.4BETA,)"
 ordering="AFTER"
 side="BOTH"

@@ -5,6 +5,12 @@ All notable changes to Create: Horns & Whistles are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this
 project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0] - 2026-12-20
+
+### Added
+
+- Horns now work with Loconautics' Analog Train Controls, boiler whistle controls, and scheduled arrival announcements.
+
 ## [0.1.2] - 2026-12-18
 
 ### Changed

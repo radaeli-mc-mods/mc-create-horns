@@ -32,6 +32,8 @@ sourceSets {
 configurations {
     localRuntime
     runtimeClasspath.extendsFrom localRuntime
+    testRuntimeClasspath.extendsFrom localRuntime
+    testCompileOnly.extendsFrom compileOnly
     showcaseCompileOnly.extendsFrom compileOnly
     showcaseImplementation.extendsFrom implementation
     showcaseRuntimeOnly.extendsFrom runtimeOnly, localRuntime
@@ -64,6 +66,30 @@ def extractTasks = []
             if (!project.hasProperty('noSable')) localRuntime files(resolved)
         }
         compileOnly files { fileTree(destination.get().asFile) { include '*.jar' } }
+        testRuntimeOnly files { fileTree(destination.get().asFile) { include '*.jar' } }
+    }
+}
+
+// Optional integration: compile against Loconautics, load it in dev runs, never bundle it.
+def loconauticsJar = file(loconautics_jar)
+def loconauticsFiles = loconauticsJar.isFile() ? files(loconauticsJar) :
+        configurations.detachedConfiguration(dependencies.create("maven.modrinth:VeDZqxHa:${loconautics_version_id}"))
+if (!loconauticsJar.isFile()) loconauticsFiles.transitive = false
+dependencies {
+    compileOnly files(loconauticsFiles)
+    if (!project.hasProperty('noSable') && !project.hasProperty('noLoconautics')) localRuntime files(loconauticsFiles)
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.11.4'
+    testImplementation 'org.mockito:mockito-core:5.14.2'
+}
+
+test {
+    useJUnitPlatform()
+    maxHeapSize = '3G'
+    workingDir layout.buildDirectory.dir('unit-test-work')
+    doFirst { workingDir.mkdirs() }
+    outputs.doNotCacheIf('Gradle 8.11.1 cannot reliably pack binary test results on Windows') {
+        System.getProperty('os.name').startsWith('Windows')
     }
 }
 
@@ -78,6 +104,12 @@ neoForge {
         "${mod_id}_showcase" {
             sourceSet sourceSets.showcase
         }
+    }
+
+    unitTest {
+        enable()
+        testedMod = mods[mod_id]
+        loadedMods = [mods[mod_id]]
     }
 
     runs {
