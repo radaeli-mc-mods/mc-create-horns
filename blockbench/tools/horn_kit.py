@@ -97,6 +97,21 @@ def paint(mat, variant, w, h, circ=None, seed=0):
         b = np.tile(prof, (h, 1)) if circ == 'u' else np.tile(prof[:, None], (1, w))
         if variant == 'tube' and mat != 'chrome':
             speckle(0.05)
+    elif variant == 'foghorn_shell':
+        # A painted hoop across the sides (Z along U) and caps (Z along V).
+        bevel(0.6)
+        speckle(0.05)
+        if circ == 'v':
+            b[:, w // 2] -= 0.18
+        else:
+            b[h // 2, :] -= 0.18
+    elif variant == 'foghorn_cover':
+        # The 10x6 centre and both 6x2 caps share the same vertical rib.
+        b[:, w // 2 - 1] += 0.18
+        b[:, w // 2] -= 0.16
+        if h == 6:
+            b[h // 2 - 1, :] += 0.18
+            b[h // 2, :] -= 0.16
     elif variant == 'dome':
         if w <= 2 and h <= 2:
             cx, cy = 0.25 * (w - 1), 0.25 * (h - 1)
