@@ -66,7 +66,9 @@ def extractTasks = []
             if (!project.hasProperty('noSable')) localRuntime files(resolved)
         }
         compileOnly files { fileTree(destination.get().asFile) { include '*.jar' } }
-        testRuntimeOnly files { fileTree(destination.get().asFile) { include '*.jar' } }
+        if (name == 'create' || !project.hasProperty('noSable')) {
+            testRuntimeOnly files { fileTree(destination.get().asFile) { include '*.jar' } }
+        }
     }
 }
 
@@ -85,6 +87,14 @@ dependencies {
 
 test {
     useJUnitPlatform()
+    dependsOn jar
+    inputs.file(jar.archiveFile)
+    systemProperty 'horns.jar', jar.archiveFile.get().asFile.absolutePath
+    systemProperty 'horns.version', "${mod_version}+${minecraft_version}"
+    systemProperty 'horns.sable', !project.hasProperty('noSable')
+    systemProperty 'horns.loconautics', !project.hasProperty('noSable') && !project.hasProperty('noLoconautics')
+    if (project.hasProperty('noSable') || project.hasProperty('noLoconautics')) exclude '**/LoconauticsCompatTest.class'
+    if (project.hasProperty('noSable')) exclude '**/SableTest.class'
     maxHeapSize = '3G'
     workingDir layout.buildDirectory.dir('unit-test-work')
     doFirst { workingDir.mkdirs() }
