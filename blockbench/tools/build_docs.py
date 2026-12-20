@@ -39,7 +39,7 @@ FACING_T4 = """\
 - **Rig space = BACK block space.** The front block occupies **z = -16..0** in that space.
   `block_back.json` is in back-block space (0..16); `block_front.json` is exported in **its own** block space
   (0..16, i.e. rig z + 16). Partials (`bell.json`, `piston.json`) are in **back-block space**, so render them
-  from the back block's block entity / Visual (the bell geometry reaches z = -16, the piston head z = -1).
+  from the back block's block entity / Visual (the assembly reaches z = {min_z:g} at rest).
   The block entity render bounding box must therefore cover both blocks.
 - Blockstate rotations (both parts): north none, east `y: 90`, south `y: 180`, west `y: 270`.
 """
@@ -136,11 +136,12 @@ INTENT = {
                     'distributor (1,2,12)->(15,15,16)')],
     ),
     'ship_foghorn': dict(
-        title='Freighter Foghorn (`ship_foghorn`) - Tier 4', size='16 x 16 x 32 px (2 blocks)',
-        summary='Back block: dark iron riveted diaphragm chamber with brass/iron ribs, brass diaphragm cover with '
-                'copper boss and radial ribs at the rear, side pneumatic piston (copper cylinder, chrome rod) on the '
-                'east side, copper exhaust port on the west side, iron plinth. Front block: big copper flared bell '
-                'with brass hollow rim and a heavy iron grille, resting on an iron cradle.',
+        title='Freighter Foghorn (`ship_foghorn`) - Tier 4', size='16 x 16 x 30 px (2 blocks)',
+        summary='Back block: dark iron chamber with two brass bands, painted centre hoop, brass diaphragm cover '
+                'with raised copper boss and painted radial ribs, side pneumatic piston (copper cylinder, chrome rod) '
+                'on the east side and copper exhaust port on the west side. Front block: flared copper bell with '
+                'three recessed iron bars inside a brass rim. The neck extends 1 px into the fixed socket at rest. '
+                'A single saddle supports the bell above a continuous two-block iron plinth.',
         intent=[
             ('Piston recoils 2 px with a structural jolt', '`piston`: translate **+Z 2 px** in 1-2 ticks, hold during '
              'the loop, damped spring back on release. Jolt: `bell` translate +Z 0.5 px with a fast spring.'),
@@ -270,7 +271,7 @@ def doc(hid):
          f'- Overall size: {info["size"]}; bounds in rig space {fmt(lo)} -> {fmt(hi)} px.',
          f'- Textures: `textures/block/{hid}/atlas*.png` (32x32, Create-style palette: brass, copper, andesite, '
          'dark iron, chrome).', '']
-    L += [FACING_T4 if hid in TWO_BLOCK_HORNS else FACING_T13, '']
+    L += [FACING_T4.format(min_z=lo[2]) if hid in TWO_BLOCK_HORNS else FACING_T13, '']
     L += ['## Files', '', '| File | Content |', '| :-- | :-- |']
     files = {}
     for g, _ in horn.groups():

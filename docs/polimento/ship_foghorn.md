@@ -1,58 +1,94 @@
-# Foghorn de Cargueiro · plano de polimento
+# Foghorn de Cargueiro · plano de polimento visual
 
-Proposta para revisão. O objetivo é reconhecer uma buzina naval pesada pela abertura, pelo corpo pressurizado e pelo movimento, inclusive a quatro blocos de distância. Manter o cobre na campânula, o latão nas cintas e o ferro escuro na estrutura.
+Proposta revisada para `ship_foghorn`. A meta é uma máquina naval pesada, reconhecível a quatro blocos pela campânula de cobre, pelo corpo pressurizado e pela base. Priorizar poucos volumes funcionais, materiais legíveis e movimento com propósito.
 
-## Referência e limites
+## Evidências e limites
 
-A [ficha do modelo](../models/ship_foghorn.md) descreve os pivôs e a montagem. A primeira sessão local está em `runs/ship-foghorn-review/` (fora do Git). Abrir `index.html` ou `ship-foghorn.mp4`. O vídeo mostra a vista geral a 0 s, o escape a 5,5 s, o pistão a 11 s e o encaixe a 16 s. Capturas de Minecraft 1.21.1, NeoForge 21.1.236, Create 6.0.10, sem shaders externos.
+A [ficha do modelo](../models/ship_foghorn.md) documenta montagem e pivôs. A sessão local em `runs/ship-foghorn-review/` contém `index.html`, `ship-foghorn.mp4` e PNGs originais. As vistas `principal.png`, `boca.png`, `grade.png`, `direita.png`, `esquerda.png`, `topo.png` e `traseira.png` servem de referência. `C59.png` mostra a junta durante o retorno, `C3.png` e `C10.png` mostram o ataque, e `A14.png` e `B66.png` mostram vapor. Capturas anteriores em Minecraft 1.21.1, NeoForge 21.1.236 e Create 6.0.10, sem shaders externos.
 
-Preservar ID, orientação, dois blocos no chão, colisão, notas, áudio e tempos atuais. Manter a origem no bloco traseiro, com a boca ao norte em −Z e o plano de união em Z = 0. Trabalhar apenas em `ship_foghorn`. Todas as medidas abaixo usam pixels do modelo, com 16 por bloco. As dimensões novas são propostas para prototipagem.
+A crítica do catálogo sobre excesso de modelagem e distância estética do Minecraft/Create é uma hipótese de revisão. Na Foghorn, a grade projetada e as cintas altas competem com a boca; a expansão em degraus reforça a leitura de caixas. A brincadeira sobre vapor não pede redução do efeito. A sobreposição observada em `A14.png` merece teste pela legibilidade, independentemente desse comentário. Não há evidência de consenso sobre a Foghorn.
 
-## 1 · Corrigir a união móvel primeiro
+### O que mudou após a comparação no convés
 
-**Defeito reproduzido** — Em `C59.png`, por volta de 13,95 s, aparece uma fresta vertical entre as cintas. Os dois pescoços de 6 × 6 terminam no mesmo plano. A mola desloca a campânula em até +0,5 no ataque e tem impulso de −0,2 ao soltar. A rotação agrava a abertura nas quinas.
+[Galeria de estúdio](../../runs/ship-foghorn-review/index.html) · [Ciclo em vídeo](../../runs/ship-foghorn-review/ship-foghorn.mp4) · [Convés](../../runs/ship-foghorn-review/context/deck.png) · [Frente](../../runs/ship-foghorn-review/context/front.png). Arquivos locais em `runs/`, fora do Git.
 
-- [ ] Criar uma luva fixa na junção, com o tubo móvel entrando nela. Começar com 1 px de sobreposição em repouso e folga radial para a oscilação. Evitar faces externas coplanares. Conferir também a cinta inferior contra o poste do berço.
-- [ ] Examinar de ambos os lados e por baixo durante ataque, sustentação, retorno e novo toque. Aprovar quando não passar luz pela junta nem aparecerem cintilação, degrau súbito ou interpenetração visível no apoio.
+Segunda sessão em criativo, HUD visível, montagem norte sobre tábuas com guarda-corpo, luz de meio-dia, FOV 70°, 1440 × 960 e câmera a cerca de quatro blocos do centro. Na mesma cena, a **Mechanical Pump** permite comparar a profundidade da saída e o **Fluid Tank** permite comparar a massa do reservatório. A Steam Whistle fica como referência opcional.
 
-## 2 · Dar profundidade à boca e integrar a grade
+- A bomba usa uma borda larga de cobre e um interior escuro contínuo. Na Foghorn, duas camadas de barras de 1 px à frente do aro recortam o fundo em 16 pequenas áreas. De frente, a grade parece a peça principal. **Prioridade alta** para devolver profundidade à boca e fechar a [junta móvel](../../runs/ship-foghorn-review/C59.png).
+- O tanque concentra detalhe na janela e nas bordas. A câmara intercala três cintas altas com fileiras de pontos. Na barra rápida, o latão e o cobre ainda distinguem a Foghorn, mas as fileiras se confundem. **Prioridade média** para reduzir a cinta central e o contraste dos rebites. Preservar as duas cintas de latão e a massa escura entre elas.
+- A paleta de cobre combina com os vizinhos. A crítica de excesso de detalhes se sustenta em áreas específicas. A comparação não justifica trocar a paleta, arredondar toda a campânula ou acrescentar peças ao pistão.
 
-**Leitura atual** — Em `boca.png` e `grade.png`, seis barras dominam a frente. As horizontais terminam 1 px à frente do aro, presas apenas às verticais. A abertura acaba numa face escura plana. De perfil, três caixas de cobre com seções de 8, 10 e 12 formam uma escada.
+Preservar ID, orientação, dois blocos no chão, origem traseira, áudio em três fases (16/24/39 ticks), notas e colisão atual. A boca aponta para −Z, com união em Z = 0. Manter cobre na campânula, latão nos pontos de união e ferro na estrutura. Medidas em pixels de modelo (16 por bloco).
 
-- [ ] Preservar a boca larga de 14 px. Prototipar cantos chanfrados e uma expansão mais contínua, com transições menores perto do pescoço e abertura maior junto ao aro. Comparar a silhueta lateral em tamanho de jogo.
-- [ ] Substituir a tampa escura por paredes internas recuadas em pelo menos dois níveis, com garganta estreita e fundo escuro fechado. Conservar espessura na borda. Eliminar faces internas ocultas sem abrir buracos nas diagonais.
-- [ ] Encaixar a grade dentro do aro. Experimentar primeiro três montantes com uma travessa central, todos terminando em suportes visíveis. Comparar com a grade atual no mesmo ângulo. Manter grade, aro e interior no mesmo grupo móvel.
-- [ ] Aprovar quando a abertura dominar a frente, a parede interna revelar profundidade ao girar a câmera e nenhuma ponta parecer suspensa de perfil. Conferir o ícone de inventário.
+## 1 · Simplificar a silhueta e a grade
 
-## 3 · Unificar corpo, base e mecanismo
+**Evidência** — `principal.png`, `boca.png` e `direita.png` mostram três degraus de expansão e barras horizontais à frente do aro, com pontas salientes. A grade disputa a leitura da abertura.
 
-Usar `topo.png`, `traseira.png`, `direita.png` e `esquerda.png` para comparar.
+- [x] **Primeiro protótipo** — manter o aro externo de 14 px e remover as três travessas horizontais. Encurtar os três montantes até a borda interna, presos em cima e embaixo. Na coordenada local da frente, as travessas ocupam Z 0–1, os montantes 1–2 e o aro 2–4. Testar montantes em Z 2,5–3,5, com o fundo escuro em Z 4. O aro deve ser a primeira superfície vista de perfil.
+- [x] Comparar com a mesma boca sem grade. Se os montantes ainda esconderem a cavidade, preferir a versão aberta. Recuperar uma travessa central somente se faltar a leitura de proteção naval. Evitar cruzamentos coplanares.
+- [x] Manter inicialmente a expansão de cobre de 8, 10 e 12 px. No perfil, ela indica a direção mesmo sem vapor. Suavizar o contraste entre os degraus pela textura e só então testar a fusão de dois estágios se ainda parecerem caixas independentes.
+- **Aceite** — a quatro blocos, a boca e a direção de saída dominam a frente. Nenhuma ponta fica solta no perfil. Comparar o item e a vista oblíqua com o original.
 
-- [ ] Suavizar a seção quadrada da câmara com cantos escalonados menores. Fazer as cintas acompanharem o contorno, com flanges e rebites alinhados. Preservar o diafragma traseiro e distinguir seu centro de cobre dos reforços radiais.
-- [ ] Igualar visualmente as espessuras das bases, hoje 1 e 2 px. Prolongar os trilhos até a divisão entre blocos, com junta intencional. Redesenhar os apoios para sustentar o conjunto sem travar a campânula. Manter cada metade estática no espaço do próprio bloco.
-- [ ] Dar ao pistão uma guia no cilindro e um batente ou alavanca ligada à válvula. A haste percorre 2 px e a campânula apenas 0,5 px. Evitar uma ligação rígida entre elas. Verificar o percurso junto às nervuras.
-- [ ] Substituir o cubo de escape com um ponto preto por um bocal com flange, lábio e cavidade central. Alinhar o emissor lateral à saída, dentro do limite do bloco.
-- [ ] Aprovar quando os dois blocos parecerem uma máquina só, com apoio contínuo, e for possível identificar o que o pistão aciona em repouso e recolhido.
+## 2 · Resolver a junta e reduzir a competição no corpo
 
-## 4 · Diferenciar os metais
+**Evidência** — `C59.png` mostra uma fresta na junta móvel. Em `traseira.png` e `topo.png`, cintas, nervuras e rebites competem pelo destaque. As bases têm alturas diferentes e terminam antes da divisão.
 
-- [ ] **Cobre** — distribuir reflexos ao longo do alargamento, escurecer o interior progressivamente e quebrar manchas repetidas entre seções.
-- [ ] **Latão** — criar filete iluminado no topo e sombra de contato nas bordas das cintas e no aro.
-- [ ] **Ferro** — separar rebites regulares do ruído da chapa por um par de luz e sombra. Dar à grade uma aresta clara e uma lateral escura.
-- [ ] **Haste** — aplicar reflexo longitudinal frio, distinguindo o cromo do ferro fosco. Se a face tiver só um texel de largura, distribuir o contraste entre faces.
-- [ ] Revisar UVs, orientação e densidade de um texel por pixel. Aprovar com luz diurna e em sombra, de perto e a quatro blocos. Não introduzir sangramento do atlas ou costuras entre peças.
+- [x] Os dois pescoços de 6 px apenas se tocam em Z = 0. O impulso de soltura de −0,2 px e a inclinação podem separá-los. Testar primeiro um encaixe interno mais estreito prolongando o pescoço móvel em 1 px para dentro do fixo. Se a linha persistir, adaptar o flange existente como luva. Conferir C58–C60 e o lado oposto durante todo o curso, sem faces coplanares.
+- [x] Preservar as cintas dianteira e traseira funcionais. Testar representar a cinta central e os reforços radiais secundários na textura, mantendo o centro do diafragma em relevo. Rejeitar a simplificação se a traseira perder identidade.
+- [x] Igualar a leitura das bases e aproximar suas extremidades da divisão, respeitando o espaço de cada bloco. Simplificar os apoios em degraus para um berço legível com folga para a campânula.
+- **Aceite** — sem luz pela junta durante o ciclo, sem cintilação ou contato visual indevido no apoio. A máquina parece contínua nos dois blocos e mantém o diafragma identificável.
 
-## 5 · Dar peso ao toque e controlar o vapor
+### Implementação dos pontos 1 e 2
 
-- [ ] Comparar `C3.png` com `C10.png`. Preservar o curso de 2 px e testar a leitura da guia e do batente antes de mudar a velocidade. Fazer o impacto coincidir com o início do toque e amortecer o retorno.
-- [ ] Comparar com a oscilação atual de ±0,6° e expansão de até 2%. Testar primeiro um recuo curto mais legível e uma vibração direcional decrescente. Evitar aparência elástica e repetir a prova da luva. Conferir com e sem tremor de câmera.
-- [ ] Em `A14.png`, a nuvem cobre a grade. Afastar o anel inicial para além da borda e reduzir a sobreposição das partículas, preservando o centro aberto. Na sustentação, manter pulsos leves. Em `B66.png`, reduzir a descarga lateral até que o jato tenha origem identificável no bocal.
-- [ ] Conferir os emissores em movimento. Hoje as partículas usam os pontos de repouso rotacionados pela orientação do bloco. Se a nova boca se deslocar visivelmente, acompanhar a transformação da campânula. Manter o escape preso ao corpo.
-- [ ] Aprovar quando o ataque, a sustentação e a despressurização forem distintos sem esconder o mecanismo, inclusive em toques curtos e repetidos.
+[Comparação antes e depois](../../runs/ship-foghorn-review/polish12/index.html) · [Vídeo do ciclo](../../runs/ship-foghorn-review/polish12/ciclo.mp4) · [Convés atualizado](../../runs/ship-foghorn-review/polish12/deck.png)
 
-## Execução e validação futura
+A comparação offline entre boca aberta e três montantes favoreceu os montantes pela proteção naval. No cliente, a quatro blocos, o aro permanece inteiro e a cavidade aparece entre as barras. Mantidos os três estágios de cobre, com contraste menor nos ressaltos. A malha passou de 48 para 35 cubos. O aro está 2 px atrás da origem do vapor, que permanece na face do bloco.
 
-1. Alterar a função `ship_foghorn()` em [build_horns.py](../../blockbench/tools/build_horns.py). Isolar novos tratamentos de textura em variantes usadas só por esta horn. Gerar com `python blockbench/tools/build_horns.py ship_foghorn`. Conferir o BBModel, os JSONs estáticos, parciais e item, os atlas e a ficha. Evitar a regeneração global.
-2. Conferir pivôs e emissores em [ShipFoghornAnimator.java](../../src/main/java/com/radaeli/create_horns/client/anim/ShipFoghornAnimator.java) e restringir ajustes de vapor à rotina da Foghorn em [HornParticles.java](../../src/main/java/com/radaeli/create_horns/client/render/HornParticles.java). Atualizar a prévia animada se a pose mudar.
-3. Rodar o build e repetir as vistas da referência com a skill `$create-horn-visuals`. Verificar quatro orientações, item, transição entre blocos, Flywheel e renderização alternativa quando disponível. Registrar testes pendentes.
-4. Apresentar pares antes/depois para a frente, o perfil, a traseira e o retorno, além do ciclo completo. Conferir o diff contra o estado inicial e preservar as mudanças de áudio já presentes. A aprovação visual fica com o usuário.
+A luva fixa de 7 px recebe o pescoço móvel de 6 px com 1 px de sobreposição em repouso. As bases de 2 px se encontram na divisão. Um único berço fica sob o estágio de 10 px. A cinta central e os reforços do diafragma passaram para a textura. A tampa e o centro de cobre continuam em relevo.
+
+O build passou. Conferidos os recursos no JAR, os UVs, a vista norte no estúdio e no convés, a barra rápida e o retorno dos dois lados. A fresta de C59 não reapareceu. Nas poses amostradas de ±0,6°, escala transversal de 1 a 1,02 e deslocamento de −0,25 a +0,55 px, a folga mínima estimada no apoio foi de 0,18 px. Outras orientações, inventário aberto e renderização alternativa continuam pendentes.
+
+## 3 · Tornar o acionamento legível
+
+**Evidência** — `pistao.png`, `C3.png` e `C10.png` permitem comparar a haste em repouso e recolhida. `escape.png` mostra um bocal pequeno que pode parecer um cubo solto.
+
+- [ ] Preservar o curso de 2 px. A haste já contrasta com o cilindro. Testar apenas uma sombra de entrada pintada se a haste se perder contra o latão. Dispensar guia e batente adicionais na primeira rodada.
+- [ ] O escape já tem uma face escura em 2 × 2 px. Conferir primeiro a descarga em `B66.png`. Se parecer desconectada, ajustar a sombra de contato e o alinhamento da origem em (0, 11, 10,5), voltada para oeste na montagem norte.
+- **Aceite** — haste e cilindro se distinguem em escala de jogo, o pistão recolhe sem atravessar volumes visíveis e o vapor lateral parece sair da abertura.
+
+## 4 · Ajustar materiais após estabilizar a malha
+
+**Evidência** — nas vistas laterais, o cobre se separa do ferro, mas manchas repetidas e cintas claras podem dominar a leitura.
+
+- [ ] Reduzir a repetição no cobre e no ferro. Usar luz no topo e sombra de contato nas uniões de latão. Os rebites das bases e fileiras da câmara já são textura. Reduzir seu contraste onde competirem com a haste, sem pintar de volta todas as nervuras removidas.
+- [ ] Distinguir a haste com reflexo longitudinal discreto. Conferir UVs, escala de texel e costuras em luz e sombra.
+- **Aceite** — materiais distinguíveis a quatro blocos e no inventário, sem ruído adicional ou sangramento de atlas.
+
+## 5 · Preservar o peso do toque e testar a leitura do vapor
+
+**Evidência** — `A14.png` mostra a nuvem cobrindo a grade; `B66.png` permite avaliar a descarga lateral. O movimento atual inclui recuo da campânula de até 0,5 px, oscilação e expansão leves.
+
+- [ ] **Preservar o efeito atual.** Em A8 a boca está livre, A14 registra o pico branco e em A20 a grade já reaparece. Em A32 e A40 a nuvem avança e a abertura continua visível. Repetir essa sequência após recuar a grade. Cada quadro amostra um tick.
+- [ ] Se a abertura continuar encoberta por tempo perceptível, testar primeiro a origem e a trajetória do anel além do aro. Preservar o vapor característico. Ajustar densidade apenas se a trajetória não resolver a sobreposição.
+- [ ] A origem atual (8, 9, −16) coincide com a travessa externa. Com o aro em Z = −14, haverá 2 px de distância até a origem. Conferir de perfil se o anel nasce separado. Só nesse caso aproximar a origem do aro e sincronizar o localizador e o animador. Testar toque curto, sustentação, retorno e repetição.
+- **Aceite** — ataque e retorno têm peso, a abertura volta a ficar legível durante o toque e a junta permanece fechada. Qualquer alteração de movimento exige repetir a prova da junta.
+
+## 6 · Seleção e comparação em contexto
+
+**Evidência** — [campânula](../../runs/ship-foghorn-review/context/bell.png), [corpo](../../runs/ship-foghorn-review/context/body.png) e [apoio](../../runs/ship-foghorn-review/context/base.png). O contorno dianteiro mantém a altura total do aro sobre o vazio acima do pescoço e inclui o espaço sob a grade. Atrás, a caixa cheia passa pelos cantos vazios da câmara. A crítica ao contorno genérico se reproduz nessa orientação.
+
+- [x] Verificar a montagem norte e a barra rápida. `HornDefinitions.java` define bloco cheio atrás e caixa (1, 0, 0) a (15, 16, 16) na frente. `HornShapes.allDirections` gira cada conjunto e `LargeHornBlock.getShape` escolhe a metade e a orientação.
+- [ ] Com a malha final, aproximar a frente por aro, expansão, pescoço e berço. Atrás, separar base, câmara e anexos laterais. Conferir a ponta do pistão em repouso, que chega a Z = −1 e ultrapassa a divisão. Manter a colisão original separada da nova seleção antes de alterar `getShape`.
+- [ ] Repetir no mesmo convés e abrir o inventário. Mirar em extremidades, vazios e apoios das duas metades nas quatro orientações. Testar separadamente a passagem do jogador antes e depois. As capturas atuais só demonstram a seleção.
+- **Aceite** — saída e apoio claros no conjunto com o Create, contorno coerente nas duas metades e comportamento de passagem documentado. Não reproduzir rebites ou barras na forma de seleção.
+
+## Execução futura
+
+1. Alterar somente `ship_foghorn()` em [build_horns.py](../../blockbench/tools/build_horns.py). Gerar com `python blockbench/tools/build_horns.py ship_foghorn`. Conferir BBModel, JSONs, parciais, item e atlas. Isolar alterações de textura nesta horn.
+2. Sincronizar pivôs e emissores em [ShipFoghornAnimator.java](../../src/main/java/com/radaeli/create_horns/client/anim/ShipFoghornAnimator.java) se a geometria mudar. Limitar ajustes de partículas à rotina da Foghorn.
+3. Atualizar a ficha e gerar prévias offline identificadas como tal. Rodar o build e repetir a captura com `$create-horn-visuals` em mundo descartável. Conferir quatro orientações, item, junta, renderização Flywheel e alternativa quando disponível.
+4. Entregar pares antes/depois na mesma câmera, ciclo completo e vistas de contexto e seleção. Registrar testes pendentes e preservar alterações anteriores.
+
+## Decisões em aberto
+
+Definir os limites da seleção com a malha final. Preservar o vapor salvo se o novo aro comprometer a leitura do ataque. A aprovação visual permanece com o usuário.

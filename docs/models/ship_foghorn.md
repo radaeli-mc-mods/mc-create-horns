@@ -1,8 +1,8 @@
 # Freighter Foghorn (`ship_foghorn`) - Tier 4 - model rig
 
-Back block: dark iron riveted diaphragm chamber with brass/iron ribs, brass diaphragm cover with copper boss and radial ribs at the rear, side pneumatic piston (copper cylinder, chrome rod) on the east side, copper exhaust port on the west side, iron plinth. Front block: big copper flared bell with brass hollow rim and a heavy iron grille, resting on an iron cradle.
+Back block: dark iron chamber with two brass bands, painted centre hoop, brass diaphragm cover with raised copper boss and painted radial ribs, side pneumatic piston (copper cylinder, chrome rod) on the east side and copper exhaust port on the west side. Front block: flared copper bell with three recessed iron bars inside a brass rim. The neck extends 1 px into the fixed socket at rest. A single saddle supports the bell above a continuous two-block iron plinth.
 
-- Overall size: 16 x 16 x 32 px (2 blocks); bounds in rig space (0, 0, -16) -> (16, 16, 16) px.
+- Overall size: 16 x 16 x 30 px (2 blocks); bounds in rig space (0, 0, -14) -> (16, 16, 16) px.
 - Textures: `textures/block/ship_foghorn/atlas*.png` (32x32, Create-style palette: brass, copper, andesite, dark iron, chrome).
 
 ## Facing and multiblock convention
@@ -14,7 +14,7 @@ Back block: dark iron riveted diaphragm chamber with brass/iron ribs, brass diap
 - **Rig space = BACK block space.** The front block occupies **z = -16..0** in that space.
   `block_back.json` is in back-block space (0..16); `block_front.json` is exported in **its own** block space
   (0..16, i.e. rig z + 16). Partials (`bell.json`, `piston.json`) are in **back-block space**, so render them
-  from the back block's block entity / Visual (the bell geometry reaches z = -16, the piston head z = -1).
+  from the back block's block entity / Visual (the assembly reaches z = -14 at rest).
   The block entity render bounding box must therefore cover both blocks.
 - Blockstate rotations (both parts): north none, east `y: 90`, south `y: 180`, west `y: 270`.
 
@@ -47,7 +47,7 @@ Locators in the `.bbmodel`; positions in rig space at rest. They move with their
 | Name | Parent part | Position (px) | Direction | Use |
 | :-- | :-- | :-- | :-- | :-- |
 | `emitter_exhaust` | `body` | (0, 11, 10.5) | (-1, 0, 0) | side exhaust port (release puff, west side) |
-| `emitter_mouth` | `bell` | (8, 9, -16) | (0, 0, -1) | mouth centre, front face of the front block (condensation ring / shock wave) |
+| `emitter_mouth` | `bell` | (8, 9, -16) | (0, 0, -1) | 2 px ahead of the rim, front face of the front block (condensation ring / shock wave) |
 
 ## Collision / selection box suggestions (facing north, px)
 
