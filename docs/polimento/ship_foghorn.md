@@ -63,25 +63,25 @@ O build passou. Conferidos os recursos no JAR, os UVs, a vista norte no estúdio
 
 **Evidência** — `pistao.png`, `C3.png` e `C10.png` permitem comparar a haste em repouso e recolhida. `escape.png` mostra um bocal pequeno que pode parecer um cubo solto.
 
-- [ ] Preservar o curso de 2 px. A haste já contrasta com o cilindro. Testar apenas uma sombra de entrada pintada se a haste se perder contra o latão. Dispensar guia e batente adicionais na primeira rodada.
-- [ ] O escape já tem uma face escura em 2 × 2 px. Conferir primeiro a descarga em `B66.png`. Se parecer desconectada, ajustar a sombra de contato e o alinhamento da origem em (0, 11, 10,5), voltada para oeste na montagem norte.
+- [x] Preservar o curso de 2 px. A haste já contrasta com o cilindro. Testar apenas uma sombra de entrada pintada se a haste se perder contra o latão. Dispensar guia e batente adicionais na primeira rodada.
+- [x] O escape já tem uma face escura em 2 × 2 px. Conferir primeiro a descarga em `B66.png`. Se parecer desconectada, ajustar a sombra de contato e o alinhamento da origem em (0, 11, 10,5), voltada para oeste na montagem norte.
 - **Aceite** — haste e cilindro se distinguem em escala de jogo, o pistão recolhe sem atravessar volumes visíveis e o vapor lateral parece sair da abertura.
 
 ## 4 · Ajustar materiais após estabilizar a malha
 
 **Evidência** — nas vistas laterais, o cobre se separa do ferro, mas manchas repetidas e cintas claras podem dominar a leitura.
 
-- [ ] Reduzir a repetição no cobre e no ferro. Usar luz no topo e sombra de contato nas uniões de latão. Os rebites das bases e fileiras da câmara já são textura. Reduzir seu contraste onde competirem com a haste, sem pintar de volta todas as nervuras removidas.
-- [ ] Distinguir a haste com reflexo longitudinal discreto. Conferir UVs, escala de texel e costuras em luz e sombra.
+- [x] Reduzir a repetição no cobre e no ferro. Usar luz no topo e sombra de contato nas uniões de latão. Os rebites das bases e fileiras da câmara já são textura. Reduzir seu contraste onde competirem com a haste, sem pintar de volta todas as nervuras removidas.
+- [x] Distinguir a haste com reflexo longitudinal discreto. Conferir UVs, escala de texel e costuras em luz e sombra.
 - **Aceite** — materiais distinguíveis a quatro blocos e no inventário, sem ruído adicional ou sangramento de atlas.
 
 ## 5 · Preservar o peso do toque e testar a leitura do vapor
 
 **Evidência** — `A14.png` mostra a nuvem cobrindo a grade; `B66.png` permite avaliar a descarga lateral. O movimento atual inclui recuo da campânula de até 0,5 px, oscilação e expansão leves.
 
-- [ ] **Preservar o efeito atual.** Em A8 a boca está livre, A14 registra o pico branco e em A20 a grade já reaparece. Em A32 e A40 a nuvem avança e a abertura continua visível. Repetir essa sequência após recuar a grade. Cada quadro amostra um tick.
-- [ ] Se a abertura continuar encoberta por tempo perceptível, testar primeiro a origem e a trajetória do anel além do aro. Preservar o vapor característico. Ajustar densidade apenas se a trajetória não resolver a sobreposição.
-- [ ] A origem atual (8, 9, −16) coincide com a travessa externa. Com o aro em Z = −14, haverá 2 px de distância até a origem. Conferir de perfil se o anel nasce separado. Só nesse caso aproximar a origem do aro e sincronizar o localizador e o animador. Testar toque curto, sustentação, retorno e repetição.
+- [x] **Preservar o efeito atual.** Em A8 a boca está livre, A14 registra o pico branco e em A20 a grade já reaparece. Em A32 e A40 a nuvem avança e a abertura continua visível. Repetir essa sequência após recuar a grade. Cada quadro amostra um tick.
+- [x] Se a abertura continuar encoberta por tempo perceptível, testar primeiro a origem e a trajetória do anel além do aro. Preservar o vapor característico. Ajustar densidade apenas se a trajetória não resolver a sobreposição.
+- [x] A origem (8, 9, −16) coincide com a antiga travessa externa. Na prévia, o aro em Z = −14 fica 2 px atrás da origem. Conferir de perfil se o anel nasce separado. Só nesse caso aproximar a origem do aro e sincronizar o localizador e o animador. Testar toque curto, sustentação, retorno e repetição.
 - **Aceite** — ataque e retorno têm peso, a abertura volta a ficar legível durante o toque e a junta permanece fechada. Qualquer alteração de movimento exige repetir a prova da junta.
 
 ## 6 · Seleção e comparação em contexto
@@ -89,9 +89,24 @@ O build passou. Conferidos os recursos no JAR, os UVs, a vista norte no estúdio
 **Evidência** — [campânula](../../runs/ship-foghorn-review/context/bell.png), [corpo](../../runs/ship-foghorn-review/context/body.png) e [apoio](../../runs/ship-foghorn-review/context/base.png). O contorno dianteiro mantém a altura total do aro sobre o vazio acima do pescoço e inclui o espaço sob a grade. Atrás, a caixa cheia passa pelos cantos vazios da câmara. A crítica ao contorno genérico se reproduz nessa orientação.
 
 - [x] Verificar a montagem norte e a barra rápida. `HornDefinitions.java` define bloco cheio atrás e caixa (1, 0, 0) a (15, 16, 16) na frente. `HornShapes.allDirections` gira cada conjunto e `LargeHornBlock.getShape` escolhe a metade e a orientação.
-- [ ] Com a malha final, aproximar a frente por aro, expansão, pescoço e berço. Atrás, separar base, câmara e anexos laterais. Conferir a ponta do pistão em repouso, que chega a Z = −1 e ultrapassa a divisão. Manter a colisão original separada da nova seleção antes de alterar `getShape`.
-- [ ] Repetir no mesmo convés e abrir o inventário. Mirar em extremidades, vazios e apoios das duas metades nas quatro orientações. Testar separadamente a passagem do jogador antes e depois. As capturas atuais só demonstram a seleção.
+- [x] Com a malha final, aproximar a frente por aro, expansão, pescoço e berço. Atrás, separar base, câmara e anexos laterais. Conferir a ponta do pistão em repouso, que chega a Z = −1 e ultrapassa a divisão. Manter a colisão original separada da nova seleção antes de alterar `getShape`.
+- [x] Repetir no mesmo convés e abrir o inventário. Mirar em extremidades, vazios e apoios das duas metades nas quatro orientações. Testar separadamente a passagem do jogador antes e depois. As capturas de contorno só demonstram a seleção.
 - **Aceite** — saída e apoio claros no conjunto com o Create, contorno coerente nas duas metades e comportamento de passagem documentado. Não reproduzir rebites ou barras na forma de seleção.
+
+### Resultado dos pontos 3 a 6 na prévia
+
+[Comparação no cliente](../../runs/ship-foghorn-review/polish36/index.html) · [Ciclo completo](../../runs/ship-foghorn-review/polish36/ciclo.mp4) · [Toque curto e repetição de perfil](../../runs/ship-foghorn-review/polish36/perfil.mp4) · [Inventário](../../runs/ship-foghorn-review/polish36/inventory.png)
+
+- **Acionamento** — a haste avançava 0,5 px para dentro da cinta dianteira. Um recorte de 2 px libera o trajeto, sem adicionar guia ou batente. A cinta ganhou dois segmentos, levando a prévia a 37 cubos. As 43 posições amostradas da haste e da cabeça ficaram livres, exceto pela entrada prevista no cilindro. O curso continua em 2 px. Em B66, a descarga coincide com o escape.
+- **Materiais** — reflexo no topo da haste, sombra pintada na entrada do cilindro, variações distintas de cobre nos três estágios, sombra de contato junto às cintas e borda clara contínua na base. Os quatro atlas de 32 × 32 mantêm um texel por pixel de modelo. O gerador passou na verificação de faces sobrepostas.
+- **Vapor** — o anel já aparece junto ao aro em E6 e se afasta nos quadros seguintes. A abertura volta a ficar visível em A20. A repetição volta a produzir o anel e a descarga lateral. Mantidos os emissores, a densidade, os tempos e o movimento.
+- **Seleção** — [ShipFoghornPreviewBlock](../../src/main/java/com/radaeli/create_horns/content/ShipFoghornPreviewBlock.java) usa contornos locais rotacionados. A ponta do pistão em repouso ocupa o último pixel da metade dianteira. O contorno representa a posição de repouso durante todo o ciclo. A colisão continua usando as caixas da original. No servidor integrado, as caixas coincidiram nas oito combinações de metade e direção. A consulta de colisão com a caixa do jogador em 41 posições transversais por combinação deu o mesmo resultado nas 328 comparações.
+
+A segunda passagem com [Flywheel desligado](../../runs/ship-foghorn-review/polish36/fallback/pair.png) mostrou as peças móveis mais claras em ambas as versões. Nas quatro direções, a mira atingiu o aro e a base dianteira, atravessou o espaço acima do pescoço e selecionou a traseira no diafragma, na região do flange e na base. A primeira seleção ainda cobria o vazio entre as cintas.
+
+### Correção do contorno da câmara
+
+Na [vista superior](../../runs/ship-foghorn-review/outline/chamber.png) e no [perfil](../../runs/ship-foghorn-review/outline/side.png), o contorno da prévia acompanha a câmara de ferro até Y = 15 e sobe a Y = 16 apenas nas cintas de latão. A seleção também respeita o recorte da haste, a tampa escalonada, o encaixe e a cinta do pescoço. A comparação da metade traseira com a malha em repouso cobriu 4.080 regiões por orientação, sem excesso ou falta nas quatro direções. A seleção permanece estática durante a animação. A frente ainda trata a grade e o aro como um volume único.
 
 ## Execução futura
 
@@ -102,4 +117,4 @@ O build passou. Conferidos os recursos no JAR, os UVs, a vista norte no estúdio
 
 ## Decisões em aberto
 
-Definir os limites da seleção com a malha final. Preservar o vapor salvo se o novo aro comprometer a leitura do ataque. A aprovação visual permanece com o usuário.
+A prévia continua separada. A aprovação visual e a solicitação explícita de promoção permanecem com o usuário.

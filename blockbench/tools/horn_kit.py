@@ -97,14 +97,36 @@ def paint(mat, variant, w, h, circ=None, seed=0):
         b = np.tile(prof, (h, 1)) if circ == 'u' else np.tile(prof[:, None], (1, w))
         if variant == 'tube' and mat != 'chrome':
             speckle(0.05)
+    elif variant == 'foghorn_rod':
+        # East face runs from the cylinder to the piston head.
+        b[:] = 0.64
+        b[:, 0] = 0.36
+        b[:, -1] = 0.52
+    elif variant == 'foghorn_glint':
+        b[:] = 0.8
+    elif variant == 'foghorn_shade':
+        b[:] = 0.32
+    elif variant == 'foghorn_inlet':
+        b[0, :] = 0.7
+        b[1, :] = 0.08
+        b[2, :] = 0.32
+    elif variant == 'foghorn_edge':
+        b[0, :] = 0.48
+        b[1, :] = 0.22
+    elif variant == 'foghorn_plate':
+        b[:] = 0.41
+        b[:, (0, -1)] = 0.59
+        speckle(0.04)
     elif variant == 'foghorn_shell':
         # A painted hoop across the sides (Z along U) and caps (Z along V).
         bevel(0.6)
         speckle(0.05)
         if circ == 'v':
             b[:, w // 2] -= 0.18
+            b[:, (2, -3)] -= 0.14
         else:
             b[h // 2, :] -= 0.18
+            b[(2, -3), :] -= 0.14
     elif variant == 'foghorn_cover':
         # The 10x6 centre and both 6x2 caps share the same vertical rib.
         b[:, w // 2 - 1] += 0.18

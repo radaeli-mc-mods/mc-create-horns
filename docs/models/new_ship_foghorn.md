@@ -1,6 +1,6 @@
 # NEW Freighter Foghorn (`new_ship_foghorn`) - Tier 4 - model rig
 
-Back block: dark iron chamber with two brass bands, painted centre hoop, brass diaphragm cover with raised copper boss and painted radial ribs, side pneumatic piston (copper cylinder, chrome rod) on the east side and copper exhaust port on the west side. Front block: flared copper bell with three recessed iron bars inside a brass rim. The neck extends 1 px into the fixed socket at rest. A single saddle supports the bell above a continuous two-block iron plinth.
+Back block: dark iron chamber with two brass bands, painted centre hoop, brass diaphragm cover with raised copper boss and painted radial ribs, side pneumatic piston (copper cylinder, chrome rod) on the east side and copper exhaust port on the west side. Front block: flared copper bell with three recessed iron bars inside a brass rim. The neck extends 1 px into the fixed socket at rest. A single saddle supports the bell above a continuous two-block iron plinth. The rod travels through a slot in the front band. ShipFoghornPreviewBlock uses separate outlines for the bell, saddle, chamber and actuator, including the piston head in the front block. Collision matches the original.
 
 - Overall size: 16 x 16 x 30 px (2 blocks); bounds in rig space (0, 0, -14) -> (16, 16, 16) px.
 - Textures: `textures/block/new_ship_foghorn/atlas*.png` (32x32, Create-style palette: brass, copper, andesite, dark iron, chrome).
@@ -53,8 +53,9 @@ Locators in the `.bbmodel`; positions in rig space at rest. They move with their
 
 | Shape | Box | Note |
 | :-- | :-- | :-- |
-| part=back (back space) | (0, 0, 0) -> (16, 16, 16) | full block |
-| part=front (its own space) | (1, 0, 0) -> (15, 16, 16) | bell + cradle; or full block |
+| back collision | (0, 0, 0) -> (16, 16, 16) | full block |
+| front collision | (1, 0, 0) -> (15, 16, 16) | local to the front block |
+| selection | ShipFoghornPreviewBlock.FRONT / BACK | rotated unions in local coordinates |
 
 Rotate these with the same facing rotation as the model.
 

@@ -213,13 +213,21 @@ def ship_foghorn():
 
 def new_ship_foghorn():
     cy = 9
+    # Leave a 2 px channel for the chrome rod where the front band meets the cylinder.
+    front_band = octo('rib_front', 8, cy, 4, 5, 14, 'brass', cut=4)
+    front_band[0].to = (14, 14, 5)
+    front_band[0].skip = ('east',)  # The chamber wall is visible through the slot.
+    front_band.extend([
+        Box('rib_lower', (14, 4, 4), (15, 9, 5), 'brass', skip=('west',)),
+        Box('rib_upper', (14, 11, 4), (15, 14, 5), 'brass', skip=('west',)),
+    ])
     bell_boxes = [
         # Slide 1 px into the wider fixed socket, even across the release jolt.
         tube('bell_neck', 8, cy, 13, 17, 6, 'iron', skip=('south',)),
         tube('bell_band', 8, cy, 13.5, 14.5, 7, 'brass', faces={'north': 'flat', 'south': 'flat'}),
-        tube('bell_flare_8', 8, cy, 10, 13, 8, 'copper', faces={'south': 'soft'}),
-        tube('bell_flare_10', 8, cy, 7, 10, 10, 'copper', faces={'south': 'soft'}),
-        tube('bell_flare_12', 8, cy, 4, 7, 12, 'copper', faces={'north': 'hole', 'south': 'soft'}),
+        tube('bell_flare_8', 8, cy, 10, 13, 8, 'copper', seed=8, faces={'south': 'soft'}),
+        tube('bell_flare_10', 8, cy, 7, 10, 10, 'copper', seed=10, faces={'south': 'soft'}),
+        tube('bell_flare_12', 8, cy, 4, 7, 12, 'copper', seed=12, faces={'north': 'hole', 'south': 'soft'}),
         *ring('bell_rim', 8, cy, 2, 4, 14, 'brass'),
     ]
     for i, x in enumerate((4, 7.5, 11)):
@@ -231,7 +239,8 @@ def new_ship_foghorn():
                  motion='heavy slow vibration: rotation about X/Y + recoil translation +Z (pivot = neck joint, block seam)',
                  motion_range='recoil +0.5 px on attack; wobble +-0.6 deg at 4-6 Hz; scale 1.00..1.02')
     piston = Group('piston', (15, 10, 5), 'piston', 'actuator', boxes=[
-        Box('piston_rod', (14.5, 9.5, 0), (15.5, 10.5, 6), 'chrome', axis='z'),
+        Box('piston_rod', (14.5, 9.5, 0), (15.5, 10.5, 6), 'chrome', axis='z',
+            faces={'east': 'foghorn_rod', 'up': 'foghorn_glint', 'down': 'foghorn_shade'}),
         Box('piston_head', (14, 9, -1), (16, 11, 0), 'brass', faces={'north': 'rivets'}),
     ], motion='translation along +Z (recoil into the cylinder)',
         motion_range='0 rest -> +2 px recoiled (snap), return with damped spring')
@@ -242,13 +251,13 @@ def new_ship_foghorn():
     ]])
     body = Group('body', (8, cy, 8), 'block_back', 'body', boxes=[
         *octo('chamber', 8, cy, 3, 14, 12, 'iron', cut=4, side='foghorn_shell'),
-        *octo('rib_front', 8, cy, 4, 5, 14, 'brass', cut=4),
+        *front_band,
         *octo('rib_back', 8, cy, 12, 13, 14, 'brass', cut=4),
         *octo('diaphragm_cover', 8, cy, 14, 15, 10, 'brass', cut=4, back='foghorn_cover'),
         tube('diaphragm_boss', 8, cy, 15, 16, 4, 'copper', faces={'south': 'rivets'}),
         tube('chamber_flange', 8, cy, 1, 3, 8, 'brass', faces={'north': 'rivets'}),
         tube('chamber_neck', 8, cy, 0, 1, 7, 'iron'),
-        Box('piston_cylinder', (14, 8.5, 5), (16, 11.5, 12), 'copper', axis='z', faces={'north': 'flat'}),
+        Box('piston_cylinder', (14, 8.5, 5), (16, 11.5, 12), 'copper', axis='z', faces={'north': 'foghorn_inlet'}),
         Box('exhaust_port', (0, 10, 9.5), (2, 12, 11.5), 'copper', axis='x', faces={'west': 'mouth'}),
     ], children=[bell, piston],
         locators=[Locator('emitter_exhaust', (0, 11, 10.5), (-1, 0, 0), 'side exhaust port (release puff, west side)')])
@@ -256,6 +265,8 @@ def new_ship_foghorn():
         Box('plinth', (2, 0, 0), (14, 2, 15), 'iron', skip=('north',)),
         Box('plinth_saddle', (4, 2, 3), (12, 3, 14), 'iron', skip=('up', 'down')),
     ], children=[body, front_static])
+    for plate in (root.boxes[0], front_static.boxes[0]):
+        plate.faces = {'up': 'foghorn_plate', 'east': 'foghorn_edge', 'west': 'foghorn_edge'}
     return _foghorn_display(Horn('new_ship_foghorn', root, {}, particle_mat='copper'))
 
 
