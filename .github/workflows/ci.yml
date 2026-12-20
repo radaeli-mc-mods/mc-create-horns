@@ -6,3 +6,24 @@ permissions: {contents: read}
 jobs:
   ci:
     uses: radaeli-mc-mods/mc-ci/.github/workflows/mod-ci.yml@main
+  optional-mods:
+    name: P0 (${{ matrix.profile }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {profile: base, flag: -PnoSable}
+          - {profile: flight, flag: -PnoLoconautics}
+    steps:
+      - uses: actions/checkout@v7
+        with: {persist-credentials: false}
+      - uses: radaeli-mc-mods/mc-ci/actions/setup-build@main
+        with: {java: '21'}
+      - run: ./gradlew test ${{ matrix.flag }} --console=plain --stacktrace
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: p0-${{ matrix.profile }}
+          path: build/reports/tests/test
+          if-no-files-found: ignore

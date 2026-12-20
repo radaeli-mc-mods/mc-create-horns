@@ -1,6 +1,37 @@
 # Matriz de regressão do Create Horns
 
-**Planejamento para implementação futura.** Esta matriz não certifica execução ou aprovação dos casos. A referência é o mod 0.1.2 em Minecraft 1.21.1, NeoForge 21.1.236, Java 21 e Create 6.0.10. A seção Loconautics acompanha trabalho em andamento no workspace e precisa ser revisada quando a integração estabilizar.
+Referência da camada P0 em 0.2.0, Minecraft 1.21.1, NeoForge 21.1.236, Java 21 e Create 6.0.10. A matriz descreve o comportamento esperado. A tabela de cobertura distingue a verificação automatizada das etapas que ainda exigem jogo real.
+
+## Executar a camada P0
+
+A tarefa `test` inicia o ambiente de testes do NeoForge com os registros do mod e inspeciona o JAR de produção. A CI executa Base e Voo em jobs próprios e Ferrovia pelo fluxo compartilhado. Para repetir os três perfis localmente, execute na raiz com Java 21. No Linux, conceda permissão de execução ao wrapper com `chmod +x gradlew` se necessário.
+
+| Perfil | Windows | Linux |
+|---|---|---|
+| Base | `.\gradlew.bat test -PnoSable` | `./gradlew test -PnoSable` |
+| Voo | `.\gradlew.bat test -PnoLoconautics` | `./gradlew test -PnoLoconautics` |
+| Ferrovia (padrão da CI) | `.\gradlew.bat build` | `./gradlew build` |
+
+Cada execução substitui o relatório em `build/reports/tests/test/index.html` e os XML em `build/test-results/test`. Os perfis restringem os mods carregados durante a execução. A compilação ainda requer as dependências opcionais. Os testes específicos de Sable e Loconautics só entram quando o perfil inclui o respectivo mod.
+
+### Cobertura automatizada por família
+
+As classes ficam em [src/test/java/com/radaeli/create_horns](../src/test/java/com/radaeli/create_horns). O relógio de `HornFixture` avança os ticks do serviço real em um nível simulado. O envio de pacotes é interceptado antes do transporte. A suíte não inicia clientes gráficos nem um servidor dedicado.
+
+| IDs P0 | Classe | Evidência automatizada | Validação restante |
+|---|---|---|---|
+| DIST-01, DIST-02, CAT-01 | DistributionTest, CatalogTest | Conteúdo do JAR, metadados, carregamento do perfil, registros, definições e itens | Inicialização dos dois lados, recargas e aba criativa na tela |
+| CAT-03, CAT-05 | DistributionTest | Leitura das receitas pelo codec do jogo, saídas, sequências, loot, eventos, legendas e decodificação dos 35 OGG | Fabricação completa e reprodução após recarga |
+| BL-01, BL-02, BL-03, BL-08 | BlockTest | Estados por direção e fluido, formas, obstrução, borda, criação e remoção das metades, controlador compartilhado e sinal combinado | Colocação com inventário, drops em survival e criativo e atualizações reais de vizinhos |
+| BL-04, BL-05, BL-07, BL-09 | BlockTest | Primeiro clique, cooldown, volta de notas, prévia, pulsos, serialização e retomada de energia | Interação com outros itens, óculos, desmontagem e recarga física do chunk |
+| SOM-01, SOM-02, SOM-04, SOM-05, SOM-06, CFG-02 | CycleTest, HandheldTest, VehicleTest | 42 ciclos por nota, repetição, liberação, limite colossal, isolamento por dimensão, fontes removidas, desligamento e bloqueio por configuração | Aplicação das configurações em um servidor real |
+| MAO-01, MAO-03 a MAO-07 | HandheldTest | Uso dos itens, mãos, tempo, rejeição, duas fontes, observador, remoção e cancelamento | Montaria, postura e sincronização percebida em dois clientes |
+| VEI-01 a VEI-05, VEI-07 | VehicleTest, ContraptionRedstoneTest | Controle, validade e expiração de sessão, sobreposição de entradas, sinais capturados, transformação e remoção | Tecla remapeada, montagem e desmontagem, rotação e partículas em movimento |
+| TRE-01, TRE-02 | VehicleTest | Apito em dois vagões, autoridade, transição da flag de chegada e fila sem duplicação | Trajeto real para validar quando o Create arma e consome a flag |
+| SAB-01, SAB-02 | SableTest | Assento, busca em chunk, posição e normal projetadas, remoção do subnível | Física, troca de veículo e isolamento entre subníveis reais |
+| LOC-01, LOC-02 | LoconauticsCompatTest | Aplicação dos Mixins, seleção, composição conectada, renovação e expiração | Apito nativo presente e desacoplamento durante controle |
+| NET-01 a NET-04, NET-06 | NetworkTest | Registro e codecs dos oito pacotes, identidade, alcance, sincronização tardia e retorno de ouvinte | Transporte real, reconexão e troca de dimensão dos clientes |
+| CLI-01, CLI-02 | CatalogTest, VoiceTest | Atenuação, teto, sequência de clipes, potência durante a transição e término com gerenciador de som simulado | Escuta de estalos, notas extremas e sobreposição de portáteis |
 
 ## Como usar
 
@@ -11,11 +42,11 @@ Cada ID descreve uma família de testes. Registrar por execução o ID, perfil, 
 - **P2** cobre qualidade perceptiva, estabilidade prolongada e situações raras.
 - **JAR** inspeciona o artefato distribuído. **Lógica** usa relógio controlado e eventos observáveis. **Mundo** exige registros e mundo NeoForge. **Cliente** exige o cliente real. **MP** usa servidor dedicado com dois clientes independentes. **Revisão** exige escuta ou inspeção visual até haver referência aprovada.
 
-| Perfil | Ambiente futuro | O que comparar |
+| Perfil | Ambiente | O que comparar |
 |---|---|---|
 | Base | Create, sem Sable, Aeronautics ou Loconautics | Inicialização dos dois lados, conteúdo completo, veículos Create e ausência de dependências opcionais obrigatórias |
 | Voo | Base + Sable 2.0.5 e Aeronautics 1.3.2 | Repetir os casos críticos da base e acrescentar subníveis móveis |
-| Ferrovia | Voo + Loconautics 0.1.4BETA em desenvolvimento | Repetir controle e chegada do Create e acrescentar os casos LOC |
+| Ferrovia | Voo + Loconautics 0.1.4BETA | Repetir controle e chegada do Create e acrescentar os casos LOC |
 | Migração | Mundo salvo com a versão publicada anterior e dependências equivalentes | Reabrir cópia, comparar IDs, notas, energia e estruturas antes e depois de outro salvamento |
 
 Para a primeira rodada, cruzar todas as notas com o ciclo de som em lógica. Em mundo, passar pelas 12 buzinas na nota padrão. Para MP e cliente, usar ao menos Bike Bell, Bulb Horn, Scooter, Diesel, Ship e Submarine, expandindo para os dois multiblocos e todos os modelos nos casos visuais. Evitar multiplicar todas as dimensões da matriz quando o comportamento é compartilhado.
@@ -120,9 +151,7 @@ Valores extraídos de `HornDefinitions`. Comparar com uma referência revisada a
 | SAB-01 | P0 · MP | Sentar em subnível com duas buzinas e outro veículo ao lado. H alcança apenas controladores carregados do veículo ocupado. Sair do assento, trocar de veículo ou remover subnível libera a sessão. |
 | SAB-02 | P0 · Mundo + Cliente | Transladar e rotacionar subnível. Resolver posição, orientação e efeitos no mundo, mantendo a identidade da fonte do início à parada. Comparar com bloco comum fora do plot. |
 
-### Loconautics em desenvolvimento
-
-Antes de implementar, cruzar LOC-01 a LOC-04 com `LoconauticsCompatTest`, em desenvolvimento paralelo. O arquivo já contempla aplicação de Mixins, renovação e soltura, expiração com outro controle ativo e chegada. Reaproveitar essas verificações e identificar o que ainda precisa de mundo ou multiplayer.
+### Loconautics
 
 | ID | Prioridade · ambiente | Cenário e critério provisório |
 |---|---|---|
@@ -161,15 +190,10 @@ Antes de implementar, cruzar LOC-01 a LOC-04 com `LoconauticsCompatTest`, em des
 
 ## Riscos e decisões antes de automatizar
 
-- **R1 — Primeiro clique.** Em `HornBlockEntity.click`, `lastClickTick` começa em `Long.MIN_VALUE`. Subtrair esse valor de um tick não negativo provoca estouro em `long` e pode impedir a primeira ativação. Reproduzir BL-04 observando a fase real, pois o retorno de interação pode indicar sucesso mesmo sem som.
+- **R1 — Primeiro clique.** Reproduzido e corrigido. `BlockTest.firstClickAndCooldown` verifica a fase real no primeiro toque e após 3 e 4 ticks. O retorno da interação sozinho pode indicar sucesso mesmo sem som.
 - **R2 — Água em movimento.** `HornVoice.isSubmergedToDryListener` consulta bloco comum carregado. Medir a diferença em contraptions e subníveis e decidir se devem reproduzir o abafamento antes de exigir paridade.
 - **R3 — Limite zero.** Definir se `tier4MaxConcurrent=0` significa ilimitado ou bloqueado. O algoritmo atual compara o limite ao contar outra fonte. Cobrir zero, uma e duas fontes depois da decisão.
-- **R4 — Ambiente.** A tentativa preliminar de iniciar o executor NeoForge esgotou o heap antes dos casos. Na implementação, medir memória do processo de teste separadamente do daemon Gradle e garantir que a CI detecte execução vazia.
+- **R4 — Ambiente.** O executor de testes usa até 3 GiB de heap independentemente do daemon Gradle. Conferir o total e as classes no XML do perfil correspondente.
 - **R5 — Evidência.** Para cada caso automatizado, ligar o ID ao relatório e demonstrar que uma alteração controlada quebra a expectativa. Para revisão, guardar captura ou áudio com perfil, nota, câmera e tick. Manter a revisão perceptiva separada da validação de arquivos.
 
-## Ordem proposta
-
-1. Viabilizar o executor e o relatório. Proteger catálogo, JAR, primeiro clique, ciclos por nota e Bulb dupla.
-2. Exercitar mundo real, multiblocos, persistência, limites, sessões e Create.
-3. Repetir os fluxos críticos em dedicado com dois clientes e nos perfis opcionais.
-4. Consolidar referências audiovisuais e rodadas prolongadas. Promover para a CI os casos determinísticos conforme estabilizarem.
+- **R6 — Redstone e tecla.** Reproduzido e corrigido. `VehicleTest.placedRedstoneAndKey` verifica as duas ordens de soltura. A fonte continua sustentada enquanto qualquer uma das entradas estiver ativa.
