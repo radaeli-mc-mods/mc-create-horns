@@ -3,6 +3,7 @@ package com.radaeli.create_horns.client.render;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
@@ -44,6 +45,7 @@ public final class HornPartials {
         for (HornDefinition def : HornRegistry.all()) {
             register(def.id(), def);
         }
+        register(ModBlocks.NEW_BIKE_BELL, HornDefinitions.BIKE_BELL);
         register(ModBlocks.NEW_SHIP_FOGHORN, HornDefinitions.SHIP_FOGHORN);
     }
 
@@ -67,6 +69,15 @@ public final class HornPartials {
 
     public static @Nullable Set get(HornDefinition def) {
         return BY_HORN.get(def.id());
+    }
+
+    static @Nullable Set get(ResourceLocation modelId) {
+        return BY_HORN.get(modelId);
+    }
+
+    // A preview shares the original definition but has its own item and partials.
+    static Stream<ResourceLocation> handheldModels() {
+        return BY_HORN.entrySet().stream().filter(entry -> entry.getValue().body() != null).map(Map.Entry::getKey);
     }
 
     // --- shared render helpers ---

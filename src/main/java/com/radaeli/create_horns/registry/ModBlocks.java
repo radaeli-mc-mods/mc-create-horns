@@ -19,12 +19,14 @@ import com.radaeli.create_horns.CreateHorns;
 import com.radaeli.create_horns.api.HornDefinition;
 import com.radaeli.create_horns.api.HornMultiblock;
 import com.radaeli.create_horns.api.HornRegistry;
+import com.radaeli.create_horns.content.BikeBellPreviewBlock;
 import com.radaeli.create_horns.content.HornBlock;
 import com.radaeli.create_horns.content.LargeHornBlock;
 import com.radaeli.create_horns.content.ShipFoghornPreviewBlock;
 
 /** Visual previews share the original horn definition, including sound and animation. */
 public final class ModBlocks {
+    public static final ResourceLocation NEW_BIKE_BELL = CreateHorns.id("new_bike_bell");
     public static final ResourceLocation NEW_SHIP_FOGHORN = CreateHorns.id("new_ship_foghorn");
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(CreateHorns.MOD_ID);
     private static final Map<ResourceLocation, DeferredBlock<? extends Block>> BY_HORN = new LinkedHashMap<>();
@@ -35,6 +37,8 @@ public final class ModBlocks {
         for (HornDefinition def : HornRegistry.all()) {
             BY_HORN.put(def.id(), BLOCKS.register(def.name(), () -> create(def)));
         }
+        BY_HORN.put(NEW_BIKE_BELL, BLOCKS.register(NEW_BIKE_BELL.getPath(),
+                () -> new BikeBellPreviewBlock(HornDefinitions.BIKE_BELL, properties(HornDefinitions.BIKE_BELL))));
         BY_HORN.put(NEW_SHIP_FOGHORN, BLOCKS.register(NEW_SHIP_FOGHORN.getPath(),
                 () -> new ShipFoghornPreviewBlock(HornDefinitions.SHIP_FOGHORN, properties(HornDefinitions.SHIP_FOGHORN))));
         BLOCKS.register(modBus);

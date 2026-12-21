@@ -13,6 +13,9 @@ description='''${mod_description}'''
 [[mixins]]
 config="create_horns.loconautics.mixins.json"
 
+[[mixins]]
+config="create_horns.client.mixins.json"
+
 [[dependencies.${mod_id}]]
 modId="neoforge"
 type="required"

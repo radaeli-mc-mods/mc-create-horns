@@ -14,6 +14,7 @@ import com.simibubi.create.content.processing.sequenced.SequencedAssemblyItem;
 import com.radaeli.create_horns.CreateHorns;
 import com.radaeli.create_horns.api.HornDefinition;
 import com.radaeli.create_horns.api.HornRegistry;
+import com.radaeli.create_horns.content.BikeBellPreviewItem;
 import com.radaeli.create_horns.content.HandheldHornItem;
 
 /** Block items for every horn (handheld horns ring when used in the air) plus sequenced-assembly intermediates. */
@@ -38,7 +39,10 @@ public final class ModItems {
                     ? new HandheldHornItem(block.get(), def, new Item.Properties().stacksTo(16))
                     : new BlockItem(block.get(), new Item.Properties().stacksTo(def.tier().level() >= 4 ? 16 : 64))));
         }
-        // Command-only preview. Keep it out of HORN_ITEMS and the creative tab.
+        // Command-only previews. Keep them out of HORN_ITEMS and the creative tab.
+        var bell = ModBlocks.all().get(ModBlocks.NEW_BIKE_BELL);
+        ITEMS.register(ModBlocks.NEW_BIKE_BELL.getPath(),
+                () -> new BikeBellPreviewItem(bell.get(), new Item.Properties().stacksTo(16)));
         var preview = ModBlocks.all().get(ModBlocks.NEW_SHIP_FOGHORN);
         ITEMS.register(ModBlocks.NEW_SHIP_FOGHORN.getPath(),
                 () -> new BlockItem(preview.get(), new Item.Properties().stacksTo(16)));

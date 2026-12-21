@@ -257,6 +257,23 @@ INTENT = {
 }
 
 
+INTENT['new_bike_bell'] = dict(
+    INTENT['bike_bell'],
+    title='NEW Bike Bell (`new_bike_bell`) - Tier 1',
+    summary='Command-only handheld preview. A single chrome wall sits above the rim. The dark collar '
+            'separates the stationary mount from the rotating thumb lever. Uses the original Bike Bell animator.',
+    collision=[
+        ('collision', '(5, 5, 8) -> (14, 11, 16)', 'unchanged from bike_bell'),
+        ('outline: plate', '(5.5, 5.5, 15) -> (10.5, 10.5, 16)', 'mount'),
+        ('outline: hub', '(6.5, 6.5, 13) -> (9.5, 9.5, 15)', 'includes collar'),
+        ('outline: rim', '(5, 5, 12) -> (11, 11, 13)', 'lip'),
+        ('outline: shell', '(5.5, 5.5, 10) -> (10.5, 10.5, 12)', 'chrome wall'),
+        ('outline: cap', '(7, 7, 9) -> (9, 9, 10)', 'chrome cap'),
+        ('outline: bolt', '(7.5, 7.5, 8) -> (8.5, 8.5, 9)', 'brass bolt'),
+        ('outline: arm', '(9.5, 7.5, 13) -> (12.5, 8.5, 14)', 'rest pose'),
+        ('outline: paddle', '(12.5, 7, 12.5) -> (13.5, 10, 14.5)', 'rest pose'),
+    ])
+
 INTENT['new_ship_foghorn'] = dict(
     INTENT['ship_foghorn'],
     title='NEW Freighter Foghorn (`new_ship_foghorn`) - Tier 4', size='16 x 16 x 30 px (2 blocks)',
@@ -322,7 +339,13 @@ def doc(hid):
     for a, b in info['intent']:
         L.append(f'| {a} | {b} |')
     L += ['', RENDER_NOTES, QA.format(id=hid)]
-    if hid in HANDHELD_HORNS:
+    if hid == 'new_bike_bell':
+        L += ['## Item display (handheld)', '',
+              'The inventory icon uses the floor orientation. Hand transforms are neutral in the JSON. '
+              'BikeBellPose anchors the plate to the carrying palm and guides the other hand to the paddle. '
+              'BikeBellCycle schedules a four-tick reach and a two-tick pull before the first strike. '
+              'Holding use repeats the pull every nine ticks by default, with both arms raised.', '']
+    elif hid in HANDHELD_HORNS:
         L += ['## Item display (handheld)', '',
               'Display transforms are computed so the visible silhouette is centred for each context '
               '(left-hand values account for Minecraft mirroring the Y/Z rotation and X translation). '
