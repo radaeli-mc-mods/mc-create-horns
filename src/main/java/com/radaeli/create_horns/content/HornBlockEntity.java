@@ -92,9 +92,10 @@ public class HornBlockEntity extends BlockEntity implements HornStateHolder, IHa
         if (def == null) return false;
         long now = server.getGameTime();
         int cooldown = HornsServerConfig.SPEC.isLoaded() ? HornsServerConfig.CLICK_COOLDOWN_TICKS.get() : 4;
-        if (now - lastClickTick < cooldown) return true;
-        lastClickTick = now;
-        return HornsApi.start(server, source(), Vec3.atCenterOf(getBlockPos()), def.id(), noteIndex(), HornTrigger.CLICK);
+        if (lastClickTick != Long.MIN_VALUE && now >= lastClickTick && now - lastClickTick < cooldown) return true;
+        boolean played = HornsApi.start(server, source(), Vec3.atCenterOf(getBlockPos()), def.id(), noteIndex(), HornTrigger.CLICK);
+        if (played) lastClickTick = now;
+        return played;
     }
 
     /** Wrench (not sneaking): interrupt any preview/tap cycle, advance to the next note, then preview it. */

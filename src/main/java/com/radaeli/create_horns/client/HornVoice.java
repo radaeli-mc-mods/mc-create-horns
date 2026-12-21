@@ -10,8 +10,6 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.FogType;
 import net.minecraft.world.phys.Vec3;
 
@@ -266,11 +264,8 @@ final class HornVoice implements HornSoundInstance.GainSource {
 
     /** PRD §4.9: muffled only when the horn is waterlogged and the listener camera is outside water. */
     private boolean isSubmergedToDryListener(ClientLevel level) {
-        if (!HornSource.BLOCK.equals(source.kind()) || !level.isLoaded(source.pos())) return false;
-        BlockState state = level.getBlockState(source.pos());
-        boolean submerged = state.hasProperty(BlockStateProperties.WATERLOGGED)
-                && state.getValue(BlockStateProperties.WATERLOGGED);
-        if (!submerged) return false;
+        PositionResolver resolver = PositionResolvers.get(source.kind());
+        if (resolver == null || !resolver.isSubmerged(level, source)) return false;
         FogType cameraFluid = Minecraft.getInstance().gameRenderer.getMainCamera().getFluidInCamera();
         return cameraFluid != FogType.WATER;
     }

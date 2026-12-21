@@ -214,6 +214,7 @@ public final class HornService {
 
     private static boolean tooManyColossal(ServerLevel level, HornSource self, Vec3 pos) {
         int max = HornsServerConfig.SPEC.isLoaded() ? HornsServerConfig.TIER4_MAX_CONCURRENT.get() : 8;
+        if (max <= 0) return false;
         int radius = HornsServerConfig.SPEC.isLoaded() ? HornsServerConfig.TIER4_CONCURRENT_RADIUS.get() : 128;
         int count = 0;
         for (ActiveHorn horn : horns(level).values()) {

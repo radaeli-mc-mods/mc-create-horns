@@ -80,7 +80,7 @@ public final class HornsServerConfig {
 
         b.comment("Antispam (PRD §4.7).").push("antispam");
         CLICK_COOLDOWN_TICKS = b.comment("Manual click cooldown per block or item.").defineInRange("clickCooldownTicks", 4, 0, 200);
-        TIER4_MAX_CONCURRENT = b.comment("Max tier-4 horns sounding at once within tier4Radius.").defineInRange("tier4MaxConcurrent", 8, 0, 256);
+        TIER4_MAX_CONCURRENT = b.comment("Max tier-4 horns sounding at once within tier4Radius (0 = unlimited).").defineInRange("tier4MaxConcurrent", 8, 0, 256);
         TIER4_CONCURRENT_RADIUS = b.defineInRange("tier4Radius", 128, 0, 4096);
         DISABLED_TIERS = b.comment("Tiers (1-4) that cannot sound.").defineListAllowEmpty("disabledTiers", List.of(), () -> 1,
                 o -> o instanceof Integer i && i >= 1 && i <= 4);
