@@ -128,11 +128,12 @@ Com o take escolhido e as orientações de timbre do usuário:
      - `endTicks = round(end_dur_s * 20)` — alinha o encerramento do servidor e o envelope de animação com a cauda real de `end.ogg`.
    - **`oneshot`:** atualize `.oneshotTicks(round(oneshot_dur_s * 20))`.
 2. Se o usuário pediu ajuste nas notas/afinações da Wrench, ajuste `.notes(...)` em `HornDefinitions.java`.
-3. Compile para validar o mod:
+3. Compile e valide a suíte de regressão (catálogo, `sounds.json`, OGGs e ciclos de 42 combinações buzina × nota):
    ```powershell
-   .\gradlew.bat compileJava
+   $env:GRADLE_USER_HOME = "$PWD\.gradle-create_horns"
+   .\gradlew test
    ```
-   Confirme `BUILD SUCCESSFUL`.
+   Confirme `BUILD SUCCESSFUL` com 0 falhas e 0 testes ignorados.
 
 ---
 
