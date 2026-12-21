@@ -29,6 +29,7 @@ import com.radaeli.create_horns.api.HornStateHolder;
 import com.radaeli.create_horns.api.HornTrigger;
 import com.radaeli.create_horns.api.HornsApi;
 import com.radaeli.create_horns.api.PositionResolvers;
+import com.radaeli.create_horns.compat.VehicleHornHolds;
 import com.radaeli.create_horns.config.HornsServerConfig;
 import com.radaeli.create_horns.registry.ModBlockEntities;
 
@@ -139,7 +140,10 @@ public class HornBlockEntity extends BlockEntity implements HornStateHolder, IHa
             poweredSince = now;
             HornsApi.start(server, source(), Vec3.atCenterOf(getBlockPos()), def.id(), noteIndex(), HornTrigger.HELD);
         } else {
-            HornsApi.release(server, source(), now - poweredSince < PULSE_THRESHOLD_TICKS);
+            HornSource source = source();
+            if (!VehicleHornHolds.isHeld(server, source)) {
+                HornsApi.release(server, source, now - poweredSince < PULSE_THRESHOLD_TICKS);
+            }
         }
     }
 
