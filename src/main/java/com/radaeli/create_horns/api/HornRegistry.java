@@ -14,28 +14,48 @@ import net.minecraft.resources.ResourceLocation;
  * (before NeoForge's registry events), since blocks, items and sound events are created from this list.
  */
 public final class HornRegistry {
-    private static final Map<ResourceLocation, HornDefinition> DEFINITIONS = new LinkedHashMap<>();
-    private static boolean frozen;
+    private static final Store DEFAULT = new Store();
 
     private HornRegistry() {}
 
-    public static synchronized HornDefinition register(HornDefinition definition) {
-        if (frozen) throw new IllegalStateException("Horn registry is frozen; register " + definition.id() + " during mod construction");
-        if (DEFINITIONS.putIfAbsent(definition.id(), definition) != null)
-            throw new IllegalArgumentException("Duplicate horn " + definition.id());
-        return definition;
+    static final class Store {
+        private final Map<ResourceLocation, HornDefinition> definitions = new LinkedHashMap<>();
+        private boolean frozen;
+
+        synchronized HornDefinition register(HornDefinition definition) {
+            if (frozen) throw new IllegalStateException("Horn registry is frozen; register " + definition.id() + " during mod construction");
+            if (definitions.putIfAbsent(definition.id(), definition) != null)
+                throw new IllegalArgumentException("Duplicate horn " + definition.id());
+            return definition;
+        }
+
+        @Nullable HornDefinition get(ResourceLocation id) {
+            return definitions.get(id);
+        }
+
+        Collection<HornDefinition> all() {
+            return Collections.unmodifiableCollection(definitions.values());
+        }
+
+        synchronized void freeze() {
+            frozen = true;
+        }
+    }
+
+    public static HornDefinition register(HornDefinition definition) {
+        return DEFAULT.register(definition);
     }
 
     public static @Nullable HornDefinition get(ResourceLocation id) {
-        return DEFINITIONS.get(id);
+        return DEFAULT.get(id);
     }
 
     public static Collection<HornDefinition> all() {
-        return Collections.unmodifiableCollection(DEFINITIONS.values());
+        return DEFAULT.all();
     }
 
     /** Called once the content registries have been built from the list. */
-    public static synchronized void freeze() {
-        frozen = true;
+    public static void freeze() {
+        DEFAULT.freeze();
     }
 }

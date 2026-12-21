@@ -318,11 +318,8 @@ public final class HornParticles {
 
     private static void submarineKlaxon(ClientLevel level, HornSource source, Emitters e, HornPhase phase,
                                         int ticks, boolean entered, float envelope) {
-        boolean underwater = false;
-        if (HornSource.BLOCK.equals(source.kind()) && level.isLoaded(source.pos())) {
-            BlockState state = level.getBlockState(source.pos());
-            underwater = state.hasProperty(BlockStateProperties.WATERLOGGED) && state.getValue(BlockStateProperties.WATERLOGGED);
-        }
+        PositionResolver resolver = PositionResolvers.get(source.kind());
+        boolean underwater = resolver != null && resolver.isSubmerged(level, source);
         // Sync bursts to the rhythmic dive pulse (1.25 Hz -> every 16 ticks)
         boolean pulseBurst = (phase == HornPhase.ATTACK && entered)
                 || (phase == HornPhase.SUSTAIN && ticks % 16 == 0);
