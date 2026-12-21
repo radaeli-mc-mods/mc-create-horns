@@ -6,8 +6,8 @@ permissions: {contents: read}
 jobs:
   ci:
     uses: radaeli-mc-mods/mc-ci/.github/workflows/mod-ci.yml@main
-  optional-mods:
-    name: P0 (${{ matrix.profile }})
+  regression:
+    name: Regression (${{ matrix.profile }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -15,15 +15,16 @@ jobs:
         include:
           - {profile: base, flag: -PnoSable}
           - {profile: flight, flag: -PnoLoconautics}
+          - {profile: railway, flag: ''}
     steps:
       - uses: actions/checkout@v7
         with: {persist-credentials: false}
       - uses: radaeli-mc-mods/mc-ci/actions/setup-build@main
         with: {java: '21'}
-      - run: ./gradlew test ${{ matrix.flag }} --console=plain --stacktrace
+      - run: chmod +x gradlew && ./gradlew test ${{ matrix.flag }} --console=plain --stacktrace
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: p0-${{ matrix.profile }}
+          name: regression-${{ matrix.profile }}
           path: build/reports/tests/test
           if-no-files-found: ignore
