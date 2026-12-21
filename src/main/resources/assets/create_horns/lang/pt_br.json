@@ -1,6 +1,7 @@
 {
   "itemGroup.create_horns": "Create: Horns & Whistles",
   "block.create_horns.bike_bell": "Campainha de Bicicleta",
+  "block.create_horns.new_bike_bell": "NEW Campainha de Bicicleta",
   "block.create_horns.bulb_horn": "Buzina de Bulbo",
   "block.create_horns.scooter_beep": "Buzina de Scooter",
   "block.create_horns.klaxon_horn": "Klaxon Clássico",

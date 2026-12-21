@@ -97,6 +97,16 @@ def paint(mat, variant, w, h, circ=None, seed=0):
         b = np.tile(prof, (h, 1)) if circ == 'u' else np.tile(prof[:, None], (1, w))
         if variant == 'tube' and mat != 'chrome':
             speckle(0.05)
+    elif variant in ('bell_shell', 'bell_rim'):
+        # A short, stepped reflection on the shell fades into a quieter lip.
+        tones = np.array([[3, 4, 4, 3, 3],
+                          [3, 4, 3, 3, 2]] if variant == 'bell_shell' else
+                         [[2, 3, 3, 3, 3, 2]])
+        b[:] = (tones if circ == 'u' else tones.T[::-1]) / 5
+    elif variant == 'bell_edge':
+        b[:] = 0.56
+    elif variant == 'bell_contact':
+        b[:] = 0.24
     elif variant == 'foghorn_rod':
         # East face runs from the cylinder to the piston head.
         b[:] = 0.64

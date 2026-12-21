@@ -254,9 +254,18 @@ def sheet(horn_id):
                          transform=display_transform(gui), frame=slot)))
     if 'firstperson_righthand' in horn.display and horn_id in HANDHELD_HORNS:
         fp = horn.display['firstperson_righthand']
+        if horn_id == 'new_bike_bell':
+            # Neutral item JSON: the carrying pose comes from BikeBellPose.transform.
+            fp = {'rotation': [0, -155, 0], 'translation': [0, 0, 0], 'scale': [.68] * 3}
+            wrist = _rot_xyz([90, 0, 0])
+            hand_transform = display_transform(fp)
+            def first_person(p, vec=False):
+                return hand_transform(wrist @ (np.asarray(p) - [8, 8, 16]) + [8, 4, 8], vec)
+        else:
+            first_person = display_transform(fp)
         cells.append(('item 1st-person R (orientation only)',
                       render(horn, faces, sheets, {}, (0, 0, 1), np.zeros(3), CELL * 0.38 / 8, [],
-                             transform=display_transform(fp), frame=slot)))
+                             transform=first_person, frame=slot)))
 
     cols = 4
     rows = math.ceil(len(cells) / cols)

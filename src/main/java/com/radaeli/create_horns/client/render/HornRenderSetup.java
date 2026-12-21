@@ -15,7 +15,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.neoforged.api.distmarker.Dist;
@@ -36,8 +35,6 @@ import dev.engine_room.flywheel.lib.visualization.SimpleBlockEntityVisualizer;
 import com.simibubi.create.foundation.item.render.CustomRenderedItemModel;
 
 import com.radaeli.create_horns.CreateHorns;
-import com.radaeli.create_horns.api.HornDefinition;
-import com.radaeli.create_horns.api.HornRegistry;
 import com.radaeli.create_horns.client.anim.HornAnimationCache;
 import com.radaeli.create_horns.registry.ModBlockEntities;
 
@@ -57,6 +54,8 @@ public final class HornRenderSetup {
         modBus.addListener(HornRenderSetup::registerItemExtensions);
         modBus.addListener(HornRenderSetup::wrapItemModels);
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> BulbHornPose.tick());
+        NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> BikeBellPose.tick());
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderHandEvent.class, BikeBellPose::onHand);
         NeoForge.EVENT_BUS.addListener(PlayerInteractEvent.RightClickItem.class, BulbHornPose::onUse);
         NeoForge.EVENT_BUS.addListener(RenderLivingEvent.Pre.class, e -> RENDERING_ENTITY.set(e.getEntity()));
         NeoForge.EVENT_BUS.addListener(RenderLivingEvent.Post.class, e -> RENDERING_ENTITY.remove());
@@ -64,6 +63,7 @@ public final class HornRenderSetup {
             if (e.getLevel().isClientSide()) {
                 HornAnimationCache.clear();
                 BulbHornPose.clear();
+                BikeBellPose.clear();
             }
         });
     }
@@ -89,6 +89,10 @@ public final class HornRenderSetup {
             @Override
             public boolean applyForgeHandTransform(PoseStack ms, LocalPlayer player, HumanoidArm arm, ItemStack stack,
                                                    float partialTick, float equipProcess, float swingProcess) {
+                if (BikeBellPose.isBell(stack)) {
+                    BikeBellPose.placeHand(ms, player, arm, equipProcess);
+                    return true;
+                }
                 // Cancel only the vertical equip dip from itemUsed(). Keep vanilla's other transforms.
                 if (BulbHornPose.suppressEquip(player, arm, stack)) ms.translate(0, 0.6f * equipProcess, 0);
                 return false;
@@ -96,6 +100,7 @@ public final class HornRenderSetup {
 
             @Override
             public HumanoidModel.ArmPose getArmPose(LivingEntity entity, InteractionHand hand, ItemStack stack) {
+                if (BikeBellPose.isBell(stack)) return BikeBellPose.armPose(entity, hand);
                 return BulbHornPose.active(entity, hand) ? BulbHornPose.POSE.getValue() : null;
             }
 
@@ -104,28 +109,19 @@ public final class HornRenderSetup {
                 return renderer;
             }
         };
-        for (HornDefinition def : HornRegistry.all()) {
-            Item item = handheldItem(def);
-            if (item != null) event.registerItem(extensions, item);
-        }
+        HornPartials.handheldModels().map(BuiltInRegistries.ITEM::get)
+                .filter(item -> item != Items.AIR).forEach(item -> event.registerItem(extensions, item));
     }
 
     /** Marks handheld horn item models as custom-rendered (the wrapper keeps the item.json display transforms). */
     private static void wrapItemModels(ModelEvent.ModifyBakingResult event) {
         Map<ModelResourceLocation, BakedModel> models = event.getModels();
-        for (HornDefinition def : HornRegistry.all()) {
-            if (handheldItem(def) == null) continue;
-            ModelResourceLocation key = ModelResourceLocation.inventory(def.id());
+        HornPartials.handheldModels().forEach(id -> {
+            ModelResourceLocation key = ModelResourceLocation.inventory(id);
             BakedModel original = models.get(key);
             if (original != null && !(original instanceof CustomRenderedItemModel)) {
                 models.put(key, new CustomRenderedItemModel(original));
             }
-        }
-    }
-
-    private static @Nullable Item handheldItem(HornDefinition def) {
-        if (!def.handheld() || HornPartials.get(def) == null) return null;
-        Item item = BuiltInRegistries.ITEM.get(def.id());
-        return item == Items.AIR ? null : item;
+        });
     }
 }

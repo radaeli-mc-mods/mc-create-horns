@@ -45,7 +45,43 @@ def bike_bell():
     root = Group('root', (8, 8, 16), 'block', 'root', boxes=[
         Box('mount_plate', (5.5, 5.5, 15), (10.5, 10.5, 16), 'andesite', faces={'north': 'rivets'}),
     ], children=[body])
-    h = Horn('bike_bell', root, {}, particle_mat='chrome')
+    return _bike_bell_display(Horn('bike_bell', root, {}, particle_mat='chrome'))
+
+
+def new_bike_bell():
+    # One uninterrupted 2 px wall between the lip and the cap.
+    sides = ('up', 'down', 'east', 'west')
+    dome = Group('dome', (8, 8, 13), 'dome', 'bell', boxes=[
+        tube('dome_rim', 8, 8, 12, 13, 6, 'chrome',
+             faces={**dict.fromkeys(sides, 'bell_rim'), 'north': 'bell_edge'}),
+        tube('dome_shell', 8, 8, 10, 12, 5, 'chrome',
+             faces={**dict.fromkeys(sides, 'bell_shell'), 'north': 'dome'}, skip=('south',)),
+        tube('dome_cap', 8, 8, 9, 10, 2, 'chrome', faces={'north': 'dome'}, skip=('south',)),
+        tube('dome_bolt', 8, 8, 8, 9, 1, 'brass', skip=('south',)),
+    ], locators=[Locator('emitter_dome', (8, 8, 8), (0, 0, -1), 'spark at the brass bolt')],
+        motion='radial pulse and wobble', motion_range='scale X/Y 1.00..1.04, wobble about X/Y +-1.5 deg')
+    lever = Group('lever', (8, 8, 13.5), 'lever', 'actuator', boxes=[
+        tube('lever_hub', 8, 8, 13, 14, 3, 'andesite'),
+        Box('lever_arm', (9.5, 7.5, 13), (12.5, 8.5, 14), 'iron', axis='x', skip=('east', 'west')),
+        Box('lever_paddle', (12.5, 7, 12.5), (13.5, 10, 14.5), 'brass'),
+    ], motion='rotation about Z', motion_range='0 deg rest -> -45 deg pressed, spring return')
+    # The 2 px axle stays inside the 3 px hub even at 45 degrees (sqrt(2) < 1.5).
+    body = Group('body', (8, 8, 15), 'block', 'body', boxes=[
+        tube('collar', 8, 8, 14, 15, 3, 'andesite', faces=dict.fromkeys(sides, 'bell_contact'), skip=('south',)),
+    ], children=[dome, lever])
+    root = Group('root', (8, 8, 16), 'block', 'root', boxes=[
+        tube('mount_plate', 8, 8, 15, 16, 5, 'andesite', faces={'north': 'rivets'}),
+    ], children=[body])
+    h = _bike_bell_display(Horn('new_bike_bell', root, {}, particle_mat='chrome'))
+    # GUI rotation composed with the floor mounting. BikeBellPose owns the hand transforms.
+    h.display.update(centered_display(h, {'gui': ([120, 0, 135], None, [0, 0, 0], 13.0)}))
+    for view in ('firstperson', 'thirdperson'):
+        for hand in ('right', 'left'):
+            h.display[f'{view}_{hand}hand'] = {'rotation': [0, 0, 0], 'translation': [0, 0, 0], 'scale': [1, 1, 1]}
+    return h
+
+
+def _bike_bell_display(h):
     h.display = centered_display(h, {
         'gui': (GUI, None, [0, 0, 0], 13.0),
         'ground': ([0, 0, 0], 0.5, [0, 3, 0], None),
@@ -681,13 +717,13 @@ def submarine_klaxon():
 
 
 HORNS = {f.__name__: f for f in (
-    bike_bell, bulb_horn, scooter_beep,
+    bike_bell, new_bike_bell, bulb_horn, scooter_beep,
     klaxon_horn, car_dual_horn, brass_bugle,
     truck_airhorn, diesel_train_horn, steam_chime_whistle,
     ship_foghorn, new_ship_foghorn, airship_tyfon, submarine_klaxon,
 )}
 TWO_BLOCK_HORNS = {'ship_foghorn', 'new_ship_foghorn', 'airship_tyfon'}
-HANDHELD_HORNS = {'bike_bell', 'bulb_horn'}
+HANDHELD_HORNS = {'bike_bell', 'new_bike_bell', 'bulb_horn'}
 
 if __name__ == '__main__':
     ids = sys.argv[1:] or list(HORNS)

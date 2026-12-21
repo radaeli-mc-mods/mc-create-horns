@@ -6,7 +6,7 @@ description: >-
 
 # Revisão visual de uma horn
 
-Respeite a etapa solicitada. Diagnóstico termina na avaliação. Plano termina na proposta salva. Só altere o mod quando solicitado e limite o trabalho à horn e aos pontos escolhidos. Preserve alterações anteriores, inclusive áudio e timings.
+Toda análise inicial ou diagnóstico visual inclui um relatório individual salvo em `docs/polimento/<id>.md`, mesmo sem pedido explícito de arquivo. Use o ID original, inclusive ao revisar uma prévia. Só altere o mod quando solicitado e limite o trabalho à horn e aos pontos escolhidos. Preserve alterações anteriores, inclusive áudio e timings.
 
 ## Regra de polimento e promoção
 
@@ -47,7 +47,12 @@ Ao citar feedback, distinga crítica à horn específica, crítica ao catálogo,
 - Julgue reconhecimento pela silhueta, proporções, massa, apoios e função das peças. Verifique extremidades suspensas, espessuras, cavidades, alinhamento, frestas, faces sobrepostas, cintilação, colisões visuais, UVs, escala de texel e contraste de materiais. Veja de perto e a distância.
 - Cruze o que aparece no jogo com a malha, os pivôs e a trajetória. Observe leitura do movimento, peso, sincronismo, visibilidade dos mecanismos e direção, início e densidade das partículas. Separe defeitos reproduzidos, riscos deduzidos e preferências estéticas.
 - Entregue uma vista representativa, links locais para ângulos e vídeo, prioridades e limites do teste. Para cada achado indique vista ou quadro, impacto em escala de jogo, evidência, mudança mínima e critério de aceite. Destaque o que preservar. Registre quando a crítica do catálogo não se reproduzir na horn. Não generalize um defeito para o catálogo.
-- Quando pedido, salve `docs/polimento/<id>.md` com evidências, restrições, etapas ordenadas, ação e critério verificável por achado, incluindo decisões em aberto. Resolva silhueta e redundâncias antes de adicionar acabamento. Reavalie as formas de seleção após estabilizar a malha. Consulte [o exemplo da Ship Foghorn](../../../docs/polimento/ship_foghorn.md) para o formato. Evite transferir soluções específicas entre mecanismos.
+
+## Relatório obrigatório por horn
+
+1. Crie ou atualize o relatório seguindo [o exemplo da Ship Foghorn](../../../docs/polimento/ship_foghorn.md). Preserve decisões, evidências e etapas concluídas em rodadas anteriores. Registre versão, comparação no jogo, evidências, limites, restrições e decisões em aberto. Se faltar uma captura, indique a pendência no relatório.
+2. Organize os achados em pontos numerados com prioridade, evidência, impacto, ação proposta e critério de aceite verificável. Comece pela silhueta e pelas redundâncias, depois trate o acabamento e reavalie a seleção com a malha estável. No diagnóstico, deixe as propostas desmarcadas. Ao planejar ou implementar, atualize o mesmo arquivo com as decisões e os resultados verificados.
+3. Antes de concluir, confira se o arquivo existe e se os links funcionam. Atualize a linha da horn na [matriz](../../../docs/polimento/matriz.md) com o estado e o link relativo para o relatório. Inclua o link do relatório na resposta. A matriz e o resumo no chat não substituem o arquivo individual.
 
 ## Quando a alteração for solicitada
 

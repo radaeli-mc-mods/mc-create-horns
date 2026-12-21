@@ -9,6 +9,7 @@ import net.createmod.catnip.animation.AnimationTickHolder;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -37,7 +38,7 @@ public class HandheldHornItemRenderer extends CustomRenderedItemModelRenderer {
     protected void render(ItemStack stack, CustomRenderedItemModel itemModel, PartialItemModelRenderer renderer,
                           ItemDisplayContext context, PoseStack ms, MultiBufferSource buffer, int light, int overlay) {
         HornDefinition def = stack.getItem() instanceof HornDefinitionHolder holder ? holder.hornDefinition() : null;
-        HornPartials.Set set = def == null ? null : HornPartials.get(def);
+        HornPartials.Set set = def == null ? null : HornPartials.get(BuiltInRegistries.ITEM.getKey(stack.getItem()));
         if (set == null || set.body() == null || set.body().get() == null) {
             renderer.render(itemModel.getOriginalModel(), light);
             return;
@@ -48,7 +49,10 @@ public class HandheldHornItemRenderer extends CustomRenderedItemModelRenderer {
         Entity holder = holder(context);
         boolean heldBulb = def == HornDefinitions.BULB_HORN && (context.firstPerson()
                 || context == ItemDisplayContext.THIRD_PERSON_LEFT_HAND || context == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND);
-        if (heldBulb) {
+        if (BikeBellPose.isBell(stack) && (context.firstPerson()
+                || context == ItemDisplayContext.THIRD_PERSON_LEFT_HAND || context == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND)) {
+            BikeBellPose.transform(holder, context, ms, model, buffer, light);
+        } else if (heldBulb) {
             BulbHornPose.transform(holder, context, ms, model, buffer, light);
         } else if (holder != null) {
             HornAnimationCache.Entry entry = HornAnimationCache.get(holder, def);
