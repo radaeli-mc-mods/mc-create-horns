@@ -27,6 +27,7 @@ import com.radaeli.create_horns.api.PositionResolvers;
 import com.radaeli.create_horns.client.anim.HornAnimator;
 import com.radaeli.create_horns.client.anim.HornAnimators;
 import com.radaeli.create_horns.config.HornsClientConfig;
+import com.radaeli.create_horns.content.BulbHornPreviewBlock;
 
 /**
  * Horn particles from the rig's emitter points (rotated by the horn's facing, or by the resolver's forward
@@ -50,7 +51,7 @@ public final class HornParticles {
         Emitters e = new Emitters(level, pos, rot, rig == null ? List.of() : rig.emitters(), density);
         switch (def.animator().getPath()) {
             case "bike_bell" -> bikeBell(e, phase, ticksInPhase);
-            case "bulb_horn" -> bulbHorn(e, phase, ticksInPhase);
+            case "bulb_horn" -> bulbHorn(e, source, phase, ticksInPhase);
             case "scooter_beep" -> scooterBeep(e, phase, ticksInPhase, entered, envelope);
             case "klaxon_horn" -> klaxon(e, phase, ticksInPhase, entered, envelope);
             case "car_dual_horn" -> carDual(e, phase, ticksInPhase, entered, envelope);
@@ -169,12 +170,15 @@ public final class HornParticles {
         for (int i = e.count(2); i > 0; i--) e.add(new SteamJetParticleData(1f), centre, fwd);
     }
 
-    private static void bulbHorn(Emitters e, HornPhase phase, int ticks) {
+    private static void bulbHorn(Emitters e, HornSource source, HornPhase phase, int ticks) {
         if ((phase == HornPhase.ONESHOT || phase == HornPhase.ATTACK) && ticks == 1) {
             Vec3 mouth = e.at(0, 0, 0, 0);
             Vec3 fwd = e.dir(0);
-            for (int i = e.count(3); i > 0; i--) {
-                e.add(ParticleTypes.POOF, mouth, fwd.scale(0.08 + e.random.nextDouble() * 0.04)
+            boolean preview = HornSource.BLOCK.equals(source.kind()) && e.level.isLoaded(source.pos())
+                    && e.level.getBlockState(source.pos()).getBlock() instanceof BulbHornPreviewBlock;
+            Vec3 puff = preview ? mouth.add(fwd.scale(2.0 / 16)) : mouth;
+            for (int i = e.count(preview ? 2 : 3); i > 0; i--) {
+                e.add(ParticleTypes.POOF, puff, fwd.scale(0.08 + e.random.nextDouble() * 0.04)
                         .add(e.jitter(0.02), e.jitter(0.02), e.jitter(0.02)));
             }
             for (int i = e.count(2); i > 0; i--) {

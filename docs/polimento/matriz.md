@@ -5,7 +5,7 @@ As 12 horns seguem a ordem do catálogo. Cada nome abre a ficha do modelo origin
 | Horn | Estado da rodada | Seleção original | Próxima verificação |
 | --- | --- | --- | --- |
 | [Bike Bell](../models/bike_bell.md) | [Bloco e item polidos](bike_bell.md) na [prévia](../models/new_bike_bell.md), com apoio na palma e toque com as duas mãos, sem promoção | Caixa única | Conferir o gesto entre dois clientes |
-| [Bulb Horn](../models/bulb_horn.md) | Pendente, animação na mão já revisada separadamente | Caixa única | Conferir compressão da pera e encaixe da abraçadeira |
+| [Bulb Horn](../models/bulb_horn.md) | [Cinco pontos implementados](bulb_horn.md) na [prévia](../models/new_bulb_horn.md), sem promoção | Caixa única | Avaliar a prévia e conferir o gesto entre dois clientes |
 | [Scooter Horn](../models/scooter_beep.md) | Pendente | Caixa única | Verificar leitura da grade e espaço sob o disco |
 | [Classic Klaxon](../models/klaxon_horn.md) | Pendente | Caixa única | Comparar boca e carcaça em perfil |
 | [Dual Snail Horn](../models/car_dual_horn.md) | Pendente | Caixa única | Distinguir as duas saídas e o suporte em Y |

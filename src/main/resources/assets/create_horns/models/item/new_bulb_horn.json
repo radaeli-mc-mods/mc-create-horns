@@ -1,0 +1,53 @@
+{
+  "parent": "create_horns:block/new_bulb_horn/item",
+  "display": {
+    "firstperson_righthand": {
+      "translation": [
+        -0.7,
+        3.4,
+        -0.5
+      ],
+      "scale": [
+        0.78,
+        0.78,
+        0.78
+      ]
+    },
+    "firstperson_lefthand": {
+      "translation": [
+        -0.7,
+        3.4,
+        -0.5
+      ],
+      "scale": [
+        0.78,
+        0.78,
+        0.78
+      ]
+    },
+    "thirdperson_righthand": {
+      "translation": [
+        0,
+        -1,
+        1.5
+      ],
+      "scale": [
+        0.95,
+        0.95,
+        0.95
+      ]
+    },
+    "thirdperson_lefthand": {
+      "translation": [
+        0,
+        -1,
+        1.5
+      ],
+      "scale": [
+        0.95,
+        0.95,
+        0.95
+      ]
+    }
+  }
+}
