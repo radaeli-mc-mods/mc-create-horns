@@ -419,6 +419,32 @@ def scooter_beep():
     return h
 
 
+def new_scooter_beep():
+    # Start with a fresh rig so the preview retains the original pivots and display transforms.
+    h = scooter_beep()
+    h.id = 'new_scooter_beep'
+    boxes = {b.name: b for group, _ in h.groups() for b in group.boxes}
+    # Keep the coil seated inside the disc through its 0.4 px attack.
+    body = next(g for g, _ in h.groups() if g.name == 'body')
+    body.boxes.append(tube('coil_seat', 8, 9, 10.5, 11.5, 3, 'iron', skip=('north', 'south')))
+    # Recess the vibrating face beyond its 0.12 px stroke. Keep the cap at the emitter.
+    boxes['grille_face'].frm = (6, 7, 8.1875)
+    boxes['grille_face'].to = (10, 11, 9.1875)
+    boxes['grille_face'].skip = ('south', 'east', 'west', 'up', 'down')
+    boxes['grille_face'].faces = {'north': 'scooter_slots'}
+    boxes['grille_cap'].to = (9, 10, 9)
+    boxes['grille_cap'].skip = ('south',)
+    for side in ('top', 'bot', 'w', 'e'):
+        rim = boxes['bezel_' + side]
+        rim.faces = {'north': 'scooter_' + side}
+        rim.axis = None
+        # The stepped corners are exposed. Shade the inner lip against the grille.
+        rim.skip = ()
+        inner = {'top': 'down', 'bot': 'up', 'w': 'east', 'e': 'west'}
+        rim.faces[inner[side]] = 'scooter_inner'
+    return h
+
+
 # ============================================================== T2 car_dual_horn
 def car_dual_horn():
     shell_low = Group('shell_low', (7, 6, 13), 'shell_low', 'bell', boxes=[
@@ -744,7 +770,7 @@ def submarine_klaxon():
 
 
 HORNS = {f.__name__: f for f in (
-    bike_bell, new_bike_bell, bulb_horn, new_bulb_horn, scooter_beep,
+    bike_bell, new_bike_bell, bulb_horn, new_bulb_horn, scooter_beep, new_scooter_beep,
     klaxon_horn, car_dual_horn, brass_bugle,
     truck_airhorn, diesel_train_horn, steam_chime_whistle,
     ship_foghorn, new_ship_foghorn, airship_tyfon, submarine_klaxon,

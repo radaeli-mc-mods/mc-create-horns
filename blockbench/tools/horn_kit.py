@@ -78,12 +78,23 @@ _BULB_BRASS = {
 }
 
 
+# One highlight across the stepped rim, with a quieter lower edge.
+_SCOOTER_RIM = {
+    'scooter_top': [[3.25, 4.25, 3.65, 3.15]],
+    'scooter_w': [[3.25], [3.1], [2.85], [2.55]],
+    'scooter_e': [[3.05], [2.85], [2.6], [2.4]],
+    'scooter_bot': [[2.5, 2.45, 2.4, 2.4]],
+}
+
+
 def paint(mat, variant, w, h, circ=None, seed=0):
     """Return an (h, w, 4) uint8 tile. circ = 'u'|'v'|None: circumferential direction for tubes."""
     ramp = RAMPS[mat]
     ys, xs = np.mgrid[0:h, 0:w]
-    if variant in _BULB_BRASS or variant in ('bulb_inside', 'bulb_copper'):
-        if variant == 'bulb_inside':
+    if variant in _BULB_BRASS or variant in _SCOOTER_RIM or variant in ('bulb_inside', 'bulb_copper'):
+        if variant in _SCOOTER_RIM:
+            stops = np.asarray(_SCOOTER_RIM[variant])
+        elif variant == 'bulb_inside':
             stops = np.full((h, w), 2.45)
         elif variant == 'bulb_copper':
             stops = 3.25 - 0.45 * ys / max(1, h - 1)
@@ -135,6 +146,8 @@ def paint(mat, variant, w, h, circ=None, seed=0):
         b[:] = (tones if circ == 'u' else tones.T[::-1]) / 5
     elif variant == 'bell_edge':
         b[:] = 0.56
+    elif variant == 'scooter_inner':
+        b[:] = 0.3
     elif variant == 'bell_contact':
         b[:] = 0.24
     elif variant == 'foghorn_rod':
@@ -299,6 +312,12 @@ def paint(mat, variant, w, h, circ=None, seed=0):
         if mat != 'chrome':
             speckle()
 
+    if variant == 'scooter_slots':
+        # The 2x2 cap covers the centre. Cut the slots into the exposed rows.
+        b[:] = np.array([[3, 2, 2, 3], [3, 2, 2, 2], [2, 2, 2, 2], [2, 1, 1, 2]]) / 5
+        for row in (0, 3):
+            override[1, row] = ('interior', 0)
+            override[2, row] = ('interior', 1)
     if variant == 'vent':
         if w >= 3 and h >= 3:
             for y in range(1, h - 1):

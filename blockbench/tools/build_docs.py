@@ -257,6 +257,17 @@ INTENT = {
 }
 
 
+INTENT['new_scooter_beep'] = dict(
+    INTENT['scooter_beep'],
+    title='NEW Scooter Horn (`new_scooter_beep`) - Tier 1',
+    summary='Command-only preview with a recessed two-slot grille and a continuous chrome highlight. '
+            'The internal coil seat overlaps the disc by 0.5 px at rest. Uses the original Scooter Horn animator.',
+    collision=[
+        ('collision', '(5, 3, 7) -> (11, 12, 16)', 'unchanged from scooter_beep'),
+        ('outline', 'rest mesh', 'disc, recessed grille, cap, coil, nut, L-stem and plate'),
+    ],
+)
+
 INTENT['new_bike_bell'] = dict(
     INTENT['bike_bell'],
     title='NEW Bike Bell (`new_bike_bell`) - Tier 1',
