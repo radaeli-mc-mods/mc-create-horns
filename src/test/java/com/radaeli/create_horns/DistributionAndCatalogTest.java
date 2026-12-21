@@ -214,7 +214,16 @@ class DistributionAndCatalogTest {
     @DisplayName("CAT-01: All 12 horn definitions, blocks, items, block entity, creative tab, and intermediates")
     void cat01CatalogCompletenessAndAccuracy() {
         assertEquals(12, HornRegistry.all().size());
-        assertEquals(12, ModBlocks.all().size());
+        var previews = List.of(ModBlocks.NEW_BIKE_BELL, ModBlocks.NEW_BULB_HORN,
+                ModBlocks.NEW_SCOOTER_BEEP, ModBlocks.NEW_SHIP_FOGHORN);
+        assertEquals(12 + previews.size(), ModBlocks.all().size());
+        for (var id : previews) {
+            var block = ModBlocks.all().get(id).get();
+            var item = assertInstanceOf(BlockItem.class, BuiltInRegistries.ITEM.get(id));
+            assertSame(block, item.getBlock());
+            assertTrue(ModBlockEntities.HORN.get().isValid(block.defaultBlockState()));
+            assertTrue(ModItems.hornItems().stream().noneMatch(h -> h.get() == item), id + " in creative tab");
+        }
         assertEquals(12, ModItems.hornItems().size());
         assertNotNull(ModCreativeTabs.MAIN.get());
 
@@ -252,6 +261,7 @@ class DistributionAndCatalogTest {
             assertTrue(def.supportsTrainWhistle(), exp.id() + " should support train whistle by default");
 
             Block block = BuiltInRegistries.BLOCK.get(id);
+            assertSame(block, ModBlocks.all().get(id).get());
             assertNotNull(block);
             if (exp.multiblock() == HornMultiblock.TWO_BLOCK) {
                 assertInstanceOf(LargeHornBlock.class, block, exp.id());

@@ -26,10 +26,9 @@ A CI em `.github/workflows/ci.yml` executa os três perfis (`base` com `-PnoSabl
 | `VEI-01`..`VEI-08`, `TRE-01`..`TRE-03` | `compat/VehicleAndTrainCompatTest` | Contraptions, trens Create, apito manual e chegada |
 | `SAB-01`..`SAB-03` | `compat/SableCompatTest` | Subníveis Sable/Aeronautics (ignorado no perfil Base via assumption) |
 | `LOC-01`..`LOC-04` | `LoconauticsCompatTest` | Mixins, consist, caldeira e chegada Loconautics (ignorado sem o mod) |
-| `NET-01`..`NET-06`, `NET-08`..`NET-10`, `EST-03` | `server/NetworkAndObserverTest` | Codecs de 8 pacotes, chaves `HornSource`, late-join, posição móvel e tráfego com 100 buzinas |
-| `NET-07`, `CLI-01`..`CLI-07`, `VIS-01`..`VIS-04` | `client/ClientAudioAndVisualTest` | Áudio, abafamento, culling, animadores, partículas e shake (+ revisão `CLI-02`/`VIS-02`) |
-| `DOP-01`..`DOP-03` | `client/sound/doppler/DopplerCoreTest` | Física, suavização e zero alocação do Doppler |
-| `DOP-04`..`DOP-13`, `EST-03` | `client/DopplerIntegrationTest` | Doppler nas 12 buzinas, casos-limite, ouvintes diferentes, idle e 100 buzinas |
+| `NET-01`..`NET-06` | `server/NetworkAndObserverTest` | Codecs de 8 pacotes, chaves `HornSource`, late-join e posição móvel |
+| `VIS-05` | `content/ScooterBeepPreviewBlockTest` | Grade, seleção e colisão da prévia da Scooter Horn |
+| `NET-07`, `CLI-01`..`CLI-05`, `VIS-01`..`VIS-04` | `client/ClientAudioAndVisualTest` | Áudio, abafamento, culling, animadores, partículas e shake (+ revisão `CLI-02`/`VIS-02`) |
 | `EST-01`, `EST-02` | `StabilityAndStressTest` | 100 ciclos sem vazamento e estabilidade sob jitter/perda de soltura |
 
 ## Como usar
@@ -77,7 +76,7 @@ Valores extraídos de `HornDefinitions`. Comparar com uma referência revisada a
 |---|---|---|
 | DIST-01 | P0 · JAR | Abrir o JAR de produção. Conferir metadados expandidos, versão, dependências, extensão de enum e classes referenciadas. Excluir showcase, testes e cópias dos mods externos. |
 | DIST-02 | P0 · Mundo + Cliente | Iniciar cliente e dedicado em cada perfil. Entrar no mundo, recarregar dados e recursos, sair e reabrir. Sem falha de registro, classe opcional ausente ou classe exclusiva do cliente no dedicado. |
-| CAT-01 | P0 · Mundo | Conferir as 12 definições da tabela, bloco, item, entidade de bloco, aba criativa e suporte ao apito. Os dois itens intermediários devem existir com IDs distintos. |
+| CAT-01 | P0 · Mundo | Conferir as 12 definições da tabela, bloco, item, entidade de bloco, aba criativa e suporte ao apito. Verificar separadamente que cada prévia tem bloco, item e entidade válidos e fica fora da aba. Os dois itens intermediários devem existir com IDs distintos. |
 | CAT-02 | P1 · Lógica | Em registro isolado, tentar ID duplicado e registro após congelamento. Ambos falham sem substituir a definição anterior. Consulta desconhecida não inicia som. |
 | CAT-03 | P0 · JAR + Mundo | Validar os 12 caminhos de receita, ingredientes, padrões e saída. Fabricar um exemplar por tipo. Nas duas sequenciadas, acompanhar intermediário, operações, repetições e produto final. |
 | CAT-04 | P1 · JAR | Resolver estados, modelos de bloco e item, pais, texturas, peças móveis e loot. Validar chaves EN/pt-BR de nomes, notas, legendas, atalhos e dicas, com parâmetros compatíveis. |
@@ -205,6 +204,7 @@ Antes de implementar, cruzar LOC-01 a LOC-04 com `LoconauticsCompatTest`, em des
 | VIS-02 | P1 · Cliente + Revisão | Capturar os 12 modelos em inventário, bloco, estrutura móvel e, quando aplicável, na mão. Comparar Flywheel e renderização alternativa. Conferir pivôs, partes emissivas, encaixe das metades, orientação e ausência de peças duplicadas. |
 | VIS-03 | P1 · Cliente | Conferir partículas na boca durante rotação, movimento, água e redução de densidade até zero. Verificar recarga de recursos e retorno de região descarregada sem animação congelada. |
 | VIS-04 | P1 · Cliente | Tremor só no tier 4. Com envelope cheio, força relativa 1, 0,25 e 0 a 0, 5 e 10 blocos. Múltiplas fontes usam o máximo. Desligar, zerar intensidade ou pausar elimina o efeito. |
+| VIS-05 | P1 · Lógica + Cliente | NEW Scooter Horn mantém as duas fendas visíveis e o disco ligado à bobina durante o ataque. Comparar seleção com a malha em repouso e colisão com a original nas seis direções. Mirar no vão sob o disco deve alcançar o fundo. |
 | EST-01 | P2 · MP | Repetir 100 ciclos de montar, tocar, abandonar e desmontar. Após as caudas, conferir ausência de fontes, sessões, sons, poses e filas pendentes. Comparar memória e tempo por tick com o início. |
 | EST-02 | P2 · MP + Revisão | Repetir Bulb dupla e veículo sob latência, variação de TPS e perda de foco. Registrar tempos em ticks e tempo real. Detectar batidas duplicadas, braço preso e divergência persistente entre clientes. |
 | EST-03 | P0 · Lógica + Cliente + MP | 100 buzinas no mesmo tick, em 1 e em 10 veículos, com vários ouvintes: até 48 canais, um pacote de posição por ouvinte a cada 4 ticks e nada restante no fim. No cliente real, capturar spark em idle, com 1 e com 100, movendo a buzina e movendo o jogador, com o efeito ligado e desligado. |
