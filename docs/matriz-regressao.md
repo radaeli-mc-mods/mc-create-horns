@@ -12,7 +12,7 @@ $env:GRADLE_USER_HOME = "$PWD\.gradle-create_horns"
 .\gradlew build                 # Artefato de produção completo
 ```
 
-A CI em `.github/workflows/ci.yml` executa os perfis Base (`-PnoSable`) e Voo (`-PnoLoconautics`) em jobs dedicados além do build principal.
+A CI em `.github/workflows/ci.yml` executa os três perfis (`base` com `-PnoSable`, `flight` com `-PnoLoconautics` e `railway` sem flags) em toda PR, além do workflow compartilhado `mc-ci`.
 
 | Família / IDs | Classe de teste | Observação |
 |---|---|---|
