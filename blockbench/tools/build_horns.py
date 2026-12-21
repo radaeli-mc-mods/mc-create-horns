@@ -360,6 +360,33 @@ def bulb_horn():
     return h
 
 
+def new_bulb_horn():
+    h = bulb_horn()
+    h.id = 'new_bulb_horn'
+    groups = {g.name: g for g, _ in h.groups()}
+    parts = {b.name: b for g in groups.values() for b in g.boxes}
+    parts['horn_collar'].mat = 'copper'
+    for name in ('horn_throat', 'horn_collar', 'horn_flare'):
+        part = parts[name]
+        part.faces = {**(part.faces or {}), 'east': 'bulb_copper', 'west': 'bulb_copper',
+                      'up': 'bulb_copper', 'down': 'bulb_copper'}
+    # One highlight across the assembled lip. Each rail samples its own part of it.
+    for side in ('top', 'bottom', 'east', 'west'):
+        outer = {'top': 'up', 'bottom': 'down'}.get(side, side)
+        rail = parts['horn_mouth_' + side]
+        rail.faces = dict.fromkeys(('north', 'south', 'east', 'west', 'up', 'down'), 'bulb_inside')
+        rail.faces['north'] = 'bulb_lip_' + side
+        if side in ('top', 'bottom'):
+            rail.faces.update(east='bulb_end_' + side, west='bulb_end_' + side)
+        rail.faces[outer] = 'bulb_outer_' + side
+    parts['bulb_body'].faces.update(east='bulb_shoulder', west='bulb_shoulder')
+    # Keep the ferrule rigid. Its recessed spigot bridges the rubber's rebound.
+    ferrule = parts['bulb_ring']
+    groups['bulb'].boxes.remove(ferrule)
+    groups['body'].boxes.extend([ferrule, tube('spigot', 8, 9, 10.5, 11.5, 2, 'brass')])
+    return h
+
+
 # ============================================================== T1 scooter_beep
 def scooter_beep():
     cy = 9
@@ -717,13 +744,13 @@ def submarine_klaxon():
 
 
 HORNS = {f.__name__: f for f in (
-    bike_bell, new_bike_bell, bulb_horn, scooter_beep,
+    bike_bell, new_bike_bell, bulb_horn, new_bulb_horn, scooter_beep,
     klaxon_horn, car_dual_horn, brass_bugle,
     truck_airhorn, diesel_train_horn, steam_chime_whistle,
     ship_foghorn, new_ship_foghorn, airship_tyfon, submarine_klaxon,
 )}
 TWO_BLOCK_HORNS = {'ship_foghorn', 'new_ship_foghorn', 'airship_tyfon'}
-HANDHELD_HORNS = {'bike_bell', 'new_bike_bell', 'bulb_horn'}
+HANDHELD_HORNS = {'bike_bell', 'new_bike_bell', 'bulb_horn', 'new_bulb_horn'}
 
 if __name__ == '__main__':
     ids = sys.argv[1:] or list(HORNS)

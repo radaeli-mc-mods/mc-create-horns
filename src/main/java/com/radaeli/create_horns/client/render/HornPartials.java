@@ -37,6 +37,7 @@ public final class HornPartials {
 
     private static final Map<ResourceLocation, Set> BY_HORN = new HashMap<>();
     static final PartialModel BULB_GRIP = PartialModel.of(CreateHorns.id("block/bulb_horn/grip"));
+    static final PartialModel NEW_BULB_GRIP = PartialModel.of(model(ModBlocks.NEW_BULB_HORN, "grip"));
 
     private HornPartials() {}
 
@@ -46,6 +47,7 @@ public final class HornPartials {
             register(def.id(), def);
         }
         register(ModBlocks.NEW_BIKE_BELL, HornDefinitions.BIKE_BELL);
+        register(ModBlocks.NEW_BULB_HORN, HornDefinitions.BULB_HORN);
         register(ModBlocks.NEW_SHIP_FOGHORN, HornDefinitions.SHIP_FOGHORN);
     }
 

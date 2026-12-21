@@ -62,10 +62,38 @@ def _noise(x, y, seed):
     return (h & 0xFFFF) / 65535.0
 
 
+# Fractional palette stops preserve the small changes of value without Bayer bands.
+_BULB_BRASS = {
+    'bulb_lip_top': [[3.45, 3.65, 4.25, 4.05, 3.65, 3.45]],
+    'bulb_lip_east': [[3.45], [3.3], [3.1], [3.0]],
+    'bulb_lip_west': [[3.45], [3.35], [3.15], [3.0]],
+    'bulb_lip_bottom': [[3, 2.95, 2.9, 2.9, 2.95, 3]],
+    'bulb_outer_top': [[3.45, 3.8, 4.35, 4.1, 3.6, 3.45],
+                       [3.4, 3.55, 3.85, 3.7, 3.45, 3.4]],
+    'bulb_outer_bottom': [[2.85] * 6, [2.95] * 6],
+    'bulb_end_top': [[3.4, 3.4]],
+    'bulb_end_bottom': [[2.95, 2.95]],
+    'bulb_outer_east': [[3.5, 3.8], [3.35, 3.55], [3.15, 3.2], [3, 3]],
+    'bulb_outer_west': [[3.8, 3.5], [3.55, 3.35], [3.2, 3.15], [3, 3]],
+}
+
+
 def paint(mat, variant, w, h, circ=None, seed=0):
     """Return an (h, w, 4) uint8 tile. circ = 'u'|'v'|None: circumferential direction for tubes."""
     ramp = RAMPS[mat]
     ys, xs = np.mgrid[0:h, 0:w]
+    if variant in _BULB_BRASS or variant in ('bulb_inside', 'bulb_copper'):
+        if variant == 'bulb_inside':
+            stops = np.full((h, w), 2.45)
+        elif variant == 'bulb_copper':
+            stops = 3.25 - 0.45 * ys / max(1, h - 1)
+        else:
+            stops = np.asarray(_BULB_BRASS[variant])
+        assert stops.shape == (h, w), variant
+        tile = np.full((h, w, 4), 255, dtype=np.uint8)
+        for channel, values in enumerate(zip(*ramp)):
+            tile[:, :, channel] = np.rint(np.interp(stops, np.arange(len(values)), values))
+        return tile
     b = np.full((h, w), 0.56)
     override = {}  # (x, y) -> (ramp name, index)
 
@@ -97,6 +125,8 @@ def paint(mat, variant, w, h, circ=None, seed=0):
         b = np.tile(prof, (h, 1)) if circ == 'u' else np.tile(prof[:, None], (1, w))
         if variant == 'tube' and mat != 'chrome':
             speckle(0.05)
+    elif variant == 'bulb_shoulder':
+        b[:] = np.array([[3, 4], [4, 4], [3, 3], [2, 2], [1, 1]]) / 5
     elif variant in ('bell_shell', 'bell_rim'):
         # A short, stepped reflection on the shell fades into a quieter lip.
         tones = np.array([[3, 4, 4, 3, 3],
@@ -720,7 +750,14 @@ def export_java(horn, atlas, faces):
     written.append(out / 'item.json')
     item = ASSETS / 'models/item' / f'{horn.id}.json'
     item.parent.mkdir(parents=True, exist_ok=True)
-    item.write_text(json.dumps({'parent': f'{MODID}:block/{horn.id}/item'}, indent=2) + '\n', encoding='utf8')
+    item_model = {'parent': f'{MODID}:block/{horn.id}/item'}
+    if horn.id == 'new_bulb_horn':
+        item_model['display'] = json.loads((item.parent / 'bulb_horn.json').read_text(encoding='utf8'))['display']
+        grip = [e for e in els if e['name'] in ('throat_clamp', 'bulb_ring', 'spigot')]
+        path = out / 'grip.json'
+        path.write_text(json.dumps(model_json(horn, atlas, grip), indent=2) + '\n', encoding='utf8')
+        written.append(path)
+    item.write_text(json.dumps(item_model, indent=2) + '\n', encoding='utf8')
     written.append(item)
     # textures (clean stale extra atlas_*.png if sheet count shrank)
     tdir = ASSETS / 'textures/block' / horn.id

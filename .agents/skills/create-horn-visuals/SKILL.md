@@ -29,6 +29,12 @@ Use os comentários como hipóteses a verificar em cada horn. No arquivo local `
 
 Ao citar feedback, distinga crítica à horn específica, crítica ao catálogo, pedido de recurso e interpretação própria. Não conte respostas do autor como opiniões independentes. A brincadeira sobre vapor da Ship Foghorn mostra que o efeito chama atenção. Ela não pede redução. Pedidos de afinação, duração, alimentação ou variantes e percepção de volume ficam separados do diagnóstico visual.
 
+### Brilhos e transições sutis
+
+- Trate cada superfície contínua como uma peça única, mesmo quando o modelo a divide em barras, anéis ou degraus. Mantenha uma base estável, um brilho curto e localizado no lado iluminado e uma transição suave para a sombra. Reserve o contraste forte para cavidades, contatos e mudanças de material.
+- Evite listras claras e escuras alternadas, reflexos repetidos em cada cubo e ruído de dithering em faces pequenas. No gerador, confira se o perfil `tube` reinicia nas emendas. Para aros segmentados, distribua o reflexo pelo conjunto, alinhe os tons nas quinas e escureça discretamente o interior. Preserve o pixel art sem borrar a textura.
+- Antes de aprovar, examine frente, dois perfis, topo, movimento e ícone na escala do jogo. Se aparecerem faixas regulares ou costuras, ajuste a textura da prévia e repita a comparação. Use a corneta de `new_bulb_horn` e a cúpula de `new_bike_bell` como referências.
+
 ## Comparar em contexto
 
 1. Escolha um ou dois blocos originais do Create instalado com função, escala ou materiais comparáveis. Por exemplo, Steam Whistle para a abertura, Fluid Tank para um reservatório ou Mechanical Pump para conexões. Explique a escolha. Compare proporções, quantidade de camadas, espessuras, paleta, bordas e densidade de detalhes, sem copiar os assets.

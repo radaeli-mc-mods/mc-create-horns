@@ -274,6 +274,15 @@ INTENT['new_bike_bell'] = dict(
         ('outline: paddle', '(12.5, 7, 12.5) -> (13.5, 10, 14.5)', 'rest pose'),
     ])
 
+INTENT['new_bulb_horn'] = dict(
+    INTENT['bulb_horn'],
+    title='NEW Bulb Horn (`new_bulb_horn`) - Tier 1',
+    summary='Copper flare with a brass rim, rigid ferrule and a matte rubber bulb. '
+            'The recessed spigot keeps the neck connected throughout the rebound.',
+    collision=[('Selection and collision', 'Union of rest-pose cubes in item.json',
+                'Includes the recessed mouth, narrow support and stepped bulb.')],
+)
+
 INTENT['new_ship_foghorn'] = dict(
     INTENT['ship_foghorn'],
     title='NEW Freighter Foghorn (`new_ship_foghorn`) - Tier 4', size='16 x 16 x 30 px (2 blocks)',
@@ -345,6 +354,10 @@ def doc(hid):
               'BikeBellPose anchors the plate to the carrying palm and guides the other hand to the paddle. '
               'BikeBellCycle schedules a four-tick reach and a two-tick pull before the first strike. '
               'Holding use repeats the pull every nine ticks by default, with both arms raised.', '']
+    elif hid == 'new_bulb_horn':
+        L += ['## Item display (handheld)', '',
+              'Both hands use `grip.json` for the clamp, ferrule and spigot. The wall bracket appears only '
+              'on the mounted assembly and inventory model. BulbHornPose anchors the rubber in the palm.', '']
     elif hid in HANDHELD_HORNS:
         L += ['## Item display (handheld)', '',
               'Display transforms are computed so the visible silhouette is centred for each context '
