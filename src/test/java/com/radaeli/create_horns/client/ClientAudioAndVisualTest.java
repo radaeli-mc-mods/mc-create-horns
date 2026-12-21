@@ -1,0 +1,378 @@
+package com.radaeli.create_horns.client;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.material.FogType;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.client.event.ViewportEvent;
+import org.joml.Matrix4f;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
+
+import com.radaeli.create_horns.CreateHorns;
+import com.radaeli.create_horns.api.HornDefinition;
+import com.radaeli.create_horns.api.HornPhase;
+import com.radaeli.create_horns.api.HornRegistry;
+import com.radaeli.create_horns.api.HornSource;
+import com.radaeli.create_horns.api.PositionResolver;
+import com.radaeli.create_horns.api.PositionResolvers;
+import com.radaeli.create_horns.client.anim.EnvelopeProgress;
+import com.radaeli.create_horns.client.anim.HornAnimator;
+import com.radaeli.create_horns.client.anim.HornAnimators;
+import com.radaeli.create_horns.client.anim.SubmarineKlaxonAnimator;
+import com.radaeli.create_horns.client.render.HornPartials;
+import com.radaeli.create_horns.client.render.HornParticles;
+import com.radaeli.create_horns.client.sound.HornRolloff;
+import com.radaeli.create_horns.client.sound.HornSoundInstance;
+import com.radaeli.create_horns.content.HornBlock;
+import com.radaeli.create_horns.content.HornPart;
+import com.radaeli.create_horns.content.LargeHornBlock;
+import com.radaeli.create_horns.network.HornPhasePayload;
+import com.radaeli.create_horns.network.HornPositionPayload;
+import com.radaeli.create_horns.network.HornStartPayload;
+import com.radaeli.create_horns.network.HornStopPayload;
+import com.radaeli.create_horns.registry.HornDefinitions;
+import com.radaeli.create_horns.registry.ModBlocks;
+import com.radaeli.create_horns.testutil.ClientTestHarness;
+import com.radaeli.create_horns.testutil.ConfigTestSupport;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
+/**
+ * Covers matrix IDs NET-07, CLI-01 through CLI-05, and VIS-01 through VIS-04.
+ */
+class ClientAudioAndVisualTest {
+    private ClientTestHarness client;
+
+    @BeforeEach
+    void setup() {
+        ConfigTestSupport.loadDefaults();
+        client = new ClientTestHarness();
+    }
+
+    @AfterEach
+    void teardown() {
+        client.close();
+        ConfigTestSupport.resetAll();
+    }
+
+    @Test
+    @DisplayName("NET-07: Orphan phase/position/stop, duplicate stop, and re-start over active source leave no ghost voices")
+    void net07OrphanPacketsAndRestartSafety() {
+        HornSource ghost = HornSource.fixed(UUID.randomUUID());
+        ClientHornManager.onPhase(new HornPhasePayload(ghost, HornPhase.RELEASE));
+        ClientHornManager.onPosition(new HornPositionPayload(ghost, Vec3.ZERO, Vec3.ZERO));
+        ClientHornManager.onStop(new HornStopPayload(ghost));
+        assertNull(ClientHornManager.stateFor(ghost));
+        assertTrue(client.playedSounds().isEmpty());
+
+        HornSource src = HornSource.fixed(UUID.randomUUID());
+        ClientHornManager.onStart(new HornStartPayload(src, HornDefinitions.SCOOTER_BEEP.id(),
+                Vec3.ZERO, 1, 1f, HornPhase.SUSTAIN, 0, 32f, 0.85f, false));
+        ClientHornManager.onStart(new HornStartPayload(src, HornDefinitions.SCOOTER_BEEP.id(),
+                Vec3.ZERO, 1, 1f, HornPhase.ATTACK, 0, 32f, 0.85f, false));
+        // Old voice detached to TAILS; duplicate stops are safe
+        ClientHornManager.onStop(new HornStopPayload(src));
+        ClientHornManager.onStop(new HornStopPayload(src));
+        client.advance(10);
+        assertNull(ClientHornManager.stateFor(src));
+    }
+
+    @Test
+    @DisplayName("CLI-01: HornRolloff monotonicity, master volume 0, and gain hard cap 0.85")
+    void cli01RolloffMasterVolumeAndHardCap() {
+        assertEquals(1f, HornRolloff.gain(0, 64));
+        assertEquals(1f, HornRolloff.gain(1, 64));
+        float prev = HornRolloff.gain(1, 64);
+        for (int d : new int[]{2, 8, 16, 32, 48, 63}) {
+            float g = HornRolloff.gain(d, 64);
+            assertTrue(g < prev && g > 0f, "Expected strict monotonic decay at " + d);
+            prev = g;
+        }
+        assertEquals(0f, HornRolloff.gain(64, 64));
+        assertEquals(0f, HornRolloff.gain(100, 64));
+        assertEquals(1f, HornRolloff.gain(0.5, 0.5f));
+        assertEquals(0f, HornRolloff.gain(1.5, 0.5f));
+
+        // Hard cap 0.85 on point-blank source
+        HornSource src = HornSource.fixed(UUID.randomUUID());
+        ClientHornManager.onStart(new HornStartPayload(src, HornDefinitions.SHIP_FOGHORN.id(),
+                Vec3.ZERO, 1, 1f, HornPhase.SUSTAIN, 0, 384f, 1.0f, false));
+        client.tickClient();
+        assertEquals(0.85f, ClientHornManager.stateFor(src).audibleGain(), 0.001f);
+
+        // Master volume 0 silences gain
+        ConfigTestSupport.setClient("sound.masterVolume", 0.0);
+        client.tickClient();
+        assertEquals(0f, ClientHornManager.stateFor(src).audibleGain(), 0.001f);
+    }
+
+    @Test
+    @DisplayName("CLI-02: Crossfade fade-in/out math and handheld Bulb Horn tail preservation")
+    void cli02CrossfadeAndBulbTail() {
+        HornSoundInstance inst = new HornSoundInstance(SoundEvents.BELL_BLOCK, SoundSource.BLOCKS,
+                new HornSoundInstance.GainSource() {
+                    @Override public float gain() { return 1f; }
+                    @Override public Vec3 position() { return Vec3.ZERO; }
+                }, 1f, false, 3, false);
+        inst.resolve(client.soundManager());
+        assertEquals(0f, inst.getVolume(), 0.001f);
+        inst.tick(); // 1/3
+        assertEquals((float) Math.sin(0.5 * Math.PI / 3.0), inst.getVolume(), 0.001f);
+        inst.tick(); // 2/3
+        inst.tick(); // 3/3 -> 1.0
+        assertEquals(1f, inst.getVolume(), 0.001f);
+
+        inst.fadeOut(3);
+        inst.tick(); // 1/3
+        inst.tick(); // 2/3
+        inst.tick(); // 3/3 -> 0
+        assertEquals(0f, inst.getVolume(), 0.001f);
+        assertFalse(inst.isStopped());
+        inst.tick(); // 4th tick stops
+        assertTrue(inst.isStopped());
+
+        // Handheld Bulb Horn re-trigger lets previous voice finish without stop()
+        HornSource bulbHand = HornSource.handheld(10, InteractionHand.MAIN_HAND);
+        ClientHornManager.onStart(new HornStartPayload(bulbHand, HornDefinitions.BULB_HORN.id(),
+                Vec3.ZERO, 1, 1f, HornPhase.ONESHOT, 0, 28f, 0.85f, false));
+        SoundInstance first = client.playedSounds().get(0);
+        ClientHornManager.onStart(new HornStartPayload(bulbHand, HornDefinitions.BULB_HORN.id(),
+                Vec3.ZERO, 1, 1f, HornPhase.ONESHOT, 0, 28f, 0.85f, false));
+        assertFalse(client.stoppedSounds().contains(first));
+    }
+
+    @Test
+    @DisplayName("CLI-03 (R2): 2x2 submerged/dry matrix for Submarine Klaxon vs Scooter, plus moving-source parity")
+    void cli03SubmergedMufflingMatrixAndMovingParity() {
+        BlockPos subPos = new BlockPos(2, 64, 2);
+        BlockPos scooterPos = new BlockPos(4, 64, 2);
+        HornSource subSrc = HornSource.block(subPos);
+        HornSource scooterSrc = HornSource.block(scooterPos);
+
+        // 1. Submerged source + dry camera -> muffled variant for Submarine, 0.45x gain for Scooter
+        client.setBlock(subPos, ModBlocks.get(HornDefinitions.SUBMARINE_KLAXON).defaultBlockState().setValue(HornBlock.WATERLOGGED, true));
+        client.setBlock(scooterPos, ModBlocks.get(HornDefinitions.SCOOTER_BEEP).defaultBlockState().setValue(HornBlock.WATERLOGGED, true));
+        client.setCameraPos(new Vec3(10, 64, 2));
+        client.setCameraFluid(FogType.NONE);
+
+        ClientHornManager.onStart(new HornStartPayload(subSrc, HornDefinitions.SUBMARINE_KLAXON.id(),
+                subPos.getCenter(), 1, 1f, HornPhase.SUSTAIN, 0, 320f, 1.0f, false));
+        SoundInstance subSound = client.playedSounds().get(client.playedSounds().size() - 1);
+        assertTrue(subSound.getLocation().getPath().endsWith("_muffled"));
+
+        ClientHornManager.onStart(new HornStartPayload(scooterSrc, HornDefinitions.SCOOTER_BEEP.id(),
+                scooterPos.getCenter(), 1, 1f, HornPhase.SUSTAIN, 0, 32f, 0.85f, false));
+        client.tickClient();
+        float muffledScooterGain = ClientHornManager.stateFor(scooterSrc).audibleGain();
+
+        // 2. Submerged source + water camera -> unmuffled (full gain)
+        client.setCameraFluid(FogType.WATER);
+        client.tickClient();
+        float underwaterScooterGain = ClientHornManager.stateFor(scooterSrc).audibleGain();
+        assertTrue(underwaterScooterGain > muffledScooterGain * 1.8f);
+
+        // 3. Dry source + dry camera -> unmuffled normal event for Submarine
+        ClientHornManager.clear();
+        client.setCameraFluid(FogType.NONE);
+        client.setBlock(subPos, ModBlocks.get(HornDefinitions.SUBMARINE_KLAXON).defaultBlockState().setValue(HornBlock.WATERLOGGED, false));
+        ClientHornManager.onStart(new HornStartPayload(subSrc, HornDefinitions.SUBMARINE_KLAXON.id(),
+                subPos.getCenter(), 1, 1f, HornPhase.SUSTAIN, 0, 320f, 1.0f, false));
+        SoundInstance drySub = client.playedSounds().get(client.playedSounds().size() - 1);
+        assertFalse(drySub.getLocation().getPath().endsWith("_muffled"));
+
+        // 4. R2 parity: custom moving resolver reporting isSubmerged() = true triggers muffled variant
+        ResourceLocation movingSubKind = CreateHorns.id("test_moving_sub");
+        PositionResolvers.register(movingSubKind, new PositionResolver() {
+            @Override public Vec3 resolve(Level l, HornSource s) { return new Vec3(10, 64, 10); }
+            @Override public boolean isSubmerged(Level l, HornSource s) { return true; }
+        });
+        HornSource movingSrc = HornSource.of(movingSubKind, BlockPos.ZERO, 1, null);
+        ClientHornManager.onStart(new HornStartPayload(movingSrc, HornDefinitions.SUBMARINE_KLAXON.id(),
+                new Vec3(10, 64, 10), 1, 1f, HornPhase.SUSTAIN, 0, 320f, 1.0f, false));
+        assertTrue(client.playedSounds().get(client.playedSounds().size() - 1).getLocation().getPath().endsWith("_muffled"));
+    }
+
+    @Test
+    @DisplayName("CLI-04: Max 24 audible instances culls farthest, recovers on camera move/stop, and respects limit 1")
+    void cli04InstanceCullingAndRecovery() {
+        List<HornSource> sources = new ArrayList<>();
+        for (int i = 0; i < 25; i++) {
+            HornSource s = HornSource.fixed(UUID.randomUUID());
+            sources.add(s);
+            ClientHornManager.onStart(new HornStartPayload(s, HornDefinitions.SHIP_FOGHORN.id(),
+                    new Vec3(i * 5, 0, 0), 1, 1f, HornPhase.SUSTAIN, 0, 384f, 1f, false));
+        }
+        client.tickClient();
+        client.tickClient();
+        for (int i = 0; i < 24; i++) assertTrue(ClientHornManager.stateFor(sources.get(i)).audibleGain() > 0f);
+        assertEquals(0f, ClientHornManager.stateFor(sources.get(24)).audibleGain());
+
+        // Move camera near source 24 -> source 24 recovers, source 0 gets culled
+        client.setCameraPos(new Vec3(24 * 5, 0, 0));
+        client.tickClient();
+        client.tickClient();
+        assertTrue(ClientHornManager.stateFor(sources.get(24)).audibleGain() > 0f);
+        assertEquals(0f, ClientHornManager.stateFor(sources.get(0)).audibleGain());
+
+        // Limit 1 keeps only the closest voice
+        ConfigTestSupport.setClient("sound.maxInstances", 1);
+        client.tickClient();
+        client.tickClient();
+        assertTrue(ClientHornManager.stateFor(sources.get(24)).audibleGain() > 0f);
+        assertEquals(0f, ClientHornManager.stateFor(sources.get(23)).audibleGain());
+    }
+
+    @Test
+    @DisplayName("CLI-05: Failed loop retries after 20 ticks, stops retrying on HornStop, and clear() silences all")
+    void cli05FailedLoopRetryAndClear() {
+        HornSource src = HornSource.fixed(UUID.randomUUID());
+        client.setFailNextPlay(true);
+        ClientHornManager.onStart(new HornStartPayload(src, HornDefinitions.SCOOTER_BEEP.id(),
+                Vec3.ZERO, 1, 1f, HornPhase.SUSTAIN, 0, 32f, 0.85f, false));
+        assertEquals(1, client.playedSounds().size());
+        assertFalse(client.activeSounds().contains(client.playedSounds().get(0)));
+
+        // Retries at elapsed % 20 == 19
+        client.advance(19);
+        assertEquals(2, client.playedSounds().size());
+
+        // Stop prevents further retries and clear() stops everything immediately
+        ClientHornManager.onStop(new HornStopPayload(src));
+        client.advance(5);
+        assertNull(ClientHornManager.stateFor(src));
+        ClientHornManager.onStart(new HornStartPayload(src, HornDefinitions.SCOOTER_BEEP.id(),
+                Vec3.ZERO, 1, 1f, HornPhase.SUSTAIN, 0, 32f, 0.85f, false));
+        SoundInstance active = client.playedSounds().get(client.playedSounds().size() - 1);
+        ClientHornManager.clear();
+        assertTrue(client.stoppedSounds().contains(active));
+    }
+
+    static List<HornDefinition> allHorns() {
+        return List.copyOf(HornRegistry.all());
+    }
+
+    @ParameterizedTest
+    @MethodSource("allHorns")
+    @DisplayName("VIS-01: Every horn animator has valid hierarchy, emitters, finite matrices across phases, and settles to rest")
+    void vis01AllHornAnimators(HornDefinition def) {
+        HornAnimator anim = HornAnimators.create(def);
+        assertNotNull(anim, def.name());
+        assertFalse(anim.parts().isEmpty(), def.name() + " parts");
+        assertFalse(anim.emitters().isEmpty(), def.name() + " emitters");
+
+        EnvelopeProgress env = new EnvelopeProgress();
+        env.phase = def.audioMode() == com.radaeli.create_horns.api.AudioMode.ONESHOT ? HornPhase.ONESHOT : HornPhase.ATTACK;
+        env.phaseStart = 10;
+        env.envelope = 1f;
+        env.progress = 0.5f;
+        env.seconds = 0.5f;
+
+        for (int t = 0; t < 5; t++) {
+            anim.tick(env);
+            for (float pt : new float[]{0f, 0.5f, 1f}) {
+                Matrix4f[] mats = anim.pose(env, pt);
+                assertEquals(anim.parts().size(), mats.length);
+                for (Matrix4f m : mats) {
+                    assertTrue(m.isFinite(), def.name() + " non-finite matrix");
+                }
+            }
+        }
+        if (anim instanceof SubmarineKlaxonAnimator sub) {
+            assertTrue(sub.hasEmissiveParts());
+            assertTrue(sub.isPartEmissive(SubmarineKlaxonAnimator.LAMP));
+        }
+
+        // Return to IDLE and settle
+        env.phase = HornPhase.IDLE;
+        env.envelope = 0f;
+        env.progress = 0f;
+        for (int t = 0; t < 200; t++) anim.tick(env);
+        assertTrue(anim.isAtRest(), def.name() + " did not settle to rest");
+    }
+
+    @Test
+    @DisplayName("VIS-02 & VIS-03: Partial helpers, rotated emitters, underwater submarine bubbles, and density 0")
+    void vis02And03PartialsAndParticles() {
+        LargeHornBlock foghorn = (LargeHornBlock) ModBlocks.get(HornDefinitions.SHIP_FOGHORN);
+        assertTrue(HornPartials.drawsParts(foghorn.defaultBlockState().setValue(LargeHornBlock.PART, HornPart.BACK)));
+        assertFalse(HornPartials.drawsParts(foghorn.defaultBlockState().setValue(LargeHornBlock.PART, HornPart.FRONT)));
+        for (Direction d : Direction.values()) {
+            assertTrue(HornPartials.facing(ModBlocks.get(HornDefinitions.SCOOTER_BEEP).defaultBlockState()
+                    .setValue(HornBlock.FACING, d), new Matrix4f()).isFinite());
+        }
+
+        // Underwater submarine emits BUBBLE particles
+        BlockPos subPos = new BlockPos(2, 64, 2);
+        client.setBlock(subPos, ModBlocks.get(HornDefinitions.SUBMARINE_KLAXON).defaultBlockState().setValue(HornBlock.WATERLOGGED, true));
+        HornParticles.emit(client.level(), HornDefinitions.SUBMARINE_KLAXON, HornSource.block(subPos),
+                subPos.getCenter(), HornPhase.ATTACK, 0, true, 1f, 4.0);
+        assertTrue(client.particles().stream().anyMatch(p -> p.type() == ParticleTypes.BUBBLE));
+
+        // Particle density 0 emits nothing
+        client.particles().clear();
+        ConfigTestSupport.setClient("effects.particleDensity", 0.0);
+        HornParticles.emit(client.level(), HornDefinitions.SUBMARINE_KLAXON, HornSource.block(subPos),
+                subPos.getCenter(), HornPhase.ATTACK, 0, true, 1f, 4.0);
+        assertTrue(client.particles().isEmpty());
+    }
+
+    @Test
+    @DisplayName("VIS-04: Camera shake only on Tier 4, quadratic falloff (0/5/10 blocks), max of multiple, and pause/config")
+    void vis04CameraShake() {
+        HornSource t3 = HornSource.fixed(UUID.randomUUID());
+        ClientHornManager.onStart(new HornStartPayload(t3, HornDefinitions.TRUCK_AIRHORN.id(),
+                Vec3.ZERO, 2, 1f, HornPhase.SUSTAIN, 0, 160f, 1f, false));
+        client.tickClient();
+        assertEquals(0f, ClientTickBridge.shakeStrength(client.level().getGameTime()));
+
+        HornSource t4a = HornSource.fixed(UUID.randomUUID());
+        ClientHornManager.onStart(new HornStartPayload(t4a, HornDefinitions.SHIP_FOGHORN.id(),
+                Vec3.ZERO, 1, 1f, HornPhase.SUSTAIN, 0, 384f, 1f, false));
+        client.setCameraPos(Vec3.ZERO);
+        client.tickClient();
+        assertEquals(1.0f, ClientTickBridge.shakeStrength(client.level().getGameTime()), 0.001f);
+
+        client.setCameraPos(new Vec3(5, 0, 0));
+        client.tickClient();
+        assertEquals(0.25f, ClientTickBridge.shakeStrength(client.level().getGameTime()), 0.001f);
+
+        client.setCameraPos(new Vec3(10, 0, 0));
+        client.tickClient();
+        assertEquals(0.0f, ClientTickBridge.shakeStrength(client.level().getGameTime()), 0.001f);
+
+        // Multiple Tier-4 sources take max
+        HornSource t4b = HornSource.fixed(UUID.randomUUID());
+        ClientHornManager.onStart(new HornStartPayload(t4b, HornDefinitions.AIRSHIP_TYFON.id(),
+                new Vec3(10, 0, 0), 1, 1f, HornPhase.SUSTAIN, 0, 448f, 1f, false));
+        client.tickClient();
+        assertEquals(1.0f, ClientTickBridge.shakeStrength(client.level().getGameTime()), 0.001f);
+
+        // Config off or paused leaves camera angles untouched
+        ViewportEvent.ComputeCameraAngles evt = mock(ViewportEvent.ComputeCameraAngles.class);
+        ConfigTestSupport.setClient("effects.cameraShake", false);
+        ClientTickBridge.applyCameraShake(evt);
+        verify(evt, never()).setYaw(anyFloat());
+
+        ConfigTestSupport.setClient("effects.cameraShake", true);
+        client.setPaused(true);
+        ClientTickBridge.applyCameraShake(evt);
+        verify(evt, never()).setYaw(anyFloat());
+    }
+}
