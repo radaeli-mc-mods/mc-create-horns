@@ -19,9 +19,13 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.mojang.serialization.JsonOps;
+import net.minecraft.client.sounds.JOrbisAudioStream;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.Recipe;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -58,12 +62,15 @@ class ResourceAndRecipeIntegrityTest {
     @Test
     @DisplayName("CAT-03: All 12 horn recipes resolve valid items, tags, intermediates, and results")
     void cat03RecipesAndSequencedAssembly() throws IOException {
+        RegistryAccess access = RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY);
         try (JarFile jar = new JarFile(DistributionAndCatalogTest.modJarPath().toFile())) {
             for (var entry : EXPECTED_RECIPES.entrySet()) {
                 String horn = entry.getKey();
                 String folder = entry.getValue();
                 String path = "data/create_horns/recipe/" + folder + "/" + horn + ".json";
                 JsonObject json = readJson(jar, path);
+                Recipe<?> decoded = Recipe.CODEC.parse(access.createSerializationContext(JsonOps.INSTANCE), json).getOrThrow();
+                assertSame(BuiltInRegistries.ITEM.get(CreateHorns.id(horn)), decoded.getResultItem(access).getItem(), path);
                 String type = json.get("type").getAsString();
                 switch (folder) {
                     case "crafting" -> assertTrue(
@@ -285,6 +292,10 @@ class ResourceAndRecipeIntegrityTest {
         int sampleRate = ByteBuffer.wrap(bytes, headerOffset + 12, 4).order(ByteOrder.LITTLE_ENDIAN).getInt();
         assertTrue(channels >= 1 && channels <= 2, entry.getName() + " unexpected channels " + channels);
         assertTrue(sampleRate >= 8000, entry.getName() + " invalid sample rate " + sampleRate);
+        try (InputStream in = jar.getInputStream(entry); JOrbisAudioStream audio = new JOrbisAudioStream(in)) {
+            assertEquals(1, audio.getFormat().getChannels(), entry.getName() + " must be mono");
+            assertTrue(audio.readAll().remaining() > 0, entry.getName() + " empty PCM stream");
+        }
     }
 
     private static List<String> formatTokens(String s) {
