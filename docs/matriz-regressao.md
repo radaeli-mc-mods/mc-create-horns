@@ -1,6 +1,32 @@
 # Matriz de regressão do Create Horns
 
-**Planejamento para implementação futura.** Esta matriz não certifica execução ou aprovação dos casos. A referência é o mod 0.1.2 em Minecraft 1.21.1, NeoForge 21.1.236, Java 21 e Create 6.0.10. A seção Loconautics acompanha trabalho em andamento no workspace e precisa ser revisada quando a integração estabilizar.
+**Suíte automatizada implementada (mod 0.2.0 em Minecraft 1.21.1, NeoForge 21.1.236, Java 21 e Create 6.0.10).** Os cenários determinísticos rodam em JUnit 5 via `.\gradlew test`; apenas as verificações perceptivas (`CLI-02` escuta, `VIS-02` captura in-game e `MAO-08` inspeção visual em primeira/terceira pessoa) permanecem como revisão manual complementar.
+
+## Execução automatizada e perfis
+
+```powershell
+$env:GRADLE_USER_HOME = "$PWD\.gradle-create_horns"
+.\gradlew test                  # Ferrovia (Create + Sable + Aeronautics + Loconautics)
+.\gradlew test -PnoLoconautics  # Voo (Create + Sable + Aeronautics)
+.\gradlew test -PnoSable        # Base (somente Create)
+.\gradlew build                 # Artefato de produção completo
+```
+
+| Família / IDs | Classe de teste | Observação |
+|---|---|---|
+| `DIST-01`, `DIST-02`, `CAT-01` | `DistributionAndCatalogTest` | JAR de produção, pureza server/common via ASM, catálogo completo |
+| `CAT-02` | `api/HornRegistryTest` | Registro isolado (`HornRegistry.Store`), congelamento e ID desconhecido |
+| `CAT-03`, `CAT-04`, `CAT-05` | `ResourceAndRecipeIntegrityTest` | 12 receitas, blockstates/modelos/texturas/loot/lang EN+pt-BR e 35 OGGs |
+| `BL-01`..`BL-10`, `CAT-06` | `content/BlockAndPersistenceTest` | Blocos simples/duplos, Wrench, redstone, NBT e migração |
+| `SOM-01`..`SOM-06` | `server/HornServiceLifecycleTest` | 42 combinações buzina × nota, antispam, limpeza e dimensões |
+| `CFG-01`, `CFG-02`, `FX-01`..`FX-03` | `server/ConfigAndWorldEffectsTest` | Escalas, overrides, bloqueios e raios de efeitos no mundo |
+| `MAO-01`..`MAO-08` | `server/HandheldAndBulbHornTest` | Portáteis, Bulb dupla e ciclo/pose no cliente (+ revisão visual `MAO-08`) |
+| `VEI-01`..`VEI-07`, `TRE-01`..`TRE-03` | `compat/VehicleAndTrainCompatTest` | Contraptions, trens Create, apito manual e chegada |
+| `SAB-01`, `SAB-02` | `compat/SableCompatTest` | Subníveis Sable/Aeronautics (ignorado no perfil Base via assumption) |
+| `LOC-01`..`LOC-04` | `LoconauticsCompatTest` | Mixins, consist, caldeira e chegada Loconautics (ignorado sem o mod) |
+| `NET-01`..`NET-06` | `server/NetworkAndObserverTest` | Codecs de 8 pacotes, chaves `HornSource`, late-join e posição móvel |
+| `NET-07`, `CLI-01`..`CLI-05`, `VIS-01`..`VIS-04` | `client/ClientAudioAndVisualTest` | Áudio, abafamento, culling, animadores, partículas e shake (+ revisão `CLI-02`/`VIS-02`) |
+| `EST-01`, `EST-02` | `StabilityAndStressTest` | 100 ciclos sem vazamento e estabilidade sob jitter/perda de soltura |
 
 ## Como usar
 
@@ -159,13 +185,13 @@ Antes de implementar, cruzar LOC-01 a LOC-04 com `LoconauticsCompatTest`, em des
 | EST-01 | P2 · MP | Repetir 100 ciclos de montar, tocar, abandonar e desmontar. Após as caudas, conferir ausência de fontes, sessões, sons, poses e filas pendentes. Comparar memória e tempo por tick com o início. |
 | EST-02 | P2 · MP + Revisão | Repetir Bulb dupla e veículo sob latência, variação de TPS e perda de foco. Registrar tempos em ticks e tempo real. Detectar batidas duplicadas, braço preso e divergência persistente entre clientes. |
 
-## Riscos e decisões antes de automatizar
+## Riscos e decisões resolvidas
 
-- **R1 — Primeiro clique.** Em `HornBlockEntity.click`, `lastClickTick` começa em `Long.MIN_VALUE`. Subtrair esse valor de um tick não negativo provoca estouro em `long` e pode impedir a primeira ativação. Reproduzir BL-04 observando a fase real, pois o retorno de interação pode indicar sucesso mesmo sem som.
-- **R2 — Água em movimento.** `HornVoice.isSubmergedToDryListener` consulta bloco comum carregado. Medir a diferença em contraptions e subníveis e decidir se devem reproduzir o abafamento antes de exigir paridade.
-- **R3 — Limite zero.** Definir se `tier4MaxConcurrent=0` significa ilimitado ou bloqueado. O algoritmo atual compara o limite ao contar outra fonte. Cobrir zero, uma e duas fontes depois da decisão.
-- **R4 — Ambiente.** A tentativa preliminar de iniciar o executor NeoForge esgotou o heap antes dos casos. Na implementação, medir memória do processo de teste separadamente do daemon Gradle e garantir que a CI detecte execução vazia.
-- **R5 — Evidência.** Para cada caso automatizado, ligar o ID ao relatório e demonstrar que uma alteração controlada quebra a expectativa. Para revisão, guardar captura ou áudio com perfil, nota, câmera e tick. Manter a revisão perceptiva separada da validação de arquivos.
+- **R1 — Primeiro clique (Resolvido).** `HornBlockEntity.click` tratava `lastClickTick = Long.MIN_VALUE` por subtração direta causando estouro em `long`, e gravava o timestamp mesmo quando recusado. Corrigido com guarda explícita `lastClickTick != Long.MIN_VALUE` e registro de cooldown apenas quando `HornsApi.start` retorna `true` (`BL-04`).
+- **R2 — Água em movimento (Resolvido).** `HornVoice.isSubmergedToDryListener` e `HornParticles.submarineKlaxon` agora consultam `PositionResolver.isSubmerged`, garantindo paridade entre blocos fixos, contraptions e subníveis Sable (`CLI-03`, `VIS-03`).
+- **R3 — Limite zero (Resolvido).** `tier4MaxConcurrent = 0` passa a significar **ilimitado** em `HornService.tooManyColossal` (`if (max <= 0) return false;`), coberto explicitamente para `0`, `1` e `2` em `SOM-05`.
+- **R4 — Ambiente (Resolvido).** `build.gradle` anexa `byte-buddy-agent` via `-javaagent` (eliminando erros de pipe no sandbox Windows), isola `-PnoSable`, injeta `create_horns.modJar` e falha o build se `result.testCount == 0`.
+- **R5 — Evidência (Resolvido).** Cada ID da matriz está mapeado para asserções determinísticas em `src/test/java/` com isolamento de estado em `@AfterEach`. Revisões perceptivas (`CLI-02`, `VIS-02`, `MAO-08`) permanecem complementares via `showcase`/capturas.
 
 ## Ordem proposta
 

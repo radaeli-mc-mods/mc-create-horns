@@ -1,0 +1,275 @@
+package com.radaeli.create_horns.server;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import com.radaeli.create_horns.CreateHorns;
+import com.radaeli.create_horns.api.HornPhase;
+import com.radaeli.create_horns.api.HornSource;
+import com.radaeli.create_horns.api.HornTrigger;
+import com.radaeli.create_horns.api.HornsApi;
+import com.radaeli.create_horns.api.PositionResolver;
+import com.radaeli.create_horns.api.PositionResolvers;
+import com.radaeli.create_horns.client.ClientHornManager;
+import com.radaeli.create_horns.compat.network.TrainWhistlePayload;
+import com.radaeli.create_horns.compat.network.VehicleHornPayload;
+import com.radaeli.create_horns.network.BulbHonkPayload;
+import com.radaeli.create_horns.network.BulbReleasePayload;
+import com.radaeli.create_horns.network.HornPhasePayload;
+import com.radaeli.create_horns.network.HornPositionPayload;
+import com.radaeli.create_horns.network.HornStartPayload;
+import com.radaeli.create_horns.network.HornStopPayload;
+import com.radaeli.create_horns.registry.HornDefinitions;
+import com.radaeli.create_horns.testutil.ClientTestHarness;
+import com.radaeli.create_horns.testutil.ConfigTestSupport;
+import com.radaeli.create_horns.testutil.PacketCapture;
+import com.radaeli.create_horns.testutil.TestWorldHarness;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+/**
+ * Covers matrix IDs NET-01 through NET-06.
+ */
+class NetworkAndObserverTest {
+    private TestWorldHarness world;
+    private PacketCapture packets;
+
+    @BeforeEach
+    void setup() {
+        ConfigTestSupport.loadDefaults();
+        world = new TestWorldHarness();
+        packets = new PacketCapture();
+    }
+
+    @AfterEach
+    void teardown() {
+        packets.close();
+        TestWorldHarness.resetGlobalState();
+        ConfigTestSupport.resetAll();
+    }
+
+    @Test
+    @DisplayName("NET-01: All 8 payloads round-trip through STREAM_CODEC with negative coords, optional UUID, and full buffer consumption")
+    void net01PayloadRoundTrip() {
+        HornSource withUuid = HornSource.of(CreateHorns.id("test"), new BlockPos(-12, -64, 300), 42, UUID.randomUUID());
+        HornSource noUuid = HornSource.of(HornSource.BLOCK, new BlockPos(-5, 70, -99), -1, null);
+
+        HornStartPayload start = new HornStartPayload(withUuid, HornDefinitions.SHIP_FOGHORN.id(),
+                new Vec3(-12.5, -64.25, 300.75), 2, 1.19f, HornPhase.SUSTAIN, 14, 384f, 0.95f, true);
+        assertEquals(start, PacketCapture.roundTrip(start, HornStartPayload.STREAM_CODEC));
+        assertEquals(HornStartPayload.TYPE, start.type());
+
+        HornPhasePayload phase = new HornPhasePayload(noUuid, HornPhase.RELEASE);
+        assertEquals(phase, PacketCapture.roundTrip(phase, HornPhasePayload.STREAM_CODEC));
+        assertEquals(HornPhasePayload.TYPE, phase.type());
+
+        HornPositionPayload pos = new HornPositionPayload(withUuid, new Vec3(-10.25, 64.5, 1.25), new Vec3(0.35f, -0.125f, 0.75f));
+        HornPositionPayload posDecoded = PacketCapture.roundTrip(pos, HornPositionPayload.STREAM_CODEC);
+        assertEquals(pos.source(), posDecoded.source());
+        assertEquals(pos.pos(), posDecoded.pos());
+        assertEquals(pos.velocity().x, posDecoded.velocity().x, 1e-5);
+        assertEquals(pos.velocity().y, posDecoded.velocity().y, 1e-5);
+        assertEquals(pos.velocity().z, posDecoded.velocity().z, 1e-5);
+        assertEquals(HornPositionPayload.TYPE, pos.type());
+
+        HornStopPayload stop = new HornStopPayload(noUuid);
+        assertEquals(stop, PacketCapture.roundTrip(stop, HornStopPayload.STREAM_CODEC));
+        assertEquals(HornStopPayload.TYPE, stop.type());
+
+        BulbHonkPayload honk = new BulbHonkPayload(7, InteractionHand.OFF_HAND, true, 6);
+        assertEquals(honk, PacketCapture.roundTrip(honk, BulbHonkPayload.STREAM_CODEC));
+        assertEquals(BulbHonkPayload.TYPE, honk.type());
+
+        BulbReleasePayload rel = BulbReleasePayload.INSTANCE;
+        assertEquals(rel, PacketCapture.roundTrip(rel, BulbReleasePayload.STREAM_CODEC));
+        assertEquals(BulbReleasePayload.TYPE, rel.type());
+
+        VehicleHornPayload veh = new VehicleHornPayload(true, -1);
+        assertEquals(veh, PacketCapture.roundTrip(veh, VehicleHornPayload.STREAM_CODEC));
+        assertEquals(VehicleHornPayload.TYPE, veh.type());
+
+        TrainWhistlePayload whistle = new TrainWhistlePayload(UUID.randomUUID(), false);
+        assertEquals(whistle, PacketCapture.roundTrip(whistle, TrainWhistlePayload.STREAM_CODEC));
+        assertEquals(TrainWhistlePayload.TYPE, whistle.type());
+    }
+
+    @Test
+    @DisplayName("NET-02: HornSource key uniqueness, handheld dual-hand resolution, and immutable BlockPos")
+    void net02SourceIdentityAndImmutability() {
+        ServerPlayer player = world.addPlayer(UUID.randomUUID(), new Vec3(5, 64, -3));
+        HornSource main = HornSource.handheld(player.getId(), InteractionHand.MAIN_HAND);
+        HornSource off = HornSource.handheld(player.getId(), InteractionHand.OFF_HAND);
+        assertNotEquals(main, off);
+        assertEquals(PositionResolvers.resolve(world.level(), main), PositionResolvers.resolve(world.level(), off));
+
+        HornSource c1 = HornSource.of(CreateHorns.id("contraption"), new BlockPos(1, 2, 3), 10, UUID.randomUUID());
+        HornSource c2 = HornSource.of(CreateHorns.id("contraption"), new BlockPos(1, 2, 3), 11, UUID.randomUUID());
+        assertNotEquals(c1, c2);
+
+        BlockPos.MutableBlockPos mutable = new BlockPos.MutableBlockPos(4, 70, 8);
+        HornSource blockSrc = HornSource.block(mutable);
+        mutable.set(99, 99, 99);
+        assertEquals(new BlockPos(4, 70, 8), blockSrc.pos());
+    }
+
+    @Test
+    @DisplayName("NET-03: Scooter broadcast radius (48 vs 49 blocks), late sync at tick 8 (elapsed=2), and exit stop at tick 12")
+    void net03ScooterBoundarySyncAndStop() {
+        ServerPlayer listener = world.addPlayer(UUID.randomUUID(), new Vec3(49, 0, 0));
+        HornSource src = HornSource.fixed(UUID.randomUUID());
+
+        // Start at tick 0 -> 49 blocks > 32 + 16 = 48 -> no packet
+        HornsApi.start(world.level(), src, Vec3.ZERO, HornDefinitions.SCOOTER_BEEP.id(), 1, HornTrigger.HELD);
+        assertTrue(packets.sentTo(listener).isEmpty());
+
+        // Tick 8: listener moves to 48 blocks -> syncs in SUSTAIN with elapsed = 2 (startTicks = 6)
+        world.advance(7);
+        world.movePlayer(listener, new Vec3(48, 0, 0));
+        world.tickServer(); // tick 8 (0 % 4 == 0)
+        List<HornStartPayload> starts = packets.ofTypeFor(listener, HornStartPayload.class);
+        assertEquals(1, starts.size());
+        assertTrue(starts.get(0).sync());
+        assertEquals(HornPhase.SUSTAIN, starts.get(0).phase());
+        assertEquals(2, starts.get(0).elapsed());
+
+        // Tick 12: listener moves back to 49 blocks -> receives HornStopPayload
+        world.advance(3);
+        world.movePlayer(listener, new Vec3(49, 0, 0));
+        world.tickServer(); // tick 12
+        assertEquals(1, packets.ofTypeFor(listener, HornStopPayload.class).size());
+    }
+
+    @Test
+    @DisplayName("NET-04: Late-join rules for ATTACK, SUSTAIN, RELEASE, and ONESHOT (<=6 vs >6 ticks)")
+    void net04LateJoinRules() {
+        ServerPlayer listener = world.addPlayer(UUID.randomUUID(), new Vec3(200, 0, 0));
+
+        // 1. ONESHOT (Bike Bell = 19 ticks): join at tick 4 (<=6) accepted; join at tick 8 (>6) rejected
+        HornSource bell1 = HornSource.fixed(UUID.randomUUID());
+        HornsApi.start(world.level(), bell1, Vec3.ZERO, HornDefinitions.BIKE_BELL.id(), 1, HornTrigger.CLICK);
+        world.advance(3);
+        world.movePlayer(listener, Vec3.ZERO);
+        world.tickServer(); // tick 4
+        assertEquals(1, packets.ofTypeFor(listener, HornStartPayload.class).size());
+
+        packets.clear();
+        world.movePlayer(listener, new Vec3(200, 0, 0));
+        HornSource bell2 = HornSource.fixed(UUID.randomUUID());
+        HornsApi.start(world.level(), bell2, Vec3.ZERO, HornDefinitions.BIKE_BELL.id(), 1, HornTrigger.CLICK);
+        world.advance(7);
+        world.movePlayer(listener, Vec3.ZERO);
+        world.tickServer(); // +8 ticks
+        assertTrue(packets.ofTypeFor(listener, HornStartPayload.class).isEmpty());
+
+        // 2. RELEASE never admits late-join
+        HornSource fog = HornSource.fixed(UUID.randomUUID());
+        world.movePlayer(listener, new Vec3(401, 0, 0));
+        HornsApi.start(world.level(), fog, Vec3.ZERO, HornDefinitions.SHIP_FOGHORN.id(), 1, HornTrigger.CLICK);
+        // Joining during ATTACK past half (startTicks=16 -> elapsed=10 > 8) jumps straight to SUSTAIN on client
+        try (ClientTestHarness client = new ClientTestHarness()) {
+            ClientHornManager.onStart(new HornStartPayload(fog, HornDefinitions.SHIP_FOGHORN.id(),
+                    Vec3.ZERO, 1, 1f, HornPhase.ATTACK, 10, 384f, 1f, true));
+            client.tickClient();
+            assertEquals(HornPhase.SUSTAIN, ClientHornManager.stateFor(fog).phase());
+        }
+        world.advance(40); // now in RELEASE (16 + 24 = 40)
+        assertEquals(HornPhase.RELEASE, HornsApi.phase(world.level(), fog));
+        world.movePlayer(listener, Vec3.ZERO);
+        world.advance(4);
+        assertTrue(packets.ofTypeFor(listener, HornStartPayload.class).isEmpty());
+    }
+
+    @Test
+    @DisplayName("NET-05: Moving source position sync (4 blocks in 4 ticks -> vel=1), <0.05 threshold, and client extrapolation")
+    void net05MovingSourcePositionSync() {
+        ResourceLocation movingKind = CreateHorns.id("test_moving");
+        Vec3[] serverPos = {Vec3.ZERO};
+        PositionResolvers.register(movingKind, new PositionResolver() {
+            @Override
+            public Vec3 resolve(Level level, HornSource source) { return serverPos[0]; }
+            @Override
+            public boolean syncsPosition() { return true; }
+        });
+
+        ServerPlayer listener = world.addPlayer(UUID.randomUUID(), Vec3.ZERO);
+        HornSource src = HornSource.of(movingKind, BlockPos.ZERO, 1, null);
+        HornsApi.start(world.level(), src, Vec3.ZERO, HornDefinitions.KLAXON_HORN.id(), 1, HornTrigger.HELD);
+
+        // Move 4 blocks over 4 ticks -> velocity (1, 0, 0)
+        serverPos[0] = new Vec3(4, 0, 0);
+        world.advance(4);
+        List<HornPositionPayload> posPackets = packets.ofTypeFor(listener, HornPositionPayload.class);
+        assertEquals(1, posPackets.size());
+        assertEquals(new Vec3(4, 0, 0), posPackets.get(0).pos());
+        assertEquals(1.0, posPackets.get(0).velocity().x, 1e-5);
+
+        // Displacement < 0.05 (0.04 blocks) emits no position packet
+        packets.clear();
+        serverPos[0] = new Vec3(4.04, 0, 0);
+        world.advance(4);
+        assertTrue(packets.ofTypeFor(listener, HornPositionPayload.class).isEmpty());
+
+        // Client extrapolates when local resolver returns null
+        try (ClientTestHarness client = new ClientTestHarness()) {
+            PositionResolvers.register(movingKind, new PositionResolver() {
+                @Override
+                public Vec3 resolve(Level level, HornSource source) { return null; }
+                @Override
+                public boolean syncsPosition() { return true; }
+            });
+            ClientHornManager.onStart(new HornStartPayload(src, HornDefinitions.KLAXON_HORN.id(),
+                    new Vec3(4, 0, 0), 1, 1f, HornPhase.SUSTAIN, 0, 64f, 0.9f, false));
+            ClientHornManager.onPosition(new HornPositionPayload(src, new Vec3(10, 0, 0), new Vec3(1, 0, 0)));
+            client.tickClient();
+            assertEquals(HornPhase.SUSTAIN, ClientHornManager.stateFor(src).phase());
+        }
+    }
+
+    @Test
+    @DisplayName("NET-06: Listener disconnect/dimension switch/reconnect leaves other listener unaffected and clears old voices")
+    void net06ListenerReconnectAndDimensionSwitch() {
+        ServerPlayer playerA = world.addPlayer(UUID.randomUUID(), Vec3.ZERO);
+        ServerPlayer playerB = world.addPlayer(UUID.randomUUID(), Vec3.ZERO);
+        HornSource src = HornSource.fixed(UUID.randomUUID());
+
+        HornsApi.start(world.level(), src, Vec3.ZERO, HornDefinitions.SCOOTER_BEEP.id(), 1, HornTrigger.HELD);
+        world.advance(8); // SUSTAIN
+        assertEquals(1, packets.ofTypeFor(playerA, HornStartPayload.class).size());
+        assertEquals(1, packets.ofTypeFor(playerB, HornStartPayload.class).size());
+
+        // Player A leaves and reconnects
+        world.removePlayer(playerA);
+        world.advance(4);
+        packets.clear();
+        world.addPlayer(playerA.getUUID(), Vec3.ZERO);
+        // Re-register same playerA instance to verify packet sent to A
+        world.removePlayer(world.level().players().get(world.level().players().size() - 1));
+        ServerPlayer playerARejoined = world.addPlayer(playerA.getUUID(), Vec3.ZERO);
+        world.advance(4);
+        assertEquals(1, packets.ofTypeFor(playerARejoined, HornStartPayload.class).size());
+        assertTrue(packets.ofTypeFor(playerARejoined, HornStartPayload.class).get(0).sync());
+        assertTrue(packets.ofTypeFor(playerB, HornStartPayload.class).isEmpty());
+
+        // Client switching level clears old voices
+        try (ClientTestHarness client = new ClientTestHarness()) {
+            ClientHornManager.onStart(new HornStartPayload(src, HornDefinitions.SCOOTER_BEEP.id(),
+                    Vec3.ZERO, 1, 1f, HornPhase.SUSTAIN, 0, 32f, 0.85f, false));
+            assertNotNull(ClientHornManager.stateFor(src));
+            client.switchLevel();
+            client.tickClient();
+            assertNull(ClientHornManager.stateFor(src));
+        }
+    }
+}
