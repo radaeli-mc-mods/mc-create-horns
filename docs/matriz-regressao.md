@@ -12,6 +12,8 @@ $env:GRADLE_USER_HOME = "$PWD\.gradle-create_horns"
 .\gradlew build                 # Artefato de produção completo
 ```
 
+A CI em `.github/workflows/ci.yml` executa os perfis Base (`-PnoSable`) e Voo (`-PnoLoconautics`) em jobs dedicados além do build principal.
+
 | Família / IDs | Classe de teste | Observação |
 |---|---|---|
 | `DIST-01`, `DIST-02`, `CAT-01` | `DistributionAndCatalogTest` | JAR de produção, pureza server/common via ASM, catálogo completo |
@@ -192,6 +194,7 @@ Antes de implementar, cruzar LOC-01 a LOC-04 com `LoconauticsCompatTest`, em des
 - **R3 — Limite zero (Resolvido).** `tier4MaxConcurrent = 0` passa a significar **ilimitado** em `HornService.tooManyColossal` (`if (max <= 0) return false;`), coberto explicitamente para `0`, `1` e `2` em `SOM-05`.
 - **R4 — Ambiente (Resolvido).** `build.gradle` anexa `byte-buddy-agent` via `-javaagent` (eliminando erros de pipe no sandbox Windows), isola `-PnoSable`, injeta `create_horns.modJar` e falha o build se `result.testCount == 0`.
 - **R5 — Evidência (Resolvido).** Cada ID da matriz está mapeado para asserções determinísticas em `src/test/java/` com isolamento de estado em `@AfterEach`. Revisões perceptivas (`CLI-02`, `VIS-02`, `MAO-08`) permanecem complementares via `showcase`/capturas.
+- **R6 — Redstone e tecla (Resolvido).** `HornBlockEntity.updateRedstone` agora verifica `!VehicleHornHolds.isHeld(server, source)` antes de liberar o som, evitando que o desligamento da redstone corte uma buzina ainda segurada pela tecla de veículo (`VehicleAndTrainCompatTest.vei04PlacedRedstoneAndVehicleKey`).
 
 ## Ordem proposta
 

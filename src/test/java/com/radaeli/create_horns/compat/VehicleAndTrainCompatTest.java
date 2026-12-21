@@ -24,6 +24,8 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllItems;
@@ -197,6 +199,26 @@ class VehicleAndTrainCompatTest {
         // Last holder releases -> transitions to RELEASE
         VehicleHornHolds.release(world.level(), src, player2, false);
         assertEquals(HornPhase.RELEASE, HornsApi.phase(world.level(), src));
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    @DisplayName("VEI-04 (R6): Placed redstone and vehicle key hold independently in either release order")
+    void vei04PlacedRedstoneAndVehicleKey(boolean redstoneFirst) {
+        BlockPos pos = new BlockPos(3, 64, 3);
+        var be = world.placeHorn(pos, ModBlocks.get(HornDefinitions.SCOOTER_BEEP).defaultBlockState());
+        be.updateRedstone(true);
+        VehicleHornSessions.press(driver, Channel.VEHICLE_KEY, List.of(Target.of(be)), p -> true);
+        world.advance(12);
+        assertEquals(HornPhase.SUSTAIN, HornsApi.phase(world.level(), be.source()));
+
+        if (redstoneFirst) be.updateRedstone(false);
+        else VehicleHornSessions.release(driver, Channel.VEHICLE_KEY);
+        assertTrue(HornsApi.isHeld(world.level(), be.source()));
+
+        if (redstoneFirst) VehicleHornSessions.release(driver, Channel.VEHICLE_KEY);
+        else be.updateRedstone(false);
+        assertEquals(HornPhase.RELEASE, HornsApi.phase(world.level(), be.source()));
     }
 
     @Test
