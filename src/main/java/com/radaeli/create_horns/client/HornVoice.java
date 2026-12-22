@@ -34,6 +34,8 @@ final class HornVoice implements HornSoundInstance.GainSource {
     private static final int CROSSFADE_TICKS = 3;
     /** Extra ticks over the definition's clip length before a clip is considered finished anyway. */
     private static final int CLIP_GRACE_TICKS = 10;
+    /** Ticks a server position update may be extrapolated before the source is assumed to have stopped. */
+    private static final int MAX_EXTRAPOLATION_TICKS = 10;
 
     final HornSource source;
     final HornDefinition definition;
@@ -55,6 +57,7 @@ final class HornVoice implements HornSoundInstance.GainSource {
     private Vec3 pos;
     /** Per-tick velocity from the last server position update (moving sources), for extrapolation. */
     private @Nullable Vec3 serverVelocity;
+    private int extrapolatedTicks;
     private boolean resolvedLocally;
     private double distance;
     private float gain;
@@ -243,6 +246,7 @@ final class HornVoice implements HornSoundInstance.GainSource {
     /** Server position update for a moving source; only used while the client cannot resolve it itself. */
     void onServerPosition(Vec3 serverPos, Vec3 velocity) {
         serverVelocity = velocity;
+        extrapolatedTicks = 0;
         if (!resolvedLocally) pos = serverPos;
     }
 
@@ -252,7 +256,9 @@ final class HornVoice implements HornSoundInstance.GainSource {
         if (resolved != null) {
             pos = resolved;
         } else if (serverVelocity != null) {
-            pos = pos.add(serverVelocity); // extrapolate between the server's position updates
+            // extrapolate between the server's position updates
+            if (extrapolatedTicks++ < MAX_EXTRAPOLATION_TICKS) pos = pos.add(serverVelocity);
+            else serverVelocity = null;
         }
         distance = pos.distanceTo(camera);
         muffled = isSubmergedToDryListener(level);
