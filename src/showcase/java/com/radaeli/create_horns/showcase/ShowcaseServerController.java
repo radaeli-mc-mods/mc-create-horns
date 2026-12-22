@@ -97,6 +97,17 @@ public final class ShowcaseServerController {
         SuggestionProvider<CommandSourceStack> suggestions = sceneSuggestions(scenes);
         dispatcher.register(Commands.literal(literal)
                 .requires(src -> src.hasPermission(2))
+                .then(Commands.literal("compare")
+                        .executes(ctx -> {
+                            ServerPlayer player = ctx.getSource().getPlayerOrException();
+                            if (activeRun != null) stopActive(player, false);
+                            ComparisonSite.build(player.serverLevel());
+                            ComparisonSite.visit(player);
+                            ctx.getSource().sendSuccess(() -> Component.literal(tag
+                                    + " Original on the left, NEW on the right. Wall above, UP below."
+                                    + " Ship and Airship use horizontal shelves."), false);
+                            return 1;
+                        }))
                 .then(Commands.literal("build")
                         .executes(ctx -> {
                             ServerPlayer player = ctx.getSource().getPlayerOrException();
