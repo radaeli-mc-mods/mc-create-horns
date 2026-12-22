@@ -30,6 +30,12 @@ A CI em `.github/workflows/ci.yml` executa os três perfis (`base` com `-PnoSabl
 | `VIS-05` | `content/ScooterBeepPreviewBlockTest` | Grade, seleção e colisão da prévia da Scooter Horn |
 | `VIS-KLAXON` | `content/KlaxonHornPreviewBlockTest` | Folga do rotor, UVs, seleção e colisão da prévia da Classic Klaxon |
 | `VIS-DUAL` | `content/CarDualHornPreviewBlockTest` | Encaixe móvel, malha, seleção e colisão da prévia da Dual Snail Horn |
+| `VIS-BUGLE` | `content/BrassBuglePreviewBlockTest` | Abertura da espiral, comando e boca |
+| `VIS-TRUCK` | `content/TruckAirhornPreviewBlockTest` | Profundidade das tampas, distribuidor e intervalo entre cornetas |
+| `VIS-DIESEL` | `content/DieselTrainHornPreviewBlockTest` | Cinco bocas, coletor e espaço entre tubos |
+| `VIS-STEAM` | `content/SteamChimeWhistlePreviewBlockTest` | Curso dos tubos, três alturas e alavanca |
+| `VIS-TYFON` | `content/AirshipTyfonPreviewBlockTest` | Apoios, união e seleção das duas metades |
+| `VIS-SUB` | `content/SubmarineKlaxonPreviewBlockTest` | Folga das venezianas, tampa e seleção da lanterna |
 | `NET-07`, `CLI-01`..`CLI-05`, `VIS-01`..`VIS-04` | `client/ClientAudioAndVisualTest` | Áudio, abafamento, culling, animadores, partículas e shake (+ revisão `CLI-02`/`VIS-02`) |
 | `EST-01`, `EST-02` | `StabilityAndStressTest` | 100 ciclos sem vazamento e estabilidade sob jitter/perda de soltura |
 
@@ -209,6 +215,12 @@ Antes de implementar, cruzar LOC-01 a LOC-04 com `LoconauticsCompatTest`, em des
 | VIS-05 | P1 · Lógica + Cliente | NEW Scooter Horn mantém as duas fendas visíveis e o disco ligado à bobina durante o ataque. Comparar seleção com a malha em repouso e colisão com a original nas seis direções. Mirar no vão sob o disco deve alcançar o fundo. |
 | VIS-KLAXON | P1 · Lógica + Cliente | NEW Classic Klaxon tem quatro pás de 6,5 px de diâmetro na janela de 2,5 px. Conferir folga em todo o giro, UVs e malha do item. Nas seis orientações, mirar na boca, no motor, no colar e na placa, liberar o vão sob o cone e preservar a colisão. Comparar o giro, a junta e o pulso durante o toque. |
 | VIS-DUAL | P1 · Lógica + Cliente | NEW Dual Snail Horn mantém os dois braços no eixo durante o toque. Nas seis orientações, conferir malha do item e seleção em repouso, acertar os aros, fundos e suporte e liberar os vãos acima do relé e sob a aguda. Manter a colisão da original. Comparar o encaixe por baixo e a alternância dos jatos no cliente. |
+| VIS-BUGLE | P1 · Lógica + Cliente | NEW Coiled Brass Bugle deixa passar a mira lateral em Y 7, Z 9 e mantém selecionáveis as duas curvas, o comando e a boca. Acompanhar o giro e a volta da válvula pelo lado direito. |
+| VIS-TRUCK | P1 · Lógica + Cliente | NEW Dual Truck Air Horn responde nas tampas em Z 0 e 3 e no distribuidor em Z 12. Mirar entre tubos por cima. Conferir as dobradiças e a ligação das raízes durante a abertura defasada e o retorno. |
+| VIS-DIESEL | P1 · Lógica + Cliente | NEW 5-Chime Train Horn preserva três saídas à frente e duas atrás. Conferir a profundidade do coletor entre os tubos, o vão superior e o apoio no recuo. |
+| VIS-STEAM | P1 · Lógica + Cliente | NEW Multi-Tone Steam Whistle mantém os tubos ligados à cuba durante a elevação. Mirar nas três tampas e no punho. Verificar a alavanca e o alívio sob o vapor. |
+| VIS-TYFON | P1 · Lógica + Cliente | NEW Airship Tyfon mantém os dois ressonadores assentados e o intervalo central aberto até o tanque. Conferir dianteira e traseira nas quatro direções, a junta no recuo, o manômetro e a descarga. |
+| VIS-SUB | P1 · Lógica + Cliente | NEW Submarine Klaxon abre as venezianas sem atravessar a grade. Conferir o apoio da tampa nos quatro postes, a visibilidade da lâmpada girando e o vazio lateral acima da carcaça. |
 | EST-01 | P2 · MP | Repetir 100 ciclos de montar, tocar, abandonar e desmontar. Após as caudas, conferir ausência de fontes, sessões, sons, poses e filas pendentes. Comparar memória e tempo por tick com o início. |
 | EST-02 | P2 · MP + Revisão | Repetir Bulb dupla e veículo sob latência, variação de TPS e perda de foco. Registrar tempos em ticks e tempo real. Detectar batidas duplicadas, braço preso e divergência persistente entre clientes. |
 | EST-03 | P0 · Lógica + Cliente + MP | 100 buzinas no mesmo tick, em 1 e em 10 veículos, com vários ouvintes: até 48 canais, um pacote de posição por ouvinte a cada 4 ticks e nada restante no fim. No cliente real, capturar spark em idle, com 1 e com 100, movendo a buzina e movendo o jogador, com o efeito ligado e desligado. |

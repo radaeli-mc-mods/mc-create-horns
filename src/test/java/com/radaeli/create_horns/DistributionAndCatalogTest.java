@@ -17,6 +17,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.BlockItem;
@@ -41,6 +42,7 @@ import com.radaeli.create_horns.api.PositionResolvers;
 import com.radaeli.create_horns.compat.create.ContraptionHorns;
 import com.radaeli.create_horns.content.HandheldHornItem;
 import com.radaeli.create_horns.content.HornBlock;
+import com.radaeli.create_horns.content.HornDefinitionHolder;
 import com.radaeli.create_horns.content.LargeHornBlock;
 import com.radaeli.create_horns.registry.ModBlockEntities;
 import com.radaeli.create_horns.registry.ModBlocks;
@@ -214,13 +216,13 @@ class DistributionAndCatalogTest {
     @DisplayName("CAT-01: All 12 horn definitions, blocks, items, block entity, creative tab, and intermediates")
     void cat01CatalogCompletenessAndAccuracy() {
         assertEquals(12, HornRegistry.all().size());
-        var previews = List.of(ModBlocks.NEW_BIKE_BELL, ModBlocks.NEW_BULB_HORN,
-                ModBlocks.NEW_CAR_DUAL_HORN,
-                ModBlocks.NEW_KLAXON_HORN,
-                ModBlocks.NEW_SCOOTER_BEEP, ModBlocks.NEW_SHIP_FOGHORN);
-        assertEquals(12 + previews.size(), ModBlocks.all().size());
-        for (var id : previews) {
+        assertEquals(EXPECTED_CATALOG.size() * 2, ModBlocks.all().size());
+        for (ExpectedHorn exp : EXPECTED_CATALOG) {
+            var id = CreateHorns.id("new_" + exp.id());
             var block = ModBlocks.all().get(id).get();
+            assertSame(HornRegistry.get(CreateHorns.id(exp.id())), assertInstanceOf(HornDefinitionHolder.class, block).hornDefinition());
+            assertTrue(block.getCloneItemStack(block.defaultBlockState(), null, null, BlockPos.ZERO, null).isEmpty(),
+                    id + " available through pick block");
             var item = assertInstanceOf(BlockItem.class, BuiltInRegistries.ITEM.get(id));
             assertSame(block, item.getBlock());
             assertTrue(ModBlockEntities.HORN.get().isValid(block.defaultBlockState()));

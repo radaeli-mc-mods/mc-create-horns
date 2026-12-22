@@ -257,6 +257,45 @@ INTENT = {
 }
 
 
+INTENT['new_brass_bugle'] = dict(
+    INTENT['brass_bugle'],
+    title='NEW Coiled Brass Bugle (`new_brass_bugle`) - Tier 2', size='8.5 x 14 x 15 px',
+    summary='The top copper ferrule is painted into the brass loop, leaving the rotary cross handle proud. '
+            'A single glint runs along the upper lip of the recessed bell. The lower ferrule stays raised.',
+    collision=[('collision', '(4, 0, 1) -> (13, 14, 16)', 'original solid volume'),
+               ('selection', 'BrassBuglePreviewBlock.OUTLINE', 'open loop and recessed mouth at rest')],
+)
+
+INTENT['new_truck_airhorn'] = dict(
+    INTENT['truck_airhorn'],
+    title='NEW Dual Truck Air Horn (`new_truck_airhorn`) - Tier 3',
+    summary='Two chrome trumpets enter fixed brass sockets on the iron distributor. Each tube extends '
+            '0.25 px into the casting at rest. The staggered hinged weather caps have a short upper reflection '
+            'and a dark lower edge. The right cap follows the left by two ticks.',
+    collision=[('collision', '(1, 7, 0) -> (15, 14, 12)', 'original horns'),
+               ('collision', '(1, 2, 12) -> (15, 15, 16)', 'original distributor'),
+               ('selection', 'TruckAirhornPreviewBlock.OUTLINE', 'separate capped trumpets at rest')],
+)
+
+INTENT['new_diesel_train_horn'] = dict(
+    INTENT['diesel_train_horn'],
+    title='NEW 5-Chime Train Horn (`new_diesel_train_horn`) - Tier 3',
+    summary='Three forward bells and two rear bells on an iron manifold. The rear flares incorporate '
+            'their ferrules. Both risers extend 0.25 px into the manifold. Brass lips surround five '
+            'recessed mouths. Command-only preview.',
+    collision=[('collision', '(1, 0, 0) -> (15, 14, 16)', 'unchanged from diesel_train_horn'),
+               ('outline', 'rest pose', 'five open rims, flares, tubes, risers, manifold, bracket, inlet and plate')],
+)
+
+INTENT['new_steam_chime_whistle'] = dict(
+    INTENT['steam_chime_whistle'],
+    title='NEW Multi-Tone Steam Whistle (`new_steam_chime_whistle`) - Tier 3',
+    summary='Three brass pipes with copper caps and slit mouths. Recessed seats and the centre rod '
+            'extend 0.5 px into the bowl to keep contact during pressure lift. Command-only preview.',
+    collision=[('collision', '(4, 4, 0) -> (15, 12, 16)', 'unchanged from steam_chime_whistle'),
+               ('outline', 'rest pose', 'staggered pipes, caps, rod, bowl, chest, flange, valve arm and spring')],
+)
+
 INTENT['new_klaxon_horn'] = dict(
     INTENT['klaxon_horn'],
     title='NEW Classic Klaxon (`new_klaxon_horn`) - Tier 2',
@@ -317,6 +356,29 @@ INTENT['new_bulb_horn'] = dict(
                 'Includes the recessed mouth, narrow support and stepped bulb.')],
 )
 
+INTENT['new_airship_tyfon'] = dict(
+    INTENT['airship_tyfon'],
+    title='NEW Airship Tyfon (`new_airship_tyfon`) - Tier 4',
+    summary='Twin brass resonators sit on two short andesite saddles. Each has a copper throat and a sliding '
+            'iron neck inside a fixed socket on the pressure tank. The outline follows the two mouths and the '
+            'instruments at rest. The collision volumes below are unchanged. The saddles reach Y 6.25 '
+            'at local Z 6..8. Each 3 px neck engages its socket by 0.75 px at rest. Recoil is staggered '
+            'by two ticks. The second condensation ring starts on attack tick 4.',
+)
+
+INTENT['new_submarine_klaxon'] = dict(
+    INTENT['submarine_klaxon'],
+    title='NEW Submarine Klaxon (`new_submarine_klaxon`) - Tier 4', size='14 x 15 x 16 px',
+    summary='Forward iron grille tied to a brass bezel, three hinged louvers and a rotating crimson beacon '
+            'under a full-width cap. The outline follows the grille, closed louvers and beacon cage. '
+            'The grille spans X 2..14, Y 2..11, Z 0..1. Four ties reach Z 3. The 10 x 2 x 1 px blades pivot '
+            'at Z 3.5 and pulse between 12 and 50 degrees at 1.25 Hz, with spring overshoot. Even the full '
+            'sweep stays behind Z 1.43. The beacon cap measures 6 x 1 x 6 px.',
+    collision=[('collision', '(1, 1, 1) -> (15, 16, 16)', 'unchanged from submarine_klaxon'),
+               ('outline', 'rest pose', 'flange, casing, ribs, closed louvers, grille with ties and beacon cage')],
+)
+
+
 INTENT['new_ship_foghorn'] = dict(
     INTENT['ship_foghorn'],
     title='NEW Freighter Foghorn (`new_ship_foghorn`) - Tier 4', size='16 x 16 x 30 px (2 blocks)',
@@ -346,7 +408,10 @@ def doc(hid):
          f'- Overall size: {info["size"]}; bounds in rig space {fmt(lo)} -> {fmt(hi)} px.',
          f'- Textures: `textures/block/{hid}/atlas*.png` (32x32, Create-style palette: brass, copper, andesite, '
          'dark iron, chrome).', '']
-    L += [FACING_T4.format(min_z=lo[2]) if hid in TWO_BLOCK_HORNS else FACING_T13, '']
+    mounting = FACING_T4.format(min_z=lo[2]) if hid in TWO_BLOCK_HORNS else FACING_T13
+    if hid == 'new_submarine_klaxon':
+        mounting = mounting.replace('Tiers 1-3 are', 'The submarine klaxon is').replace('z = 15..16', 'z = 14..16')
+    L += [mounting, '']
     L += ['## Files', '', '| File | Content |', '| :-- | :-- |']
     files = {}
     for g, _ in horn.groups():
@@ -366,7 +431,10 @@ def doc(hid):
                  f'{g.motion if moving else "static"} | {g.motion_range if moving else "-"} |')
     L += ['']
     emitter_note = ('The particle renderer rotates the rest positions with the block facing only.'
-                    if hid in ('new_car_dual_horn', 'new_klaxon_horn') else 'They move with their parent part (apply its transform).')
+                    if hid in ('new_car_dual_horn', 'new_klaxon_horn', 'new_brass_bugle', 'new_truck_airhorn',
+                               'new_diesel_train_horn', 'new_steam_chime_whistle',
+                               'new_airship_tyfon', 'new_submarine_klaxon')
+                    else 'They move with their parent part (apply its transform).')
     L += ['## Emitter points', '', 'Locators in the `.bbmodel`; positions in rig space at rest. ' + emitter_note, '',
           '| Name | Parent part | Position (px) | Direction | Use |', '| :-- | :-- | :-- | :-- | :-- |']
     for g, _ in horn.groups():

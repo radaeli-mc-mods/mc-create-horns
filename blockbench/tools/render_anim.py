@@ -33,12 +33,15 @@ FPS = 60
 
 # clip timings: registry/HornDefinitions.java
 TIMING = {
+    'diesel_train_horn': dict(mode='three', start=9, sustain=12, end=31),
+    'steam_chime_whistle': dict(mode='three', start=14, sustain=12, end=45),
     'bike_bell': dict(mode='oneshot', oneshot=19),
     'bulb_horn': dict(mode='oneshot', oneshot=10),
     'scooter_beep': dict(mode='three', start=6, sustain=6, end=8),
     'klaxon_horn': dict(mode='three', start=10, end=17),
     'new_klaxon_horn': dict(mode='three', start=7, sustain=8, end=14),
     'truck_airhorn': dict(mode='three', start=9, end=21),
+    'new_truck_airhorn': dict(mode='three', start=8, sustain=10, end=19),
     'ship_foghorn': dict(mode='three', start=16, sustain=24, end=39),
 }
 SUSTAIN_TICKS = 30
@@ -420,7 +423,79 @@ class Foghorn(Animator):
                 'bell rotX x4 (deg)': pose['bell'][1][2] * 4}
 
 
-ANIMATORS = {'bike_bell': BikeBell, 'bulb_horn': BulbHorn, 'scooter_beep': ScooterBeep, 'klaxon_horn': Klaxon, 'truck_airhorn': Truck, 'ship_foghorn': Foghorn}
+class DieselTrain(Animator):
+    parts = ['manifold'] + [f'chime_{i}' for i in range(1, 6)]
+    # (X frequency, Y frequency, amplitude) from DieselTrainHornAnimator.
+    tuning = ((6.4, 7.3, 1.15), (8.2, 9.4, 1), (10.3, 11.7, .9), (12.9, 14.1, .8), (15.8, 17.2, .7))
+
+    def __init__(self):
+        super().__init__()
+        self.recoil = Spring(16, .65)
+
+    def on_phase(self, prev, to, e):
+        if e.sounding():
+            self.recoil.tune(30, .42).set_target(.35)
+            if to != 'SUSTAIN':
+                self.recoil.kick_to_peak(1.5 - .35)
+        else:
+            self.recoil.tune(16, .65).set_target(0)
+
+    def on_tick(self, e):
+        self.recoil.tick()
+
+    def animate(self, e, pt, m):
+        m['manifold']['move'][2] = self.recoil.value(pt)
+        for i, (fx, fy, amp) in enumerate(self.tuning):
+            c = m[f'chime_{i+1}']
+            k = e.envelope * amp
+            x = k * jitter([(.7, fx, i*1.1), (.3, fx*1.63, i*.7)], e.seconds)
+            y = k * jitter([(.7, fy, i*1.7+.5), (.3, fy*1.49, i*1.3)], e.seconds)
+            c['rot'][:2] = [.85*x, .85*y]
+            c['move'][:2] = [.12*y, .12*x]
+
+    def channels(self, pose):
+        return {'recoil Z (px)': pose['manifold'][-1][1][2], 'front 1 X (deg)': pose['chime_1'][1][2],
+                'rear 4 X (deg)': pose['chime_4'][1][2]}
+
+
+class SteamChime(Animator):
+    parts = ['chimes', 'valve_arm', 'valve_spring']
+
+    def __init__(self):
+        super().__init__()
+        self.valve = Spring(45, .55)
+        self.valve.ceiling, self.valve.rest = 0, .25
+        self.lift = Spring(28, .5)
+
+    def on_phase(self, prev, to, e):
+        if e.sounding():
+            self.valve.tune(32, .62).set_target(-32)
+            self.lift.set_target(-.25)
+        else:
+            self.valve.tune(45, .55).set_target(0)
+            self.lift.set_target(0)
+
+    def on_tick(self, e):
+        self.valve.tick()
+        self.lift.tick()
+
+    def animate(self, e, pt, m):
+        a, t = e.envelope, e.seconds
+        angle = self.valve.value(pt) + 1.5*a*jitter([(.6, 13.5, 0), (.4, 19.2, 1.1)], t)
+        m['valve_arm']['rot'][0] = angle
+        m['valve_spring']['scale'][1] = max(.85, 1 - .35*angle/32)
+        pipes = m['chimes']
+        pipes['move'][2] = self.lift.value(pt)
+        pipes['scale'][:2] = [1 + .015*a*(1 + math.sin(2*math.pi*11*t))] * 2
+        pipes['rot'][:2] = [.7*a*jitter([(1, 8.7, .3)], t), .7*a*jitter([(1, 10.4, 2)], t)]
+
+    def channels(self, pose):
+        return {'arm X (deg)': pose['valve_arm'][1][2], 'spring Y (%)': (pose['valve_spring'][0][1][1]-1)*100,
+                'lift Z x100 (px)': pose['chimes'][-1][1][2]*100}
+
+
+ANIMATORS = {'bike_bell': BikeBell, 'bulb_horn': BulbHorn, 'scooter_beep': ScooterBeep, 'klaxon_horn': Klaxon, 'truck_airhorn': Truck, 'ship_foghorn': Foghorn,
+             'diesel_train_horn': DieselTrain, 'steam_chime_whistle': SteamChime}
 
 
 # ---------------------------------------------------------------- voice timeline (HornVoice phases + envelope)
@@ -478,6 +553,10 @@ def simulate(hid, tl=None):
 # ---------------------------------------------------------------- sheet
 
 KEYS = {  # (label, tick) of the frames shown; ticks follow timeline(): IDLE 0-4, then the phases
+    'diesel_train_horn': [('rest', 0), ('recoil', 6), ('settling', 8), ('attack end', 13),
+                          ('loop', 30), ('release', 45), ('return', 50), ('idle', 90)],
+    'steam_chime_whistle': [('rest', 0), ('pull', 6), ('overshoot', 7), ('lift', 10),
+                            ('loop', 30), ('release', 50), ('return', 54), ('idle', 100)],
     'bike_bell': [('rest', 0), ('ring t+1 (pressing)', 6), ('t+2 pressed -45', 7), ('t+3 strike, return', 8),
                   ('t+5 overshoot', 10), ('t+8 dome ring', 13), ('t+14', 19), ('settled', 60)],
     'bulb_horn': [('rest', 0), ('honk t+1 squeezing', 6), ('t+2 mouth kick', 7), ('t+3 squeeze peak', 8),
@@ -490,11 +569,13 @@ KEYS = {  # (label, tick) of the frames shown; ticks follow timeline(): IDLE 0-4
                         ('loop +1', 26), ('release t+5', 47), ('release t+12', 54), ('idle', 70)],
     'truck_airhorn': [('rest', 0), ('attack t+2 L overshoot', 7), ('t+4 R overshoot', 9), ('t+6 both open', 11),
                       ('loop flutter', 30), ('release t+2 falling', 46), ('release t+4 bounce', 48), ('closed', 85)],
+    'new_truck_airhorn': [('rest', 0), ('attack t+2 L overshoot', 7), ('t+4 R overshoot', 9), ('t+6 both open', 11),
+                          ('loop flutter', 30), ('release t+2 falling', 45), ('release t+4 bounce', 47), ('closed', 85)],
     'ship_foghorn': [('rest', 0), ('attack t+1 snap', 6), ('t+2 jolt', 7), ('attack t+10', 15),
                      ('loop wobble', 40), ('release t+2', 55), ('release t+10', 63), ('settled', 100)],
 }
 VIEW = {'bike_bell': '3/4 front-right', 'bulb_horn': '3/4 front-left', 'scooter_beep': 'side (east)', 'klaxon_horn': '3/4 front-right', 'truck_airhorn': 'side (east)',
-        'ship_foghorn': 'side (east)'}
+        'ship_foghorn': 'side (east)', 'diesel_train_horn': 'side (east)', 'steam_chime_whistle': 'side (east)'}
 COLORS = [(240, 190, 90), (110, 200, 240), (200, 130, 230)]
 PHASE_COL = {'IDLE': (44, 48, 56), 'ONESHOT': (70, 60, 40), 'ATTACK': (80, 58, 40), 'SUSTAIN': (45, 70, 52),
              'RELEASE': (45, 55, 82)}
