@@ -1,6 +1,6 @@
 # Matriz de regressão do Create Horns
 
-**Suíte automatizada implementada (mod 0.3.0-beta.1 em Minecraft 1.21.1, NeoForge 21.1.236, Java 21 e Create 6.0.10).** Os cenários determinísticos rodam em JUnit 5 via `.\gradlew test`; apenas as verificações perceptivas (`CLI-02` escuta, `VIS-02` captura in-game e `MAO-08` inspeção visual em primeira/terceira pessoa) permanecem como revisão manual complementar.
+**Suíte automatizada implementada (mod 0.3.0-beta.2 em Minecraft 1.21.1, NeoForge 21.1.236, Java 21 e Create 6.0.10).** Os cenários determinísticos rodam em JUnit 5 via `.\gradlew test`; apenas as verificações perceptivas (`CLI-02` escuta, `VIS-02` captura in-game e `MAO-08` inspeção visual em primeira/terceira pessoa) permanecem como revisão manual complementar.
 
 ## Execução automatizada e perfis
 

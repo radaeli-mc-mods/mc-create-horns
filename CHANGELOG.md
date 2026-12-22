@@ -5,11 +5,11 @@ All notable changes to Create: Horns & Whistles are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this
 project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.3.0-beta.2] - 2026-12-22
 
 ### Changed
 
-- **New look for all 12 horns** — Remade models and textures with cleaner shapes, brighter brass, and moving parts that stay seated while the horn sounds.
+- **Visual polish for all 12 horns** — Remade models and textures to better fit the look of Minecraft and Create, with simpler shapes, clearer materials, and cleaner moving parts.
 - **Bike Bell in hand** — Ringing it now lifts the bell and uses your free hand on the lever. Hold right-click to keep ringing.
 - **Selection outlines** — The outline now follows each horn's shape, so you can target blocks through its gaps. The **Bulb Horn**'s collision follows its shape too.
 - The puff from a placed **Bulb Horn** no longer hides its mouth.
