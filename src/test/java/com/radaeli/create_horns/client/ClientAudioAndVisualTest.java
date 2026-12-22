@@ -43,7 +43,7 @@ import com.radaeli.create_horns.content.HornBlock;
 import com.radaeli.create_horns.content.HornPart;
 import com.radaeli.create_horns.content.LargeHornBlock;
 import com.radaeli.create_horns.network.HornPhasePayload;
-import com.radaeli.create_horns.network.HornPositionPayload;
+import com.radaeli.create_horns.network.HornPositionsPayload;
 import com.radaeli.create_horns.network.HornStartPayload;
 import com.radaeli.create_horns.network.HornStopPayload;
 import com.radaeli.create_horns.registry.HornDefinitions;
@@ -77,7 +77,7 @@ class ClientAudioAndVisualTest {
     void net07OrphanPacketsAndRestartSafety() {
         HornSource ghost = HornSource.fixed(UUID.randomUUID());
         ClientHornManager.onPhase(new HornPhasePayload(ghost, HornPhase.RELEASE));
-        ClientHornManager.onPosition(new HornPositionPayload(ghost, Vec3.ZERO, Vec3.ZERO));
+        ClientHornManager.onPositions(new HornPositionsPayload(List.of(new HornPositionsPayload.Update(ghost, Vec3.ZERO, Vec3.ZERO))));
         ClientHornManager.onStop(new HornStopPayload(ghost));
         assertNull(ClientHornManager.stateFor(ghost));
         assertTrue(client.playedSounds().isEmpty());

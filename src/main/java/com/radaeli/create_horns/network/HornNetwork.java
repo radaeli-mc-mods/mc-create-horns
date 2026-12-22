@@ -10,7 +10,7 @@ import com.radaeli.create_horns.server.BulbHornCycle;
 
 /** Registers the horn payloads (mod event bus). Client handlers run on the main thread. */
 public final class HornNetwork {
-    public static final String VERSION = "1";
+    public static final String VERSION = "2";
 
     private HornNetwork() {}
 
@@ -27,7 +27,7 @@ public final class HornNetwork {
                 (payload, context) -> ClientHornManager.onPhase(payload));
         registrar.playToClient(HornStopPayload.TYPE, HornStopPayload.STREAM_CODEC,
                 (payload, context) -> ClientHornManager.onStop(payload));
-        registrar.playToClient(HornPositionPayload.TYPE, HornPositionPayload.STREAM_CODEC,
-                (payload, context) -> ClientHornManager.onPosition(payload));
+        registrar.playToClient(HornPositionsPayload.TYPE, HornPositionsPayload.STREAM_CODEC,
+                (payload, context) -> ClientHornManager.onPositions(payload));
     }
 }

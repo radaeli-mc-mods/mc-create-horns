@@ -1,7 +1,9 @@
 package com.radaeli.create_horns.server;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -29,7 +31,7 @@ import com.radaeli.create_horns.api.PositionResolver;
 import com.radaeli.create_horns.api.PositionResolvers;
 import com.radaeli.create_horns.config.HornsServerConfig;
 import com.radaeli.create_horns.network.HornPhasePayload;
-import com.radaeli.create_horns.network.HornPositionPayload;
+import com.radaeli.create_horns.network.HornPositionsPayload;
 import com.radaeli.create_horns.network.HornStartPayload;
 import com.radaeli.create_horns.network.HornStopPayload;
 
@@ -39,7 +41,10 @@ import com.radaeli.create_horns.network.HornStopPayload;
  */
 public final class HornService {
     private static final int LISTENER_SYNC_INTERVAL = 4;
-    /** Position updates for moving sources (PositionResolver#syncsPosition): at most 5 per second per horn. */
+    /**
+     * Position updates for moving sources (PositionResolver#syncsPosition): every horn of a level is sampled on
+     * the same tick, so each listener gets one packet, at most 5 per second.
+     */
     private static final int POSITION_SYNC_INTERVAL = 4;
     /** Movement (blocks) and velocity change (blocks per tick) worth an update. */
     private static final double POSITION_SYNC_DISTANCE = 0.05;
@@ -87,7 +92,7 @@ public final class HornService {
         if (existing != null) horn.listeners.addAll(existing.listeners);
         horns.put(source, horn);
 
-        syncListeners(level, horn, now, true);
+        syncListeners(horn, now, true, playersById(level));
         if (horn.effects) HornWorldEffects.apply(level, def, pos);
         return true;
     }
@@ -145,6 +150,10 @@ public final class HornService {
         long now = level.getGameTime();
         int retrigger = HornsServerConfig.SPEC.isLoaded() ? HornsServerConfig.EFFECT_RETRIGGER_TICKS.get() : 60;
 
+        Map<UUID, ServerPlayer> players = playersById(level);
+        boolean samplePositions = now % POSITION_SYNC_INTERVAL == 0;
+        Map<UUID, List<HornPositionsPayload.Update>> positions = null;
+
         Iterator<ActiveHorn> it = horns.values().iterator();
         while (it.hasNext()) {
             ActiveHorn horn = it.next();
@@ -163,7 +172,7 @@ public final class HornService {
                     int repeat = def.oneshotRepeatTicks();
                     if (horn.held && repeat > 0 && elapsed >= horn.ticks(repeat)) {
                         horn.phaseStartTick = now;
-                        syncListeners(level, horn, now, true);
+                        syncListeners(horn, now, true, players);
                         if (horn.effects && now - horn.lastEffectTick >= retrigger) {
                             horn.lastEffectTick = now;
                             HornWorldEffects.apply(level, def, horn.pos);
@@ -203,9 +212,15 @@ public final class HornService {
                 horn.lastEffectTick = now;
                 HornWorldEffects.apply(level, def, horn.pos);
             }
-            if ((now + horn.startTick) % LISTENER_SYNC_INTERVAL == 0) syncListeners(level, horn, now, false);
-            if (resolver != null && resolver.syncsPosition()) syncPosition(level, horn, now);
+            if ((now + horn.startTick) % LISTENER_SYNC_INTERVAL == 0) syncListeners(horn, now, false, players);
+            if (samplePositions && resolver != null && resolver.syncsPosition()) {
+                HornPositionsPayload.Update update = samplePosition(horn, now);
+                if (update == null) continue;
+                if (positions == null) positions = new HashMap<>();
+                for (UUID id : horn.listeners) positions.computeIfAbsent(id, k -> new ArrayList<>()).add(update);
+            }
         }
+        if (positions != null) sendPositions(positions, players);
     }
 
     // --- internals ---
@@ -237,10 +252,8 @@ public final class HornService {
      * Adds players that entered {@code maxDistance + 16} (same dimension, regardless of chunk tracking) and
      * drops those who left. With {@code fresh}, every listener gets the start, not a sync.
      */
-    private static void syncListeners(ServerLevel level, ActiveHorn horn, long now, boolean fresh) {
+    private static void syncListeners(ActiveHorn horn, long now, boolean fresh, Map<UUID, ServerPlayer> present) {
         double radiusSqr = horn.broadcastRadius() * horn.broadcastRadius();
-        Map<UUID, ServerPlayer> present = new HashMap<>();
-        for (ServerPlayer player : level.players()) present.put(player.getUUID(), player);
         horn.listeners.removeIf(id -> !present.containsKey(id));
 
         for (ServerPlayer player : present.values()) {
@@ -259,23 +272,40 @@ public final class HornService {
     }
 
     /**
-     * Moving sources: every {@link #POSITION_SYNC_INTERVAL} ticks, if the horn moved or changed speed, sends
-     * listeners its position and per-tick velocity so clients that cannot resolve the source can follow (and
-     * extrapolate) it. A horn that stops therefore gets one last update.
+     * Moving sources: if the horn moved or changed speed, the position and per-tick velocity its listeners need
+     * to follow (and extrapolate) it when they cannot resolve the source. A horn that stops therefore gets one
+     * last update.
      */
-    private static void syncPosition(ServerLevel level, ActiveHorn horn, long now) {
+    private static @Nullable HornPositionsPayload.Update samplePosition(ActiveHorn horn, long now) {
         long since = now - horn.lastSampleTick;
-        if (since < POSITION_SYNC_INTERVAL) return;
+        if (since <= 0) return null;
         Vec3 velocity = horn.pos.subtract(horn.lastSamplePos).scale(1.0 / since);
         horn.lastSamplePos = horn.pos;
         horn.lastSampleTick = now;
-        if (horn.listeners.isEmpty()) return;
+        if (horn.listeners.isEmpty()) return null;
         boolean moved = horn.pos.distanceToSqr(horn.lastSentPos) >= POSITION_SYNC_DISTANCE * POSITION_SYNC_DISTANCE;
         boolean changedSpeed = velocity.distanceToSqr(horn.lastSentVelocity) >= POSITION_SYNC_VELOCITY * POSITION_SYNC_VELOCITY;
-        if (!moved && !changedSpeed) return;
+        if (!moved && !changedSpeed) return null;
         horn.lastSentPos = horn.pos;
         horn.lastSentVelocity = velocity;
-        sendToListeners(level, horn, new HornPositionPayload(horn.source, horn.pos, velocity));
+        return new HornPositionsPayload.Update(horn.source, horn.pos, velocity);
+    }
+
+    private static void sendPositions(Map<UUID, List<HornPositionsPayload.Update>> positions, Map<UUID, ServerPlayer> players) {
+        positions.forEach((id, updates) -> {
+            ServerPlayer player = players.get(id);
+            if (player == null) return;
+            for (int from = 0; from < updates.size(); from += HornPositionsPayload.MAX_UPDATES) {
+                int to = Math.min(updates.size(), from + HornPositionsPayload.MAX_UPDATES);
+                PacketDistributor.sendToPlayer(player, new HornPositionsPayload(List.copyOf(updates.subList(from, to))));
+            }
+        });
+    }
+
+    private static Map<UUID, ServerPlayer> playersById(ServerLevel level) {
+        Map<UUID, ServerPlayer> players = new HashMap<>();
+        for (ServerPlayer player : level.players()) players.put(player.getUUID(), player);
+        return players;
     }
 
     private static boolean canJoinLate(ActiveHorn horn, long now) {
