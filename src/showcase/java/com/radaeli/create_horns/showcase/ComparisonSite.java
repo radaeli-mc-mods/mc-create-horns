@@ -12,25 +12,18 @@ import net.minecraft.world.level.block.Blocks;
 
 import com.radaeli.create_horns.api.HornMultiblock;
 import com.radaeli.create_horns.api.HornRegistry;
-import com.radaeli.create_horns.registry.ModBlocks;
 
-/** Walkable comparison wall outside the recording bays. Viewed from the south, east is right. */
+/** Walkable wall with the whole catalog side by side, outside the recording bays. Viewed from the south, east is right. */
 final class ComparisonSite {
     static final BlockPos ORIGIN = new BlockPos(0, 180, -64);
-    static final int STRIDE = 3;
+    static final int STRIDE = 2;
     private static final int DEPTH = 12;
 
     private ComparisonSite() {}
 
-    private static List<ModBlocks.Preview> catalog() {
-        return HornRegistry.all().stream()
-                .flatMap(def -> ModBlocks.PREVIEWS.stream().filter(pair -> pair.definition() == def))
-                .toList();
-    }
-
     static void build(ServerLevel level) {
-        var pairs = catalog();
-        int width = pairs.size() * STRIDE;
+        var horns = List.copyOf(HornRegistry.all());
+        int width = horns.size() * STRIDE;
         for (int x = -1; x < width; x++) {
             boolean divider = (x + 1) % STRIDE == 0;
             for (int z = 0; z <= DEPTH; z++) {
@@ -40,20 +33,17 @@ final class ComparisonSite {
                 put(level, ORIGIN.offset(x, y, 0), divider ? Blocks.QUARTZ_PILLAR : Blocks.SMOOTH_QUARTZ);
             }
         }
-        for (int i = 0; i < pairs.size(); i++) {
-            var pair = pairs.get(i);
-            boolean large = pair.definition().multiblock() == HornMultiblock.TWO_BLOCK;
-            for (int side = 0; side < 2; side++) {
-                var id = side == 0 ? pair.definition().id() : pair.id();
-                var base = ORIGIN.east(i * STRIDE + side);
-                // The lower plinth sits forward so the wall and both mouths remain accessible.
-                for (int z = 1; z <= (large ? 4 : 3); z++) {
-                    put(level, base.offset(0, 1, z), Blocks.SMOOTH_QUARTZ);
-                    if (large && z <= 2) put(level, base.offset(0, 3, z), Blocks.SMOOTH_QUARTZ);
-                }
-                StudioBuilder.placeHornBlock(level, id, base.offset(0, 4, 1), Direction.SOUTH);
-                StudioBuilder.placeHornBlock(level, id, base.offset(0, 2, 3), large ? Direction.SOUTH : Direction.UP);
+        for (int i = 0; i < horns.size(); i++) {
+            var horn = horns.get(i);
+            boolean large = horn.multiblock() == HornMultiblock.TWO_BLOCK;
+            var base = ORIGIN.east(i * STRIDE);
+            // The lower plinth sits forward so the wall and both mouths remain accessible.
+            for (int z = 1; z <= (large ? 4 : 3); z++) {
+                put(level, base.offset(0, 1, z), Blocks.SMOOTH_QUARTZ);
+                if (large && z <= 2) put(level, base.offset(0, 3, z), Blocks.SMOOTH_QUARTZ);
             }
+            StudioBuilder.placeHornBlock(level, horn.id(), base.offset(0, 4, 1), Direction.SOUTH);
+            StudioBuilder.placeHornBlock(level, horn.id(), base.offset(0, 2, 3), large ? Direction.SOUTH : Direction.UP);
         }
     }
 

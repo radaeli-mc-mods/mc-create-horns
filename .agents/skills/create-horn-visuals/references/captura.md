@@ -31,11 +31,11 @@ clouds:false
 '@ | Set-Content "$dir/game/options.txt" -Encoding ascii
 ```
 
-Para diagnóstico sem prévia, use `$id = $original` e uma tomada própria. O diretor padrão captura um bloco por vez. Para comparar lado a lado, faça uma passagem adicional manualmente ou adapte apenas a cópia em `$dir/src`. Posicione as duas versões em paralelo, sem sobrepor as metades. Enquadre as duas e acione cada uma pela própria entidade de bloco. Registre qual está à esquerda em cada vista. Para a Ship Foghorn, teste também os comandos no jogo.
+Para diagnóstico sem prévia, use `$id = $original` e uma tomada própria. O diretor padrão captura um bloco por vez. Para comparar lado a lado, faça uma passagem adicional manualmente ou adapte apenas a cópia em `$dir/src`. Posicione as duas versões em paralelo, sem sobrepor as metades. Enquadre as duas e acione cada uma pela própria entidade de bloco. Registre qual está à esquerda em cada vista. Teste também os comandos no jogo.
 
 ```mcfunction
-/give @s create_horns:ship_foghorn
-/give @s create_horns:new_ship_foghorn
+/give @s create_horns:<id>
+/give @s create_horns:new_<id>
 ```
 
 Ajuste apenas a cópia de HornReview.java em `$dir/src` se o objeto for pequeno, o suporte ocultar a traseira ou se o mecanismo exigir outros ângulos. Para montagem vertical, o topo mostra a boca. Em modelos de parede, use vista oblíqua para o encaixe. Os tempos padrão reproduzem a Ship Foghorn. Verifique a duração de cada fase antes de usar em outra horn, ajustando gatilhos, intervalos e encerramento juntos. O diretor usa CLICK para disparo único e HELD seguido de release para toque contínuo. O volume do cliente de teste fica baixo e positivo porque HornVoice pode antecipar transições com som inativo. Preserve o volume do sistema.

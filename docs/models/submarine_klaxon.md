@@ -1,14 +1,14 @@
 # Submarine Klaxon (`submarine_klaxon`) - Tier 4 - model rig
 
-Watertight riveted dark-iron naval klaxon box with copper compression ribs, brass bezel, protective front metal cage, 3 moving horizontal front louvers, and a top caged rotating emissive crimson beacon.
+Forward iron grille tied to a brass bezel, three hinged louvers and a rotating crimson beacon under a full-width cap. The outline follows the grille, closed louvers and beacon cage. The grille spans X 2..14, Y 2..11, Z 0..1. Four ties reach Z 3. The 10 x 2 x 1 px blades pivot at Z 3.5 and pulse between 12 and 50 degrees at 1.25 Hz, with spring overshoot. Even the full sweep stays behind Z 1.43. The beacon cap measures 6 x 1 x 6 px.
 
-- Overall size: 14 x 15 x 15 px; bounds in rig space (1, 1, 1) -> (15, 16, 16) px.
+- Overall size: 14 x 15 x 16 px; bounds in rig space (1, 1, 0) -> (15, 16, 16) px.
 - Textures: `textures/block/submarine_klaxon/atlas*.png` (32x32, Create-style palette: brass, copper, andesite, dark iron, chrome).
 
 ## Facing and mounting convention
 
 - Everything is modeled for **`facing=north`**: the horn mouth points to **-Z (north)**.
-- Tiers 1-3 are **mounted on the SOUTH face of their block space** (the mounting plate sits at z = 15..16).
+- The submarine klaxon is **mounted on the SOUTH face of their block space** (the mounting plate sits at z = 14..16).
   The horn therefore points away from the block it was placed against, which matches
   "the horn points out of the face it was placed on" (`facing` = clicked face direction).
 - Coordinates are Minecraft block-model pixels (0..16 per block, 1 px = 1/16 block), block space of the horn.
@@ -49,7 +49,7 @@ Watertight riveted dark-iron naval klaxon box with copper compression ribs, bras
 
 ## Emitter points
 
-Locators in the `.bbmodel`; positions in rig space at rest. They move with their parent part (apply its transform).
+Locators in the `.bbmodel`; positions in rig space at rest. The particle renderer rotates the rest positions with the block facing only.
 
 | Name | Parent part | Position (px) | Direction | Use |
 | :-- | :-- | :-- | :-- | :-- |
@@ -59,7 +59,8 @@ Locators in the `.bbmodel`; positions in rig space at rest. They move with their
 
 | Shape | Box | Note |
 | :-- | :-- | :-- |
-| shape (facing north) | (1, 1, 1) -> (15, 16, 16) | watertight casing, cage and top beacon |
+| collision | (1, 1, 1) -> (15, 16, 16) | one box |
+| outline | rest pose | flange, casing, ribs, closed louvers, grille with ties and beacon cage |
 
 Rotate these with the same facing rotation as the model.
 

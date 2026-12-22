@@ -1,6 +1,8 @@
 # Bike Bell · plano de polimento visual
 
-**Pontos 1 a 5 concluídos em [NEW Bike Bell](../models/new_bike_bell.md).** A prévia mantém o som e o mecanismo do original. A cúpula tem uma única faixa cromada acima da aba e o contorno deixa livre o espaço sobre a alavanca. [Comparação no cliente](../../runs/new_bike_bell-review/polish01/index.html) · [Ciclo lado a lado](../../runs/new_bike_bell-review/soft01/ciclo.mp4).
+> **Promovida em 22/12/2026.** O modelo polido é agora a própria Bike Bell (`create_horns:bike_bell`). O bloco de teste foi removido. O registro abaixo é anterior à troca. Nele, “NEW” e “prévia” são o modelo atual e “original” é o modelo substituído. As pranchas offline e as fichas mostram o modelo atual.
+
+**Pontos 1 a 5 concluídos em [NEW Bike Bell](../models/bike_bell.md).** A prévia mantém o som e o mecanismo do original. A cúpula tem uma única faixa cromada acima da aba e o contorno deixa livre o espaço sobre a alavanca. [Comparação no cliente](../../runs/new_bike_bell-review/polish01/index.html) · [Ciclo lado a lado](../../runs/new_bike_bell-review/soft01/ciclo.mp4).
 
 ## Comparação no jogo
 
@@ -8,7 +10,6 @@ Coloque a [Bike Bell original](../models/bike_bell.md) e a NEW sobre dois Andesi
 
 ```mcfunction
 /give @s create_horns:bike_bell
-/give @s create_horns:new_bike_bell
 ```
 
 Na [bancada a quatro blocos](../../runs/bike_bell-review/diag01/bancada.png), a **Hand Crank** à esquerda e a **Analog Lever** à direita oferecem duas referências do Create para controles manuais compactos. A manivela separa a empunhadura do eixo pela altura. A alavanca destaca a haste contra a abertura escura da base. Na Bike Bell, a ponta de latão quase se confunde com a extremidade da manivela, enquanto as faixas claras da cúpula dominam a vista.

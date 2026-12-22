@@ -1,10 +1,11 @@
 # Scooter Horn · polimento visual
 
-**Quatro pontos implementados na [NEW Scooter Horn](../models/new_scooter_beep.md).** O bloco original continua disponível. A prévia compartilha a definição, as notas, os tempos, as partículas e o animador da original. É um bloco sem receita, drop, coleta pelo botão do meio ou entrada na aba criativa.
+> **Promovida em 22/12/2026.** O modelo polido é agora a própria Scooter Horn (`create_horns:scooter_beep`). O bloco de teste foi removido. O registro abaixo é anterior à troca. Nele, “NEW” e “prévia” são o modelo atual e “original” é o modelo substituído. As pranchas offline e as fichas mostram o modelo atual.
+
+**Quatro pontos implementados na [NEW Scooter Horn](../models/scooter_beep.md).** O bloco original continua disponível. A prévia compartilha a definição, as notas, os tempos, as partículas e o animador da original. É um bloco sem receita, drop, coleta pelo botão do meio ou entrada na aba criativa.
 
 ```mcfunction
 /give @s create_horns:scooter_beep
-/give @s create_horns:new_scooter_beep
 ```
 
 ## Comparação da prévia

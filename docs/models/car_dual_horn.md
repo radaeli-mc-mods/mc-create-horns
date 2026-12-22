@@ -1,6 +1,6 @@
 # Dual Snail Horn (`car_dual_horn`) - Tier 2 - model rig
 
-Asymmetric pair of coiled dark-iron & copper snail-shell horns (left larger/low, right smaller/high) mounted on a Y-shaped iron bracket with a copper relay housing and andesite wall plate.
+Stepped iron scrolls, painted inner hubs and two recessed copper mouths. A fixed axle seats both arms.
 
 - Overall size: ~15 x 9 x 12 px; bounds in rig space (0, 3, 4) -> (15, 12, 16) px.
 - Textures: `textures/block/car_dual_horn/atlas*.png` (32x32, Create-style palette: brass, copper, andesite, dark iron, chrome).
@@ -45,7 +45,7 @@ Asymmetric pair of coiled dark-iron & copper snail-shell horns (left larger/low,
 
 ## Emitter points
 
-Locators in the `.bbmodel`; positions in rig space at rest. They move with their parent part (apply its transform).
+Locators in the `.bbmodel`; positions in rig space at rest. The particle renderer rotates the rest positions with the block facing only.
 
 | Name | Parent part | Position (px) | Direction | Use |
 | :-- | :-- | :-- | :-- | :-- |
@@ -56,7 +56,8 @@ Locators in the `.bbmodel`; positions in rig space at rest. They move with their
 
 | Shape | Box | Note |
 | :-- | :-- | :-- |
-| shape (facing north) | (0, 3, 4) -> (15, 12, 16) | asymmetric snail pair + Y-bracket |
+| collision | (0, 3, 4) -> (15, 12, 16) | one box |
+| outline | rest mesh | open rims, necks, scrolls, brass hubs, arms, stem, relay and plate |
 
 Rotate these with the same facing rotation as the model.
 

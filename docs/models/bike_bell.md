@@ -1,6 +1,6 @@
 # Bike Bell (`bike_bell`) - Tier 1 - model rig
 
-Chrome dome on an andesite wall bracket, with a thumb lever (brass paddle) on the east side. Also a handheld item: `item.json` has tuned display transforms for hand, GUI, ground and frame.
+A single chrome wall sits above the rim. The dark collar separates the stationary mount from the rotating thumb lever.
 
 - Overall size: ~9 x 6 x 8 px (dome 6 x 6 x 5 incl. bolt); bounds in rig space (5, 5, 8) -> (13.5, 11, 16) px.
 - Textures: `textures/block/bike_bell/atlas*.png` (32x32, Create-style palette: brass, copper, andesite, dark iron, chrome).
@@ -40,8 +40,8 @@ Chrome dome on an andesite wall bracket, with a thumb lever (brass paddle) on th
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | `root` | root | `block.json` | - | (8, 8, 16) | static | - |
 | `body` | body | `block.json` | `root` | (8, 8, 15) | static | - |
-| `dome` | bell | `dome.json` | `body` | (8, 8, 13) | radial micro-oscillation: scale X/Y around pivot + tiny X/Y wobble | scale 1.00..1.04 (X,Y), wobble +-1.5 deg about X and Y |
-| `lever` | actuator | `lever.json` | `body` | (8, 8, 13.5) | rotation about Z (axis through the stem) | 0 deg rest -> -45 deg pressed (paddle swings down), spring return |
+| `dome` | bell | `dome.json` | `body` | (8, 8, 13) | radial pulse and wobble | scale X/Y 1.00..1.04, wobble about X/Y +-1.5 deg |
+| `lever` | actuator | `lever.json` | `body` | (8, 8, 13.5) | rotation about Z | 0 deg rest -> -45 deg pressed, spring return |
 
 ## Emitter points
 
@@ -49,13 +49,21 @@ Locators in the `.bbmodel`; positions in rig space at rest. They move with their
 
 | Name | Parent part | Position (px) | Direction | Use |
 | :-- | :-- | :-- | :-- | :-- |
-| `emitter_dome` | `dome` | (8, 8, 8) | (0, 0, -1) | front of the dome (sparkle / ring arcs) |
+| `emitter_dome` | `dome` | (8, 8, 8) | (0, 0, -1) | spark at the brass bolt |
 
 ## Collision / selection box suggestions (facing north, px)
 
 | Shape | Box | Note |
 | :-- | :-- | :-- |
-| shape (facing north) | (5, 5, 8) -> (14, 11, 16) | covers dome, lever and bracket |
+| collision | (5, 5, 8) -> (14, 11, 16) | one box |
+| outline: plate | (5.5, 5.5, 15) -> (10.5, 10.5, 16) | mount |
+| outline: hub | (6.5, 6.5, 13) -> (9.5, 9.5, 15) | includes collar |
+| outline: rim | (5, 5, 12) -> (11, 11, 13) | lip |
+| outline: shell | (5.5, 5.5, 10) -> (10.5, 10.5, 12) | chrome wall |
+| outline: cap | (7, 7, 9) -> (9, 9, 10) | chrome cap |
+| outline: bolt | (7.5, 7.5, 8) -> (8.5, 8.5, 9) | brass bolt |
+| outline: arm | (9.5, 7.5, 13) -> (12.5, 8.5, 14) | rest pose |
+| outline: paddle | (12.5, 7, 12.5) -> (13.5, 10, 14.5) | rest pose |
 
 Rotate these with the same facing rotation as the model.
 
@@ -109,4 +117,4 @@ keep the pivots in this table in sync.
 
 ## Item display (handheld)
 
-Display transforms are computed so the visible silhouette is centred for each context (left-hand values account for Minecraft mirroring the Y/Z rotation and X translation). First/third person hold the bell with the dome toward the player and the lever on the thumb side. Verify in game and tweak `translation` only if needed.
+The inventory icon uses the floor orientation. Hand transforms are neutral in the JSON. BikeBellPose anchors the plate to the carrying palm and guides the other hand to the paddle. BikeBellCycle schedules a four-tick reach and a two-tick pull before the first strike. Holding use repeats the pull every nine ticks by default, with both arms raised.

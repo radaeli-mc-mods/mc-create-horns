@@ -1,6 +1,6 @@
 # Twin Air Horn (`truck_airhorn`) - Tier 3 - model rig
 
-Two parallel chrome trumpets (left = long/low, right = short/high) on a cast-iron distributor with a brass solenoid valve on top and a copper air inlet below. Each mouth has a chrome weather cap hinged on its top edge (brass knuckles on an iron lug).
+Two chrome trumpets enter fixed brass sockets on the iron distributor. Each tube extends 0.25 px into the casting at rest. The staggered hinged weather caps have a short upper reflection and a dark lower edge. The right cap follows the left by two ticks.
 
 - Overall size: 14 x 13 x 16 px; bounds in rig space (1, 2, 0) -> (15, 15, 16) px.
 - Textures: `textures/block/truck_airhorn/atlas*.png` (32x32, Create-style palette: brass, copper, andesite, dark iron, chrome).
@@ -49,7 +49,7 @@ Two parallel chrome trumpets (left = long/low, right = short/high) on a cast-iro
 
 ## Emitter points
 
-Locators in the `.bbmodel`; positions in rig space at rest. They move with their parent part (apply its transform).
+Locators in the `.bbmodel`; positions in rig space at rest. The particle renderer rotates the rest positions with the block facing only.
 
 | Name | Parent part | Position (px) | Direction | Use |
 | :-- | :-- | :-- | :-- | :-- |
@@ -60,7 +60,9 @@ Locators in the `.bbmodel`; positions in rig space at rest. They move with their
 
 | Shape | Box | Note |
 | :-- | :-- | :-- |
-| shape (facing north) | (1, 2, 0) -> (15, 15, 16) | or split: horns (1,7,0)->(15,14,12) + distributor (1,2,12)->(15,15,16) |
+| collision | (1, 7, 0) -> (15, 14, 12) | horns |
+| collision | (1, 2, 12) -> (15, 15, 16) | distributor |
+| selection | HornOutlines.TRUCK_AIRHORN | separate capped trumpets at rest |
 
 Rotate these with the same facing rotation as the model.
 

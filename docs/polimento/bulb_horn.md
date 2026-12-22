@@ -1,12 +1,13 @@
 # Buzina de Bulbo · polimento visual
 
+> **Promovida em 22/12/2026.** O modelo polido é agora a própria Bulb Horn (`create_horns:bulb_horn`). O bloco de teste foi removido. O registro abaixo é anterior à troca. Nele, “NEW” e “prévia” são o modelo atual e “original” é o modelo substituído. As pranchas offline e as fichas mostram o modelo atual.
+
 ## Prévia implementada
 
-Os cinco pontos estão na [NEW Buzina de Bulbo](../models/new_bulb_horn.md). Use os comandos abaixo para comparar na mesma parede. O primeiro entrega a original, à esquerda na foto. O segundo entrega a prévia, à direita. A prévia fica fora da aba criativa, sem receita, drop ou coleta pelo botão do meio.
+Os cinco pontos estão na [NEW Buzina de Bulbo](../models/bulb_horn.md). Use os comandos abaixo para comparar na mesma parede. O primeiro entrega a original, à esquerda na foto. O segundo entrega a prévia, à direita. A prévia fica fora da aba criativa, sem receita, drop ou coleta pelo botão do meio.
 
 ```mcfunction
 /give @s create_horns:bulb_horn
-/give @s create_horns:new_bulb_horn
 ```
 
 ![Original à esquerda e NEW à direita](../../runs/new_bulb_horn-review/smooth01/pair.png)
@@ -25,11 +26,11 @@ O perfil de tubo reiniciava em cada barra do aro, formando listras no latão. Ag
 - [x] **2. Junta.** O anel agora pertence à abraçadeira no bloco e na mão. Um encaixe interno de 2 × 2 px atravessa a junta. No [aperto](../../runs/new_bulb_horn-review/polish01/D11.png) e no [retorno](../../runs/new_bulb_horn-review/polish01/D15.png), a borracha deforma e o metal mantém sua altura. Sem mudança nos pivôs, na cadência, no áudio ou nas poses.
 - [x] **3. Acabamento.** Realce fosco nas laterais da pera com sombra na borda inferior. O braço e a folga foram preservados. Conferidos [uma mão](../../runs/new_bulb_horn-review/polish01/H10.png) e [uso duplo](../../runs/new_bulb_horn-review/polish01/H40.png) em primeira pessoa.
 - [x] **4. Sopro.** No bloco da prévia, dois POOF a 2 px da saída e duas partículas de ar na boca. O [aro está visível em A15](../../runs/new_bulb_horn-review/polish01/A15.png). A dispersão ainda pode encobrir parte da abertura por um instante, como em [B13](../../runs/new_bulb_horn-review/polish01/B13.png).
-- [x] **5. Seleção e colisão.** O pedido de implementação incluiu a hitbox. A [forma da prévia](../../src/main/java/com/radaeli/create_horns/content/BulbHornPreviewBlock.java) reúne os 15 cubos externos. O 16º está inteiramente dentro da junta em repouso. A cavidade de 4 × 4 × 2 px fica aberta e o vão de 0,5 px sob a pera fica livre. A forma permanece estável durante o toque para evitar mudanças de contato com o jogador.
+- [x] **5. Seleção e colisão.** O pedido de implementação incluiu a hitbox. A [forma da prévia](../../src/main/java/com/radaeli/create_horns/registry/HornOutlines.java) reúne os 15 cubos externos. O 16º está inteiramente dentro da junta em repouso. A cavidade de 4 × 4 × 2 px fica aberta e o vão de 0,5 px sob a pera fica livre. A forma permanece estável durante o toque para evitar mudanças de contato com o jogador.
 
 ### Verificação da prévia
 
-Build completo aprovado, 20 testes sem falha. Os [12 casos novos](../../src/test/java/com/radaeli/create_horns/content/BulbHornPreviewBlockTest.java) cobrem as seis orientações. Comparam o volume da seleção e da colisão com a união das três partes exportadas em repouso, verificam a profundidade de quatro acertos por direção e passam a mira por quatro vãos por direção.
+Build completo aprovado, 20 testes sem falha. Os [12 casos novos](../../src/test/java/com/radaeli/create_horns/content/BulbHornShapeTest.java) cobrem as seis orientações. Comparam o volume da seleção e da colisão com a união das três partes exportadas em repouso, verificam a profundidade de quatro acertos por direção e passam a mira por quatro vãos por direção.
 
 No cliente com Flywheel, ambos os comandos entregaram o item correto e as duas buzinas tocaram juntas. Em cada direção, o servidor verificou 625 posições da caixa do jogador numa grade horizontal com passo de 1/16 de bloco. As 3.750 consultas de passagem concordaram com o contorno. A forma estática é exata em repouso. Durante a animação, a pera e a boca podem cruzar o contorno brevemente.
 
@@ -91,6 +92,6 @@ Um reflexo atravessa a peça de latão entre os trechos de cobre e chega ao láb
 
 Os pixels de latão do tom 4,5 para cima passaram de 0% para 7,9% (14,9% na original). O contraste médio por face foi de 0,52 para 1,13 (2,20 na original).
 
-[Antes e depois na cena compare](../../runs/brass-final/antes_depois_02_bulb_horn.jpg) · [Prancha offline](../models/previews/new_bulb_horn.png) · [Ficha atualizada](../models/new_bulb_horn.md). A geometria e os movimentos permanecem iguais.
+[Antes e depois na cena compare](../../runs/brass-final/antes_depois_02_bulb_horn.jpg) · [Prancha offline](../models/previews/bulb_horn.png) · [Ficha atualizada](../models/bulb_horn.md). A geometria e os movimentos permanecem iguais.
 
 As capturas usam o cliente com Flywheel, só com o Create, ao meio-dia e sem shader. A aparência com shader e o renderizador alternativo estão pendentes.

@@ -38,10 +38,8 @@ TIMING = {
     'bike_bell': dict(mode='oneshot', oneshot=19),
     'bulb_horn': dict(mode='oneshot', oneshot=10),
     'scooter_beep': dict(mode='three', start=6, sustain=6, end=8),
-    'klaxon_horn': dict(mode='three', start=10, end=17),
-    'new_klaxon_horn': dict(mode='three', start=7, sustain=8, end=14),
-    'truck_airhorn': dict(mode='three', start=9, end=21),
-    'new_truck_airhorn': dict(mode='three', start=8, sustain=10, end=19),
+    'klaxon_horn': dict(mode='three', start=7, sustain=8, end=14),
+    'truck_airhorn': dict(mode='three', start=8, sustain=10, end=19),
     'ship_foghorn': dict(mode='three', start=16, sustain=24, end=39),
 }
 SUSTAIN_TICKS = 30
@@ -563,18 +561,14 @@ KEYS = {  # (label, tick) of the frames shown; ticks follow timeline(): IDLE 0-4
                   ('t+5 release', 10), ('t+7 rebound', 12), ('t+10', 15), ('settled', 50)],
     'scooter_beep': [('rest', 0), ('attack t+1 push', 6), ('t+3', 8), ('attack end', 10), ('sustain buzz', 20),
                      ('sustain +5', 25), ('release t+2', 43), ('idle', 70)],
-    'klaxon_horn': [('rest', 0), ('attack t+3 spin-up', 8), ('attack end', 14), ('loop', 25), ('loop +5', 30),
-                    ('release t+5', 50), ('release t+12', 57), ('idle', 70)],
-    'new_klaxon_horn': [('rest', 0), ('attack t+3 spin-up', 8), ('attack end', 11), ('loop', 25),
+    'klaxon_horn': [('rest', 0), ('attack t+3 spin-up', 8), ('attack end', 11), ('loop', 25),
                         ('loop +1', 26), ('release t+5', 47), ('release t+12', 54), ('idle', 70)],
     'truck_airhorn': [('rest', 0), ('attack t+2 L overshoot', 7), ('t+4 R overshoot', 9), ('t+6 both open', 11),
-                      ('loop flutter', 30), ('release t+2 falling', 46), ('release t+4 bounce', 48), ('closed', 85)],
-    'new_truck_airhorn': [('rest', 0), ('attack t+2 L overshoot', 7), ('t+4 R overshoot', 9), ('t+6 both open', 11),
                           ('loop flutter', 30), ('release t+2 falling', 45), ('release t+4 bounce', 47), ('closed', 85)],
     'ship_foghorn': [('rest', 0), ('attack t+1 snap', 6), ('t+2 jolt', 7), ('attack t+10', 15),
                      ('loop wobble', 40), ('release t+2', 55), ('release t+10', 63), ('settled', 100)],
 }
-VIEW = {'bike_bell': '3/4 front-right', 'bulb_horn': '3/4 front-left', 'scooter_beep': 'side (east)', 'klaxon_horn': '3/4 front-right', 'truck_airhorn': 'side (east)',
+VIEW = {'bike_bell': '3/4 front-right', 'bulb_horn': '3/4 front-left', 'scooter_beep': 'side (east)', 'klaxon_horn': 'side (east)', 'truck_airhorn': 'side (east)',
         'ship_foghorn': 'side (east)', 'diesel_train_horn': 'side (east)', 'steam_chime_whistle': 'side (east)'}
 COLORS = [(240, 190, 90), (110, 200, 240), (200, 130, 230)]
 PHASE_COL = {'IDLE': (44, 48, 56), 'ONESHOT': (70, 60, 40), 'ATTACK': (80, 58, 40), 'SUSTAIN': (45, 70, 52),
@@ -621,14 +615,12 @@ def plot(frames, keys, width, height=300):
 
 
 def sheet(hid):
-    rig = hid.removeprefix('new_')
-    # A preview can use current registry timings without changing legacy showcase exports.
-    keys = KEYS.get(hid, KEYS[rig])
-    view = 'side (east)' if hid == 'new_klaxon_horn' else VIEW[rig]
+    keys = KEYS[hid]
+    view = VIEW[hid]
     horn = HORNS[hid]()
     atlas, faces = resolve_faces(horn)
     sheets = [s.astype(np.float32) for s in atlas.sheets]
-    is_t4 = rig == 'ship_foghorn'
+    is_t4 = hid == 'ship_foghorn'
     blocks = [((0, 0, 0), (16, 16, 16))] + ([((0, 0, -16), (16, 16, 0))] if is_t4 else [])
     lo, hi = model_bounds(horn)
     center = (lo + hi) / 2
@@ -638,7 +630,7 @@ def sheet(hid):
     ext = max(np.abs(pts @ r).max(), np.abs(pts @ u).max(), 7.0) * 1.15
     scale = CELL * 0.44 / ext
 
-    frames = simulate(rig, timeline(hid if hid in TIMING else rig))
+    frames = simulate(hid, timeline(hid))
     by_tick = {round(fr[0] * 3): fr for fr in frames}
     cells = []
     for label, tk in keys:

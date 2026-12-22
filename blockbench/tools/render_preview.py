@@ -227,7 +227,7 @@ def sheet(horn_id):
     horn = HORNS[horn_id]()
     atlas, faces = resolve_faces(horn)
     sheets = [s.astype(np.float32) for s in atlas.sheets]
-    poses = POSES[horn_id.removeprefix('new_')]
+    poses = POSES[horn_id]
     is_t4 = horn_id in TWO_BLOCK_HORNS
     blocks = [((0, 0, 0), (16, 16, 16))] + ([((0, 0, -16), (16, 16, 0))] if is_t4 else [])
     from horn_kit import model_bounds
@@ -254,7 +254,7 @@ def sheet(horn_id):
                          transform=display_transform(gui), frame=slot)))
     if 'firstperson_righthand' in horn.display and horn_id in HANDHELD_HORNS:
         fp = horn.display['firstperson_righthand']
-        if horn_id == 'new_bike_bell':
+        if horn_id == 'bike_bell':
             # Neutral item JSON: the carrying pose comes from BikeBellPose.transform.
             fp = {'rotation': [0, -155, 0], 'translation': [0, 0, 0], 'scale': [.68] * 3}
             wrist = _rot_xyz([90, 0, 0])

@@ -1,6 +1,8 @@
 # Corneta Espiral de Latão · polimento visual
 
-**Quatro pontos implementados na [prévia NEW](../models/new_brass_bugle.md), sem promoção.** O aro ganhou um reflexo contínuo e a faixa de cobre pintada deixa mais espaço para a válvula.
+> **Promovida em 22/12/2026.** O modelo polido é agora a própria Coiled Brass Bugle (`create_horns:brass_bugle`). O bloco de teste foi removido. O registro abaixo é anterior à troca. Nele, “NEW” e “prévia” são o modelo atual e “original” é o modelo substituído. As pranchas offline e as fichas mostram o modelo atual.
+
+**Quatro pontos implementados na [prévia NEW](../models/brass_bugle.md).** O aro ganhou um reflexo contínuo e a faixa de cobre pintada deixa mais espaço para a válvula.
 
 [Original em jogo](../../runs/brass_bugle-review/diag02/principal.png) · [NEW em jogo](../../runs/new_brass_bugle-review/pair01/principal.png) · [Par em repouso](../../runs/new_brass_bugle-review/pair01/B3.png) · [Ciclo do par](../../runs/new_brass_bugle-review/pair01/ciclo.mp4) · [Galeria da original](../../runs/brass_bugle-review/diag02/index.html) · [Galeria da NEW](../../runs/new_brass_bugle-review/pair01/index.html)
 
@@ -26,7 +28,6 @@ Revisão do original em `495ba6d`, mod 0.3.0-beta.1, Minecraft 1.21.1, NeoForge 
 
 ```mcfunction
 /give @s create_horns:brass_bugle
-/give @s create_horns:new_brass_bugle
 ```
 
 ## 1 · Dar espaço à válvula · alta
@@ -65,7 +66,7 @@ O clipe do catálogo é anterior à rodada. A versão exata da gravação não e
 
 ## Rodada NEW · implementação e revisão offline
 
-[Prancha da prévia](../models/previews/new_brass_bugle.png) · [Ficha da prévia](../models/new_brass_bugle.md) · [Raios de seleção](../../src/test/java/com/radaeli/create_horns/content/BrassBuglePreviewBlockTest.java)
+[Prancha da prévia](../models/previews/brass_bugle.png) · [Ficha da prévia](../models/brass_bugle.md) · [Raios de seleção](../../src/test/java/com/radaeli/create_horns/content/BrassBugleShapeTest.java)
 
 - [x] **1 e 2.** A cinta superior virou uma faixa de cobre de um texel no centro do tubo. A inferior continua em relevo. Na vista superior, a manopla fica separada do tubo. No perfil leste fechado, a manopla ainda se projeta sobre a faixa pintada. O reflexo do aro se concentra no alto e a parede interna escurece em torno do vão de 6 × 6 px.
 - [x] **3.** Os pivôs, o emissor e o animador continuam compartilhados com a original. As poses offline mostram o braço erguido e a expansão da boca. Não demonstram a folga ao longo do ciclo completo.
@@ -85,6 +86,6 @@ Um único reflexo percorre a corneta da garganta ao lábio e atravessa os degrau
 
 Os pixels de latão do tom 4,5 para cima passaram de 0% para 7,6% (13,4% na original). O contraste médio por face foi de 0,51 para 1,20 (2,04 na original). As faces sem reflexo são os outros lados do lábio, as sombras internas da boca e as pontas ou lados de baixo dos tubos.
 
-[Antes e depois na cena compare](../../runs/brass-pilot/antes_depois_06_brass_bugle.jpg) · [Prancha offline](../models/previews/new_brass_bugle.png) · [Ficha atualizada](../models/new_brass_bugle.md). A geometria e os movimentos permanecem iguais.
+[Antes e depois na cena compare](../../runs/brass-pilot/antes_depois_06_brass_bugle.jpg) · [Prancha offline](../models/previews/brass_bugle.png) · [Ficha atualizada](../models/brass_bugle.md). A geometria e os movimentos permanecem iguais.
 
 As capturas usam o cliente com Flywheel, só com o Create, ao meio-dia e sem shader. O piloto foi aprovado e o acabamento seguiu para as outras seis. A aparência com shader e o renderizador alternativo estão pendentes.

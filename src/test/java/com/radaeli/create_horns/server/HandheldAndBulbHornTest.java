@@ -74,33 +74,46 @@ class HandheldAndBulbHornTest {
     }
 
     @Test
-    @DisplayName("MAO-01 & MAO-02: Handheld use does not consume stack, follows player, and respects cooldown & config refusal")
-    void mao01And02HandheldUseAndCooldown() {
+    @DisplayName("MAO-01 & MAO-02: Bike Bell strikes after the reach, does not consume the stack, follows the player, and respects config refusal")
+    void mao01And02BikeBellUse() {
         ItemStack bellStack = new ItemStack(bikeBell, 4);
         when(player.getItemInHand(InteractionHand.MAIN_HAND)).thenReturn(bellStack);
         when(player.getItemInHand(InteractionHand.OFF_HAND)).thenReturn(ItemStack.EMPTY);
+        holdUse(InteractionHand.MAIN_HAND);
 
+        HornSource mainHand = HornSource.handheld(player.getId(), InteractionHand.MAIN_HAND);
         bikeBell.use(world.level(), player, InteractionHand.MAIN_HAND);
+        assertEquals(HornPhase.IDLE, HornsApi.phase(world.level(), mainHand));
+        when(player.isUsingItem()).thenReturn(false);
+        world.advance(BikeBellCycle.REACH + BikeBellCycle.PULL);
+        assertEquals(HornPhase.ONESHOT, HornsApi.phase(world.level(), mainHand));
         assertEquals(4, bellStack.getCount());
-        verify(cooldowns).addCooldown(bikeBell, 4);
-        HornSource entitySrc = HornSource.entity(player.getId());
-        assertEquals(HornPhase.ONESHOT, HornsApi.phase(world.level(), entitySrc));
 
         // Sound follows moving player
         world.movePlayer(player, new Vec3(10, 64, -5));
         world.advance(1);
-        assertEquals(new Vec3(10, 64 + 1.8f * 0.6, -5), PositionResolvers.resolve(world.level(), entitySrc));
+        assertEquals(PositionResolvers.resolve(world.level(), HornSource.entity(player.getId())),
+                PositionResolvers.resolve(world.level(), mainHand));
+        world.advance(40);
 
-        // Offhand works too
+        // Offhand works too, unless the config disables the horn
         when(player.getItemInHand(InteractionHand.MAIN_HAND)).thenReturn(ItemStack.EMPTY);
         when(player.getItemInHand(InteractionHand.OFF_HAND)).thenReturn(bellStack);
-        bikeBell.use(world.level(), player, InteractionHand.OFF_HAND);
-        verify(cooldowns, times(2)).addCooldown(bikeBell, 4);
+        HornSource offHand = HornSource.handheld(player.getId(), InteractionHand.OFF_HAND);
+        for (boolean enabled : new boolean[]{true, false}) {
+            if (!enabled) ConfigTestSupport.setServer("antispam.disabledHorns", List.of("bike_bell"));
+            holdUse(InteractionHand.OFF_HAND);
+            bikeBell.use(world.level(), player, InteractionHand.OFF_HAND);
+            when(player.isUsingItem()).thenReturn(false);
+            world.advance(BikeBellCycle.REACH + BikeBellCycle.PULL);
+            assertEquals(enabled ? HornPhase.ONESHOT : HornPhase.IDLE, HornsApi.phase(world.level(), offHand));
+            world.advance(40);
+        }
+    }
 
-        // Config refusal does not consume cooldown
-        ConfigTestSupport.setServer("antispam.disabledHorns", List.of("bike_bell"));
-        bikeBell.use(world.level(), player, InteractionHand.OFF_HAND);
-        verify(cooldowns, times(2)).addCooldown(bikeBell, 4);
+    private void holdUse(InteractionHand hand) {
+        when(player.isUsingItem()).thenReturn(true);
+        when(player.getUsedItemHand()).thenReturn(hand);
     }
 
     @Test

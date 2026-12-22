@@ -1,6 +1,6 @@
 # Scooter Beep (`scooter_beep`) - Tier 1 - model rig
 
-Compact octagonal iron/chrome horn disc with slotted front grille and brass centre cap, mounted on an L-shaped iron stem with a rear copper coil housing and andesite plate.
+A recessed two-slot grille and a continuous chrome highlight. The internal coil seat overlaps the disc by 0.5 px at rest.
 
 - Overall size: ~6 x 9 x 9 px (disc 6 x 6 x 3 px); bounds in rig space (5, 3, 7) -> (11, 12, 16) px.
 - Textures: `textures/block/scooter_beep/atlas*.png` (32x32, Create-style palette: brass, copper, andesite, dark iron, chrome).
@@ -55,7 +55,8 @@ Locators in the `.bbmodel`; positions in rig space at rest. They move with their
 
 | Shape | Box | Note |
 | :-- | :-- | :-- |
-| shape (facing north) | (5, 3, 7) -> (11, 12, 16) | disc, grille and L-stem |
+| collision | (5, 3, 7) -> (11, 12, 16) | one box |
+| outline | rest mesh | disc, recessed grille, cap, coil, nut, L-stem and plate |
 
 Rotate these with the same facing rotation as the model.
 

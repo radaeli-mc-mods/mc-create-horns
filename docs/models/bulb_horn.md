@@ -1,6 +1,6 @@
 # Bulb Horn (`bulb_horn`) - Tier 1 - model rig
 
-Short copper/brass flared trumpet on an andesite clamp bracket with a matte dark rubber squeeze bulb at the rear. Also a handheld item: `item.json` has tuned display transforms for hand, GUI, ground and frame.
+Copper flare between a brass collar and rim that share one reflection, rigid ferrule and a matte rubber bulb. The recessed spigot keeps the neck connected throughout the rebound.
 
 - Overall size: ~6 x 8 x 14 px (trumpet + rubber bulb); bounds in rig space (5, 4, 2) -> (11, 12, 16) px.
 - Textures: `textures/block/bulb_horn/atlas*.png` (32x32, Create-style palette: brass, copper, andesite, dark iron, chrome).
@@ -55,7 +55,7 @@ Locators in the `.bbmodel`; positions in rig space at rest. They move with their
 
 | Shape | Box | Note |
 | :-- | :-- | :-- |
-| shape (facing north) | (5, 4, 2) -> (11, 12, 16) | covers trumpet, bulb and clamp |
+| Selection and collision | Union of rest-pose cubes in item.json | Includes the recessed mouth, narrow support and stepped bulb. |
 
 Rotate these with the same facing rotation as the model.
 
@@ -109,4 +109,4 @@ keep the pivots in this table in sync.
 
 ## Item display (handheld)
 
-Display transforms are computed so the visible silhouette is centred for each context (left-hand values account for Minecraft mirroring the Y/Z rotation and X translation). First/third person hold the bell with the dome toward the player and the lever on the thumb side. Verify in game and tweak `translation` only if needed.
+Both hands use `grip.json` for the clamp, ferrule and spigot. The wall bracket appears only on the mounted assembly and inventory model. BulbHornPose anchors the rubber in the palm.

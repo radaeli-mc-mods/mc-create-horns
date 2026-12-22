@@ -1,6 +1,6 @@
 # Airship Tyfon (`airship_tyfon`) - Tier 4 - model rig
 
-Monumental twin-resonator steampunk dirigible Tyfon. Back block: riveted copper pressure tank with brass bands, industrial iron/andesite pedestal, east-side brass manometer with animated pointer needle, and west-side pressure bleed valve. Front block: two giant flared brass/copper resonators on a cradle.
+Twin brass resonators, each with one long reflection, sit on short andesite saddles. A copper band and a copper throat frame the brass. A sliding iron neck enters a fixed socket on the pressure tank. The outline follows the two mouths and the instruments at rest. The saddles reach Y 6.25 at local Z 6..8. Each 3 px neck engages its socket by 0.75 px at rest. Recoil is staggered by two ticks. The second condensation ring starts on attack tick 4.
 
 - Overall size: 16 x 16 x 32 px (2 blocks); bounds in rig space (0, 0, -16) -> (16, 16, 16) px.
 - Textures: `textures/block/airship_tyfon/atlas*.png` (32x32, Create-style palette: brass, copper, andesite, dark iron, chrome).
@@ -14,7 +14,7 @@ Monumental twin-resonator steampunk dirigible Tyfon. Back block: riveted copper 
 - **Rig space = BACK block space.** The front block occupies **z = -16..0** in that space.
   `block_back.json` is in back-block space (0..16); `block_front.json` is exported in **its own** block space
   (0..16, i.e. rig z + 16). Partials (`bell.json`, `piston.json`) are in **back-block space**, so render them
-  from the back block's block entity / Visual (the bell geometry reaches z = -16, the piston head z = -1).
+  from the back block's block entity / Visual (the assembly reaches z = -16 at rest).
   The block entity render bounding box must therefore cover both blocks.
 - Blockstate rotations (both parts): north none, east `y: 90`, south `y: 180`, west `y: 270`.
 
@@ -46,7 +46,7 @@ Monumental twin-resonator steampunk dirigible Tyfon. Back block: riveted copper 
 
 ## Emitter points
 
-Locators in the `.bbmodel`; positions in rig space at rest. They move with their parent part (apply its transform).
+Locators in the `.bbmodel`; positions in rig space at rest. The particle renderer rotates the rest positions with the block facing only.
 
 | Name | Parent part | Position (px) | Direction | Use |
 | :-- | :-- | :-- | :-- | :-- |

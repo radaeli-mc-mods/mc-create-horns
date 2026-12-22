@@ -1,5 +1,7 @@
 # Apito Multi-Tom a Vapor · polimento visual
 
+> **Promovida em 22/12/2026.** O modelo polido é agora a própria Multi-Tone Steam Whistle (`create_horns:steam_chime_whistle`). O bloco de teste foi removido. O registro abaixo é anterior à troca. Nele, “NEW” e “prévia” são o modelo atual e “original” é o modelo substituído. As pranchas offline e as fichas mostram o modelo atual.
+
 ## Comparação em jogo · 0.3.0-beta.1
 
 [Original](../../runs/steam_chime_whistle-review/diag02/index.html) · [Prévia](../../runs/new_steam_chime_whistle-review/pair01/principal.png) · [Galeria](../../runs/new_steam_chime_whistle-review/pair01/index.html) · [Ciclo](../../runs/new_steam_chime_whistle-review/pair01/ciclo.mp4) · [Inventário](../../runs/new_steam_chime_whistle-review/pair01/inventario.png)
@@ -24,7 +26,6 @@ Revisão do original em `495ba6d`, mod 0.3.0-beta.1, Minecraft 1.21.1, NeoForge 
 
 ```mcfunction
 /give @s create_horns:steam_chime_whistle
-/give @s create_horns:new_steam_chime_whistle
 ```
 
 ## 1 · Manter os três tubos ligados à cuba · alta
@@ -63,12 +64,12 @@ O clipe do catálogo mostra a original numa gravação anterior. A versão exata
 
 ## Implementação da prévia
 
-[Ficha da NEW](../models/new_steam_chime_whistle.md) · [Vistas offline](../models/previews/new_steam_chime_whistle.png) · [Movimento simulado](../models/previews/new_steam_chime_whistle_anim.png) · [Regressão](../../src/test/java/com/radaeli/create_horns/content/SteamChimeWhistlePreviewBlockTest.java)
+[Ficha da NEW](../models/steam_chime_whistle.md) · [Vistas offline](../models/previews/steam_chime_whistle.png) · [Movimento simulado](../models/previews/steam_chime_whistle_anim.png) · [Regressão](../../src/test/java/com/radaeli/create_horns/content/SteamChimeWhistleShapeTest.java)
 
 1. **Junta.** Três encaixes de cobre recuados 0,125 px nas laterais prolongam os pés até Z 10,5. A haste central acompanha essa profundidade. O recuo evita faces sobrepostas com a cuba em Y 5 e conserva a pintura das fendas em 3 × 2 px. Em 360 amostras do animador do jogo, a maior separação no centro das bases originais chegou a 0,321 px. Na prévia, os quatro centros permaneceram pelo menos 0,179 px dentro da cuba.
 2. **Tubos.** Uma linha de sombra sob cada tampa e um brilho longitudinal estreito separam os três comprimentos de latão. A face da cuba junto ao comando ficou mais escura. A vista diagonal offline permite distinguir as três tampas de cobre.
 3. **Comando.** O punho tem sombra inferior. Na posição de puxada, a extremidade superior da alavanca alcança a parte inferior da mola na simulação. Mantidos pivôs, curso, vapor, alívio, notas e tempos 14/12/45.
-4. **Mira.** O [contorno](../../src/main/java/com/radaeli/create_horns/content/SteamChimeWhistlePreviewBlock.java) acompanha os três níveis em repouso, a cuba e o comando lateral. O teste verifica as tampas em Z 0, 2 e 4, o punho em Z 7 e o vazio ao lado nas seis orientações. A colisão permanece igual à original.
+4. **Mira.** O [contorno](../../src/main/java/com/radaeli/create_horns/registry/HornOutlines.java) acompanha os três níveis em repouso, a cuba e o comando lateral. O teste verifica as tampas em Z 0, 2 e 4, o punho em Z 7 e o vazio ao lado nas seis orientações. A colisão permanece igual à original.
 
 As medidas usam os centros das extremidades em um ciclo de 90 ticks, com quatro amostras por tick. A prancha offline não avalia a visibilidade da junta através do vapor nem a passagem manual em jogo.
 
@@ -80,6 +81,6 @@ Cada tubo tem um reflexo ao longo do comprimento e uma fileira de sombra sob a t
 
 Os pixels de latão do tom 4,5 para cima passaram de 1,5% para 10,4% (5,7% na original). O contraste médio por face foi de 1,67 para 1,56 (2,00 na original).
 
-[Antes e depois na cena compare](../../runs/brass-final/antes_depois_09_steam_chime_whistle.jpg) · [Prancha offline](../models/previews/new_steam_chime_whistle.png) · [Ficha atualizada](../models/new_steam_chime_whistle.md). A geometria e os movimentos permanecem iguais.
+[Antes e depois na cena compare](../../runs/brass-final/antes_depois_09_steam_chime_whistle.jpg) · [Prancha offline](../models/previews/steam_chime_whistle.png) · [Ficha atualizada](../models/steam_chime_whistle.md). A geometria e os movimentos permanecem iguais.
 
 As capturas usam o cliente com Flywheel, só com o Create, ao meio-dia e sem shader. A aparência com shader e o renderizador alternativo estão pendentes.

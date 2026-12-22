@@ -1,17 +1,18 @@
 # Foghorn de Cargueiro · plano de polimento visual
 
+> **Promovida em 22/12/2026.** O modelo polido é agora a própria Cargo Ship Foghorn (`create_horns:ship_foghorn`). O bloco de teste foi removido. O registro abaixo é anterior à troca. Nele, “NEW” e “prévia” são o modelo atual e “original” é o modelo substituído. As pranchas offline e as fichas mostram o modelo atual.
+
 Proposta revisada para `ship_foghorn`. A meta é uma máquina naval pesada, reconhecível a quatro blocos pela campânula de cobre, pelo corpo pressurizado e pela base. Priorizar poucos volumes funcionais, materiais legíveis e movimento com propósito.
 
 ## Comparação no jogo
 
-Coloque os dois blocos no chão, na mesma direção, com um bloco livre à frente de cada um. O primeiro comando entrega o modelo original e o segundo entrega a [versão em polimento](../models/new_ship_foghorn.md), identificada por **NEW**.
+Coloque os dois blocos no chão, na mesma direção, com um bloco livre à frente de cada um. O primeiro comando entrega o modelo original e o segundo entrega a [versão em polimento](../models/ship_foghorn.md), identificada por **NEW**.
 
 ```mcfunction
 /give @s create_horns:ship_foghorn
-/give @s create_horns:new_ship_foghorn
 ```
 
-O ID original continua nos mundos existentes e na receita. A prévia não tem receita, aba criativa, coleta pelo botão do meio ou drop. Som, notas e movimento são compartilhados. A substituição do modelo original aguarda aprovação.
+O ID original continua nos mundos existentes e na receita. A prévia não tem receita, aba criativa, coleta pelo botão do meio ou drop. Som, notas e movimento são compartilhados.
 
 ## Evidências e limites
 
@@ -100,7 +101,7 @@ O build passou. Conferidos os recursos no JAR, os UVs, a vista norte no estúdio
 - **Acionamento** — a haste avançava 0,5 px para dentro da cinta dianteira. Um recorte de 2 px libera o trajeto, sem adicionar guia ou batente. A cinta ganhou dois segmentos, levando a prévia a 37 cubos. As 43 posições amostradas da haste e da cabeça ficaram livres, exceto pela entrada prevista no cilindro. O curso continua em 2 px. Em B66, a descarga coincide com o escape.
 - **Materiais** — reflexo no topo da haste, sombra pintada na entrada do cilindro, variações distintas de cobre nos três estágios, sombra de contato junto às cintas e borda clara contínua na base. Os quatro atlas de 32 × 32 mantêm um texel por pixel de modelo. O gerador passou na verificação de faces sobrepostas.
 - **Vapor** — o anel já aparece junto ao aro em E6 e se afasta nos quadros seguintes. A abertura volta a ficar visível em A20. A repetição volta a produzir o anel e a descarga lateral. Mantidos os emissores, a densidade, os tempos e o movimento.
-- **Seleção** — [ShipFoghornPreviewBlock](../../src/main/java/com/radaeli/create_horns/content/ShipFoghornPreviewBlock.java) usa contornos locais rotacionados. A ponta do pistão em repouso ocupa o último pixel da metade dianteira. O contorno representa a posição de repouso durante todo o ciclo. A colisão continua usando as caixas da original. No servidor integrado, as caixas coincidiram nas oito combinações de metade e direção. A consulta de colisão com a caixa do jogador em 41 posições transversais por combinação deu o mesmo resultado nas 328 comparações.
+- **Seleção** — [HornOutlines](../../src/main/java/com/radaeli/create_horns/registry/HornOutlines.java) usa contornos locais rotacionados. A ponta do pistão em repouso ocupa o último pixel da metade dianteira. O contorno representa a posição de repouso durante todo o ciclo. A colisão continua usando as caixas da original. No servidor integrado, as caixas coincidiram nas oito combinações de metade e direção. A consulta de colisão com a caixa do jogador em 41 posições transversais por combinação deu o mesmo resultado nas 328 comparações.
 
 A segunda passagem com [Flywheel desligado](../../runs/ship-foghorn-review/polish36/fallback/pair.png) mostrou as peças móveis mais claras em ambas as versões. Nas quatro direções, a mira atingiu o aro e a base dianteira, atravessou o espaço acima do pescoço e selecionou a traseira no diafragma, na região do flange e na base. A primeira seleção ainda cobria o vazio entre as cintas.
 
@@ -110,7 +111,7 @@ Na [vista superior](../../runs/ship-foghorn-review/outline/chamber.png) e no [pe
 
 ## Execução futura
 
-1. Durante a comparação, alterar somente `new_ship_foghorn()` em [build_horns.py](../../blockbench/tools/build_horns.py). Gerar com `python blockbench/tools/build_horns.py new_ship_foghorn`. Conferir BBModel, JSONs, parciais, item e atlas da prévia.
+1. Alterar `ship_foghorn()` em [build_horns.py](../../blockbench/tools/build_horns.py). Gerar com `python blockbench/tools/build_horns.py ship_foghorn`. Conferir BBModel, JSONs, parciais, item e atlas.
 2. Preservar a referência original. Se um ajuste exigir novos pivôs, emissores, partículas ou contornos, isolar o comportamento no bloco de prévia antes de comparar.
 3. Atualizar a ficha e gerar prévias offline identificadas como tal. Rodar o build e repetir a captura com `$create-horn-visuals` em mundo descartável. Conferir quatro orientações, item, junta, renderização Flywheel e alternativa quando disponível.
 4. Entregar pares antes/depois na mesma câmera, ciclo completo e vistas de contexto e seleção. Registrar testes pendentes e preservar alterações anteriores.

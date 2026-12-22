@@ -1,5 +1,7 @@
 # Buzina Ferroviária 5-Chimes · polimento visual
 
+> **Promovida em 22/12/2026.** O modelo polido é agora a própria 5-Chime Train Horn (`create_horns:diesel_train_horn`). O bloco de teste foi removido. O registro abaixo é anterior à troca. Nele, “NEW” e “prévia” são o modelo atual e “original” é o modelo substituído. As pranchas offline e as fichas mostram o modelo atual.
+
 ## Comparação em jogo · 0.3.0-beta.1
 
 [Original](../../runs/diesel_train_horn-review/diag02/index.html) · [Prévia](../../runs/new_diesel_train_horn-review/pair01/principal.png) · [Galeria](../../runs/new_diesel_train_horn-review/pair01/index.html) · [Ciclo](../../runs/new_diesel_train_horn-review/pair01/ciclo.mp4) · [Inventário](../../runs/new_diesel_train_horn-review/pair01/inventario.png)
@@ -24,7 +26,6 @@ Revisão do original em `495ba6d`, mod 0.3.0-beta.1, Minecraft 1.21.1, NeoForge 
 
 ```mcfunction
 /give @s create_horns:diesel_train_horn
-/give @s create_horns:new_diesel_train_horn
 ```
 
 ## 1 · Reduzir as faixas nas raízes · média
@@ -63,12 +64,12 @@ O clipe do catálogo mostra a original numa gravação anterior. A versão exata
 
 ## Implementação da prévia
 
-[Ficha da NEW](../models/new_diesel_train_horn.md) · [Vistas offline](../models/previews/new_diesel_train_horn.png) · [Movimento simulado](../models/previews/new_diesel_train_horn_anim.png) · [Regressão](../../src/test/java/com/radaeli/create_horns/content/DieselTrainHornPreviewBlockTest.java)
+[Ficha da NEW](../models/diesel_train_horn.md) · [Vistas offline](../models/previews/diesel_train_horn.png) · [Movimento simulado](../models/previews/diesel_train_horn_anim.png) · [Regressão](../../src/test/java/com/radaeli/create_horns/content/DieselTrainHornShapeTest.java)
 
 1. **Silhueta.** As três cintas dianteiras passam a ferro. Nas duas traseiras, a cinta e o alargamento formam uma única peça. A prévia usa 40 cubos e mantém os cinco comprimentos e o desnível dos cotovelos.
 2. **Saídas.** As cinco bordas de latão recebem um ponto claro no alto, sombra interna e fundo escuro. A barra do coletor perde as fileiras de rebites. Na prancha offline ainda se contam três cavidades frontais e duas traseiras.
 3. **Encaixe.** Com o animador do jogo, a menor altura dos quatro cantos de cada pé chegou a ficar 0,096 e 0,094 px acima do coletor. Os dois cotovelos agora começam em Y 8,75. A face norte do quinto recua 0,125 px para evitar sobreposição com o coletor. Em 360 amostras com a mesma fase inicial, a parte mais baixa de cada pé permaneceu pelo menos 0,15 px dentro do ferro. Mantidos o recuo, os emissores, as notas e os tempos 9/12/31.
-4. **Mira.** O [contorno](../../src/main/java/com/radaeli/create_horns/content/DieselTrainHornPreviewBlock.java) mantém abertos os cinco aros e os intervalos entre bocas. O teste cobre as cavidades, as bordas, o vão superior, o coletor em Z 8 e a entrada em Z 10 nas seis direções. A colisão continua sendo a caixa original.
+4. **Mira.** O [contorno](../../src/main/java/com/radaeli/create_horns/registry/HornOutlines.java) mantém abertos os cinco aros e os intervalos entre bocas. O teste cobre as cavidades, as bordas, o vão superior, o coletor em Z 8 e a entrada em Z 10 nas seis direções. A colisão continua sendo a caixa original.
 
 O teste com o animador usa as matrizes das peças e um ciclo de 90 ticks. A medição geométrica não comprova visibilidade da junta, origem aparente dos jatos nem passagem manual em jogo.
 
@@ -80,6 +81,6 @@ Cada lado dos cinco aros tem um reflexo do lábio à traseira, com o tom mais cl
 
 Os pixels de latão do tom 4,5 para cima passaram de 0% para 12,5% (11,9% na original). O contraste médio por face foi de 0,27 para 1,08 (1,95 na original). As faces sem reflexo são os outros lados do lábio e as sombras internas da boca.
 
-[Antes e depois na cena compare](../../runs/brass-pilot/antes_depois_08_diesel_train_horn.jpg) · [Prancha offline](../models/previews/new_diesel_train_horn.png) · [Ficha atualizada](../models/new_diesel_train_horn.md). A geometria e os movimentos permanecem iguais.
+[Antes e depois na cena compare](../../runs/brass-pilot/antes_depois_08_diesel_train_horn.jpg) · [Prancha offline](../models/previews/diesel_train_horn.png) · [Ficha atualizada](../models/diesel_train_horn.md). A geometria e os movimentos permanecem iguais.
 
 As capturas usam o cliente com Flywheel, só com o Create, ao meio-dia e sem shader. O piloto foi aprovado e o acabamento seguiu para as outras seis. A aparência com shader e o renderizador alternativo estão pendentes.

@@ -13,7 +13,7 @@ import com.radaeli.create_horns.api.HornRegistry;
 import com.radaeli.create_horns.api.HornTier;
 
 /**
- * All 12 built-in horns (4 tiers). Shapes are north-facing hitboxes in pixels (the horn's mouth points north;
+ * All 12 built-in horns (4 tiers). Shapes are north-facing collision boxes in pixels (the horn's mouth points north;
  * single-block horns mount on the south face), matching the rig docs in {@code docs/models/<id>.md}.
  * Clip timings match the audio pipeline's clips.
  */
@@ -30,6 +30,7 @@ public final class HornDefinitions {
             .handheld()
             .notes(1, HornNote.of("low", 0.89f), HornNote.of("mid", 1.0f), HornNote.of("high", 1.12f))
             .shape(5, 5, 8, 14, 11, 16) // rig doc: dome, lever and bracket
+            .outline(HornOutlines.BIKE_BELL)
             .build());
 
     public static final HornDefinition BULB_HORN = HornRegistry.register(HornDefinition.builder(id("bulb_horn"))
@@ -41,7 +42,7 @@ public final class HornDefinitions {
             .oneshotRepeatTicks(10)
             .handheld()
             .notes(1, HornNote.of("low", 0.84f), HornNote.of("mid", 1.0f), HornNote.of("high", 1.19f))
-            .shape(5, 4, 2, 11, 12, 16) // rig doc: trumpet, bulb and clamp
+            .shape(HornOutlines.BULB_HORN)
             .build());
 
     public static final HornDefinition SCOOTER_BEEP = HornRegistry.register(HornDefinition.builder(id("scooter_beep"))
@@ -52,6 +53,7 @@ public final class HornDefinitions {
             .timing(6, 6, 8)
             .notes(1, HornNote.of("low", 0.89f), HornNote.of("mid", 1.0f), HornNote.of("high", 1.12f))
             .shape(5, 3, 7, 11, 12, 16) // rig doc: disc, grille and L-stem
+            .outline(HornOutlines.SCOOTER_BEEP)
             .build());
 
     // --- Tier 2: Medium ---
@@ -64,6 +66,7 @@ public final class HornDefinitions {
             .timing(7, 8, 14)
             .notes(1, HornNote.of("low", 0.89f), HornNote.of("mid", 1.0f), HornNote.of("high", 1.12f))
             .shape(3, 2, 2, 13, 14, 16) // rig doc: one box
+            .outline(HornOutlines.KLAXON_HORN)
             .build());
 
     public static final HornDefinition CAR_DUAL_HORN = HornRegistry.register(HornDefinition.builder(id("car_dual_horn"))
@@ -74,6 +77,7 @@ public final class HornDefinitions {
             .timing(5, 8, 8)
             .notes(1, HornNote.of("low", 0.89f), HornNote.of("mid", 1.0f), HornNote.of("high", 1.12f), HornNote.of("highest", 1.26f))
             .shape(0, 3, 4, 15, 12, 16) // rig doc: asymmetric snail pair + Y-bracket
+            .outline(HornOutlines.CAR_DUAL_HORN)
             .build());
 
     public static final HornDefinition BRASS_BUGLE = HornRegistry.register(HornDefinition.builder(id("brass_bugle"))
@@ -84,6 +88,7 @@ public final class HornDefinitions {
             .timing(10, 8, 15)
             .notes(1, HornNote.of("low", 0.84f), HornNote.of("mid", 1.0f), HornNote.of("high", 1.19f), HornNote.of("highest", 1.33f))
             .shape(4, 0, 1, 13, 14, 16) // rig doc: bugle loop, wide mouth and side valve
+            .outline(HornOutlines.BRASS_BUGLE)
             .build());
 
     // --- Tier 3: Heavy ---
@@ -96,6 +101,7 @@ public final class HornDefinitions {
             .timing(8, 10, 19)
             .notes(2, HornNote.of("lowest", 0.79f), HornNote.of("low", 0.89f), HornNote.of("mid", 1.0f), HornNote.of("high", 1.12f))
             .shape(Shapes.or(Block.box(1, 7, 0, 15, 14, 12), Block.box(1, 2, 12, 15, 15, 16))) // rig doc: horns + distributor
+            .outline(HornOutlines.TRUCK_AIRHORN)
             .build());
 
     public static final HornDefinition DIESEL_TRAIN_HORN = HornRegistry.register(HornDefinition.builder(id("diesel_train_horn"))
@@ -106,6 +112,7 @@ public final class HornDefinitions {
             .timing(9, 12, 31)
             .notes(2, HornNote.of("lowest", 0.79f), HornNote.of("low", 0.89f), HornNote.of("mid", 1.0f), HornNote.of("high", 1.12f), HornNote.of("highest", 1.26f))
             .shape(1, 0, 0, 15, 14, 16) // rig doc: 5-chime manifold assembly
+            .outline(HornOutlines.DIESEL_TRAIN_HORN)
             .build());
 
     public static final HornDefinition STEAM_CHIME_WHISTLE = HornRegistry.register(HornDefinition.builder(id("steam_chime_whistle"))
@@ -116,6 +123,7 @@ public final class HornDefinitions {
             .timing(14, 12, 45)
             .notes(2, HornNote.of("lowest", 0.75f), HornNote.of("low", 0.89f), HornNote.of("mid", 1.0f), HornNote.of("high", 1.19f))
             .shape(4, 4, 0, 15, 12, 16) // rig doc: 3-chamber pipes + side valve arm
+            .outline(HornOutlines.STEAM_CHIME_WHISTLE)
             .build());
 
     // --- Tier 4: Colossal ---
@@ -131,6 +139,8 @@ public final class HornDefinitions {
             // back = chamber/diaphragm on the placed block, front = mouth one block further north
             .shape(Shapes.block())
             .frontShape(Block.box(1, 0, 0, 15, 16, 16)) // rig doc: bell + cradle
+            .outline(HornOutlines.SHIP_FOGHORN_BACK)
+            .frontOutline(HornOutlines.SHIP_FOGHORN_FRONT)
             .build());
 
     public static final HornDefinition AIRSHIP_TYFON = HornRegistry.register(HornDefinition.builder(id("airship_tyfon"))
@@ -143,6 +153,8 @@ public final class HornDefinitions {
             .notes(1, HornNote.of("low", 0.84f), HornNote.of("mid", 1.0f), HornNote.of("high", 1.19f))
             .shape(Shapes.block())
             .frontShape(Block.box(0, 0, 0, 16, 14, 16)) // rig doc: twin resonators + cradle
+            .outline(HornOutlines.AIRSHIP_TYFON_BACK)
+            .frontOutline(HornOutlines.AIRSHIP_TYFON_FRONT)
             .build());
 
     public static final HornDefinition SUBMARINE_KLAXON = HornRegistry.register(HornDefinition.builder(id("submarine_klaxon"))
@@ -154,6 +166,7 @@ public final class HornDefinitions {
             .muffledVariant()
             .notes(1, HornNote.of("low", 0.84f), HornNote.of("mid", 1.0f), HornNote.of("high", 1.19f))
             .shape(1, 1, 1, 15, 16, 16) // rig doc: watertight casing, cage and top beacon
+            .outline(HornOutlines.SUBMARINE_KLAXON)
             .build());
 
     private HornDefinitions() {}

@@ -1,6 +1,6 @@
 # Classic Klaxon (`klaxon_horn`) - Tier 2 - model rig
 
-Vintage brass cone with a hollow square mouth, rear motor drum (dark iron with side vents, brass vented front plate) whose **open cage** shows the copper rotor between the plates. Andesite wall plate and brass strap.
+Four copper blades span 6.5 px inside a 2.5 px window. The hub and bars reach the rear plate at Z 13.5. One reflection runs along the brass cone and another crosses the drum.
 
 - Overall size: 9 x 12 x 14 px; bounds in rig space (3.5, 2, 2) -> (12.5, 14, 16) px.
 - Textures: `textures/block/klaxon_horn/atlas*.png` (32x32, Create-style palette: brass, copper, andesite, dark iron, chrome).
@@ -45,7 +45,7 @@ Vintage brass cone with a hollow square mouth, rear motor drum (dark iron with s
 
 ## Emitter points
 
-Locators in the `.bbmodel`; positions in rig space at rest. They move with their parent part (apply its transform).
+Locators in the `.bbmodel`; positions in rig space at rest. The particle renderer rotates the rest positions with the block facing only.
 
 | Name | Parent part | Position (px) | Direction | Use |
 | :-- | :-- | :-- | :-- | :-- |
@@ -55,7 +55,8 @@ Locators in the `.bbmodel`; positions in rig space at rest. They move with their
 
 | Shape | Box | Note |
 | :-- | :-- | :-- |
-| shape (facing north) | (3, 2, 2) -> (13, 14, 16) | one box is enough |
+| collision | (3, 2, 2) -> (13, 14, 16) | one box |
+| outline | rest pose | open mouth, flare, collar, motor envelope, strap, terminal and wall plate |
 
 Rotate these with the same facing rotation as the model.
 

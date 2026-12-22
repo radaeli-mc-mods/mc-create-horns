@@ -1,6 +1,8 @@
 # Classic Klaxon · polimento visual
 
-**Quatro ajustes implementados na [NEW Classic Klaxon](../models/new_klaxon_horn.md).** Na [comparação frontal](../../runs/new_klaxon_horn-review/polish01/par_frente.png) e na [perspectiva durante o toque](../../runs/new_klaxon_horn-review/polish01/P35.png), a original está à esquerda e a prévia à direita. Na [comparação lateral](../../runs/new_klaxon_horn-review/polish01/Q35.png), a original fica acima e a prévia abaixo.
+> **Promovida em 22/12/2026.** O modelo polido é agora a própria Classic Klaxon (`create_horns:klaxon_horn`). O bloco de teste foi removido. O registro abaixo é anterior à troca. Nele, “NEW” e “prévia” são o modelo atual e “original” é o modelo substituído. As pranchas offline e as fichas mostram o modelo atual.
+
+**Quatro ajustes implementados na [NEW Classic Klaxon](../models/klaxon_horn.md).** Na [comparação frontal](../../runs/new_klaxon_horn-review/polish01/par_frente.png) e na [perspectiva durante o toque](../../runs/new_klaxon_horn-review/polish01/P35.png), a original está à esquerda e a prévia à direita. Na [comparação lateral](../../runs/new_klaxon_horn-review/polish01/Q35.png), a original fica acima e a prévia abaixo.
 
 [Galeria](../../runs/new_klaxon_horn-review/polish01/index.html) · [Toques simultâneos](../../runs/new_klaxon_horn-review/polish01/par.mp4) · [Cinco ciclos da NEW](../../runs/new_klaxon_horn-review/polish01/ciclo.mp4) · [Medições](../../runs/new_klaxon_horn-review/polish01/verificacao.txt)
 
@@ -10,12 +12,11 @@ Os dois comandos funcionaram na sessão `polish01`. A prévia fica disponível a
 
 ```mcfunction
 /give @s create_horns:klaxon_horn
-/give @s create_horns:new_klaxon_horn
 ```
 
 1. **Rotor.** A janela de 2,5 px deixa 0,75 px de cada lado das quatro pás. O cobre alterna com o fundo escuro em [C22](../../runs/new_klaxon_horn-review/polish01/C22.png), [C23](../../runs/new_klaxon_horn-review/polish01/C23.png) e [C24](../../runs/new_klaxon_horn-review/polish01/C24.png) e no perfil oposto em [D26](../../runs/new_klaxon_horn-review/polish01/D26.png) e [D28](../../runs/new_klaxon_horn-review/polish01/D28.png). A cinta permanece centrada no ferro recuado. **Aceite parcial à distância.** Entre [E3](../../runs/new_klaxon_horn-review/polish01/E3.png) e [E35](../../runs/new_klaxon_horn-review/polish01/E35.png), a variação do cobre é pequena demais para indicar sozinha o toque a quatro blocos. Manter as quatro pás pela leitura de perto e preservar as dimensões externas.
 2. **Latão.** Na [frente](../../runs/new_klaxon_horn-review/polish01/boca.png), as laterais do aro perderam as listras e o piso interno ficou escuro. No [topo](../../runs/new_klaxon_horn-review/polish01/topo.png) ainda se distinguem os degraus da expansão. As fendas em tom de sombra competem menos com a abertura. Na [bancada](../../runs/new_klaxon_horn-review/polish01/bancada.png), a boca se destaca entre a manivela e a bomba. O [ícone](../../runs/new_klaxon_horn-review/polish01/inventario.png) conserva o perfil separado do motor.
-3. **Seleção.** Ao norte, o [raio lateral](../../runs/new_klaxon_horn-review/polish01/contorno.png) passou livre em Y 3,20 e Z 6,336. O [pé da placa](../../runs/new_klaxon_horn-review/polish01/suporte.png) respondeu em Z 15 e o [aro](../../runs/new_klaxon_horn-review/polish01/aro.png) em Z 2. O contorno é estático e inclui a região de giro. A colisão coincidiu com a original nas seis orientações. Nas 3.750 consultas estáticas houve 188 posições livres por direção horizontal e 226 por vertical, sem divergência. O [teste dedicado](../../src/test/java/com/radaeli/create_horns/content/KlaxonHornPreviewBlockTest.java) cobre raios nas seis faces e folga das pás.
+3. **Seleção.** Ao norte, o [raio lateral](../../runs/new_klaxon_horn-review/polish01/contorno.png) passou livre em Y 3,20 e Z 6,336. O [pé da placa](../../runs/new_klaxon_horn-review/polish01/suporte.png) respondeu em Z 15 e o [aro](../../runs/new_klaxon_horn-review/polish01/aro.png) em Z 2. O contorno é estático e inclui a região de giro. A colisão coincidiu com a original nas seis orientações. Nas 3.750 consultas estáticas houve 188 posições livres por direção horizontal e 226 por vertical, sem divergência. O [teste dedicado](../../src/test/java/com/radaeli/create_horns/content/KlaxonHornShapeTest.java) cobre raios nas seis faces e folga das pás.
 4. **Toque.** O pulso e o leque continuam visíveis no [ataque](../../runs/new_klaxon_horn-review/polish01/A15.png), na [sustentação](../../runs/new_klaxon_horn-review/polish01/A43.png) e na [soltura](../../runs/new_klaxon_horn-review/polish01/A65.png). A [junta](../../runs/new_klaxon_horn-review/polish01/D72.png) permaneceu fechada nos quadros inspecionados. Mantidos o emissor, os pivôs e os tempos originais.
 
 **Alcance da verificação.** Captura local de 21/12/2026 com o mod 0.2.0 e Flywheel ativo. Os modelos, o estado de bloco e as texturas da sessão conferem com os arquivos de `495ba6d`. A galeria e os vídeos ficam fora do Git. São 530 quadros individuais e 180 do par, a 20 quadros/s, sem áudio. A [vista na mão](../../runs/new_klaxon_horn-review/polish01/mao.png) mostra apenas parte do item. A câmera da [tentativa de mira durante o toque](../../runs/new_klaxon_horn-review/polish01/mira_toque.png) ficou fora da peça. Permanecem sem confirmação visual esse contorno em movimento, o renderizador alternativo e a suavidade entre ticks.
@@ -111,6 +112,6 @@ Um reflexo contínuo percorre o cone até o lábio. Outro cruza o tambor de lat�
 
 Os pixels de latão do tom 4,5 para cima passaram de 1,5% para 6,1% (7,8% na original). O contraste médio por face foi de 0,85 para 1,48 (2,27 na original).
 
-[Antes e depois na cena compare](../../runs/brass-final/antes_depois_04_klaxon_horn.jpg) · [Prancha offline](../models/previews/new_klaxon_horn.png) · [Ficha atualizada](../models/new_klaxon_horn.md). A geometria e os movimentos permanecem iguais.
+[Antes e depois na cena compare](../../runs/brass-final/antes_depois_04_klaxon_horn.jpg) · [Prancha offline](../models/previews/klaxon_horn.png) · [Ficha atualizada](../models/klaxon_horn.md). A geometria e os movimentos permanecem iguais.
 
 As capturas usam o cliente com Flywheel, só com o Create, ao meio-dia e sem shader. A aparência com shader e o renderizador alternativo estão pendentes.

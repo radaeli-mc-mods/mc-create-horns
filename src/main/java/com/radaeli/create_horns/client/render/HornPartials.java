@@ -25,7 +25,6 @@ import com.radaeli.create_horns.client.anim.HornAnimators;
 import com.radaeli.create_horns.content.HornPart;
 import com.radaeli.create_horns.content.LargeHornBlock;
 import com.radaeli.create_horns.registry.HornDefinitions;
-import com.radaeli.create_horns.registry.ModBlocks;
 
 /**
  * Partial models of every horn (PRD §6.1): {@code block/<id>/<part>} for each moving part of its animator, plus
@@ -37,26 +36,24 @@ public final class HornPartials {
 
     private static final Map<ResourceLocation, Set> BY_HORN = new HashMap<>();
     static final PartialModel BULB_GRIP = PartialModel.of(CreateHorns.id("block/bulb_horn/grip"));
-    static final PartialModel NEW_BULB_GRIP = PartialModel.of(model(ModBlocks.NEW_BULB_HORN, "grip"));
 
     private HornPartials() {}
 
     public static void init() {
         HornDefinitions.bootstrap();
         for (HornDefinition def : HornRegistry.all()) {
-            register(def.id(), def);
+            register(def);
         }
-        ModBlocks.PREVIEWS.forEach(preview -> register(preview.id(), preview.definition()));
     }
 
-    private static void register(ResourceLocation id, HornDefinition def) {
+    private static void register(HornDefinition def) {
         HornAnimator prototype = HornAnimators.prototype(def);
         if (prototype == null) return;
         List<HornAnimator.Part> parts = prototype.parts();
         PartialModel[] models = new PartialModel[parts.size()];
-        for (int i = 0; i < models.length; i++) models[i] = PartialModel.of(model(id, parts.get(i).name()));
-        PartialModel body = def.handheld() ? PartialModel.of(model(id, "block")) : null;
-        BY_HORN.put(id, new Set(models, body));
+        for (int i = 0; i < models.length; i++) models[i] = PartialModel.of(model(def.id(), parts.get(i).name()));
+        PartialModel body = def.handheld() ? PartialModel.of(model(def.id(), "block")) : null;
+        BY_HORN.put(def.id(), new Set(models, body));
     }
 
     private static ResourceLocation model(ResourceLocation id, String part) {
@@ -71,11 +68,6 @@ public final class HornPartials {
         return BY_HORN.get(def.id());
     }
 
-    static @Nullable Set get(ResourceLocation modelId) {
-        return BY_HORN.get(modelId);
-    }
-
-    // A preview shares the original definition but has its own item and partials.
     static Stream<ResourceLocation> handheldModels() {
         return BY_HORN.entrySet().stream().filter(entry -> entry.getValue().body() != null).map(Map.Entry::getKey);
     }

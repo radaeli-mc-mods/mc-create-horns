@@ -1,8 +1,8 @@
 # Coiled Brass Bugle (`brass_bugle`) - Tier 2 - model rig
 
-Coiled brass coaching bugle loop with copper ferrules, wide flared brass mouth, copper lower fluid inlet and a side rotary copper valve handle on an andesite wall plate.
+The top copper ferrule is painted into the brass loop, leaving the rotary cross handle proud. One reflection runs along the brass bell from throat to lip and lights the floor of the mouth. The lower ferrule stays raised.
 
-- Overall size: ~9 x 14 x 15 px; bounds in rig space (4, 0, 1) -> (12.5, 14, 16) px.
+- Overall size: 8.5 x 14 x 15 px; bounds in rig space (4, 0, 1) -> (12.5, 14, 16) px.
 - Textures: `textures/block/brass_bugle/atlas*.png` (32x32, Create-style palette: brass, copper, andesite, dark iron, chrome).
 
 ## Facing and mounting convention
@@ -47,7 +47,7 @@ Coiled brass coaching bugle loop with copper ferrules, wide flared brass mouth, 
 
 ## Emitter points
 
-Locators in the `.bbmodel`; positions in rig space at rest. They move with their parent part (apply its transform).
+Locators in the `.bbmodel`; positions in rig space at rest. The particle renderer rotates the rest positions with the block facing only.
 
 | Name | Parent part | Position (px) | Direction | Use |
 | :-- | :-- | :-- | :-- | :-- |
@@ -57,7 +57,8 @@ Locators in the `.bbmodel`; positions in rig space at rest. They move with their
 
 | Shape | Box | Note |
 | :-- | :-- | :-- |
-| shape (facing north) | (4, 0, 1) -> (13, 14, 16) | bugle loop, wide mouth and side valve |
+| collision | (4, 0, 1) -> (13, 14, 16) | one box |
+| selection | HornOutlines.BRASS_BUGLE | open loop and recessed mouth at rest |
 
 Rotate these with the same facing rotation as the model.
 
