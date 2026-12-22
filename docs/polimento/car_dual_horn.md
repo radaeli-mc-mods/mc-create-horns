@@ -27,6 +27,10 @@ Os [resultados no cliente](../../runs/new_car_dual_horn-review/finish01/verifica
 
 A tomada `finish01` usou Flywheel ativo, parede ao sul, saídas ao norte, luz de meio-dia e 1440 × 960. FOV 38° no estúdio e no par, 70° na bancada e 44° na mira próxima. O ciclo reúne 420 quadros em quatro ângulos, com retorno completo. O vídeo do par reúne 68 quadros. Os dois são locais, sem áudio e amostrados a 20 quadros por segundo. O modelo conserva as frequências originais, que não podem ser aferidas por essa amostragem.
 
+**Renderizador alternativo.** A sessão [fallback01](../../runs/new_car_dual_horn-review/fallback01/review.log) registrou `VISUALIZATION false`. Na [comparação lado a lado](../../runs/new_car_dual_horn-review/fallback01/par.png), a iluminação das conchas ficou mais clara que em `finish01`. As duas bocas e o relé continuam distintos. O [ciclo frontal](../../runs/new_car_dual_horn-review/fallback01/ciclo.mp4) mostra o jato na [grave](../../runs/new_car_dual_horn-review/fallback01/A16.png), depois na [aguda](../../runs/new_car_dual_horn-review/fallback01/A20.png) e o [retorno](../../runs/new_car_dual_horn-review/fallback01/A78.png). A tomada não cobre a junta por baixo nesse renderizador.
+
+As capturas de 21/12/2026 usam o mod 0.2.0. Os modelos, o estado de bloco e as texturas da prévia no diretório de recursos da revisão conferem com `495ba6d`. O [teste dedicado](../../src/test/java/com/radaeli/create_horns/content/CarDualHornPreviewBlockTest.java) verifica o apoio dos braços ao longo do movimento, o contorno nas seis faces, os raios e a preservação da colisão.
+
 ## Diagnóstico inicial da original
 
 **A dupla já funciona de frente. O primeiro ajuste deve ficar no perfil e no encaixe dos braços.** A quatro blocos, as duas cavidades de cobre e a diferença de tamanho continuam claras. De lado, cada caracol parece uma caixa de ferro com uma tampa de latão e um tubo baixo. Por baixo, uma linha de luz aparece na junção móvel. A mira também captura ar acima do relé.
@@ -110,3 +114,15 @@ Minecraft 1.21.1, NeoForge 21.1.236, Create 6.0.10, Java 21. Mundo descartável,
 O vídeo reúne 382 quadros a 20 amostras por segundo, 1440 × 960, sem áudio. A câmera desviou em D63. O corte termina em D61 e as três primeiras vistas incluem o retorno completo. A amostragem por tick permite ler a abertura e o retorno, mas não medir a frequência da vibração aguda de 14–17 Hz. Sem avaliação do uso na mão ou do renderizador alternativo.
 
 **Decisão após a comparação.** Manter os recuos de 1 px, o cobre pintado nas faces internas e o eixo embutido na prévia. A substituição da original aguarda pedido explícito.
+
+## Comparação em jogo · 0.3.0-beta.1
+
+[Prévia](../../runs/new_car_dual_horn-review/pair01/principal.png) · [Galeria](../../runs/new_car_dual_horn-review/pair01/index.html) · [Ciclo](../../runs/new_car_dual_horn-review/pair01/ciclo.mp4) · [Inventário](../../runs/new_car_dual_horn-review/pair01/inventario.png)
+
+Os recuos no alto preservam os dois perfis e deixam o relé visível. As saídas de cobre mantêm profundidades distintas durante a alternância dos jatos. A comparação inferior detalhada permanece em `finish01`.
+
+Na [bancada a quatro blocos](../../runs/new_car_dual_horn-review/pair01/bancada.png), a Brass Casing e a Mechanical Pump do Create enquadram a original à esquerda e a NEW à direita. O cliente entregou os dois itens por comando. A [mira em repouso](../../runs/new_car_dual_horn-review/pair01/selecao.png) e a [mira durante o toque](../../runs/new_car_dual_horn-review/pair01/mira_toque.png) identificaram a NEW.
+
+Em `pair01`, com Flywheel ativo, o primeiro ciclo acompanha a [prévia sozinha](../../runs/new_car_dual_horn-review/pair01/A23.png). No segundo, compare o [repouso](../../runs/new_car_dual_horn-review/pair01/B3.png), o [toque simultâneo](../../runs/new_car_dual_horn-review/pair01/B23.png) e a [volta](../../runs/new_car_dual_horn-review/pair01/B116.png). Cada ciclo tem 120 quadros, com acionamento no quadro 8 e soltura no 55. As capturas locais usam 1440 × 960, luz de meio-dia e campo de visão de 38° no estúdio e 70° na bancada. O vídeo é mudo, amostrado a 20 quadros por segundo. A colisão foi comparada por geometria, sem caminhada manual nesta sessão.
+
+[Sem Flywheel em repouso](../../runs/new_car_dual_horn-review/pairFallback/B3.png) · [Toque](../../runs/new_car_dual_horn-review/pairFallback/B24.png) · [Retorno](../../runs/new_car_dual_horn-review/pairFallback/B112.png)
