@@ -257,6 +257,18 @@ INTENT = {
 }
 
 
+INTENT['new_klaxon_horn'] = dict(
+    INTENT['klaxon_horn'],
+    title='NEW Classic Klaxon (`new_klaxon_horn`) - Tier 2',
+    summary='Command-only preview. Four copper blades span 6.5 px inside a 2.5 px window. '
+            'The hub and bars reach the rear plate at Z 13.5. The brass lip, cone and vented plate '
+            'share a soft highlight. Uses the original sound, animator and mounting dimensions.',
+    collision=[
+        ('collision', '(3, 2, 2) -> (13, 14, 16)', 'unchanged from klaxon_horn'),
+        ('outline', 'rest pose', 'open mouth, flare, collar, motor envelope, strap, terminal and wall plate'),
+    ],
+)
+
 INTENT['new_scooter_beep'] = dict(
     INTENT['scooter_beep'],
     title='NEW Scooter Horn (`new_scooter_beep`) - Tier 1',
@@ -265,6 +277,17 @@ INTENT['new_scooter_beep'] = dict(
     collision=[
         ('collision', '(5, 3, 7) -> (11, 12, 16)', 'unchanged from scooter_beep'),
         ('outline', 'rest mesh', 'disc, recessed grille, cap, coil, nut, L-stem and plate'),
+    ],
+)
+
+INTENT['new_car_dual_horn'] = dict(
+    INTENT['car_dual_horn'],
+    title='NEW Dual Snail Horn (`new_car_dual_horn`) - Tier 2',
+    summary='Command-only preview with stepped iron scrolls, painted inner hubs and two recessed copper mouths. '
+            'A fixed axle seats both arms. Uses the original Dual Snail Horn animator and sound.',
+    collision=[
+        ('collision', '(0, 3, 4) -> (15, 12, 16)', 'unchanged from car_dual_horn'),
+        ('outline', 'rest mesh', 'open rims, necks, scrolls, brass hubs, arms, stem, relay and plate'),
     ],
 )
 
@@ -342,8 +365,9 @@ def doc(hid):
         L.append(f'| `{g.name}` | {g.role} | `{g.file}.json` | {f"`{p.name}`" if p else "-"} | {fmt(g.pivot)} | '
                  f'{g.motion if moving else "static"} | {g.motion_range if moving else "-"} |')
     L += ['']
-    L += ['## Emitter points', '', 'Locators in the `.bbmodel`; positions in rig space at rest. They move with '
-          'their parent part (apply its transform).', '',
+    emitter_note = ('The particle renderer rotates the rest positions with the block facing only.'
+                    if hid in ('new_car_dual_horn', 'new_klaxon_horn') else 'They move with their parent part (apply its transform).')
+    L += ['## Emitter points', '', 'Locators in the `.bbmodel`; positions in rig space at rest. ' + emitter_note, '',
           '| Name | Parent part | Position (px) | Direction | Use |', '| :-- | :-- | :-- | :-- | :-- |']
     for g, _ in horn.groups():
         for loc in g.locators:

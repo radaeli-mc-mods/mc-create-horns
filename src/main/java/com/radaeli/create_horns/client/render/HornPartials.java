@@ -48,6 +48,8 @@ public final class HornPartials {
         }
         register(ModBlocks.NEW_BIKE_BELL, HornDefinitions.BIKE_BELL);
         register(ModBlocks.NEW_BULB_HORN, HornDefinitions.BULB_HORN);
+        register(ModBlocks.NEW_CAR_DUAL_HORN, HornDefinitions.CAR_DUAL_HORN);
+        register(ModBlocks.NEW_KLAXON_HORN, HornDefinitions.KLAXON_HORN);
         register(ModBlocks.NEW_SCOOTER_BEEP, HornDefinitions.SCOOTER_BEEP);
         register(ModBlocks.NEW_SHIP_FOGHORN, HornDefinitions.SHIP_FOGHORN);
     }

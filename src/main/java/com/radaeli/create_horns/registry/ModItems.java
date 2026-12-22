@@ -46,6 +46,12 @@ public final class ModItems {
         var bulb = ModBlocks.all().get(ModBlocks.NEW_BULB_HORN);
         ITEMS.register(ModBlocks.NEW_BULB_HORN.getPath(),
                 () -> new HandheldHornItem(bulb.get(), HornDefinitions.BULB_HORN, new Item.Properties().stacksTo(16)));
+        var dual = ModBlocks.all().get(ModBlocks.NEW_CAR_DUAL_HORN);
+        ITEMS.register(ModBlocks.NEW_CAR_DUAL_HORN.getPath(),
+                () -> new BlockItem(dual.get(), new Item.Properties()));
+        var klaxon = ModBlocks.all().get(ModBlocks.NEW_KLAXON_HORN);
+        ITEMS.register(ModBlocks.NEW_KLAXON_HORN.getPath(),
+                () -> new BlockItem(klaxon.get(), new Item.Properties()));
         var scooter = ModBlocks.all().get(ModBlocks.NEW_SCOOTER_BEEP);
         ITEMS.register(ModBlocks.NEW_SCOOTER_BEEP.getPath(),
                 () -> new BlockItem(scooter.get(), new Item.Properties()));

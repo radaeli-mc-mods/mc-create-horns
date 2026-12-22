@@ -37,6 +37,7 @@ TIMING = {
     'bulb_horn': dict(mode='oneshot', oneshot=10),
     'scooter_beep': dict(mode='three', start=6, sustain=6, end=8),
     'klaxon_horn': dict(mode='three', start=10, end=17),
+    'new_klaxon_horn': dict(mode='three', start=7, sustain=8, end=14),
     'truck_airhorn': dict(mode='three', start=9, end=21),
     'ship_foghorn': dict(mode='three', start=16, sustain=24, end=39),
 }
@@ -485,6 +486,8 @@ KEYS = {  # (label, tick) of the frames shown; ticks follow timeline(): IDLE 0-4
                      ('sustain +5', 25), ('release t+2', 43), ('idle', 70)],
     'klaxon_horn': [('rest', 0), ('attack t+3 spin-up', 8), ('attack end', 14), ('loop', 25), ('loop +5', 30),
                     ('release t+5', 50), ('release t+12', 57), ('idle', 70)],
+    'new_klaxon_horn': [('rest', 0), ('attack t+3 spin-up', 8), ('attack end', 11), ('loop', 25),
+                        ('loop +1', 26), ('release t+5', 47), ('release t+12', 54), ('idle', 70)],
     'truck_airhorn': [('rest', 0), ('attack t+2 L overshoot', 7), ('t+4 R overshoot', 9), ('t+6 both open', 11),
                       ('loop flutter', 30), ('release t+2 falling', 46), ('release t+4 bounce', 48), ('closed', 85)],
     'ship_foghorn': [('rest', 0), ('attack t+1 snap', 6), ('t+2 jolt', 7), ('attack t+10', 15),
@@ -538,6 +541,9 @@ def plot(frames, keys, width, height=300):
 
 def sheet(hid):
     rig = hid.removeprefix('new_')
+    # A preview can use current registry timings without changing legacy showcase exports.
+    keys = KEYS.get(hid, KEYS[rig])
+    view = 'side (east)' if hid == 'new_klaxon_horn' else VIEW[rig]
     horn = HORNS[hid]()
     atlas, faces = resolve_faces(horn)
     sheets = [s.astype(np.float32) for s in atlas.sheets]
@@ -545,16 +551,16 @@ def sheet(hid):
     blocks = [((0, 0, 0), (16, 16, 16))] + ([((0, 0, -16), (16, 16, 0))] if is_t4 else [])
     lo, hi = model_bounds(horn)
     center = (lo + hi) / 2
-    cam = VIEWS[VIEW[rig]]
+    cam = VIEWS[view]
     c, r, u = basis(cam)
     pts = np.array([[x, y, z] for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])], float) - center
     ext = max(np.abs(pts @ r).max(), np.abs(pts @ u).max(), 7.0) * 1.15
     scale = CELL * 0.44 / ext
 
-    frames = simulate(rig)
+    frames = simulate(rig, timeline(hid if hid in TIMING else rig))
     by_tick = {round(fr[0] * 3): fr for fr in frames}
     cells = []
-    for label, tk in KEYS[rig]:
+    for label, tk in keys:
         fr = by_tick[round(tk * 3)]
         ch = '  '.join(f'{v:.1f}' for v in fr[2].values())
         cells.append((f'{label}  [{fr[1].lower()}]', ch, render(horn, faces, sheets, fr[3], cam, center, scale, blocks)))
@@ -562,10 +568,10 @@ def sheet(hid):
     rows = math.ceil(len(cells) / cols)
     head, title_h = 40, 40
     width = cols * CELL
-    curve = plot(frames, KEYS[rig], width)
+    curve = plot(frames, keys, width)
     out = Image.new('RGB', (width, title_h + rows * (CELL + head) + curve.height), (30, 34, 41))
     dr = ImageDraw.Draw(out)
-    dr.text((10, 9), f'{hid}  -  animation frame sheet ({VIEW[rig]}), offline, same constants and tick timeline as '
+    dr.text((10, 9), f'{hid}  -  animation frame sheet ({view}), offline, same constants and tick timeline as '
                      f'client/anim (seed 0).', fill=(225, 220, 205), font=font(18, True))
     f = font(13)
     for i, (label, ch, img) in enumerate(cells):

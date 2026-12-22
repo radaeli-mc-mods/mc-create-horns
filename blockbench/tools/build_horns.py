@@ -138,6 +138,54 @@ def klaxon_horn():
     return h
 
 
+def new_klaxon_horn():
+    h = klaxon_horn()
+    h.id = 'new_klaxon_horn'
+    groups = {g.name: g for g, _ in h.groups()}
+    boxes = {b.name: b for g in groups.values() for b in g.boxes}
+
+    # Leave the outer shell in place. Seat the bars and hub on the recessed rear plate.
+    for part in ('mid', 'top', 'bot'):
+        rear = boxes['drum_rear_' + part]
+        rear.frm = (*rear.frm[:2], 13.5)
+        rear.crop_uv = True
+        rear.faces['north'] = 'klaxon_shadow'
+        front = boxes['drum_front_' + part]
+        front.faces['north'] = 'klaxon_vents' if part == 'mid' else 'klaxon_' + part
+        front.faces['south'] = 'klaxon_shadow'
+    # Centre the strap on the thinner shell, away from its front plane.
+    strap = boxes['mount_strap']
+    strap.frm, strap.to = (3.5, 7, 13.75), (12.5, 9, 14.75)
+    hub = boxes['rotor_hub']
+    for b in [hub, *(boxes[f'cage_bar_{i}'] for i in range(4))]:
+        b.to = (*b.to[:2], 13.5)
+        b.crop_uv = True
+    hub.faces = {side: 'klaxon_shadow' for side in ('east', 'west', 'up', 'down')}
+    hub.skip = ('north', 'south')
+    rotor = groups['rotor']
+    rotor.boxes = [hub]
+    for suffix, tip, root, lo, hi in (
+            ('w', 'west', 'east', (4.75, 7.5), (7, 8.5)),
+            ('e', 'east', 'west', (9, 7.5), (11.25, 8.5)),
+            ('s', 'down', 'up', (7.5, 4.75), (8.5, 7)),
+            ('n', 'up', 'down', (7.5, 9), (8.5, 11.25))):
+        rotor.boxes.append(Box('rotor_blade_' + suffix, (*lo, 11.75), (*hi, 12.75),
+                               'copper', faces={tip: 'klaxon_tip'}, skip=(root,), crop_uv=True))
+
+    # Shade the flare as a single surface. Leave the recessed 6x6 throat dark.
+    for name in ('throat', 'flare_3', 'flare_4', 'flare_6'):
+        b = boxes['cone_' + name]
+        b.faces = dict(north='hole' if name == 'flare_6' else 'klaxon_side',
+                       south='klaxon_side', east='klaxon_side', west='klaxon_side',
+                       up='klaxon_crown', down='klaxon_bot')
+    for side, inner in (('top', 'down'), ('bottom', 'up'), ('east', 'west'), ('west', 'east')):
+        b = boxes['cone_mouth_' + side]
+        edge = {'top': 'klaxon_top', 'bottom': 'klaxon_bot'}.get(side, 'klaxon_side')
+        b.faces = dict(north=edge, south=edge, east=edge, west=edge, up='klaxon_crown', down='klaxon_bot')
+        b.faces[inner] = 'klaxon_inner'
+    return h
+
+
 # ============================================================== T3 truck_airhorn
 def _air_horn(side, cx, z_mouth):
     """Chrome trumpet along Z ending in the distributor at z=12; mouth (6x6) front face at z_mouth."""
@@ -480,6 +528,45 @@ def car_dual_horn():
     return h
 
 
+def new_car_dual_horn():
+    h = car_dual_horn()
+    h.id = 'new_car_dual_horn'
+    groups = {g.name: g for g, _ in h.groups()}
+    boxes = {b.name: b for g in groups.values() for b in g.boxes}
+    # Seat both forks on a common axle. Its ends remain buried as the shells splay.
+    boxes['y_stem'].frm = (7, 5, 11)
+    groups['body'].boxes.append(Box('fork_axle', (6, 5.5, 11.5), (10, 6.5, 12.5), 'iron',
+                                     skip=('east', 'west')))
+    for tone, inside, outside in [('low', 'east', 'west'), ('high', 'west', 'east')]:
+        shell = groups['shell_' + tone]
+        arm = boxes['y_arm_' + tone]
+        arm.frm = (arm.frm[0], 5, 11)
+        arm.axis = None
+        # Replace the inner copper cap with a painted hub. Step the back of the
+        # scroll once, keeping the original neck, pivot, brass boss and outlet.
+        shell.boxes.remove(boxes[tone + '_cap_' + inside[0]])
+        drum = boxes[tone + '_drum']
+        x, y, z = drum.frm
+        end_x, top, back = drum.to
+        drum.to = (end_x, top - 1, back)
+        drum.faces = {inside: 'snail_hub', outside: 'snail_scroll',
+                      'north': 'snail_front', 'up': 'snail_back'}
+        shell.boxes.append(Box(tone + '_crown', (x, top - 1, z), (end_x, top, back - 1), 'iron',
+                               faces={inside: 'snail_crown', outside: 'snail_crown',
+                                      'north': 'snail_crown', 'up': 'snail_top'}, skip=('down',)))
+        neck = boxes[tone + '_neck']
+        neck.axis = None
+        neck.faces.update({side: 'snail_neck' for side in ('east', 'west', 'up', 'down')})
+        for side, inner in [('top', 'down'), ('bottom', 'up'), ('west', 'east'), ('east', 'west')]:
+            bar = boxes[tone + '_mouth_' + side]
+            bar.axis = None
+            bar.faces = {'north': 'snail_rim_' + side, inner: 'snail_inner'}
+            for face in ('up', 'down', 'west', 'east'):
+                if face != inner and face not in bar.skip:
+                    bar.faces[face] = 'snail_edge_' + side
+    return h
+
+
 # ============================================================== T2 brass_bugle
 def brass_bugle():
     bell = Group('bell', (8, 10, 6), 'bell', 'bell', boxes=[
@@ -771,7 +858,7 @@ def submarine_klaxon():
 
 HORNS = {f.__name__: f for f in (
     bike_bell, new_bike_bell, bulb_horn, new_bulb_horn, scooter_beep, new_scooter_beep,
-    klaxon_horn, car_dual_horn, brass_bugle,
+    klaxon_horn, new_klaxon_horn, car_dual_horn, new_car_dual_horn, brass_bugle,
     truck_airhorn, diesel_train_horn, steam_chime_whistle,
     ship_foghorn, new_ship_foghorn, airship_tyfon, submarine_klaxon,
 )}
