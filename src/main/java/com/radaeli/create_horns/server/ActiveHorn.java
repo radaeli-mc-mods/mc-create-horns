@@ -29,9 +29,12 @@ final class ActiveHorn {
     boolean shortCycle;
     Vec3 pos;
     long lastEffectTick;
-    /** Last position sent with a position update (moving sources only), and when. */
+    /** Last position and velocity sent with a position update (moving sources only). */
     Vec3 lastSentPos;
-    long lastSentTick;
+    Vec3 lastSentVelocity = Vec3.ZERO;
+    /** Previous position sample and when it was taken, to measure velocity. */
+    Vec3 lastSamplePos;
+    long lastSampleTick;
     /** Players that received the start/sync and get phase/stop updates. */
     final Set<UUID> listeners = new HashSet<>();
 
@@ -49,7 +52,8 @@ final class ActiveHorn {
         this.pos = pos;
         this.lastEffectTick = now;
         this.lastSentPos = pos;
-        this.lastSentTick = now;
+        this.lastSamplePos = pos;
+        this.lastSampleTick = now;
     }
 
     int elapsed(long now) {

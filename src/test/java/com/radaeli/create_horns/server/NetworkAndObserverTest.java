@@ -215,10 +215,17 @@ class NetworkAndObserverTest {
         assertEquals(new Vec3(4, 0, 0), posPackets.get(0).pos());
         assertEquals(1.0, posPackets.get(0).velocity().x, 1e-5);
 
-        // Displacement < 0.05 (0.04 blocks) emits no position packet
+        // Slowing below the 0.05-block threshold sends one last update, so clients stop extrapolating
         packets.clear();
         serverPos[0] = new Vec3(4.04, 0, 0);
         world.advance(4);
+        posPackets = packets.ofTypeFor(listener, HornPositionPayload.class);
+        assertEquals(1, posPackets.size());
+        assertEquals(0.01, posPackets.get(0).velocity().x, 1e-5);
+
+        // Resting after that stays silent
+        packets.clear();
+        world.advance(20);
         assertTrue(packets.ofTypeFor(listener, HornPositionPayload.class).isEmpty());
 
         // Client extrapolates when local resolver returns null
@@ -235,6 +242,60 @@ class NetworkAndObserverTest {
             client.tickClient();
             assertEquals(HornPhase.SUSTAIN, ClientHornManager.stateFor(src).phase());
         }
+    }
+
+    /** Moving source only the server can resolve, like a carriage outside the client's tracking range. */
+    private HornSource serverOnlySource(String name, Vec3[] serverPos) {
+        ResourceLocation kind = CreateHorns.id(name);
+        PositionResolvers.register(kind, new PositionResolver() {
+            @Override
+            public Vec3 resolve(Level level, HornSource source) { return level == world.level() ? serverPos[0] : null; }
+            @Override
+            public boolean syncsPosition() { return true; }
+        });
+        return HornSource.of(kind, BlockPos.ZERO, 1, null);
+    }
+
+    @Test
+    @DisplayName("NET-08: A source that stops outside client tracking stops on the client too, even if updates cease")
+    void net08StoppedSourceDoesNotDrift() {
+        Vec3[] serverPos = {Vec3.ZERO};
+        HornSource src = serverOnlySource("test_stopping", serverPos);
+        ServerPlayer listener = world.addPlayer(UUID.randomUUID(), Vec3.ZERO);
+        HornsApi.start(world.level(), src, Vec3.ZERO, HornDefinitions.SHIP_FOGHORN.id(), 1, HornTrigger.HELD);
+        try (ClientTestHarness client = new ClientTestHarness()) {
+            ClientHornManager.onStart(new HornStartPayload(src, HornDefinitions.SHIP_FOGHORN.id(),
+                    Vec3.ZERO, 1, 1f, HornPhase.SUSTAIN, 0, 384f, 1f, false));
+            for (int t = 1; t <= 38; t++) {
+                if (t <= 8) serverPos[0] = new Vec3(t, 0, 0);
+                packets.clear();
+                world.advance(1);
+                packets.ofTypeFor(listener, HornPositionPayload.class).forEach(ClientHornManager::onPosition);
+                client.tickClient();
+            }
+            assertEquals(8.0, client.playedSounds().get(0).getX(), 0.05);
+
+            // Updates cease while it still moves (lag, lost tracking): extrapolation is bounded
+            ClientHornManager.onPosition(new HornPositionPayload(src, new Vec3(8, 0, 0), new Vec3(1, 0, 0)));
+            client.advance(60);
+            assertEquals(18.0, client.playedSounds().get(0).getX(), 0.05);
+        }
+    }
+
+    @Test
+    @DisplayName("NET-09: Velocity of a very slow source is measured between consecutive samples, not accumulated")
+    void net09SlowSourceVelocity() {
+        Vec3[] serverPos = {Vec3.ZERO};
+        HornSource src = serverOnlySource("test_slow", serverPos);
+        ServerPlayer listener = world.addPlayer(UUID.randomUUID(), Vec3.ZERO);
+        HornsApi.start(world.level(), src, Vec3.ZERO, HornDefinitions.SHIP_FOGHORN.id(), 1, HornTrigger.HELD);
+        for (int t = 1; t <= 40; t++) {
+            serverPos[0] = new Vec3(t * 0.005, 0, 0);
+            world.advance(1);
+        }
+        List<HornPositionPayload> sent = packets.ofTypeFor(listener, HornPositionPayload.class);
+        assertFalse(sent.isEmpty());
+        for (HornPositionPayload p : sent) assertEquals(0.005, p.velocity().x, 1e-5);
     }
 
     @Test

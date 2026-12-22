@@ -41,6 +41,9 @@ public final class HornService {
     private static final int LISTENER_SYNC_INTERVAL = 4;
     /** Position updates for moving sources (PositionResolver#syncsPosition): at most 5 per second per horn. */
     private static final int POSITION_SYNC_INTERVAL = 4;
+    /** Movement (blocks) and velocity change (blocks per tick) worth an update. */
+    private static final double POSITION_SYNC_DISTANCE = 0.05;
+    private static final double POSITION_SYNC_VELOCITY = POSITION_SYNC_DISTANCE / POSITION_SYNC_INTERVAL;
     /** A newcomer joining an ATTACK or ONESHOT later than this skips it (it would be heard out of sync). */
     private static final int LATE_JOIN_TICKS = 6;
 
@@ -256,19 +259,22 @@ public final class HornService {
     }
 
     /**
-     * Moving sources: every {@link #POSITION_SYNC_INTERVAL} ticks, if the horn moved, sends listeners its
-     * position and per-tick velocity so clients that cannot resolve the source can follow (and extrapolate) it.
+     * Moving sources: every {@link #POSITION_SYNC_INTERVAL} ticks, if the horn moved or changed speed, sends
+     * listeners its position and per-tick velocity so clients that cannot resolve the source can follow (and
+     * extrapolate) it. A horn that stops therefore gets one last update.
      */
     private static void syncPosition(ServerLevel level, ActiveHorn horn, long now) {
-        long since = now - horn.lastSentTick;
-        if (since < POSITION_SYNC_INTERVAL || horn.listeners.isEmpty()) return;
-        if (horn.pos.distanceToSqr(horn.lastSentPos) < 0.0025) {
-            horn.lastSentTick = now;
-            return;
-        }
-        Vec3 velocity = horn.pos.subtract(horn.lastSentPos).scale(1.0 / since);
+        long since = now - horn.lastSampleTick;
+        if (since < POSITION_SYNC_INTERVAL) return;
+        Vec3 velocity = horn.pos.subtract(horn.lastSamplePos).scale(1.0 / since);
+        horn.lastSamplePos = horn.pos;
+        horn.lastSampleTick = now;
+        if (horn.listeners.isEmpty()) return;
+        boolean moved = horn.pos.distanceToSqr(horn.lastSentPos) >= POSITION_SYNC_DISTANCE * POSITION_SYNC_DISTANCE;
+        boolean changedSpeed = velocity.distanceToSqr(horn.lastSentVelocity) >= POSITION_SYNC_VELOCITY * POSITION_SYNC_VELOCITY;
+        if (!moved && !changedSpeed) return;
         horn.lastSentPos = horn.pos;
-        horn.lastSentTick = now;
+        horn.lastSentVelocity = velocity;
         sendToListeners(level, horn, new HornPositionPayload(horn.source, horn.pos, velocity));
     }
 
