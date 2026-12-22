@@ -36,6 +36,8 @@ final class HornVoice implements HornSoundInstance.GainSource {
     private static final int CLIP_GRACE_TICKS = 10;
     /** Ticks a server position update may be extrapolated before the source is assumed to have stopped. */
     private static final int MAX_EXTRAPOLATION_TICKS = 10;
+    /** A start/end/one-shot clip may begin this late; the engine cannot seek, so later it would lag its phase. */
+    private static final int LATE_CLIP_TICKS = 2;
 
     final HornSource source;
     final HornDefinition definition;
@@ -61,7 +63,10 @@ final class HornVoice implements HornSoundInstance.GainSource {
     private boolean resolvedLocally;
     private double distance;
     private float gain;
-    private boolean culled;
+    /** Holds one of the limited audible slots. Without it the voice only follows its phases, using no channel. */
+    private boolean audible;
+    /** The current phase's one-off clip has not been played yet, so a slot gained right away can still start it. */
+    private boolean clipPending;
     private boolean muffled;
     /** Replaced by a newer voice for the same source: keeps fading but no longer drives the animation. */
     private boolean detached;
@@ -91,14 +96,46 @@ final class HornVoice implements HornSoundInstance.GainSource {
         this.phaseStart = now - elapsed;
     }
 
-    void begin(ClientLevel level, Vec3 camera) {
+    void begin(ClientLevel level, Vec3 camera, boolean audible) {
+        this.audible = audible;
         update(level, camera);
-        switch (phase) {
-            case ONESHOT -> main = play("oneshot", false);
-            case ATTACK -> main = play("start", false);
-            case SUSTAIN -> main = play("loop", true);
-            default -> finished = true;
+        if (phase == HornPhase.IDLE || phase == HornPhase.RELEASE) finished = true;
+        else main = playPhase(0);
+    }
+
+    /** Plays the clip of the current phase from its beginning. */
+    private @Nullable HornSoundInstance playPhase(int fadeInTicks) {
+        return switch (phase) {
+            case ONESHOT -> play("oneshot", false, fadeInTicks);
+            case ATTACK -> play("start", false, fadeInTicks);
+            case SUSTAIN -> play("loop", true, fadeInTicks);
+            case RELEASE -> play("end", false, fadeInTicks);
+            default -> null;
+        };
+    }
+
+    boolean audible() {
+        return audible;
+    }
+
+    /** Grants or takes the audible slot, starting or fading out the clip as needed. */
+    void setAudible(boolean audible, long now) {
+        if (this.audible == audible) return;
+        this.audible = audible;
+        if (!audible) {
+            fadeOutMain();
+            main = null;
+        } else if (!finished && stopFadeTicks < 0) {
+            if (phase == HornPhase.SUSTAIN) main = playPhase(CROSSFADE_TICKS);
+            else if (clipPending && now - phaseStart <= LATE_CLIP_TICKS) main = playPhase(0);
         }
+    }
+
+    private boolean fadeOutMain() {
+        if (main == null || !isActive(main)) return false;
+        main.fadeOut(CROSSFADE_TICKS);
+        fading.add(main);
+        return true;
     }
 
     // --- server events ---
@@ -161,7 +198,7 @@ final class HornVoice implements HornSoundInstance.GainSource {
                 }
                 case SUSTAIN -> {
                     // A loop that failed to start (missing clip) is retried once a second.
-                    if (main == null || (!isActive(main) && elapsed % 20 == 19)) main = play("loop", true);
+                    if (audible && (main == null || (!isActive(main) && elapsed % 20 == 19))) main = playPhase(0);
                 }
                 case RELEASE -> {
                     if (clipEnded(main, elapsed, scaledTicks(definition.endTicks()))) finish(now);
@@ -171,7 +208,7 @@ final class HornVoice implements HornSoundInstance.GainSource {
         }
         fading.removeIf(s -> !isActive(s));
         if (!detached) writeState(level, now);
-        if (!culled && stopFadeTicks < 0) {
+        if (audible && stopFadeTicks < 0) {
             boolean entered = phase != particlePhase;
             particlePhase = phase;
             HornParticles.emit(level, definition, source, pos, phase, (int) Math.max(0, now - phaseStart), entered,
@@ -180,28 +217,20 @@ final class HornVoice implements HornSoundInstance.GainSource {
     }
 
     private void enterSustain(long now) {
-        boolean crossfade = main != null && isActive(main);
         // Independent OpenAL channels are never sample-phase-locked across tick/executor jitter, so always use
         // equal-power crossfade to avoid destructive phase dips (even on low-fundamental horns with strong H2/H3).
-        if (crossfade) {
-            main.fadeOut(CROSSFADE_TICKS);
-            fading.add(main);
-        }
+        boolean crossfade = fadeOutMain();
         phase = HornPhase.SUSTAIN;
         phaseStart = now;
-        main = play("loop", true, crossfade ? CROSSFADE_TICKS : 0);
+        main = playPhase(crossfade ? CROSSFADE_TICKS : 0);
     }
 
     private void enterRelease(long now) {
-        boolean crossfade = main != null && isActive(main);
-        if (crossfade) {
-            main.fadeOut(CROSSFADE_TICKS);
-            fading.add(main);
-        }
+        boolean crossfade = fadeOutMain();
         phase = HornPhase.RELEASE;
         phaseStart = now;
         pendingRelease = false;
-        main = play("end", false, crossfade ? CROSSFADE_TICKS : 0);
+        main = playPhase(crossfade ? CROSSFADE_TICKS : 0);
     }
 
     private int scaledTicks(int baseTicks) {
@@ -223,20 +252,14 @@ final class HornVoice implements HornSoundInstance.GainSource {
         return Minecraft.getInstance().getSoundManager().isActive(clip);
     }
 
-    private @Nullable HornSoundInstance play(String part, boolean looping) {
-        return play(part, looping, 0);
-    }
-
     private @Nullable HornSoundInstance play(String part, boolean looping, int fadeInTicks) {
-        return play(part, looping, fadeInTicks, false);
-    }
-
-    private @Nullable HornSoundInstance play(String part, boolean looping, int fadeInTicks, boolean linearFadeIn) {
+        clipPending = !audible;
+        if (!audible) return null;
         String actualPart = muffled && definition.hasMuffledVariant() ? part + "_muffled" : part;
         SoundEvent event = ModSounds.get(definition, actualPart);
         if (event == null) event = ModSounds.get(definition, part);
         if (event == null) return null;
-        HornSoundInstance instance = new HornSoundInstance(event, category, this, pitch, looping, fadeInTicks, linearFadeIn);
+        HornSoundInstance instance = new HornSoundInstance(event, category, this, pitch, looping, fadeInTicks);
         Minecraft.getInstance().getSoundManager().play(instance);
         return instance;
     }
@@ -265,7 +288,7 @@ final class HornVoice implements HornSoundInstance.GainSource {
         float master = (float) HornsClientConfig.get(HornsClientConfig.MASTER_VOLUME, 1.0);
         float cap = (float) HornsClientConfig.get(HornsClientConfig.GAIN_HARD_CAP, 0.85);
         float muffleScale = muffled && !definition.hasMuffledVariant() ? 0.45f : 1.0f;
-        gain = culled ? 0f : Math.min(cap, HornRolloff.gain(distance, maxDistance) * volume * master * muffleScale);
+        gain = Math.min(cap, HornRolloff.gain(distance, maxDistance) * volume * master * muffleScale);
     }
 
     /** PRD §4.9: muffled only when the horn is waterlogged and the listener camera is outside water. */
@@ -290,10 +313,6 @@ final class HornVoice implements HornSoundInstance.GainSource {
         return distance;
     }
 
-    void setCulled(boolean culled) {
-        this.culled = culled;
-    }
-
     boolean isFinished() {
         return finished && fading.isEmpty();
     }
@@ -316,7 +335,7 @@ final class HornVoice implements HornSoundInstance.GainSource {
         state.setPhase(finished ? HornPhase.IDLE : phase, phaseStart);
         state.tickEnvelope(envelope(now));
         state.setNote(note, pitch);
-        state.setAudibleGain(gain);
+        state.setAudibleGain(audible ? gain : 0f);
     }
 
     private void writeIdle() {

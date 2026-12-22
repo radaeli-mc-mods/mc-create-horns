@@ -26,13 +26,20 @@ import com.radaeli.create_horns.network.HornStopPayload;
 import com.radaeli.create_horns.registry.HornDefinitions;
 
 /**
- * Client registry of sounding horns: receives the server payloads, ticks every {@link HornVoice}, keeps at most
- * {@code maxInstances} audible (the farthest are cut first) and exposes animation state and camera shake.
+ * Client registry of sounding horns: receives the server payloads, ticks every {@link HornVoice}, gives an audio
+ * channel to at most {@code maxInstances} of them (the farthest lose it first) and exposes animation state and
+ * camera shake.
  */
 public final class ClientHornManager {
     private static final Map<HornSource, HornVoice> VOICES = new HashMap<>();
     /** Voices replaced by a re-trigger, finishing their fade-out. */
     private static final List<HornVoice> TAILS = new ArrayList<>();
+    /** Scratch list for {@link #assignSlots}, empty between uses. */
+    private static final List<HornVoice> RANKED = new ArrayList<>();
+    /** An audible voice counts as this much closer, so voices near the cut do not keep trading places. */
+    private static final double SLOT_HYSTERESIS = 0.9;
+    private static final Comparator<HornVoice> BY_SLOT_PRIORITY = Comparator.comparingDouble(
+            v -> v.audible() ? v.distance() * SLOT_HYSTERESIS : v.distance());
     private static @Nullable ClientLevel lastLevel;
 
     private ClientHornManager() {}
@@ -49,7 +56,8 @@ public final class ClientHornManager {
         if (previous != null && !(previous.definition == HornDefinitions.BULB_HORN
                 && HornSource.ENTITY.equals(payload.source().kind()))) previous.stop();
         HornVoice voice = new HornVoice(def, payload, level.getGameTime());
-        voice.begin(level, camera());
+        // With every slot taken the voice waits for the next tick, when the closest ones are picked.
+        voice.begin(level, camera(), audibleCount() < maxInstances());
         VOICES.put(payload.source(), voice);
         if (previous != null) {
             previous.detach();
@@ -96,14 +104,29 @@ public final class ClientHornManager {
             voice.tick(level, camera, now);
             if (voice.isFinished()) it.remove();
         }
-        int max = HornsClientConfig.SPEC.isLoaded() ? HornsClientConfig.MAX_INSTANCES.get() : 24;
-        if (VOICES.size() > max) {
-            List<HornVoice> sorted = new ArrayList<>(VOICES.values());
-            sorted.sort(Comparator.comparingDouble(HornVoice::distance));
-            for (int i = 0; i < sorted.size(); i++) sorted.get(i).setCulled(i >= max);
-        } else {
-            VOICES.values().forEach(v -> v.setCulled(false));
+        assignSlots(now);
+    }
+
+    private static void assignSlots(long now) {
+        int max = maxInstances();
+        if (VOICES.size() <= max) {
+            for (HornVoice voice : VOICES.values()) voice.setAudible(true, now);
+            return;
         }
+        RANKED.addAll(VOICES.values());
+        RANKED.sort(BY_SLOT_PRIORITY);
+        for (int i = 0; i < RANKED.size(); i++) RANKED.get(i).setAudible(i < max, now);
+        RANKED.clear();
+    }
+
+    private static int maxInstances() {
+        return HornsClientConfig.SPEC.isLoaded() ? HornsClientConfig.MAX_INSTANCES.get() : 24;
+    }
+
+    private static int audibleCount() {
+        int count = 0;
+        for (HornVoice voice : VOICES.values()) if (voice.audible()) count++;
+        return count;
     }
 
     private static void checkLevel(ClientLevel level) {
