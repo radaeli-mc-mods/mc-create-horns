@@ -4,6 +4,7 @@ import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 
@@ -18,9 +19,19 @@ public class HornSoundInstance extends AbstractTickableSoundInstance {
         float gain();
 
         Vec3 position();
+
+        /** Multiplies the note pitch this tick (Doppler). */
+        default float pitchFactor() {
+            return 1f;
+        }
     }
 
+    /** Pitch range the sound engine accepts. */
+    private static final float MIN_PITCH = 0.5f;
+    private static final float MAX_PITCH = 2.0f;
+
     private final GainSource owner;
+    private final float notePitch;
     private float fade = 1f;
     private int fadeInTicks;
     private int fadeInProgress;
@@ -43,7 +54,7 @@ public class HornSoundInstance extends AbstractTickableSoundInstance {
                              int fadeInTicks, boolean linearFadeIn) {
         super(event, category, RandomSource.create());
         this.owner = owner;
-        this.pitch = pitch;
+        this.notePitch = pitch;
         this.looping = looping;
         this.delay = 0;
         this.attenuation = Attenuation.NONE;
@@ -89,6 +100,7 @@ public class HornSoundInstance extends AbstractTickableSoundInstance {
         this.y = pos.y;
         this.z = pos.z;
         this.volume = Math.max(0f, owner.gain() * fade);
+        this.pitch = Mth.clamp(notePitch * owner.pitchFactor(), MIN_PITCH, MAX_PITCH);
     }
 
     /** Equal-power fade to silence over {@code ticks} and stops (pairs with {@code fadeInTicks} on the incoming clip). */

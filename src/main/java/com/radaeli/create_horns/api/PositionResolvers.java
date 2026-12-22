@@ -78,6 +78,11 @@ public final class PositionResolvers {
         }
 
         @Override
+        public Vec3 previousPosition(Level level, HornSource source) {
+            return resolve(level, source);
+        }
+
+        @Override
         public boolean isValid(Level level, HornSource source) {
             if (!level.isLoaded(source.pos())) return true;
             BlockEntity be = level.getBlockEntity(source.pos());
@@ -113,6 +118,20 @@ public final class PositionResolvers {
         public @Nullable Vec3 resolve(Level level, HornSource source) {
             Entity entity = level.getEntity(source.entityId());
             return entity == null ? null : entity.position().add(0, entity.getBbHeight() * 0.6, 0);
+        }
+
+        @Override
+        public @Nullable Vec3 previousPosition(Level level, HornSource source) {
+            Entity entity = level.getEntity(source.entityId());
+            return entity == null ? null : new Vec3(entity.xo, entity.yo + entity.getBbHeight() * 0.6, entity.zo);
+        }
+
+        /** The holder itself, or someone riding along with the holder. */
+        @Override
+        public boolean sharesVehicle(Level level, HornSource source, Entity listener) {
+            if (listener.getId() == source.entityId()) return true;
+            Entity holder = listener.getVehicle() == null ? null : level.getEntity(source.entityId());
+            return holder != null && holder.getVehicle() != null && holder.getRootVehicle() == listener.getRootVehicle();
         }
 
         @Override

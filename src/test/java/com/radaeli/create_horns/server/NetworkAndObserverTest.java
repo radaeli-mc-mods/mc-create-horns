@@ -1,6 +1,9 @@
 package com.radaeli.create_horns.server;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -316,6 +319,45 @@ class NetworkAndObserverTest {
             assertEquals(300, positionsFor(near).stream().map(Update::source).distinct().count());
             assertTrue(positionsFor(far).isEmpty());
         }
+    }
+
+    @Test
+    @DisplayName("EST-03: 100 horns on 10 vehicles with 8 listeners: one position packet each per 4 ticks, no other steady traffic")
+    void est03ServerTraffic() {
+        Map<Integer, Vec3> vehicles = new HashMap<>();
+        ResourceLocation kind = CreateHorns.id("test_fleet");
+        PositionResolvers.register(kind, new PositionResolver() {
+            @Override
+            public Vec3 resolve(Level level, HornSource source) { return vehicles.get(source.entityId()); }
+            @Override
+            public boolean syncsPosition() { return true; }
+        });
+        List<ServerPlayer> listeners = new ArrayList<>();
+        for (int i = 0; i < 8; i++) listeners.add(world.addPlayer(UUID.randomUUID(), new Vec3(i * 10, 0, 0)));
+        List<HornSource> sources = new ArrayList<>();
+        for (int i = 0; i < 100; i++) {
+            int vehicle = i % 10;
+            vehicles.put(vehicle, new Vec3(0, 0, vehicle * 5));
+            HornSource src = HornSource.of(kind, new BlockPos(i, 0, 0), vehicle, null);
+            sources.add(src);
+            assertTrue(HornsApi.start(world.level(), src, Vec3.ZERO, HornDefinitions.DIESEL_TRAIN_HORN.id(), 1, HornTrigger.HELD));
+        }
+        world.advance(40); // past every attack
+        packets.clear();
+        for (int t = 0; t < 40; t++) {
+            vehicles.replaceAll((id, pos) -> pos.add(1.4, 0, 0));
+            world.advance(1);
+        }
+        for (ServerPlayer listener : listeners) {
+            assertEquals(10, packets.sentTo(listener).size());
+            assertEquals(10, packets.ofTypeFor(listener, HornPositionsPayload.class).size());
+        }
+        sources.forEach(s -> HornsApi.release(world.level(), s, false));
+        world.advance(80);
+        for (HornSource s : sources) assertEquals(HornPhase.IDLE, HornsApi.phase(world.level(), s));
+        packets.clear();
+        world.advance(40);
+        assertTrue(packets.all().isEmpty());
     }
 
     @Test

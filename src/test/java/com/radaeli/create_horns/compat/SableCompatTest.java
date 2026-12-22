@@ -111,7 +111,7 @@ class SableCompatTest {
     }
 
     @Test
-    @DisplayName("SAB-02: SableHornResolver projects position/forward, reports waterlogged, and returns null when removed")
+    @DisplayName("SAB-02 & SAB-03: SableHornResolver projects position/forward, reports waterlogged, and returns null when removed")
     void sab02SublevelResolverProjection() {
         var container = mock(dev.ryanhcode.sable.api.sublevel.SubLevelContainer.class);
         var plot = mock(dev.ryanhcode.sable.sublevel.plot.ServerLevelPlot.class);
@@ -143,8 +143,24 @@ class SableCompatTest {
         assertEquals(new Vec3(0, 0, 1), resolver.forward(world.level(), sableSrc));
         assertTrue(resolver.isSubmerged(world.level(), sableSrc));
 
+        // SAB-03: Doppler hooks project the previous pose and recognise whoever sits on the sublevel
+        var lastPose = mock(dev.ryanhcode.sable.companion.math.Pose3d.class);
+        when(subLevel.lastPose()).thenReturn(lastPose);
+        when(lastPose.transformPosition(Vec3.atCenterOf(plotPos))).thenReturn(new Vec3(119, 90, -40));
+        assertEquals(new Vec3(119, 90, -40), resolver.previousPosition(world.level(), sableSrc));
+        when(player.chunkPosition()).thenReturn(new net.minecraft.world.level.ChunkPos(worldPos));
+        assertFalse(resolver.sharesVehicle(world.level(), sableSrc, player));
+        Entity seat = mock(Entity.class);
+        when(seat.level()).thenReturn(world.level());
+        when(seat.blockPosition()).thenReturn(plotPos);
+        when(seat.chunkPosition()).thenReturn(new net.minecraft.world.level.ChunkPos(plotPos));
+        when(seat.position()).thenReturn(Vec3.atCenterOf(plotPos));
+        when(player.getVehicle()).thenReturn(seat);
+        assertTrue(resolver.sharesVehicle(world.level(), sableSrc, player));
+
         // Removed sublevel returns null (never raw plot position)
         when(subLevel.isRemoved()).thenReturn(true);
         assertNull(resolver.resolve(world.level(), sableSrc));
+        assertNull(resolver.previousPosition(world.level(), sableSrc));
     }
 }

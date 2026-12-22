@@ -9,6 +9,8 @@ public final class HornsClientConfig {
     public static final ModConfigSpec.DoubleValue MASTER_VOLUME;
     public static final ModConfigSpec.DoubleValue GAIN_HARD_CAP;
     public static final ModConfigSpec.IntValue MAX_INSTANCES;
+    public static final ModConfigSpec.BooleanValue DOPPLER_ENABLED;
+    public static final ModConfigSpec.DoubleValue DOPPLER_STRENGTH;
     public static final ModConfigSpec.BooleanValue CAMERA_SHAKE;
     public static final ModConfigSpec.DoubleValue CAMERA_SHAKE_INTENSITY;
     public static final ModConfigSpec.DoubleValue PARTICLE_DENSITY;
@@ -22,6 +24,10 @@ public final class HornsClientConfig {
                 .defineInRange("gainHardCap", 0.85, 0.05, 1.0);
         MAX_INSTANCES = b.comment("Maximum horns audible at once; the farthest are cut first.")
                 .defineInRange("maxInstances", 24, 1, 128);
+        DOPPLER_ENABLED = b.comment("Horns sound higher while approaching you and lower while moving away.")
+                .define("dopplerEnabled", true);
+        DOPPLER_STRENGTH = b.comment("Strength of the Doppler effect: 1 is realistic, 2 doubles the pitch change, 0 disables it.")
+                .defineInRange("dopplerStrength", 1.0, 0.0, 2.0);
         b.pop();
         b.push("effects");
         CAMERA_SHAKE = b.comment("Gentle camera shake near tier-4 horns.").define("cameraShake", true);
@@ -32,6 +38,12 @@ public final class HornsClientConfig {
     }
 
     private HornsClientConfig() {}
+
+    /** Doppler strength in effect: 0 when disabled. */
+    public static double dopplerStrength() {
+        if (!SPEC.isLoaded()) return 1.0;
+        return DOPPLER_ENABLED.get() ? DOPPLER_STRENGTH.get() : 0.0;
+    }
 
     public static double get(ModConfigSpec.DoubleValue value, double fallback) {
         return SPEC.isLoaded() ? value.get() : fallback;
