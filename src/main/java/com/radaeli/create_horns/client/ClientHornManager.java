@@ -20,7 +20,7 @@ import com.radaeli.create_horns.api.HornSource;
 import com.radaeli.create_horns.api.HornTier;
 import com.radaeli.create_horns.config.HornsClientConfig;
 import com.radaeli.create_horns.network.HornPhasePayload;
-import com.radaeli.create_horns.network.HornPositionPayload;
+import com.radaeli.create_horns.network.HornPositionsPayload;
 import com.radaeli.create_horns.network.HornStartPayload;
 import com.radaeli.create_horns.network.HornStopPayload;
 import com.radaeli.create_horns.registry.HornDefinitions;
@@ -76,9 +76,11 @@ public final class ClientHornManager {
         if (voice != null) voice.stop();
     }
 
-    public static void onPosition(HornPositionPayload payload) {
-        HornVoice voice = VOICES.get(payload.source());
-        if (voice != null) voice.onServerPosition(payload.pos(), payload.velocity());
+    public static void onPositions(HornPositionsPayload payload) {
+        for (HornPositionsPayload.Update update : payload.updates()) {
+            HornVoice voice = VOICES.get(update.source());
+            if (voice != null) voice.onServerPosition(update.pos(), update.velocity());
+        }
     }
 
     // --- tick ---

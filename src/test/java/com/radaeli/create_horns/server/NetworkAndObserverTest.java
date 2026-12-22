@@ -28,7 +28,8 @@ import com.radaeli.create_horns.compat.network.VehicleHornPayload;
 import com.radaeli.create_horns.network.BulbHonkPayload;
 import com.radaeli.create_horns.network.BulbReleasePayload;
 import com.radaeli.create_horns.network.HornPhasePayload;
-import com.radaeli.create_horns.network.HornPositionPayload;
+import com.radaeli.create_horns.network.HornPositionsPayload;
+import com.radaeli.create_horns.network.HornPositionsPayload.Update;
 import com.radaeli.create_horns.network.HornStartPayload;
 import com.radaeli.create_horns.network.HornStopPayload;
 import com.radaeli.create_horns.registry.HornDefinitions;
@@ -75,14 +76,20 @@ class NetworkAndObserverTest {
         assertEquals(phase, PacketCapture.roundTrip(phase, HornPhasePayload.STREAM_CODEC));
         assertEquals(HornPhasePayload.TYPE, phase.type());
 
-        HornPositionPayload pos = new HornPositionPayload(withUuid, new Vec3(-10.25, 64.5, 1.25), new Vec3(0.35f, -0.125f, 0.75f));
-        HornPositionPayload posDecoded = PacketCapture.roundTrip(pos, HornPositionPayload.STREAM_CODEC);
-        assertEquals(pos.source(), posDecoded.source());
-        assertEquals(pos.pos(), posDecoded.pos());
-        assertEquals(pos.velocity().x, posDecoded.velocity().x, 1e-5);
-        assertEquals(pos.velocity().y, posDecoded.velocity().y, 1e-5);
-        assertEquals(pos.velocity().z, posDecoded.velocity().z, 1e-5);
-        assertEquals(HornPositionPayload.TYPE, pos.type());
+        // Two horns of one vehicle and one of another, in one packet
+        HornSource sameVehicle = new HornSource(withUuid.kind(), new BlockPos(3, 2, -7), withUuid.entityId(), withUuid.container());
+        HornPositionsPayload pos = new HornPositionsPayload(List.of(
+                new Update(withUuid, new Vec3(-10.25, 64.5, 1.25), new Vec3(0.35f, -0.125f, 0.75f)),
+                new Update(noUuid, new Vec3(30_000_000.5, 70, -99), Vec3.ZERO),
+                new Update(sameVehicle, new Vec3(4.75, 65.5, 1.25), new Vec3(-1, 0, 0))));
+        HornPositionsPayload posDecoded = PacketCapture.roundTrip(pos, HornPositionsPayload.STREAM_CODEC);
+        assertEquals(3, posDecoded.updates().size());
+        for (Update expected : pos.updates()) {
+            Update actual = posDecoded.updates().stream().filter(u -> u.source().equals(expected.source())).findFirst().orElseThrow();
+            assertEquals(0, expected.pos().distanceTo(actual.pos()), 1e-5);
+            assertEquals(0, expected.velocity().distanceTo(actual.velocity()), 1e-5);
+        }
+        assertEquals(HornPositionsPayload.TYPE, pos.type());
 
         HornStopPayload stop = new HornStopPayload(noUuid);
         assertEquals(stop, PacketCapture.roundTrip(stop, HornStopPayload.STREAM_CODEC));
@@ -210,7 +217,7 @@ class NetworkAndObserverTest {
         // Move 4 blocks over 4 ticks -> velocity (1, 0, 0)
         serverPos[0] = new Vec3(4, 0, 0);
         world.advance(4);
-        List<HornPositionPayload> posPackets = packets.ofTypeFor(listener, HornPositionPayload.class);
+        List<Update> posPackets = positionsFor(listener);
         assertEquals(1, posPackets.size());
         assertEquals(new Vec3(4, 0, 0), posPackets.get(0).pos());
         assertEquals(1.0, posPackets.get(0).velocity().x, 1e-5);
@@ -219,14 +226,14 @@ class NetworkAndObserverTest {
         packets.clear();
         serverPos[0] = new Vec3(4.04, 0, 0);
         world.advance(4);
-        posPackets = packets.ofTypeFor(listener, HornPositionPayload.class);
+        posPackets = positionsFor(listener);
         assertEquals(1, posPackets.size());
         assertEquals(0.01, posPackets.get(0).velocity().x, 1e-5);
 
         // Resting after that stays silent
         packets.clear();
         world.advance(20);
-        assertTrue(packets.ofTypeFor(listener, HornPositionPayload.class).isEmpty());
+        assertTrue(positionsFor(listener).isEmpty());
 
         // Client extrapolates when local resolver returns null
         try (ClientTestHarness client = new ClientTestHarness()) {
@@ -238,10 +245,14 @@ class NetworkAndObserverTest {
             });
             ClientHornManager.onStart(new HornStartPayload(src, HornDefinitions.KLAXON_HORN.id(),
                     new Vec3(4, 0, 0), 1, 1f, HornPhase.SUSTAIN, 0, 64f, 0.9f, false));
-            ClientHornManager.onPosition(new HornPositionPayload(src, new Vec3(10, 0, 0), new Vec3(1, 0, 0)));
+            ClientHornManager.onPositions(new HornPositionsPayload(List.of(new Update(src, new Vec3(10, 0, 0), new Vec3(1, 0, 0)))));
             client.tickClient();
             assertEquals(HornPhase.SUSTAIN, ClientHornManager.stateFor(src).phase());
         }
+    }
+
+    private List<Update> positionsFor(ServerPlayer player) {
+        return packets.ofTypeFor(player, HornPositionsPayload.class).stream().flatMap(p -> p.updates().stream()).toList();
     }
 
     /** Moving source only the server can resolve, like a carriage outside the client's tracking range. */
@@ -270,15 +281,40 @@ class NetworkAndObserverTest {
                 if (t <= 8) serverPos[0] = new Vec3(t, 0, 0);
                 packets.clear();
                 world.advance(1);
-                packets.ofTypeFor(listener, HornPositionPayload.class).forEach(ClientHornManager::onPosition);
+                ClientHornManager.onPositions(new HornPositionsPayload(positionsFor(listener)));
                 client.tickClient();
             }
             assertEquals(8.0, client.playedSounds().get(0).getX(), 0.05);
 
             // Updates cease while it still moves (lag, lost tracking): extrapolation is bounded
-            ClientHornManager.onPosition(new HornPositionPayload(src, new Vec3(8, 0, 0), new Vec3(1, 0, 0)));
+            ClientHornManager.onPositions(new HornPositionsPayload(List.of(new Update(src, new Vec3(8, 0, 0), new Vec3(1, 0, 0)))));
             client.advance(60);
             assertEquals(18.0, client.playedSounds().get(0).getX(), 0.05);
+        }
+    }
+
+    @Test
+    @DisplayName("NET-10: 300 moving horns cost each listener at most 2 packets per 4 ticks, whoever started when")
+    void net10PositionsAreBatched() {
+        Vec3[] serverPos = {Vec3.ZERO};
+        ResourceLocation kind = serverOnlySource("test_batched", serverPos).kind();
+        ServerPlayer near = world.addPlayer(UUID.randomUUID(), Vec3.ZERO);
+        ServerPlayer far = world.addPlayer(UUID.randomUUID(), new Vec3(5000, 0, 0));
+        for (int i = 0; i < 300; i++) {
+            HornsApi.start(world.level(), HornSource.of(kind, new BlockPos(i, 0, 0), 1, null), Vec3.ZERO,
+                    HornDefinitions.DIESEL_TRAIN_HORN.id(), 1, HornTrigger.HELD);
+            if (i % 100 == 0) world.advance(1); // staggered starts still share the sampling tick
+        }
+        for (int window = 0; window < 5; window++) {
+            packets.clear();
+            for (int t = 0; t < 4; t++) {
+                serverPos[0] = serverPos[0].add(1, 0, 0);
+                world.advance(1);
+            }
+            List<HornPositionsPayload> sent = packets.ofTypeFor(near, HornPositionsPayload.class);
+            assertEquals(2, sent.size());
+            assertEquals(300, positionsFor(near).stream().map(Update::source).distinct().count());
+            assertTrue(positionsFor(far).isEmpty());
         }
     }
 
@@ -293,9 +329,9 @@ class NetworkAndObserverTest {
             serverPos[0] = new Vec3(t * 0.005, 0, 0);
             world.advance(1);
         }
-        List<HornPositionPayload> sent = packets.ofTypeFor(listener, HornPositionPayload.class);
+        List<Update> sent = positionsFor(listener);
         assertFalse(sent.isEmpty());
-        for (HornPositionPayload p : sent) assertEquals(0.005, p.velocity().x, 1e-5);
+        for (Update p : sent) assertEquals(0.005, p.velocity().x, 1e-5);
     }
 
     @Test
