@@ -7,8 +7,8 @@ As 12 horns seguem a ordem do catálogo. Cada nome abre a ficha do modelo origin
 | [Bike Bell](../models/bike_bell.md) | [Bloco e item polidos](bike_bell.md) na [prévia](../models/new_bike_bell.md), com apoio na palma e toque com as duas mãos, sem promoção | Caixa única | Conferir o gesto entre dois clientes |
 | [Bulb Horn](../models/bulb_horn.md) | [Cinco pontos implementados](bulb_horn.md) na [prévia](../models/new_bulb_horn.md), sem promoção | Caixa única | Avaliar a prévia e conferir o gesto entre dois clientes |
 | [Scooter Horn](../models/scooter_beep.md) | [Quatro pontos implementados](scooter_beep.md) na [prévia](../models/new_scooter_beep.md), sem promoção | Caixa única, inclui o vão sob o disco | Avaliar a grade e o aro lado a lado com a original |
-| [Classic Klaxon](../models/klaxon_horn.md) | Pendente | Caixa única | Comparar boca e carcaça em perfil |
-| [Dual Snail Horn](../models/car_dual_horn.md) | Pendente | Caixa única | Distinguir as duas saídas e o suporte em Y |
+| [Classic Klaxon](../models/klaxon_horn.md) | [Diagnóstico inicial](klaxon_horn.md) | Caixa única, inclui o vão sob o pescoço | Comparar quatro e oito pás a quatro blocos e revisar a seleção |
+| [Dual Snail Horn](../models/car_dual_horn.md) | [Cinco pontos implementados](car_dual_horn.md) na [prévia](../models/new_car_dual_horn.md), sem promoção | Caixa única, inclui o vão acima do relé | Avaliar o perfil dos caracóis e a leitura do relé ao lado da original |
 | [Coiled Brass Bugle](../models/brass_bugle.md) | Pendente | Caixa única | Conferir vazios da espiral e movimento da válvula |
 | [Dual Truck Air Horn](../models/truck_airhorn.md) | Pendente | Duas caixas | Conferir o vão entre cornetas e a conexão ao distribuidor |
 | [5-Chime Train Horn](../models/diesel_train_horn.md) | Pendente | Caixa única | Verificar separação das cinco bocas à distância |

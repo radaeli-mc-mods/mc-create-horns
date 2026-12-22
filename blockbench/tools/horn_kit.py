@@ -87,8 +87,83 @@ _SCOOTER_RIM = {
 }
 
 
+def _snail_tile(mat, variant, w, h):
+    """One light across the lip, a dark bore and a low-contrast flush copper hub."""
+    y, x = np.mgrid[0:h, 0:w]
+    v = y / max(1, h - 1)
+    if variant == 'snail_rim_top':
+        stops = np.array([[3.25, 4.55, 3.85, 3.4, 3.1][:w]])
+    elif variant == 'snail_rim_bottom':
+        stops = 2.25 - .2 * x / (w - 1)
+    elif variant in ('snail_rim_east', 'snail_rim_west'):
+        stops = (3.15 if variant.endswith('east') else 2.95) - .7 * v
+    elif variant == 'snail_inner':
+        stops = np.full((h, w), 1.05)
+    elif variant == 'snail_edge_top' and w >= 4:
+        stops = 3.25 + .9 * (x == w - 2) + .35 * (x == w - 3) - .25 * y
+    elif variant.startswith('snail_edge_'):
+        tone = {'top': 3.3, 'bottom': 2.1, 'east': 2.85, 'west': 2.7}[variant.removeprefix('snail_edge_')]
+        stops = np.full((h, w), tone)
+    elif variant in ('snail_scroll', 'snail_hub'):
+        # At this scale the shell has just one pixel around its spindle.
+        stops = 2.85 - 1.4 * v - .55 * (y == h - 1)
+    elif variant in ('snail_crown', 'snail_top'):
+        stops = 3.1 + .55 * ((x == 1) & (y == 0)) - .3 * (x == w - 1)
+    elif variant == 'snail_front':
+        stops = 2.8 - 1.45 * v
+    elif variant == 'snail_back':
+        stops = np.full((h, w), 2.35)
+    elif variant == 'snail_neck':
+        stops = 2.45 - .8 * v
+    else:
+        raise ValueError(variant)
+    tile = np.full((h, w, 4), 255, dtype=np.uint8)
+    for channel, values in enumerate(zip(*RAMPS[mat])):
+        tile[:, :, channel] = np.rint(np.interp(stops, np.arange(len(values)), values))
+    if variant == 'snail_hub':
+        tile[:-1, 1:-1, :3] = RAMPS['copper'][1]
+        tile[0, 1:-1, :3] = RAMPS['copper'][2]
+    return tile
+
+
+def _klaxon_tile(mat, variant, w, h):
+    # The stepped cone shares one soft vertical gradient, with a short glint on the lip.
+    tones = np.full((h, w), 3.0)
+    if variant == 'klaxon_top':
+        tones[:] = 3.45
+        if w == 8:
+            tones[0] = [3.45, 3.75, 4.35, 4.05, 3.65, 3.5, 3.45, 3.45]
+    elif variant == 'klaxon_crown':
+        tones[:] = 3.45
+        if w == 8:
+            tones[0, 4:7] = [3.9, 4.25, 3.7]
+    elif variant == 'klaxon_bot':
+        tones[:] = 2.55
+    elif variant in ('klaxon_side', 'klaxon_inner', 'klaxon_vents'):
+        tones[:] = np.linspace(3.4, 2.65, h)[:, None]
+        if variant == 'klaxon_inner':
+            tones[:] = np.linspace(2.25, 1.8, h)[:, None] if h == 6 else 2.0
+    elif variant == 'klaxon_tip':
+        tones[:] = 5
+    elif variant == 'klaxon_shadow':
+        mat = 'iron'
+        tones[:] = 0.85
+    else:
+        raise ValueError(variant)
+    tile = np.full((h, w, 4), 255, dtype=np.uint8)
+    for channel, values in enumerate(zip(*RAMPS[mat])):
+        tile[:, :, channel] = np.rint(np.interp(tones, np.arange(len(values)), values))
+    if variant == 'klaxon_vents':
+        tile[1:5:2, 1:-1, :3] = RAMPS['interior'][5]
+    return tile
+
+
 def paint(mat, variant, w, h, circ=None, seed=0):
     """Return an (h, w, 4) uint8 tile. circ = 'u'|'v'|None: circumferential direction for tubes."""
+    if variant.startswith('snail_'):
+        return _snail_tile(mat, variant, w, h)
+    if variant.startswith('klaxon_'):
+        return _klaxon_tile(mat, variant, w, h)
     ramp = RAMPS[mat]
     ys, xs = np.mgrid[0:h, 0:w]
     if variant in _BULB_BRASS or variant in _SCOOTER_RIM or variant in ('bulb_inside', 'bulb_copper'):
@@ -414,6 +489,7 @@ class Box:
     rot: tuple | None = None         # (axis, angle, origin)
     skip: tuple = ()                 # faces to omit
     seed: int = 0
+    crop_uv: bool = False            # reserve whole texels but crop the last one on fractional faces
 
 
 @dataclass
@@ -596,11 +672,11 @@ def resolve_faces(horn):
                 reqs.append((h * 100 + w, b, d, v, w, h))
     reqs.sort(key=lambda r: -r[0])
     for _, b, d, v, w, h in reqs:
-        if abs(w - round(w)) > 1e-6 or abs(h - round(h)) > 1e-6:
+        if not b.crop_uv and (abs(w - round(w)) > 1e-6 or abs(h - round(h)) > 1e-6):
             raise ValueError(f'{horn.id}:{b.name}.{d} has non-integer size {w}x{h}')
-        si, x, y, iw, ih = atlas.get(b.mat, v, w, h, circ_dir(b, d), b.seed)
+        si, x, y, _, _ = atlas.get(b.mat, v, math.ceil(w), math.ceil(h), circ_dir(b, d), b.seed)
         s = 16 / SHEET
-        faces[id(b)][d] = (si, [x * s, y * s, (x + iw) * s, (y + ih) * s])
+        faces[id(b)][d] = (si, [x * s, y * s, (x + w) * s, (y + h) * s])
     return atlas, faces
 
 

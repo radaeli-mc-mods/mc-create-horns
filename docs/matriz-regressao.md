@@ -28,6 +28,8 @@ A CI em `.github/workflows/ci.yml` executa os três perfis (`base` com `-PnoSabl
 | `LOC-01`..`LOC-04` | `LoconauticsCompatTest` | Mixins, consist, caldeira e chegada Loconautics (ignorado sem o mod) |
 | `NET-01`..`NET-06` | `server/NetworkAndObserverTest` | Codecs de 8 pacotes, chaves `HornSource`, late-join e posição móvel |
 | `VIS-05` | `content/ScooterBeepPreviewBlockTest` | Grade, seleção e colisão da prévia da Scooter Horn |
+| `VIS-KLAXON` | `content/KlaxonHornPreviewBlockTest` | Folga do rotor, UVs, seleção e colisão da prévia da Classic Klaxon |
+| `VIS-DUAL` | `content/CarDualHornPreviewBlockTest` | Encaixe móvel, malha, seleção e colisão da prévia da Dual Snail Horn |
 | `NET-07`, `CLI-01`..`CLI-05`, `VIS-01`..`VIS-04` | `client/ClientAudioAndVisualTest` | Áudio, abafamento, culling, animadores, partículas e shake (+ revisão `CLI-02`/`VIS-02`) |
 | `EST-01`, `EST-02` | `StabilityAndStressTest` | 100 ciclos sem vazamento e estabilidade sob jitter/perda de soltura |
 
@@ -205,6 +207,8 @@ Antes de implementar, cruzar LOC-01 a LOC-04 com `LoconauticsCompatTest`, em des
 | VIS-03 | P1 · Cliente | Conferir partículas na boca durante rotação, movimento, água e redução de densidade até zero. Verificar recarga de recursos e retorno de região descarregada sem animação congelada. |
 | VIS-04 | P1 · Cliente | Tremor só no tier 4. Com envelope cheio, força relativa 1, 0,25 e 0 a 0, 5 e 10 blocos. Múltiplas fontes usam o máximo. Desligar, zerar intensidade ou pausar elimina o efeito. |
 | VIS-05 | P1 · Lógica + Cliente | NEW Scooter Horn mantém as duas fendas visíveis e o disco ligado à bobina durante o ataque. Comparar seleção com a malha em repouso e colisão com a original nas seis direções. Mirar no vão sob o disco deve alcançar o fundo. |
+| VIS-KLAXON | P1 · Lógica + Cliente | NEW Classic Klaxon tem quatro pás de 6,5 px de diâmetro na janela de 2,5 px. Conferir folga em todo o giro, UVs e malha do item. Nas seis orientações, mirar na boca, no motor, no colar e na placa, liberar o vão sob o cone e preservar a colisão. Comparar o giro, a junta e o pulso durante o toque. |
+| VIS-DUAL | P1 · Lógica + Cliente | NEW Dual Snail Horn mantém os dois braços no eixo durante o toque. Nas seis orientações, conferir malha do item e seleção em repouso, acertar os aros, fundos e suporte e liberar os vãos acima do relé e sob a aguda. Manter a colisão da original. Comparar o encaixe por baixo e a alternância dos jatos no cliente. |
 | EST-01 | P2 · MP | Repetir 100 ciclos de montar, tocar, abandonar e desmontar. Após as caudas, conferir ausência de fontes, sessões, sons, poses e filas pendentes. Comparar memória e tempo por tick com o início. |
 | EST-02 | P2 · MP + Revisão | Repetir Bulb dupla e veículo sob latência, variação de TPS e perda de foco. Registrar tempos em ticks e tempo real. Detectar batidas duplicadas, braço preso e divergência persistente entre clientes. |
 | EST-03 | P0 · Lógica + Cliente + MP | 100 buzinas no mesmo tick, em 1 e em 10 veículos, com vários ouvintes: até 48 canais, um pacote de posição por ouvinte a cada 4 ticks e nada restante no fim. No cliente real, capturar spark em idle, com 1 e com 100, movendo a buzina e movendo o jogador, com o efeito ligado e desligado. |

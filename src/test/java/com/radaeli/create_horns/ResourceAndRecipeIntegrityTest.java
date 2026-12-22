@@ -162,6 +162,21 @@ class ResourceAndRecipeIntegrityTest {
                 }
             }
 
+            // The command-only Klaxon reuses the original animator but must load its own geometry.
+            String preview = "new_klaxon_horn";
+            var variants = readJson(jar, "assets/create_horns/blockstates/" + preview + ".json").getAsJsonObject("variants");
+            assertEquals(6, variants.size());
+            for (var variant : variants.entrySet()) {
+                assertEquals("create_horns:block/" + preview + "/block", variant.getValue().getAsJsonObject().get("model").getAsString());
+            }
+            for (String part : new String[]{"block", "cone", "rotor", "item"}) {
+                validateModelAndTextures(jar, "create_horns:block/" + preview + "/" + part, checkedModels);
+            }
+            validateModelAndTextures(jar, "create_horns:item/" + preview, checkedModels);
+            assertNull(jar.getJarEntry("data/create_horns/loot_table/blocks/" + preview + ".json"));
+            assertTrue(jar.stream().noneMatch(e -> e.getName().startsWith("data/create_horns/recipe/")
+                    && e.getName().endsWith("/" + preview + ".json")));
+
             // Extra partials and incomplete items
             validateModelAndTextures(jar, "create_horns:block/bulb_horn/grip", checkedModels);
             validateModelAndTextures(jar, "create_horns:item/incomplete_truck_airhorn", checkedModels);

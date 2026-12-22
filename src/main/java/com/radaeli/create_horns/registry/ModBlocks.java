@@ -21,7 +21,9 @@ import com.radaeli.create_horns.api.HornMultiblock;
 import com.radaeli.create_horns.api.HornRegistry;
 import com.radaeli.create_horns.content.BikeBellPreviewBlock;
 import com.radaeli.create_horns.content.BulbHornPreviewBlock;
+import com.radaeli.create_horns.content.CarDualHornPreviewBlock;
 import com.radaeli.create_horns.content.HornBlock;
+import com.radaeli.create_horns.content.KlaxonHornPreviewBlock;
 import com.radaeli.create_horns.content.LargeHornBlock;
 import com.radaeli.create_horns.content.ScooterBeepPreviewBlock;
 import com.radaeli.create_horns.content.ShipFoghornPreviewBlock;
@@ -30,6 +32,8 @@ import com.radaeli.create_horns.content.ShipFoghornPreviewBlock;
 public final class ModBlocks {
     public static final ResourceLocation NEW_BIKE_BELL = CreateHorns.id("new_bike_bell");
     public static final ResourceLocation NEW_BULB_HORN = CreateHorns.id("new_bulb_horn");
+    public static final ResourceLocation NEW_CAR_DUAL_HORN = CreateHorns.id("new_car_dual_horn");
+    public static final ResourceLocation NEW_KLAXON_HORN = CreateHorns.id("new_klaxon_horn");
     public static final ResourceLocation NEW_SCOOTER_BEEP = CreateHorns.id("new_scooter_beep");
     public static final ResourceLocation NEW_SHIP_FOGHORN = CreateHorns.id("new_ship_foghorn");
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(CreateHorns.MOD_ID);
@@ -45,6 +49,10 @@ public final class ModBlocks {
                 () -> new BikeBellPreviewBlock(HornDefinitions.BIKE_BELL, properties(HornDefinitions.BIKE_BELL))));
         BY_HORN.put(NEW_BULB_HORN, BLOCKS.register(NEW_BULB_HORN.getPath(),
                 () -> new BulbHornPreviewBlock(HornDefinitions.BULB_HORN, properties(HornDefinitions.BULB_HORN))));
+        BY_HORN.put(NEW_CAR_DUAL_HORN, BLOCKS.register(NEW_CAR_DUAL_HORN.getPath(),
+                () -> new CarDualHornPreviewBlock(HornDefinitions.CAR_DUAL_HORN, properties(HornDefinitions.CAR_DUAL_HORN))));
+        BY_HORN.put(NEW_KLAXON_HORN, BLOCKS.register(NEW_KLAXON_HORN.getPath(),
+                () -> new KlaxonHornPreviewBlock(HornDefinitions.KLAXON_HORN, properties(HornDefinitions.KLAXON_HORN))));
         BY_HORN.put(NEW_SCOOTER_BEEP, BLOCKS.register(NEW_SCOOTER_BEEP.getPath(),
                 () -> new ScooterBeepPreviewBlock(HornDefinitions.SCOOTER_BEEP, properties(HornDefinitions.SCOOTER_BEEP))));
         BY_HORN.put(NEW_SHIP_FOGHORN, BLOCKS.register(NEW_SHIP_FOGHORN.getPath(),

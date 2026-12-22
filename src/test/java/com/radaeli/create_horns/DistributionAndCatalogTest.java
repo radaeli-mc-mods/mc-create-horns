@@ -215,6 +215,8 @@ class DistributionAndCatalogTest {
     void cat01CatalogCompletenessAndAccuracy() {
         assertEquals(12, HornRegistry.all().size());
         var previews = List.of(ModBlocks.NEW_BIKE_BELL, ModBlocks.NEW_BULB_HORN,
+                ModBlocks.NEW_CAR_DUAL_HORN,
+                ModBlocks.NEW_KLAXON_HORN,
                 ModBlocks.NEW_SCOOTER_BEEP, ModBlocks.NEW_SHIP_FOGHORN);
         assertEquals(12 + previews.size(), ModBlocks.all().size());
         for (var id : previews) {
