@@ -1,6 +1,8 @@
 # Dual Snail Horn · polimento visual
 
-**Cinco pontos implementados na [NEW Dual Snail Horn](../models/new_car_dual_horn.md).** Na [comparação de frente](../../runs/new_car_dual_horn-review/finish01/P4.png) e na [vista em perspectiva](../../runs/new_car_dual_horn-review/finish01/par.png), a original está à esquerda e a prévia à direita. O relé fica mais visível entre as conchas e a luz deixou de atravessar a junta na tomada inferior. O formato continua quadrado, com um único recuo no alto de cada caracol.
+> **Promovida em 22/12/2026.** O modelo polido é agora a própria Dual Snail Horn (`create_horns:car_dual_horn`). O bloco de teste foi removido. O registro abaixo é anterior à troca. Nele, “NEW” e “prévia” são o modelo atual e “original” é o modelo substituído. As pranchas offline e as fichas mostram o modelo atual.
+
+**Cinco pontos implementados na [NEW Dual Snail Horn](../models/car_dual_horn.md).** Na [comparação de frente](../../runs/new_car_dual_horn-review/finish01/P4.png) e na [vista em perspectiva](../../runs/new_car_dual_horn-review/finish01/par.png), a original está à esquerda e a prévia à direita. O relé fica mais visível entre as conchas e a luz deixou de atravessar a junta na tomada inferior. O formato continua quadrado, com um único recuo no alto de cada caracol.
 
 [Galeria da prévia](../../runs/new_car_dual_horn-review/finish01/index.html) · [Toque simultâneo](../../runs/new_car_dual_horn-review/finish01/par.mp4) · [Ciclo da NEW](../../runs/new_car_dual_horn-review/finish01/ciclo.mp4) · [Matriz](matriz.md)
 
@@ -10,7 +12,6 @@ Coloque as duas na mesma face de uma parede, lado a lado. Os dois comandos foram
 
 ```mcfunction
 /give @s create_horns:car_dual_horn
-/give @s create_horns:new_car_dual_horn
 ```
 
 ## Resultado na prévia
@@ -29,7 +30,7 @@ A tomada `finish01` usou Flywheel ativo, parede ao sul, saídas ao norte, luz de
 
 **Renderizador alternativo.** A sessão [fallback01](../../runs/new_car_dual_horn-review/fallback01/review.log) registrou `VISUALIZATION false`. Na [comparação lado a lado](../../runs/new_car_dual_horn-review/fallback01/par.png), a iluminação das conchas ficou mais clara que em `finish01`. As duas bocas e o relé continuam distintos. O [ciclo frontal](../../runs/new_car_dual_horn-review/fallback01/ciclo.mp4) mostra o jato na [grave](../../runs/new_car_dual_horn-review/fallback01/A16.png), depois na [aguda](../../runs/new_car_dual_horn-review/fallback01/A20.png) e o [retorno](../../runs/new_car_dual_horn-review/fallback01/A78.png). A tomada não cobre a junta por baixo nesse renderizador.
 
-As capturas de 21/12/2026 usam o mod 0.2.0. Os modelos, o estado de bloco e as texturas da prévia no diretório de recursos da revisão conferem com `495ba6d`. O [teste dedicado](../../src/test/java/com/radaeli/create_horns/content/CarDualHornPreviewBlockTest.java) verifica o apoio dos braços ao longo do movimento, o contorno nas seis faces, os raios e a preservação da colisão.
+As capturas de 21/12/2026 usam o mod 0.2.0. Os modelos, o estado de bloco e as texturas da prévia no diretório de recursos da revisão conferem com `495ba6d`. O [teste dedicado](../../src/test/java/com/radaeli/create_horns/content/CarDualHornShapeTest.java) verifica o apoio dos braços ao longo do movimento, o contorno nas seis faces, os raios e a preservação da colisão.
 
 ## Diagnóstico inicial da original
 

@@ -43,32 +43,33 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class ResourceAndRecipeIntegrityTest {
     @Test
-    @DisplayName("CAT-04: Preview brass highlights and Tyfon copper survive atlas packing")
-    void previewBellHighlights() throws IOException {
+    @DisplayName("CAT-04: Brass highlights and Tyfon copper survive atlas packing")
+    void brassHighlights() throws IOException {
         try (JarFile jar = new JarFile(DistributionAndCatalogTest.modJarPath().toFile())) {
             for (String[] part : new String[][] {
-                    {"new_klaxon_horn", "cone_mouth_east"}, {"new_bulb_horn", "horn_mouth_east"},
-                    {"new_steam_chime_whistle", "steam_bowl_mid"}, {"new_submarine_klaxon", "frame_e"},
-                    {"new_truck_airhorn", "right_socket"}}) {
+                    {"klaxon_horn", "cone_mouth_east"}, {"bulb_horn", "horn_mouth_east"},
+                    {"steam_chime_whistle", "steam_bowl_mid"}, {"submarine_klaxon", "frame_e"},
+                    {"truck_airhorn", "right_socket"}}) {
                 int peak = peakGreen(jar, part[0], part[1]);
                 assertTrue(peak >= 230, part[0] + " " + part[1] + ": " + peak);
             }
             // The streak starts on the flare and reaches the brightest brass stop at the lip.
-            int flare = peakGreen(jar, "new_brass_bugle", "bell_flare");
+            int flare = peakGreen(jar, "brass_bugle", "bell_flare");
             assertTrue(flare >= 210, "Bugle flare: " + flare);
-            int lip = peakGreen(jar, "new_brass_bugle", "bell_mouth_east");
+            int lip = peakGreen(jar, "brass_bugle", "bell_mouth_east");
             assertTrue(lip >= 230, "Bugle lip: " + lip);
-            assertTrue(peakGreen(jar, "new_bulb_horn", "horn_collar") >= 195, "Gold collar");
+            assertTrue(peakGreen(jar, "bulb_horn", "horn_collar") >= 195, "Gold collar");
             for (String side : List.of("left", "right")) {
-                assertTrue(peakGreen(jar, "new_airship_tyfon", side + "_flare_6") >= 210);
-                assertTrue(peakGreen(jar, "new_airship_tyfon", side + "_rim_east") >= 230);
+                assertTrue(peakGreen(jar, "airship_tyfon", side + "_flare_6") >= 210);
+                assertTrue(peakGreen(jar, "airship_tyfon", side + "_rim_east") >= 230);
+                // Copper stays darker than any lit brass.
                 for (String copper : List.of("_band", "_flare_7")) {
-                    assertEquals(peakGreen(jar, "airship_tyfon", side + copper),
-                            peakGreen(jar, "new_airship_tyfon", side + copper), side + copper);
+                    int peak = peakGreen(jar, "airship_tyfon", side + copper);
+                    assertTrue(peak < 195, side + copper + ": " + peak);
                 }
             }
             for (int i = 1; i <= 5; i++) {
-                int chime = peakGreen(jar, "new_diesel_train_horn", "chime_" + i + "_mouth_east");
+                int chime = peakGreen(jar, "diesel_train_horn", "chime_" + i + "_mouth_east");
                 assertTrue(chime >= 230, "Chime " + i + " lip: " + chime);
             }
         }
@@ -220,33 +221,7 @@ class ResourceAndRecipeIntegrityTest {
                 }
             }
 
-            // Previews share the animator but every variant and moving part must use its own geometry.
-            for (HornDefinition def : HornRegistry.all()) {
-                String preview = "new_" + def.name();
-                String base = "create_horns:block/" + preview + "/";
-                var variants = readJson(jar, "assets/create_horns/blockstates/" + preview + ".json").getAsJsonObject("variants");
-                var original = readJson(jar, "assets/create_horns/blockstates/" + def.name() + ".json").getAsJsonObject("variants");
-                assertEquals(original.keySet(), variants.keySet(), preview);
-                for (var variant : variants.entrySet()) {
-                    var expected = original.getAsJsonObject(variant.getKey()).deepCopy();
-                    String model = expected.get("model").getAsString().replace("/" + def.name() + "/", "/" + preview + "/");
-                    expected.addProperty("model", model);
-                    assertEquals(expected, variant.getValue(), preview + " " + variant.getKey());
-                    validateModelAndTextures(jar, model, checkedModels);
-                }
-                for (HornAnimator.Part part : HornAnimators.prototype(def).parts()) {
-                    validateModelAndTextures(jar, base + part.name(), checkedModels);
-                }
-                var item = readJson(jar, "assets/create_horns/models/item/" + preview + ".json");
-                assertEquals(base + "item", item.get("parent").getAsString());
-                validateModelAndTextures(jar, "create_horns:item/" + preview, checkedModels);
-                assertNull(jar.getJarEntry("data/create_horns/loot_table/blocks/" + preview + ".json"));
-                assertTrue(jar.stream().noneMatch(e -> e.getName().startsWith("data/create_horns/recipe/")
-                        && e.getName().endsWith("/" + preview + ".json")));
-            }
-
             // Extra partials and incomplete items
-            validateModelAndTextures(jar, "create_horns:block/new_bulb_horn/grip", checkedModels);
             validateModelAndTextures(jar, "create_horns:block/bulb_horn/grip", checkedModels);
             validateModelAndTextures(jar, "create_horns:item/incomplete_truck_airhorn", checkedModels);
             validateModelAndTextures(jar, "create_horns:item/incomplete_submarine_klaxon", checkedModels);
@@ -263,10 +238,6 @@ class ResourceAndRecipeIntegrityTest {
                 assertEquals(formatTokens(enVal), formatTokens(ptVal), "Format specifiers mismatch for " + key);
             }
             for (HornDefinition def : HornRegistry.all()) {
-                for (var lang : List.of(en, pt)) {
-                    assertEquals("NEW " + lang.get("block.create_horns." + def.name()).getAsString(),
-                            lang.get("block.create_horns.new_" + def.name()).getAsString());
-                }
                 assertTrue(en.has("block.create_horns." + def.name()), "Missing block lang key for " + def.name());
                 assertTrue(en.has("subtitles.create_horns.horn." + def.name()), "Missing subtitle lang key for " + def.name());
             }

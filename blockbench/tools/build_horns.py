@@ -23,32 +23,6 @@ BLOCKY_DISPLAY = {
 
 # ============================================================== T1 bike_bell
 def bike_bell():
-    dome = Group('dome', (8, 8, 13), 'dome', 'bell', boxes=[
-        Box('dome_rim', (5, 5, 12), (11, 11, 13), 'chrome', axis='z', faces={'north': 'flat'}),
-        Box('dome_shell', (5.5, 5.5, 11), (10.5, 10.5, 12), 'chrome', axis='z', faces={'north': 'dome'}),
-        Box('dome_crown', (6, 6, 10), (10, 10, 11), 'chrome', axis='z', faces={'north': 'dome'}),
-        Box('dome_cap', (7, 7, 9), (9, 9, 10), 'chrome', axis='z', faces={'north': 'dome'}),
-        Box('dome_bolt', (7.5, 7.5, 8), (8.5, 8.5, 9), 'brass'),
-    ], locators=[Locator('emitter_dome', (8, 8, 8), (0, 0, -1), 'front of the dome (sparkle / ring arcs)')],
-        motion='radial micro-oscillation: scale X/Y around pivot + tiny X/Y wobble',
-        motion_range='scale 1.00..1.04 (X,Y), wobble +-1.5 deg about X and Y')
-    lever = Group('lever', (8, 8, 13.5), 'lever', 'actuator', boxes=[
-        Box('lever_hub', (6.5, 6.5, 13), (9.5, 9.5, 14), 'andesite', axis='z', faces={'north': 'rivets'}),
-        Box('lever_arm', (9.5, 7.5, 13), (12.5, 8.5, 14), 'iron', axis='x'),
-        Box('lever_paddle', (12.5, 7, 12.5), (13.5, 10, 14.5), 'brass'),
-    ], motion='rotation about Z (axis through the stem)',
-        motion_range='0 deg rest -> -45 deg pressed (paddle swings down), spring return')
-    body = Group('body', (8, 8, 15), 'block', 'body', boxes=[
-        Box('stem', (7, 7, 13), (9, 9, 15), 'iron', axis='z', skip=('north', 'south')),
-        Box('collar', (6.5, 6.5, 14), (9.5, 9.5, 15), 'andesite', axis='z'),
-    ], children=[dome, lever])
-    root = Group('root', (8, 8, 16), 'block', 'root', boxes=[
-        Box('mount_plate', (5.5, 5.5, 15), (10.5, 10.5, 16), 'andesite', faces={'north': 'rivets'}),
-    ], children=[body])
-    return _bike_bell_display(Horn('bike_bell', root, {}, particle_mat='chrome'))
-
-
-def new_bike_bell():
     # One uninterrupted 2 px wall between the lip and the cap.
     sides = ('up', 'down', 'east', 'west')
     dome = Group('dome', (8, 8, 13), 'dome', 'bell', boxes=[
@@ -72,7 +46,7 @@ def new_bike_bell():
     root = Group('root', (8, 8, 16), 'block', 'root', boxes=[
         tube('mount_plate', 8, 8, 15, 16, 5, 'andesite', faces={'north': 'rivets'}),
     ], children=[body])
-    h = _bike_bell_display(Horn('new_bike_bell', root, {}, particle_mat='chrome'))
+    h = _bike_bell_display(Horn('bike_bell', root, {}, particle_mat='chrome'))
     # GUI rotation composed with the floor mounting. BikeBellPose owns the hand transforms.
     h.display.update(centered_display(h, {'gui': ([120, 0, 135], None, [0, 0, 0], 13.0)}))
     for view in ('firstperson', 'thirdperson'):
@@ -96,7 +70,7 @@ def _bike_bell_display(h):
 
 
 # ============================================================== T2 klaxon_horn
-def klaxon_horn():
+def _klaxon_horn_rig():
     cone = Group('cone', (8, 8, 10), 'cone', 'bell', boxes=[
         tube('cone_throat', 8, 8, 7, 10, 2, 'brass'),
         tube('cone_collar', 8, 8, 8, 9, 3, 'copper', faces={'north': 'flat', 'south': 'flat'}),
@@ -107,17 +81,8 @@ def klaxon_horn():
     ], locators=[Locator('emitter_mouth', (8, 8, 2), (0, 0, -1), 'horn mouth (sound arcs)')],
         motion='scale pulse along Z + slight wobble about X/Y (pivot = throat on the drum)',
         motion_range='scale Z 1.00..1.06, X/Y 1.00..1.03; wobble +-1 deg')
-    blade = dict(mat='copper', axis=None)
     rotor = Group('rotor', (8, 8, 12), 'rotor', 'actuator', boxes=[
         Box('rotor_hub', (7, 7, 11), (9, 9, 13), 'iron', axis='z', faces={'north': 'rivets'}),
-        Box('rotor_blade_w', (5, 7.5, 11), (7, 8.5, 12), **blade),
-        Box('rotor_blade_e', (9, 7.5, 11), (11, 8.5, 12), **blade),
-        Box('rotor_blade_s', (7.5, 5, 11), (8.5, 7, 12), **blade),
-        Box('rotor_blade_n', (7.5, 9, 11), (8.5, 11, 12), **blade),
-        Box('rotor_blade_dw', (5, 7.5, 11.5), (7, 8.5, 12.5), rot=('z', 45, (8, 8, 12)), **blade),
-        Box('rotor_blade_de', (9, 7.5, 11.5), (11, 8.5, 12.5), rot=('z', 45, (8, 8, 12)), **blade),
-        Box('rotor_blade_ds', (7.5, 5, 11.5), (8.5, 7, 12.5), rot=('z', 45, (8, 8, 12)), **blade),
-        Box('rotor_blade_dn', (7.5, 9, 11.5), (8.5, 11, 12.5), rot=('z', 45, (8, 8, 12)), **blade),
     ], motion='continuous rotation about Z',
         motion_range='0 -> ~720 deg/s at full loop; spin-up on attack, spin-down synced to end.ogg pitch drop')
     bars = [Box(f'cage_bar_{i}', (x - .5, y - .5, 11), (x + .5, y + .5, 13), 'brass', axis='z')
@@ -227,9 +192,8 @@ def _brass_pipe(b):
             tone_face(b, d, tone(d))
 
 
-def new_klaxon_horn():
-    h = klaxon_horn()
-    h.id = 'new_klaxon_horn'
+def klaxon_horn():
+    h = _klaxon_horn_rig()
     groups = {g.name: g for g, _ in h.groups()}
     boxes = {b.name: b for g in groups.values() for b in g.boxes}
 
@@ -252,7 +216,6 @@ def new_klaxon_horn():
     hub.faces = {side: 'klaxon_shadow' for side in ('east', 'west', 'up', 'down')}
     hub.skip = ('north', 'south')
     rotor = groups['rotor']
-    rotor.boxes = [hub]
     for suffix, tip, root, lo, hi in (
             ('w', 'west', 'east', (4.75, 7.5), (7, 8.5)),
             ('e', 'east', 'west', (9, 7.5), (11.25, 8.5)),
@@ -274,7 +237,6 @@ def _air_horn(side, cx, z_mouth):
     zm = z_mouth
     boxes = [
         tube(f'{side}_tube', cx, cy, zm + 5, 12, 2, 'chrome'),
-        tube(f'{side}_band', cx, cy, zm + 6, zm + 7, 3, 'brass', faces={'north': 'flat', 'south': 'flat'}),
         tube(f'{side}_flare_3', cx, cy, zm + 3, zm + 5, 3, 'chrome'),
         tube(f'{side}_flare_4', cx, cy, zm + 2, zm + 3, 4, 'chrome', faces={'north': 'hole'}),
         *ring(f'{side}_mouth', cx, cy, zm, zm + 2, 6, 'chrome'),
@@ -293,7 +255,7 @@ def _air_horn(side, cx, z_mouth):
     return horn
 
 
-def truck_airhorn():
+def _truck_airhorn_rig():
     left = _air_horn('left', 4, 1)
     right = _air_horn('right', 12, 4)
     body = Group('body', (8, 9, 13.5), 'block', 'body', boxes=[
@@ -311,7 +273,7 @@ def truck_airhorn():
     return h
 
 
-def _preview_trumpet(boxes, prefix):
+def _chrome_trumpet(boxes, prefix):
     # One highlight at the lip. The throat, steps and rim share a continuous falloff.
     for b in boxes:
         if not b.name.startswith(prefix):
@@ -328,14 +290,12 @@ def _preview_trumpet(boxes, prefix):
                            up='klaxon_crown', down='klaxon_bot')
 
 
-def new_truck_airhorn():
-    h = truck_airhorn()
-    h.id = 'new_truck_airhorn'
+def truck_airhorn():
+    h = _truck_airhorn_rig()
     groups = {g.name: g for g, _ in h.groups()}
     for side, cx in (('left', 4), ('right', 12)):
         horn = groups['horn_' + side]
         boxes = {b.name: b for b in horn.boxes}
-        horn.boxes.remove(boxes[side + '_band'])
         # Fixed socket on the casting. The moving pipe stays seated through recoil.
         groups['body'].boxes.append(tube(side + '_socket', cx, 10, 11, 12, 3, 'brass',
                                           skip=('south',)))
@@ -343,7 +303,7 @@ def new_truck_airhorn():
         pipe = boxes[side + '_tube']
         pipe.to = (cx + 1, 11, 12.25)
         pipe.crop_uv = True
-        _preview_trumpet(horn.boxes, side + '_')
+        _chrome_trumpet(horn.boxes, side + '_')
         plate = groups['cap_' + side].boxes[0]
         plate.faces = dict(north='truck_cap', south='klaxon_side', east='klaxon_side', west='klaxon_side',
                            up='klaxon_top', down='klaxon_bot')
@@ -362,62 +322,6 @@ def _foghorn_front(b):  # shift a box authored in front-block space into back-bl
 
 
 def ship_foghorn():
-    cy = 9
-    bell_boxes = [
-        tube('bell_neck', 8, cy, 13, 16, 6, 'iron'),
-        tube('bell_band', 8, cy, 13.5, 14.5, 7, 'brass', faces={'north': 'flat', 'south': 'flat'}),
-        tube('bell_flare_8', 8, cy, 10, 13, 8, 'copper'),
-        tube('bell_flare_10', 8, cy, 7, 10, 10, 'copper'),
-        tube('bell_flare_12', 8, cy, 4, 7, 12, 'copper', faces={'north': 'hole'}),
-        *ring('bell_rim', 8, cy, 2, 4, 14, 'brass'),
-    ]
-    for i, x in enumerate((4, 7.5, 11)):
-        bell_boxes.append(Box(f'grille_v{i}', (x, 2, 1), (x + 1, 16, 2), 'iron', axis='y',
-                              faces={'north': 'grillebar'}))
-    for i, y in enumerate((5, 8.5, 12)):
-        bell_boxes.append(Box(f'grille_h{i}', (1, y, 0), (15, y + 1, 1), 'iron', axis='x'))
-    bell = Group('bell', (8, cy, 0), 'bell', 'bell', boxes=[_foghorn_front(b) for b in bell_boxes],
-                 locators=[Locator('emitter_mouth', (8, cy, -16), (0, 0, -1),
-                                   'mouth centre, front face of the front block (condensation ring / shock wave)')],
-                 motion='heavy slow vibration: rotation about X/Y + recoil translation +Z (pivot = neck joint, block seam)',
-                 motion_range='recoil +0.5 px on attack; wobble +-0.6 deg at 4-6 Hz; scale 1.00..1.02')
-    piston = Group('piston', (15, 10, 5), 'piston', 'actuator', boxes=[
-        Box('piston_rod', (14.5, 9.5, 0), (15.5, 10.5, 6), 'chrome', axis='z'),
-        Box('piston_head', (14, 9, -1), (16, 11, 0), 'brass', faces={'north': 'rivets'}),
-    ], motion='translation along +Z (recoil into the cylinder)',
-        motion_range='0 rest -> +2 px recoiled (snap), return with damped spring')
-    front_static = Group('cradle', (8, 0, -8), 'block_front', 'body', file_offset=(0, 0, 16), boxes=[_foghorn_front(b) for b in [
-        Box('cradle_base', (2, 0, 3), (14, 1, 15), 'iron', faces={'up': 'rivets'}),
-        Box('cradle_saddle_12', (4, 1, 4), (12, 3, 7), 'iron'),
-        Box('cradle_saddle_10', (5, 1, 7), (11, 4, 10), 'iron'),
-        Box('cradle_saddle_8', (6, 1, 10), (10, 5, 13), 'iron'),
-        Box('cradle_post', (7, 1, 13), (9, 6, 15), 'iron', axis='y'),
-    ]])
-    body = Group('body', (8, cy, 8), 'block_back', 'body', boxes=[
-        *octo('chamber', 8, cy, 3, 14, 12, 'iron', cut=4, side='rivet_row'),
-        *octo('rib_front', 8, cy, 4, 5, 14, 'brass', cut=4),
-        *octo('rib_mid', 8, cy, 8, 9, 14, 'iron', cut=4, side='rivet_row'),
-        *octo('rib_back', 8, cy, 12, 13, 14, 'brass', cut=4),
-        *octo('diaphragm_cover', 8, cy, 14, 15, 10, 'brass', cut=4, back='rivets'),
-        tube('diaphragm_boss', 8, cy, 15, 16, 4, 'copper', faces={'south': 'rivets'}),
-        Box('cover_rib_up', (7.5, 11, 15), (8.5, 14, 16), 'brass'),
-        Box('cover_rib_down', (7.5, 4, 15), (8.5, 7, 16), 'brass'),
-        Box('cover_rib_w', (3, 8.5, 15), (6, 9.5, 16), 'brass'),
-        Box('cover_rib_e', (10, 8.5, 15), (13, 9.5, 16), 'brass'),
-        tube('chamber_flange', 8, cy, 1, 3, 8, 'brass', faces={'north': 'rivets'}),
-        tube('chamber_neck', 8, cy, 0, 1, 6, 'iron'),
-        Box('piston_cylinder', (14, 8.5, 5), (16, 11.5, 12), 'copper', axis='z', faces={'north': 'flat'}),
-        Box('exhaust_port', (0, 10, 9.5), (2, 12, 11.5), 'copper', axis='x', faces={'west': 'mouth'}),
-    ], children=[bell, piston],
-        locators=[Locator('emitter_exhaust', (0, 11, 10.5), (-1, 0, 0), 'side exhaust port (release puff, west side)')])
-    root = Group('root', (8, 0, 8), 'block_back', 'root', boxes=[
-        Box('plinth', (2, 0, 2), (14, 2, 15), 'iron', faces={'north': 'rivets', 'east': 'rivets', 'west': 'rivets'}),
-        Box('plinth_saddle', (4, 2, 3), (12, 3, 14), 'iron', skip=('up', 'down')),
-    ], children=[body, front_static])
-    return _foghorn_display(Horn('ship_foghorn', root, {}, particle_mat='copper'))
-
-
-def new_ship_foghorn():
     cy = 9
     # Leave a 2 px channel for the chrome rod where the front band meets the cylinder.
     front_band = octo('rib_front', 8, cy, 4, 5, 14, 'brass', cut=4)
@@ -473,7 +377,7 @@ def new_ship_foghorn():
     ], children=[body, front_static])
     for plate in (root.boxes[0], front_static.boxes[0]):
         plate.faces = {'up': 'foghorn_plate', 'east': 'foghorn_edge', 'west': 'foghorn_edge'}
-    return _foghorn_display(Horn('new_ship_foghorn', root, {}, particle_mat='copper'))
+    return _foghorn_display(Horn('ship_foghorn', root, {}, particle_mat='copper'))
 
 
 def _foghorn_display(h):
@@ -491,7 +395,7 @@ def _foghorn_display(h):
 
 
 # ============================================================== T1 bulb_horn
-def bulb_horn():
+def _bulb_horn_rig():
     cy = 9
     bulb = Group('bulb', (8, cy, 12.5), 'bulb', 'actuator', boxes=[
         tube('bulb_ring', 8, cy, 10, 11, 3, 'brass', faces={'north': 'flat', 'south': 'flat'}),
@@ -530,9 +434,8 @@ def bulb_horn():
     return h
 
 
-def new_bulb_horn():
-    h = bulb_horn()
-    h.id = 'new_bulb_horn'
+def bulb_horn():
+    h = _bulb_horn_rig()
     groups = {g.name: g for g, _ in h.groups()}
     parts = {b.name: b for g in groups.values() for b in g.boxes}
     for name in ('horn_throat', 'horn_flare'):
@@ -551,7 +454,7 @@ def new_bulb_horn():
 
 
 # ============================================================== T1 scooter_beep
-def scooter_beep():
+def _scooter_beep_rig():
     cy = 9
     grille = Group('grille', (8, cy, 8.5), 'grille', 'actuator', boxes=[
         Box('grille_face', (6, cy - 2, 8), (10, cy + 2, 9), 'iron', faces={'north': 'vent'}),
@@ -582,10 +485,8 @@ def scooter_beep():
     return h
 
 
-def new_scooter_beep():
-    # Start with a fresh rig so the preview retains the original pivots and display transforms.
-    h = scooter_beep()
-    h.id = 'new_scooter_beep'
+def scooter_beep():
+    h = _scooter_beep_rig()
     boxes = {b.name: b for group, _ in h.groups() for b in group.boxes}
     # Keep the coil seated inside the disc through its 0.4 px attack.
     body = next(g for g, _ in h.groups() if g.name == 'body')
@@ -609,7 +510,7 @@ def new_scooter_beep():
 
 
 # ============================================================== T2 car_dual_horn
-def car_dual_horn():
+def _car_dual_horn_rig():
     shell_low = Group('shell_low', (7, 6, 13), 'shell_low', 'bell', boxes=[
         Box('y_arm_low', (3, 5, 12), (7, 7, 13), 'iron', axis='x'),
         Box('low_drum', (1, 7, 8), (6, 12, 13), 'iron', faces={'west': 'rivets', 'east': 'rivets'}),
@@ -643,9 +544,8 @@ def car_dual_horn():
     return h
 
 
-def new_car_dual_horn():
-    h = car_dual_horn()
-    h.id = 'new_car_dual_horn'
+def car_dual_horn():
+    h = _car_dual_horn_rig()
     groups = {g.name: g for g, _ in h.groups()}
     boxes = {b.name: b for g in groups.values() for b in g.boxes}
     # Seat both forks on a common axle. Its ends remain buried as the shells splay.
@@ -683,7 +583,7 @@ def new_car_dual_horn():
 
 
 # ============================================================== T2 brass_bugle
-def brass_bugle():
+def _brass_bugle_rig():
     bell = Group('bell', (8, 10, 6), 'bell', 'bell', boxes=[
         tube('bell_throat', 8, 10, 5, 6, 3, 'brass'),
         tube('bell_collar', 8, 10, 4, 5, 4, 'copper', faces={'north': 'flat', 'south': 'flat'}),
@@ -698,7 +598,6 @@ def brass_bugle():
         Box('loop_band_bot', (6.5, 2.5, 8.5), (9.5, 5.5, 9.5), 'copper', axis='z', faces={'north': 'flat', 'south': 'flat'}),
         Box('loop_front_bend', (7, 5, 6), (9, 9, 8), 'brass', axis='y'),
         Box('loop_upper_pipe', (7, 9, 6), (9, 11, 11), 'brass', axis='z'),
-        Box('loop_band_top', (6.5, 8.5, 8.5), (9.5, 11.5, 9.5), 'copper', axis='z', faces={'north': 'flat', 'south': 'flat'}),
         Box('valve_boss', (9, 9, 11), (10, 11, 13), 'copper'),
     ], children=[bell],
         motion='expansion wave (+3% scale) starting from valve through the coil',
@@ -724,14 +623,12 @@ def brass_bugle():
     return h
 
 
-def new_brass_bugle():
-    h = brass_bugle()
-    h.id = 'new_brass_bugle'
+def brass_bugle():
+    h = _brass_bugle_rig()
     groups = {g.name: g for g, _ in h.groups()}
-    _preview_trumpet(groups['bell'].boxes, 'bell_')
+    _chrome_trumpet(groups['bell'].boxes, 'bell_')
     _brass_bell(groups['bell'].boxes, 8, 10, mouth=1)
     loop = groups['loop']
-    loop.boxes = [b for b in loop.boxes if b.name != 'loop_band_top']
     for b in loop.boxes:
         if b.name == 'loop_upper_pipe':
             # The painted ferrule takes one texel at the centre of the 5 px run.
@@ -771,7 +668,7 @@ def _k5la_chime(idx, cx, cy, z_root, z_mouth, facing_north=True):
                  motion_range='rot +-0.8 deg, move +-0.12 px; chime 1 slowest -> chime 5 fastest')
 
 
-def diesel_train_horn():
+def _diesel_train_horn_rig():
     c1 = _k5la_chime(1, 3, 8, 8, 0, facing_north=True)
     c2 = _k5la_chime(2, 8, 8, 8, 1, facing_north=True)
     c3 = _k5la_chime(3, 13, 8, 8, 3, facing_north=True)
@@ -796,9 +693,8 @@ def diesel_train_horn():
     return h
 
 
-def new_diesel_train_horn():
-    h = diesel_train_horn()
-    h.id = 'new_diesel_train_horn'
+def diesel_train_horn():
+    h = _diesel_train_horn_rig()
     groups = {g.name: g for g, _ in h.groups()}
     for i in range(1, 6):
         name = f'chime_{i}'
@@ -821,7 +717,7 @@ def new_diesel_train_horn():
             band.mat = 'iron'
             band.faces = dict(north='klaxon_side', south='klaxon_side', up='klaxon_crown',
                               down='klaxon_bot', east='klaxon_side', west='klaxon_side')
-        _preview_trumpet(bells, name + '_')
+        _chrome_trumpet(bells, name + '_')
         if i > 3:
             flare.faces['south'], flare.faces['north'] = 'hole', 'klaxon_side'
         cx, cy, _ = groups[name].pivot
@@ -832,7 +728,7 @@ def new_diesel_train_horn():
 
 
 # ============================================================== T3 steam_chime_whistle
-def steam_chime_whistle():
+def _steam_chime_whistle_rig():
     chimes = Group('chimes', (8, 8, 10), 'chimes', 'bell', boxes=[
         # Pipe 1 (tallest/deepest, top-center)
         tube('pipe_low_slit', 8, 9.5, 8, 10, 3, 'copper', faces={'up': 'slit', 'east': 'slit', 'west': 'slit'}),
@@ -880,9 +776,8 @@ def steam_chime_whistle():
     return h
 
 
-def new_steam_chime_whistle():
-    h = steam_chime_whistle()
-    h.id = 'new_steam_chime_whistle'
+def steam_chime_whistle():
+    h = _steam_chime_whistle_rig()
     groups = {g.name: g for g, _ in h.groups()}
     pipes = groups['chimes'].boxes
     for b in list(pipes):
@@ -908,28 +803,22 @@ def new_steam_chime_whistle():
 
 
 # ============================================================== T4 airship_tyfon
-def airship_tyfon():
-    F = -16
-
-    def fz(b):
-        b.frm = (b.frm[0], b.frm[1], b.frm[2] + F)
-        b.to = (b.to[0], b.to[1], b.to[2] + F)
-        if b.rot:
-            b.rot = (b.rot[0], b.rot[1], (b.rot[2][0], b.rot[2][1], b.rot[2][2] + F))
-        return b
-
+def _airship_tyfon_rig():
     cy = 9
 
     def _tyfon_bell(side, cx):
-        bxs = [
-            tube(f'{side}_neck', cx, cy, 13, 16, 4, 'iron'),
-            tube(f'{side}_band', cx, cy, 12, 13, 5, 'copper', faces={'north': 'flat', 'south': 'flat'}),
-            tube(f'{side}_flare_5', cx, cy, 9, 12, 5, 'brass'),
-            tube(f'{side}_flare_6', cx, cy, 5, 9, 6, 'brass'),
-            tube(f'{side}_flare_7', cx, cy, 2, 5, 7, 'copper', faces={'north': 'hole'}),
-            *ring(f'{side}_rim', cx, cy, 0, 2, 7, 'brass'),
+        sides = dict(up='klaxon_top', down='klaxon_bot', west='klaxon_side', east='klaxon_side')
+        boxes = [
+            # A narrower sliding neck stays inside the fixed 4 px socket on the return stroke.
+            tube(f'{side}_neck', cx, cy, -3, 0.75, 3, 'iron', faces=sides, crop_uv=True),
+            tube(f'{side}_band', cx, cy, -4, -3, 5, 'copper', faces={'north': 'flat', 'south': 'flat'}),
+            tube(f'{side}_flare_5', cx, cy, -7, -4, 5, 'brass'),
+            tube(f'{side}_flare_6', cx, cy, -11, -7, 6, 'brass'),
+            tube(f'{side}_flare_7', cx, cy, -14, -11, 7, 'copper', faces={'north': 'hole'}),
+            *ring(f'{side}_rim', cx, cy, -16, -14, 7, 'brass'),
         ]
-        return Group(f'bell_{side}', (cx, cy, 0), f'bell_{side}', 'bell', boxes=[fz(b) for b in bxs],
+        _brass_bell(boxes, cx, cy, mouth=-16, rim='_rim_')
+        return Group(f'bell_{side}', (cx, cy, 0), f'bell_{side}', 'bell', boxes=boxes,
                      locators=[Locator(f'emitter_{side}', (cx, cy, -16), (0, 0, -1),
                                        f'{side} giant resonator mouth (alternating condensation rings)')],
                      motion='heavy alternating acoustic recoil + slow resonance breathing',
@@ -946,12 +835,12 @@ def airship_tyfon():
         Box('bleed_cap', (0, cy - 1, 7), (1, cy + 1, 9), 'copper', faces={'west': 'rivets'}),
     ], motion='translation along -X (side pressure-relief pop on release)',
         motion_range='0 rest -> -1.2 px outward on pressure drop, damped spring return')
-    front_static = Group('cradle', (8, 0, -8), 'block_front', 'body', file_offset=(0, 0, 16), boxes=[fz(b) for b in [
-        Box('cradle_base', (1, 0, 2), (15, 2, 15), 'iron', faces={'up': 'rivets', 'north': 'rivets'}),
-        Box('cradle_saddle_l', (2, 2, 4), (6, 5, 13), 'andesite', faces={'west': 'rivets'}),
-        Box('cradle_saddle_r', (10, 2, 4), (14, 5, 13), 'andesite', faces={'east': 'rivets'}),
-        Box('cradle_bridge', (6, 2, 7), (10, 4, 11), 'brass'),
-    ]])
+    front_static = Group('cradle', (8, 0, -8), 'block_front', 'body', file_offset=(0, 0, 16), boxes=[
+        Box('cradle_base', (1, 0, -14), (15, 2, -1), 'iron', faces={'north': 'rivets'}),
+        Box('cradle_saddle_l', (2, 2, -10), (6, 6.25, -8), 'andesite', crop_uv=True),
+        Box('cradle_saddle_r', (10, 2, -10), (14, 6.25, -8), 'andesite', crop_uv=True),
+        Box('cradle_bridge', (6, 2, -10), (10, 4, -8), 'brass'),
+    ])
     body = Group('body', (8, cy, 8), 'block_back', 'body', boxes=[
         Box('manifold_tank', (2, 4, 2), (14, 13, 14), 'copper',
             faces={'up': 'rivet_row', 'east': 'rivet_row', 'west': 'rivet_row'}),
@@ -987,7 +876,7 @@ def airship_tyfon():
 
 
 # ============================================================== T4 submarine_klaxon
-def submarine_klaxon():
+def _submarine_klaxon_rig():
     lamp = Group('lamp', (8, 13.5, 9), 'lamp', 'actuator', boxes=[
         Box('lamp_core', (6.5, 12, 7.5), (9.5, 15, 10.5), 'crimson',
             faces={d: 'beacon' for d in ('north', 'south', 'east', 'west', 'up', 'down')}),
@@ -1051,45 +940,21 @@ def submarine_klaxon():
     return h
 
 
-def new_airship_tyfon():
-    horn = airship_tyfon()
-    horn.id = 'new_airship_tyfon'
-    sides = dict(up='klaxon_top', down='klaxon_bot', west='klaxon_side', east='klaxon_side')
-    for group, _ in horn.groups():
-        if group.name.startswith('bell_'):
-            side = group.name.removeprefix('bell_')
-            x = group.pivot[0]
-            # A narrower sliding neck stays inside the fixed 4 px socket on the return stroke.
-            group.boxes = [
-                tube(side + '_neck', x, 9, -3, 0.75, 3, 'iron', faces=sides, crop_uv=True),
-                tube(side + '_band', x, 9, -4, -3, 5, 'copper', faces={'north': 'flat', 'south': 'flat'}),
-                tube(side + '_flare_5', x, 9, -7, -4, 5, 'brass'),
-                tube(side + '_flare_6', x, 9, -11, -7, 6, 'brass'),
-                tube(side + '_flare_7', x, 9, -14, -11, 7, 'copper', faces={'north': 'hole'}),
-                *ring(side + '_rim', x, 9, -16, -14, 7, 'brass'),
-            ]
-            _brass_bell(group.boxes, x, 9, mouth=-16, rim='_rim_')
-        elif group.name == 'cradle':
-            group.boxes = [
-                Box('cradle_base', (1, 0, -14), (15, 2, -1), 'iron', faces={'north': 'rivets'}),
-                Box('cradle_saddle_l', (2, 2, -10), (6, 6.25, -8), 'andesite', crop_uv=True),
-                Box('cradle_saddle_r', (10, 2, -10), (14, 6.25, -8), 'andesite', crop_uv=True),
-                Box('cradle_bridge', (6, 2, -10), (10, 4, -8), 'brass'),
-            ]
-        else:
-            for b in group.boxes:
-                if b.name.startswith('plinth_'):
-                    b.faces = {'south': 'rivets'} if b.name == 'plinth_base' else {}
-                elif b.name.startswith('band_') or b.name == 'gauge_case':
-                    centre = [(lo + hi) / 2 for lo, hi in zip(b.frm, b.to)]
-                    size = [(hi - lo) / 2 for lo, hi in zip(b.frm, b.to)]
-                    _brass_bell([b], *centre[:2], mouth=b.frm[2], size=size[:2])
+def airship_tyfon():
+    horn = _airship_tyfon_rig()
+    for group in (horn.root, next(g for g, _ in horn.groups() if g.name == 'body')):
+        for b in group.boxes:
+            if b.name.startswith('plinth_'):
+                b.faces = {'south': 'rivets'} if b.name == 'plinth_base' else {}
+            elif b.name.startswith('band_') or b.name == 'gauge_case':
+                centre = [(lo + hi) / 2 for lo, hi in zip(b.frm, b.to)]
+                size = [(hi - lo) / 2 for lo, hi in zip(b.frm, b.to)]
+                _brass_bell([b], *centre[:2], mouth=b.frm[2], size=size[:2])
     return horn
 
 
-def new_submarine_klaxon():
-    horn = submarine_klaxon()
-    horn.id = 'new_submarine_klaxon'
+def submarine_klaxon():
+    horn = _submarine_klaxon_rig()
     for b in horn.root.children[0].boxes:
         if b.name.startswith('cage_'):
             # Advance the grille and lengthen its four ties back to the stationary bezel.
@@ -1114,16 +979,13 @@ def new_submarine_klaxon():
 
 
 HORNS = {f.__name__: f for f in (
-    new_airship_tyfon, new_submarine_klaxon,
-    bike_bell, new_bike_bell, bulb_horn, new_bulb_horn, scooter_beep, new_scooter_beep,
-    klaxon_horn, new_klaxon_horn, car_dual_horn, new_car_dual_horn, brass_bugle, new_brass_bugle,
-    new_truck_airhorn,
+    bike_bell, bulb_horn, scooter_beep,
+    klaxon_horn, car_dual_horn, brass_bugle,
     truck_airhorn, diesel_train_horn, steam_chime_whistle,
-    new_diesel_train_horn, new_steam_chime_whistle,
-    ship_foghorn, new_ship_foghorn, airship_tyfon, submarine_klaxon,
+    ship_foghorn, airship_tyfon, submarine_klaxon,
 )}
-TWO_BLOCK_HORNS = {'ship_foghorn', 'new_ship_foghorn', 'airship_tyfon', 'new_airship_tyfon'}
-HANDHELD_HORNS = {'bike_bell', 'new_bike_bell', 'bulb_horn', 'new_bulb_horn'}
+TWO_BLOCK_HORNS = {'ship_foghorn', 'airship_tyfon'}
+HANDHELD_HORNS = {'bike_bell', 'bulb_horn'}
 
 if __name__ == '__main__':
     ids = sys.argv[1:] or list(HORNS)

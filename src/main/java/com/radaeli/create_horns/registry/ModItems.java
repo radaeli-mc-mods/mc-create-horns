@@ -14,7 +14,7 @@ import com.simibubi.create.content.processing.sequenced.SequencedAssemblyItem;
 import com.radaeli.create_horns.CreateHorns;
 import com.radaeli.create_horns.api.HornDefinition;
 import com.radaeli.create_horns.api.HornRegistry;
-import com.radaeli.create_horns.content.BikeBellPreviewItem;
+import com.radaeli.create_horns.content.BikeBellItem;
 import com.radaeli.create_horns.content.HandheldHornItem;
 
 /** Block items for every horn (handheld horns ring when used in the air) plus sequenced-assembly intermediates. */
@@ -35,21 +35,12 @@ public final class ModItems {
     public static void register(IEventBus modBus) {
         for (HornDefinition def : HornRegistry.all()) {
             var block = ModBlocks.all().get(def.id());
-            HORN_ITEMS.add(ITEMS.register(def.name(), () -> def.handheld()
-                    ? new HandheldHornItem(block.get(), def, new Item.Properties().stacksTo(16))
-                    : new BlockItem(block.get(), new Item.Properties().stacksTo(def.tier().level() >= 4 ? 16 : 64))));
-        }
-        // Command-only previews. Keep them out of HORN_ITEMS and the creative tab.
-        for (var preview : ModBlocks.PREVIEWS) {
-            var id = preview.id();
-            var def = preview.definition();
-            var block = ModBlocks.all().get(id);
-            ITEMS.register(id.getPath(), () -> {
+            HORN_ITEMS.add(ITEMS.register(def.name(), () -> {
                 var properties = new Item.Properties().stacksTo(def.handheld() || def.tier().level() >= 4 ? 16 : 64);
-                if (id.equals(ModBlocks.NEW_BIKE_BELL)) return new BikeBellPreviewItem(block.get(), properties);
+                if (def == HornDefinitions.BIKE_BELL) return new BikeBellItem(block.get(), properties);
                 return def.handheld() ? new HandheldHornItem(block.get(), def, properties)
                         : new BlockItem(block.get(), properties);
-            });
+            }));
         }
         ITEMS.register(modBus);
     }

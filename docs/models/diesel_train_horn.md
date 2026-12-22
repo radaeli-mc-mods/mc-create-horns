@@ -1,6 +1,6 @@
 # 5-Chime Train Horn (`diesel_train_horn`) - Tier 3 - model rig
 
-Nathan K5LA-inspired 5-chime locomotive horn: 3 staggered forward-facing iron/brass chimes and 2 staggered rear-facing upper chimes mounted on a riveted cast-iron manifold over an iron rail bracket.
+Three forward bells and two rear bells on an iron manifold. The rear flares incorporate their ferrules. Both risers extend 0.25 px into the manifold. Brass lips with one bright streak per side surround five recessed mouths.
 
 - Overall size: ~14 x 14 x 16 px; bounds in rig space (1, 0, 0) -> (15, 14, 16) px.
 - Textures: `textures/block/diesel_train_horn/atlas*.png` (32x32, Create-style palette: brass, copper, andesite, dark iron, chrome).
@@ -53,7 +53,7 @@ Nathan K5LA-inspired 5-chime locomotive horn: 3 staggered forward-facing iron/br
 
 ## Emitter points
 
-Locators in the `.bbmodel`; positions in rig space at rest. They move with their parent part (apply its transform).
+Locators in the `.bbmodel`; positions in rig space at rest. The particle renderer rotates the rest positions with the block facing only.
 
 | Name | Parent part | Position (px) | Direction | Use |
 | :-- | :-- | :-- | :-- | :-- |
@@ -67,7 +67,8 @@ Locators in the `.bbmodel`; positions in rig space at rest. They move with their
 
 | Shape | Box | Note |
 | :-- | :-- | :-- |
-| shape (facing north) | (1, 0, 0) -> (15, 14, 16) | 5-chime manifold assembly |
+| collision | (1, 0, 0) -> (15, 14, 16) | one box |
+| outline | rest pose | five open rims, flares, tubes, risers, manifold, bracket, inlet and plate |
 
 Rotate these with the same facing rotation as the model.
 

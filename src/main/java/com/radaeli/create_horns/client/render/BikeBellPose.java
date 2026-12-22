@@ -30,7 +30,7 @@ import net.neoforged.neoforge.client.event.RenderHandEvent;
 import com.radaeli.create_horns.api.HornPhase;
 import com.radaeli.create_horns.client.anim.BikeBellAnimator;
 import com.radaeli.create_horns.client.anim.EnvelopeProgress;
-import com.radaeli.create_horns.content.BikeBellPreviewItem;
+import com.radaeli.create_horns.content.BikeBellItem;
 import com.radaeli.create_horns.network.BikeBellGesturePayload;
 import com.radaeli.create_horns.server.BikeBellCycle;
 
@@ -48,7 +48,7 @@ public final class BikeBellPose {
     private boolean lowering;
 
     static boolean isBell(ItemStack stack) {
-        return stack.getItem() instanceof BikeBellPreviewItem;
+        return stack.getItem() instanceof BikeBellItem;
     }
 
     public static void receive(BikeBellGesturePayload payload) {

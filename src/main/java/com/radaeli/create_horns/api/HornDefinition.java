@@ -39,6 +39,8 @@ public final class HornDefinition {
     private final int minSustainTicks;
     private final VoxelShape shapeNorth;
     private final VoxelShape frontShapeNorth;
+    private final VoxelShape outlineNorth;
+    private final VoxelShape frontOutlineNorth;
 
     private HornDefinition(Builder b) {
         this.id = b.id;
@@ -60,6 +62,8 @@ public final class HornDefinition {
         this.minSustainTicks = b.minSustainTicks;
         this.shapeNorth = b.shapeNorth;
         this.frontShapeNorth = b.frontShapeNorth;
+        this.outlineNorth = b.outlineNorth == null ? b.shapeNorth : b.outlineNorth;
+        this.frontOutlineNorth = b.frontOutlineNorth == null ? b.frontShapeNorth : b.frontOutlineNorth;
         if (notes.isEmpty()) throw new IllegalArgumentException("Horn " + id + " needs at least one note");
         if (handheld && multiblock != HornMultiblock.SINGLE)
             throw new IllegalArgumentException("Handheld horn " + id + " must be a single block");
@@ -90,10 +94,14 @@ public final class HornDefinition {
     public int startTicks() { return startTicks; }
     public int endTicks() { return endTicks; }
     public int minSustainTicks() { return minSustainTicks; }
-    /** Hitbox in the north-facing orientation (back part for two-block horns). */
+    /** Collision box in the north-facing orientation (back part for two-block horns). */
     public VoxelShape shapeNorth() { return shapeNorth; }
-    /** Hitbox of the front part, north-facing (two-block horns only). */
+    /** Collision box of the front part, north-facing (two-block horns only). */
     public VoxelShape frontShapeNorth() { return frontShapeNorth; }
+    /** Selection outline, north-facing (back part for two-block horns). Defaults to {@link #shapeNorth()}. */
+    public VoxelShape outlineNorth() { return outlineNorth; }
+    /** Selection outline of the front part, north-facing (two-block horns only). Defaults to {@link #frontShapeNorth()}. */
+    public VoxelShape frontOutlineNorth() { return frontOutlineNorth; }
 
     /** Sound event id for a clip part: {@code create_horns:horn.<id>.<part>} (PRD §6.1). */
     public ResourceLocation soundId(String part) {
@@ -135,6 +143,8 @@ public final class HornDefinition {
         private int minSustainTicks = 6;
         private VoxelShape shapeNorth = Shapes.block();
         private VoxelShape frontShapeNorth = Shapes.block();
+        private VoxelShape outlineNorth;
+        private VoxelShape frontOutlineNorth;
 
         private Builder(ResourceLocation id) {
             this.id = Objects.requireNonNull(id, "id");
@@ -163,12 +173,15 @@ public final class HornDefinition {
             this.endTicks = endTicks;
             return this;
         }
-        /** Hitbox in pixel units (0..16), north-facing. */
+        /** Collision box in pixel units (0..16), north-facing. Also the selection outline unless {@link #outline} is set. */
         public Builder shape(VoxelShape north) { this.shapeNorth = north; return this; }
         public Builder shape(double x1, double y1, double z1, double x2, double y2, double z2) {
             return shape(Block.box(x1, y1, z1, x2, y2, z2));
         }
         public Builder frontShape(VoxelShape north) { this.frontShapeNorth = north; return this; }
+        /** Selection outline in pixel units (0..16), north-facing, when it follows the model closer than the collision box. */
+        public Builder outline(VoxelShape north) { this.outlineNorth = north; return this; }
+        public Builder frontOutline(VoxelShape north) { this.frontOutlineNorth = north; return this; }
 
         public HornDefinition build() {
             return new HornDefinition(this);

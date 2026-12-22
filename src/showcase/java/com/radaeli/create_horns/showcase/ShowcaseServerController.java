@@ -104,7 +104,7 @@ public final class ShowcaseServerController {
                             ComparisonSite.build(player.serverLevel());
                             ComparisonSite.visit(player);
                             ctx.getSource().sendSuccess(() -> Component.literal(tag
-                                    + " Original on the left, NEW on the right. Wall above, UP below."
+                                    + " All 12 horns in catalog order. Wall above, UP below."
                                     + " Ship and Airship use horizontal shelves."), false);
                             return 1;
                         }))

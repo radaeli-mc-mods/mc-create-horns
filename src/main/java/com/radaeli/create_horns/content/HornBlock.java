@@ -56,11 +56,13 @@ public class HornBlock extends Block implements EntityBlock, SimpleWaterloggedBl
 
     private final HornDefinition definition;
     private final Map<Direction, VoxelShape> shapes;
+    private final Map<Direction, VoxelShape> outlines;
 
     public HornBlock(HornDefinition definition, Properties properties) {
         super(properties);
         this.definition = definition;
         this.shapes = HornShapes.allDirections(definition.shapeNorth());
+        this.outlines = HornShapes.allDirections(definition.outlineNorth());
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(WATERLOGGED, false));
     }
 
@@ -82,6 +84,11 @@ public class HornBlock extends Block implements EntityBlock, SimpleWaterloggedBl
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return outlines.get(state.getValue(FACING));
+    }
+
+    @Override
+    protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return shapes.get(state.getValue(FACING));
     }
 

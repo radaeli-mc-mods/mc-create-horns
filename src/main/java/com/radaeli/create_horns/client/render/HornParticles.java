@@ -27,7 +27,6 @@ import com.radaeli.create_horns.api.PositionResolvers;
 import com.radaeli.create_horns.client.anim.HornAnimator;
 import com.radaeli.create_horns.client.anim.HornAnimators;
 import com.radaeli.create_horns.config.HornsClientConfig;
-import com.radaeli.create_horns.content.BulbHornPreviewBlock;
 
 /**
  * Horn particles from the rig's emitter points (rotated by the horn's facing, or by the resolver's forward
@@ -174,10 +173,10 @@ public final class HornParticles {
         if ((phase == HornPhase.ONESHOT || phase == HornPhase.ATTACK) && ticks == 1) {
             Vec3 mouth = e.at(0, 0, 0, 0);
             Vec3 fwd = e.dir(0);
-            boolean preview = HornSource.BLOCK.equals(source.kind()) && e.level.isLoaded(source.pos())
-                    && e.level.getBlockState(source.pos()).getBlock() instanceof BulbHornPreviewBlock;
-            Vec3 puff = preview ? mouth.add(fwd.scale(2.0 / 16)) : mouth;
-            for (int i = e.count(preview ? 2 : 3); i > 0; i--) {
+            // On a placed horn the puff starts ahead of the rim, so the pulsing mouth stays visible.
+            boolean placed = HornSource.BLOCK.equals(source.kind());
+            Vec3 puff = placed ? mouth.add(fwd.scale(2.0 / 16)) : mouth;
+            for (int i = e.count(placed ? 2 : 3); i > 0; i--) {
                 e.add(ParticleTypes.POOF, puff, fwd.scale(0.08 + e.random.nextDouble() * 0.04)
                         .add(e.jitter(0.02), e.jitter(0.02), e.jitter(0.02)));
             }

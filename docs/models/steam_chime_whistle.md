@@ -1,6 +1,6 @@
 # Multi-Tone Steam Whistle (`steam_chime_whistle`) - Tier 3 - model rig
 
-Ornate copper & brass trefoil 3-chamber acoustic whistle on a riveted steam chest, with an external side brass valve pull-arm and chrome return spring.
+Three brass pipes with copper caps and slit mouths. Recessed seats and the centre rod extend 0.5 px into the bowl to keep contact during pressure lift.
 
 - Overall size: ~11 x 8 x 16 px; bounds in rig space (4, 4, 0) -> (15, 12, 16) px.
 - Textures: `textures/block/steam_chime_whistle/atlas*.png` (32x32, Create-style palette: brass, copper, andesite, dark iron, chrome).
@@ -47,7 +47,7 @@ Ornate copper & brass trefoil 3-chamber acoustic whistle on a riveted steam ches
 
 ## Emitter points
 
-Locators in the `.bbmodel`; positions in rig space at rest. They move with their parent part (apply its transform).
+Locators in the `.bbmodel`; positions in rig space at rest. The particle renderer rotates the rest positions with the block facing only.
 
 | Name | Parent part | Position (px) | Direction | Use |
 | :-- | :-- | :-- | :-- | :-- |
@@ -60,7 +60,8 @@ Locators in the `.bbmodel`; positions in rig space at rest. They move with their
 
 | Shape | Box | Note |
 | :-- | :-- | :-- |
-| shape (facing north) | (4, 4, 0) -> (15, 12, 16) | 3-chamber pipes + side valve arm |
+| collision | (4, 4, 0) -> (15, 12, 16) | one box |
+| outline | rest pose | staggered pipes, caps, rod, bowl, chest, flange, valve arm and spring |
 
 Rotate these with the same facing rotation as the model.
 

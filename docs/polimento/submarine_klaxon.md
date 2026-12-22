@@ -1,5 +1,7 @@
 # Klaxon de Submarino · polimento visual
 
+> **Promovida em 22/12/2026.** O modelo polido é agora a própria Submarine Klaxon (`create_horns:submarine_klaxon`). O bloco de teste foi removido. O registro abaixo é anterior à troca. Nele, “NEW” e “prévia” são o modelo atual e “original” é o modelo substituído. As pranchas offline e as fichas mostram o modelo atual.
+
 ## Comparação em jogo · 0.3.0-beta.1
 
 [Original](../../runs/submarine_klaxon-review/diag02/index.html) · [Prévia](../../runs/new_submarine_klaxon-review/pair01/principal.png) · [Galeria](../../runs/new_submarine_klaxon-review/pair01/index.html) · [Ciclo](../../runs/new_submarine_klaxon-review/pair01/ciclo.mp4) · [Inventário](../../runs/new_submarine_klaxon-review/pair01/inventario.png)
@@ -24,7 +26,6 @@ Revisão do original em `495ba6d`, mod 0.3.0-beta.1, Minecraft 1.21.1, NeoForge 
 
 ```mcfunction
 /give @s create_horns:submarine_klaxon
-/give @s create_horns:new_submarine_klaxon
 ```
 
 ## 1 · Dar curso às venezianas · alta
@@ -63,7 +64,7 @@ O clipe do catálogo mostra a original numa gravação anterior. A versão exata
 
 ## Implementação da prévia NEW
 
-[Prancha offline](../models/previews/new_submarine_klaxon.png) · [Ficha da prévia](../models/new_submarine_klaxon.md) · [Teste de geometria e seleção](../../src/test/java/com/radaeli/create_horns/content/SubmarineKlaxonPreviewBlockTest.java)
+[Prancha offline](../models/previews/submarine_klaxon.png) · [Ficha da prévia](../models/submarine_klaxon.md) · [Teste de geometria e seleção](../../src/test/java/com/radaeli/create_horns/content/SubmarineKlaxonShapeTest.java)
 
 1. A grade avançou 1 px, para Z 0–1. As quatro amarrações chegam à moldura em Z 3. Mesmo considerando o raio completo da lâmina, a folga é de pelo menos 3,5 − √4,25 − 1 ≈ 0,438 px. O teste reproduz a interseção antiga aos 50° e acompanha as três lâminas com o animador, inclusive durante o impulso.
 2. A tampa de 6 × 6 px cobre a seção inteira dos quatro postes. O vão vertical de 3 px permanece livre. O teste compara o contato pontual antigo ao apoio novo e verifica os raios da lente e do refletor em relação aos cantos internos dos postes.
@@ -80,6 +81,6 @@ Retoque na moldura de latão da grade, tratada como um aro único com o brilho n
 
 Os pixels de latão do tom 4,5 para cima passaram de 1,5% para 4,2% (1,5% na original). O contraste médio por face foi de 0,84 para 1,37 (1,38 na original).
 
-[Antes e depois na cena compare](../../runs/brass-final/antes_depois_12_submarine_klaxon.jpg) · [Prancha offline](../models/previews/new_submarine_klaxon.png) · [Ficha atualizada](../models/new_submarine_klaxon.md). A geometria e os movimentos permanecem iguais.
+[Antes e depois na cena compare](../../runs/brass-final/antes_depois_12_submarine_klaxon.jpg) · [Prancha offline](../models/previews/submarine_klaxon.png) · [Ficha atualizada](../models/submarine_klaxon.md). A geometria e os movimentos permanecem iguais.
 
 As capturas usam o cliente com Flywheel, só com o Create, ao meio-dia e sem shader. A aparência com shader e o renderizador alternativo estão pendentes.

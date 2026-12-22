@@ -1,5 +1,7 @@
 # Tyfon de Dirigível · polimento visual
 
+> **Promovida em 22/12/2026.** O modelo polido é agora a própria Airship Tyfon (`create_horns:airship_tyfon`). O bloco de teste foi removido. O registro abaixo é anterior à troca. Nele, “NEW” e “prévia” são o modelo atual e “original” é o modelo substituído. As pranchas offline e as fichas mostram o modelo atual.
+
 ## Comparação em jogo · 0.3.0-beta.1
 
 [Original](../../runs/airship_tyfon-review/diag02/index.html) · [Prévia](../../runs/new_airship_tyfon-review/pair01/principal.png) · [Galeria](../../runs/new_airship_tyfon-review/pair01/index.html) · [Ciclo](../../runs/new_airship_tyfon-review/pair01/ciclo.mp4) · [Inventário](../../runs/new_airship_tyfon-review/pair01/inventario.png)
@@ -24,7 +26,6 @@ Revisão do original em `495ba6d`, mod 0.3.0-beta.1, Minecraft 1.21.1, NeoForge 
 
 ```mcfunction
 /give @s create_horns:airship_tyfon
-/give @s create_horns:new_airship_tyfon
 ```
 
 ## 1 · Apoiar os ressonadores e fechar a junta · alta
@@ -63,7 +64,7 @@ O clipe do catálogo mostra a original numa gravação anterior. A versão exata
 
 ## Implementação da prévia NEW
 
-[Prancha offline](../models/previews/new_airship_tyfon.png) · [Ficha da prévia](../models/new_airship_tyfon.md) · [Teste de geometria e seleção](../../src/test/java/com/radaeli/create_horns/content/AirshipTyfonPreviewBlockTest.java)
+[Prancha offline](../models/previews/airship_tyfon.png) · [Ficha da prévia](../models/airship_tyfon.md) · [Teste de geometria e seleção](../../src/test/java/com/radaeli/create_horns/content/AirshipTyfonShapeTest.java)
 
 1. As selas chegam a Y 6,25 entre Z local 6 e 8, entrando 0,25 px no degrau de 6 px em repouso. A raiz móvel de 3 px entra 0,75 px no encaixe fixo de 4 px. O teste compara a fresta antiga e acompanha as duas junções com o animador durante ataque, sustentação e retorno.
 2. Uma [cinta estreita de cobre](#reflexos-no-latão-da-prévia) separa a expansão de latão do pescoço, como na original. O cobre também marca a transição para o aro. Os perfis da prancha mostram as selas em contato e a frente conserva as duas cavidades separadas. A prancha também mostra o ponteiro na zona vermelha e a válvula estendida em poses simuladas.
@@ -82,6 +83,6 @@ A cinta de cobre de 1 px atrás de cada corneta voltou, a pedido, na posição e
 
 Os pixels de latão do tom 4,5 para cima passaram de 1,8% para 4,3% (7,3% na original). O contraste médio por face foi de 1,13 para 1,56 (2,25 na original).
 
-[Antes e depois na cena compare](../../runs/brass-final/antes_depois_11_airship_tyfon.jpg) · [Prancha offline](../models/previews/new_airship_tyfon.png) · [Ficha atualizada](../models/new_airship_tyfon.md). Os movimentos permanecem iguais.
+[Antes e depois na cena compare](../../runs/brass-final/antes_depois_11_airship_tyfon.jpg) · [Prancha offline](../models/previews/airship_tyfon.png) · [Ficha atualizada](../models/airship_tyfon.md). Os movimentos permanecem iguais.
 
 As capturas usam o cliente com Flywheel, só com o Create, ao meio-dia e sem shader. A aparência com shader e o renderizador alternativo estão pendentes.

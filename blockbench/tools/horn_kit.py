@@ -880,8 +880,9 @@ def export_java(horn, atlas, faces):
     item = ASSETS / 'models/item' / f'{horn.id}.json'
     item.parent.mkdir(parents=True, exist_ok=True)
     item_model = {'parent': f'{MODID}:block/{horn.id}/item'}
-    if horn.id == 'new_bulb_horn':
-        item_model['display'] = json.loads((item.parent / 'bulb_horn.json').read_text(encoding='utf8'))['display']
+    if horn.id == 'bulb_horn':
+        # The display transforms are tuned by hand in this file.
+        item_model['display'] = json.loads(item.read_text(encoding='utf8'))['display']
         grip = [e for e in els if e['name'] in ('throat_clamp', 'bulb_ring', 'spigot')]
         path = out / 'grip.json'
         path.write_text(json.dumps(model_json(horn, atlas, grip), indent=2) + '\n', encoding='utf8')

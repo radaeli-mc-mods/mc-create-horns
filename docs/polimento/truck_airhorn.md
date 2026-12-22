@@ -1,5 +1,7 @@
 # Corneta Pneumática Dupla · polimento visual
 
+> **Promovida em 22/12/2026.** O modelo polido é agora a própria Dual Truck Air Horn (`create_horns:truck_airhorn`). O bloco de teste foi removido. O registro abaixo é anterior à troca. Nele, “NEW” e “prévia” são o modelo atual e “original” é o modelo substituído. As pranchas offline e as fichas mostram o modelo atual.
+
 ## Comparação em jogo · 0.3.0-beta.1
 
 [Original](../../runs/truck_airhorn-review/diag02/index.html) · [Prévia](../../runs/new_truck_airhorn-review/pair01/principal.png) · [Galeria](../../runs/new_truck_airhorn-review/pair01/index.html) · [Ciclo](../../runs/new_truck_airhorn-review/pair01/ciclo.mp4) · [Inventário](../../runs/new_truck_airhorn-review/pair01/inventario.png)
@@ -24,7 +26,6 @@ Revisão do original em `495ba6d`, mod 0.3.0-beta.1, Minecraft 1.21.1, NeoForge 
 
 ```mcfunction
 /give @s create_horns:truck_airhorn
-/give @s create_horns:new_truck_airhorn
 ```
 
 ## 1 · Concentrar o latão na união · média
@@ -63,7 +64,7 @@ O clipe do catálogo mostra a original numa gravação anterior. A versão exata
 
 ## Rodada NEW · implementação e revisão offline
 
-[Prancha da prévia](../models/previews/new_truck_airhorn.png) · [Sequência offline](../models/previews/new_truck_airhorn_anim.png) · [Ficha da prévia](../models/new_truck_airhorn.md) · [Raios de seleção](../../src/test/java/com/radaeli/create_horns/content/TruckAirhornPreviewBlockTest.java)
+[Prancha da prévia](../models/previews/truck_airhorn.png) · [Sequência offline](../models/previews/truck_airhorn_anim.png) · [Ficha da prévia](../models/truck_airhorn.md) · [Raios de seleção](../../src/test/java/com/radaeli/create_horns/content/TruckAirhornShapeTest.java)
 
 - [x] **1 e 2.** As cintas passaram a encaixes fixos em Z 11–12 no distribuidor. Cada tubo entra 0,25 px na peça em repouso. Na vista superior, o cromo corre até os dois encaixes e as dobradiças permanecem separadas. As chapas têm um brilho curto perto do alto e uma linha de sombra na base.
 - [x] **3.** A prancha animada usa ataque de 8 ticks e saída de 19, com 30 ticks de sustentação simulada. No ataque +2 a esquerda já passou de 85° e a direita ainda repousa. No ataque +4 a direita ultrapassa 83°. No último quadro ambas voltam a 0°. O perfil leste sobrepõe parte dos dois eixos, o que limita a inspeção de folgas. Pivôs, emissores e animador do jogo continuam os originais.
@@ -79,6 +80,6 @@ Retoque nos dois encaixes e nas dobradiças de latão. As cornetas cromadas não
 
 Os pixels de latão do tom 4,5 para cima passaram de 1,8% para 12,3% (4,5% na original). O contraste médio por face foi de 1,36 para 1,81 (2,67 na original).
 
-[Antes e depois na cena compare](../../runs/brass-final/antes_depois_07_truck_airhorn.jpg) · [Prancha offline](../models/previews/new_truck_airhorn.png) · [Ficha atualizada](../models/new_truck_airhorn.md). A geometria e os movimentos permanecem iguais.
+[Antes e depois na cena compare](../../runs/brass-final/antes_depois_07_truck_airhorn.jpg) · [Prancha offline](../models/previews/truck_airhorn.png) · [Ficha atualizada](../models/truck_airhorn.md). A geometria e os movimentos permanecem iguais.
 
 As capturas usam o cliente com Flywheel, só com o Create, ao meio-dia e sem shader. A aparência com shader e o renderizador alternativo estão pendentes.

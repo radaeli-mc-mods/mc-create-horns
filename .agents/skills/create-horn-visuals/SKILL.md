@@ -33,7 +33,7 @@ Ao citar feedback, distinga crítica à horn específica, crítica ao catálogo,
 
 - Trate cada superfície contínua como uma peça única, mesmo quando o modelo a divide em barras, anéis ou degraus. Mantenha uma base estável, um brilho curto e localizado no lado iluminado e uma transição suave para a sombra. Reserve o contraste forte para cavidades, contatos e mudanças de material.
 - Evite listras claras e escuras alternadas, reflexos repetidos em cada cubo e ruído de dithering em faces pequenas. No gerador, confira se o perfil `tube` reinicia nas emendas. Para aros segmentados, distribua o reflexo pelo conjunto, alinhe os tons nas quinas e escureça discretamente o interior. Preserve o pixel art sem borrar a textura.
-- Antes de aprovar, examine frente, dois perfis, topo, movimento e ícone na escala do jogo. Se aparecerem faixas regulares ou costuras, ajuste a textura da prévia e repita a comparação. Use a corneta de `new_bulb_horn` e a cúpula de `new_bike_bell` como referências.
+- Antes de aprovar, examine frente, dois perfis, topo, movimento e ícone na escala do jogo. Se aparecerem faixas regulares ou costuras, ajuste a textura da prévia e repita a comparação. Use a corneta de `bulb_horn` e a cúpula de `bike_bell` como referências.
 
 ## Comparar em contexto
 
@@ -62,7 +62,7 @@ Ao citar feedback, distinga crítica à horn específica, crítica ao catálogo,
 
 ## Quando a alteração for solicitada
 
-1. Registre bloco e item `create_horns:new_<id>` com prefixo visível `NEW` nos idiomas suportados. Disponibilize a prévia somente por `/give`, sem receita, aba criativa, drop ou coleta pelo botão do meio. Use `new_ship_foghorn` como exemplo de registro em `ModBlocks` e `ModItems`.
+1. Registre bloco e item `create_horns:new_<id>` com prefixo visível `NEW` nos idiomas suportados. Disponibilize a prévia somente por `/give`, sem receita, aba criativa, drop ou coleta pelo botão do meio. Para um exemplo completo de registro em `ModBlocks` e `ModItems`, consulte o commit `03e13a7`, anterior à promoção das 12 prévias.
 2. Confirme a fonte de cada peça. Isole gerador, BBModel, blockstate, modelos de bloco e item, atlas e parciais da prévia. Reutilize a definição original para manter som, notas e timings. Se precisar mudar comportamento visual compartilhado, isole a mudança pelo ID da prévia. Confira a escolha das parciais em `HornPartials`, no Flywheel e no renderizador alternativo.
-3. Para modelos gerados, edite a função `new_<id>()` em `blockbench/tools/build_horns.py`. Passe explicitamente `new_<id>` a esse gerador, a `render_preview.py` e, quando aplicável, a `render_anim.py`. Atualize a fonte da ficha e chame apenas `build_docs.doc("new_<id>")` no diretório das ferramentas. Mantenha o plano em `docs/polimento/<id>.md`.
+3. Para modelos gerados, crie ou edite a função `new_<id>()` em `blockbench/tools/build_horns.py`. Passe explicitamente `new_<id>` a esse gerador, a `render_preview.py` e, quando aplicável, a `render_anim.py`. Atualize a fonte da ficha e chame apenas `build_docs.doc("new_<id>")` no diretório das ferramentas. Mantenha o plano em `docs/polimento/<id>.md`.
 4. Sincronize pivôs, emissores e parciais. Rode o build, confira no diff que o original permaneceu intacto e teste os dois comandos `/give`. Compare os blocos lado a lado em repouso e durante o toque, com a mesma luz, orientação e escala. Identifique cada versão na entrega e inclua os comandos. Verifique item, orientações e renderizadores pertinentes. Registre limitações.

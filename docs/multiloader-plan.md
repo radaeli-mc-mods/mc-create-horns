@@ -12,9 +12,6 @@ Este documento define o plano técnico de migração do **Create: Horns n' Whist
 | `targets/1.21.1/neoforge` | `1.21.1` | NeoForge `21.1.236` | `net.neoforged.moddev` `2.0.144` | 21 | `8.11.1` | Create `6.0.10` (obrigatório); Sable / Create Aeronautics `1.3.2` e Loconautics `0.1.4BETA` (opcionais) |
 | `targets/1.20.1/forge` | `1.20.1` | Forge `47.4.10` | `net.neoforged.moddev.legacyforge` `2.0.144` | 17 | `8.11.1` | Create `6.0.8` (obrigatório — última versão 6.0.x para 1.20.1; `6.0.9`/`6.0.10` não existem para 1.20.1). **Sem** Aeronautics, Sable ou Loconautics |
 
-> [!IMPORTANT]
-> **Coordenação com trabalho ativo na worktree:** Atualmente há trabalho de polimento visual em andamento na worktree (`new_bike_bell`, `new_bulb_horn`, `new_ship_foghorn`, `blockbench/tools/*`, `docs/polimento/*`). A execução desta migração só deve iniciar após a estabilização/merge desse trabalho (ou em branch/worktree isolada), definindo previamente se os blocos preview `new_*` serão promovidos ou removidos antes do porte para Forge 1.20.1.
-
 ---
 
 ## 2. Estratégia Multiloader Adotada (Referência: Sophisticated Backpacks Digital Storages Expansion)
@@ -320,6 +317,5 @@ Seguindo exatamente o padrão de `targets/1.20.1/forge/build.gradle` do Sophisti
 
 ### Decisões em Aberto para Confirmar Antes da Fase 1
 
-1. **Blocos preview `new_*` (`new_bike_bell`, `new_bulb_horn`, `new_ship_foghorn`)**: serão promovidos para os blocos definitivos (ou removidos) antes do início da migração, ou devem ser ignorados/mantidos apenas no target `1.21.1`?
-2. **`archivesName` dos artefatos finais**: manter `horns-and-whistles-<versao>+<mc>-<loader>.jar` (seguindo `build.gradle` atual `horns-and-whistles-neoforge`) ou padronizar como `create_horns-<versao>+<mc>-<loader>.jar` (igual ao `sophisticated-backpack-is-addon`)?
-3. **Escopo de testes automatizados no Forge 1.20.1**: adotar apenas JUnit + `verifyForgeProductionJar` + `verify-jar.mjs`, ou incluir também `gameTestServer` no Forge 1.20.1 como no `sophisticated-backpack-is-addon`?
+1. **`archivesName` dos artefatos finais**: manter `horns-and-whistles-<versao>+<mc>-<loader>.jar` (seguindo `build.gradle` atual `horns-and-whistles-neoforge`) ou padronizar como `create_horns-<versao>+<mc>-<loader>.jar` (igual ao `sophisticated-backpack-is-addon`)?
+2. **Escopo de testes automatizados no Forge 1.20.1**: adotar apenas JUnit + `verifyForgeProductionJar` + `verify-jar.mjs`, ou incluir também `gameTestServer` no Forge 1.20.1 como no `sophisticated-backpack-is-addon`?

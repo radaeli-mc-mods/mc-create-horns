@@ -53,12 +53,16 @@ public class LargeHornBlock extends Block implements EntityBlock, IWrenchable, H
     private final HornDefinition definition;
     private final Map<Direction, VoxelShape> backShapes;
     private final Map<Direction, VoxelShape> frontShapes;
+    private final Map<Direction, VoxelShape> backOutlines;
+    private final Map<Direction, VoxelShape> frontOutlines;
 
     public LargeHornBlock(HornDefinition definition, Properties properties) {
         super(properties);
         this.definition = definition;
         this.backShapes = HornShapes.allDirections(definition.shapeNorth());
         this.frontShapes = HornShapes.allDirections(definition.frontShapeNorth());
+        this.backOutlines = HornShapes.allDirections(definition.outlineNorth());
+        this.frontOutlines = HornShapes.allDirections(definition.frontOutlineNorth());
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(PART, HornPart.BACK));
     }
 
@@ -135,6 +139,11 @@ public class LargeHornBlock extends Block implements EntityBlock, IWrenchable, H
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return (state.getValue(PART) == HornPart.BACK ? backOutlines : frontOutlines).get(state.getValue(FACING));
+    }
+
+    @Override
+    protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return (state.getValue(PART) == HornPart.BACK ? backShapes : frontShapes).get(state.getValue(FACING));
     }
 
