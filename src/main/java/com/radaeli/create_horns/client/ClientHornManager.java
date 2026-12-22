@@ -18,6 +18,7 @@ import com.radaeli.create_horns.api.HornDefinition;
 import com.radaeli.create_horns.api.HornRegistry;
 import com.radaeli.create_horns.api.HornSource;
 import com.radaeli.create_horns.api.HornTier;
+import com.radaeli.create_horns.client.sound.doppler.ListenerMotion;
 import com.radaeli.create_horns.config.HornsClientConfig;
 import com.radaeli.create_horns.network.HornPhasePayload;
 import com.radaeli.create_horns.network.HornPositionsPayload;
@@ -40,6 +41,7 @@ public final class ClientHornManager {
     private static final double SLOT_HYSTERESIS = 0.9;
     private static final Comparator<HornVoice> BY_SLOT_PRIORITY = Comparator.comparingDouble(
             v -> v.audible() ? v.distance() * SLOT_HYSTERESIS : v.distance());
+    private static final ListenerMotion LISTENER = new ListenerMotion();
     private static @Nullable ClientLevel lastLevel;
 
     private ClientHornManager() {}
@@ -55,7 +57,8 @@ public final class ClientHornManager {
         // Let the previous handheld clip finish even if two server beats arrive close together.
         if (previous != null && !(previous.definition == HornDefinitions.BULB_HORN
                 && HornSource.ENTITY.equals(payload.source().kind()))) previous.stop();
-        HornVoice voice = new HornVoice(def, payload, level.getGameTime());
+        HornVoice voice = new HornVoice(def, payload, LISTENER, level.getGameTime());
+        LISTENER.prepare(Minecraft.getInstance(), level);
         // With every slot taken the voice waits for the next tick, when the closest ones are picked.
         voice.begin(level, camera(), audibleCount() < maxInstances());
         VOICES.put(payload.source(), voice);
@@ -96,6 +99,7 @@ public final class ClientHornManager {
         if (VOICES.isEmpty() && TAILS.isEmpty()) return;
         Vec3 camera = camera();
         long now = level.getGameTime();
+        LISTENER.tick(mc, level);
         TAILS.removeIf(tail -> {
             tail.tick(level, camera, now);
             return tail.isFinished();
@@ -107,6 +111,7 @@ public final class ClientHornManager {
             if (voice.isFinished()) it.remove();
         }
         assignSlots(now);
+        if (VOICES.isEmpty() && TAILS.isEmpty()) LISTENER.reset();
     }
 
     private static void assignSlots(long now) {
@@ -143,6 +148,7 @@ public final class ClientHornManager {
         TAILS.forEach(HornVoice::stopImmediately);
         VOICES.clear();
         TAILS.clear();
+        LISTENER.reset();
         lastLevel = null;
     }
 

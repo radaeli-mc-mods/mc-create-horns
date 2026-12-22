@@ -4,6 +4,7 @@ import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -33,6 +34,19 @@ final class SableHornResolver implements PositionResolver {
     public @Nullable Vec3 resolve(Level level, HornSource source) {
         SubLevel subLevel = subLevel(level, source.pos());
         return subLevel == null ? null : subLevel.logicalPose().transformPosition(Vec3.atCenterOf(source.pos()));
+    }
+
+    @Override
+    public @Nullable Vec3 previousPosition(Level level, HornSource source) {
+        SubLevel subLevel = subLevel(level, source.pos());
+        return subLevel == null ? null : subLevel.lastPose().transformPosition(Vec3.atCenterOf(source.pos()));
+    }
+
+    /** Seated on the sublevel or standing on it. */
+    @Override
+    public boolean sharesVehicle(Level level, HornSource source, Entity listener) {
+        SubLevel own = Sable.HELPER.getTrackingOrVehicleSubLevel(listener);
+        return own != null && own == subLevel(level, source.pos());
     }
 
     @Override

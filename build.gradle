@@ -118,6 +118,14 @@ test {
     }
 }
 
+// Timing report for the Doppler core; only prints, never fails on time. The core has no game types, so it runs without Minecraft.
+tasks.register('dopplerBenchmark', JavaExec) {
+    group = 'verification'
+    mainClass = 'com.radaeli.create_horns.client.sound.doppler.DopplerBenchmark'
+    classpath = files(sourceSets.main.output, sourceSets.test.output)
+    javaLauncher = javaToolchains.launcherFor(java.toolchain)
+}
+
 neoForge {
     version = neoforge_version
     addModdingDependenciesTo sourceSets.showcase

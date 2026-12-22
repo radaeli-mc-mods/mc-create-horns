@@ -10,6 +10,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.material.FogType;
 import net.minecraft.world.phys.Vec3;
 
@@ -22,6 +23,9 @@ import com.radaeli.create_horns.api.PositionResolvers;
 import com.radaeli.create_horns.client.render.HornParticles;
 import com.radaeli.create_horns.client.sound.HornRolloff;
 import com.radaeli.create_horns.client.sound.HornSoundInstance;
+import com.radaeli.create_horns.client.sound.doppler.DopplerTracker;
+import com.radaeli.create_horns.client.sound.doppler.ListenerMotion;
+import com.radaeli.create_horns.client.sound.doppler.MotionSampler;
 import com.radaeli.create_horns.config.HornsClientConfig;
 import com.radaeli.create_horns.network.HornStartPayload;
 import com.radaeli.create_horns.registry.ModSounds;
@@ -49,6 +53,9 @@ final class HornVoice implements HornSoundInstance.GainSource {
 
     private HornPhase phase;
     private long phaseStart;
+    /** Clip time played in this phase, in ticks at the note's own pitch: a Doppler-raised clip ends sooner. */
+    private double playedTicks;
+    private long lastTick;
     private boolean pendingRelease;
     private boolean finished;
     private int stopFadeTicks = -1;
@@ -61,6 +68,11 @@ final class HornVoice implements HornSoundInstance.GainSource {
     private @Nullable Vec3 serverVelocity;
     private int extrapolatedTicks;
     private boolean resolvedLocally;
+    private final ListenerMotion listener;
+    private final MotionSampler motion = new MotionSampler();
+    private final DopplerTracker doppler = new DopplerTracker();
+    /** {@link #motion} was last fed from local positions, not from the server's updates. */
+    private boolean locallySampled;
     private double distance;
     private float gain;
     /** Holds one of the limited audible slots. Without it the voice only follows its phases, using no channel. */
@@ -76,7 +88,8 @@ final class HornVoice implements HornSoundInstance.GainSource {
     /** Phase seen by the last particle emission, to detect phase entries. */
     private HornPhase particlePhase = HornPhase.IDLE;
 
-    HornVoice(HornDefinition definition, HornStartPayload payload, long now) {
+    HornVoice(HornDefinition definition, HornStartPayload payload, ListenerMotion listener, long now) {
+        this.listener = listener;
         this.source = payload.source();
         this.definition = definition;
         this.note = payload.note();
@@ -94,6 +107,8 @@ final class HornVoice implements HornSoundInstance.GainSource {
         }
         this.phase = initial;
         this.phaseStart = now - elapsed;
+        this.playedTicks = elapsed;
+        this.lastTick = now;
     }
 
     void begin(ClientLevel level, Vec3 camera, boolean audible) {
@@ -125,7 +140,11 @@ final class HornVoice implements HornSoundInstance.GainSource {
         if (!audible) {
             fadeOutMain();
             main = null;
-        } else if (!finished && stopFadeTicks < 0) {
+            return;
+        }
+        motion.reset();
+        doppler.reset();
+        if (!finished && stopFadeTicks < 0) {
             if (phase == HornPhase.SUSTAIN) main = playPhase(CROSSFADE_TICKS);
             else if (clipPending && now - phaseStart <= LATE_CLIP_TICKS) main = playPhase(0);
         }
@@ -173,6 +192,8 @@ final class HornVoice implements HornSoundInstance.GainSource {
     void tick(ClientLevel level, Vec3 camera, long now) {
         update(level, camera);
         int elapsed = (int) Math.max(0, now - phaseStart);
+        playedTicks += (now - lastTick) * (audible ? doppler.factor() : 1.0);
+        lastTick = now;
 
         if (stopFadeTicks >= 0) {
             if (stopFadeTicks-- == 0) {
@@ -187,8 +208,8 @@ final class HornVoice implements HornSoundInstance.GainSource {
                 case ATTACK -> {
                     int startTicks = scaledTicks(definition.startTicks());
                     int handoffTick = Math.max(1, startTicks - CROSSFADE_TICKS);
-                    if ((main == null && elapsed >= startTicks)
-                            || (main != null && (elapsed >= handoffTick || (elapsed >= 1 && !isActive(main))))) {
+                    if ((main == null && playedTicks >= startTicks)
+                            || (main != null && (playedTicks >= handoffTick || (elapsed >= 1 && !isActive(main))))) {
                         if (pendingRelease) {
                             enterRelease(now);
                         } else {
@@ -216,19 +237,23 @@ final class HornVoice implements HornSoundInstance.GainSource {
         }
     }
 
+    private void startPhase(HornPhase next, long now) {
+        phase = next;
+        phaseStart = now;
+        playedTicks = 0;
+    }
+
     private void enterSustain(long now) {
         // Independent OpenAL channels are never sample-phase-locked across tick/executor jitter, so always use
         // equal-power crossfade to avoid destructive phase dips (even on low-fundamental horns with strong H2/H3).
         boolean crossfade = fadeOutMain();
-        phase = HornPhase.SUSTAIN;
-        phaseStart = now;
+        startPhase(HornPhase.SUSTAIN, now);
         main = playPhase(crossfade ? CROSSFADE_TICKS : 0);
     }
 
     private void enterRelease(long now) {
         boolean crossfade = fadeOutMain();
-        phase = HornPhase.RELEASE;
-        phaseStart = now;
+        startPhase(HornPhase.RELEASE, now);
         pendingRelease = false;
         main = playPhase(crossfade ? CROSSFADE_TICKS : 0);
     }
@@ -238,14 +263,13 @@ final class HornVoice implements HornSoundInstance.GainSource {
     }
 
     private void finish(long now) {
-        phase = HornPhase.IDLE;
-        phaseStart = now;
+        startPhase(HornPhase.IDLE, now);
         finished = true;
     }
 
     private boolean clipEnded(@Nullable HornSoundInstance clip, int elapsed, int expectedTicks) {
-        if (clip == null) return elapsed >= expectedTicks;
-        return (elapsed >= 1 && !isActive(clip)) || elapsed >= expectedTicks + CLIP_GRACE_TICKS;
+        if (clip == null) return playedTicks >= expectedTicks;
+        return (elapsed >= 1 && !isActive(clip)) || playedTicks >= expectedTicks + CLIP_GRACE_TICKS;
     }
 
     private static boolean isActive(HornSoundInstance clip) {
@@ -283,12 +307,41 @@ final class HornVoice implements HornSoundInstance.GainSource {
             if (extrapolatedTicks++ < MAX_EXTRAPOLATION_TICKS) pos = pos.add(serverVelocity);
             else serverVelocity = null;
         }
+        if (audible) updateDoppler(level);
         distance = pos.distanceTo(camera);
         muffled = isSubmergedToDryListener(level);
         float master = (float) HornsClientConfig.get(HornsClientConfig.MASTER_VOLUME, 1.0);
         float cap = (float) HornsClientConfig.get(HornsClientConfig.GAIN_HARD_CAP, 0.85);
         float muffleScale = muffled && !definition.hasMuffledVariant() ? 0.45f : 1.0f;
         gain = Math.min(cap, HornRolloff.gain(distance, maxDistance) * volume * master * muffleScale);
+    }
+
+    private void updateDoppler(ClientLevel level) {
+        if (listener.paused()) return;
+        Entity ear = listener.entity();
+        if (ear == null) {
+            motion.reset();
+            doppler.relax();
+            return;
+        }
+        PositionResolver resolver = PositionResolvers.get(source.kind());
+        double rate = listener.ticksPerSecond();
+        if (resolvedLocally) {
+            if (!locallySampled) motion.reset(); // the server's position may differ: not a movement
+            if (!motion.hasPosition()) {
+                Vec3 previous = resolver.previousPosition(level, source);
+                if (previous != null) motion.seed(previous.x, previous.y, previous.z);
+            }
+            motion.sample(pos.x, pos.y, pos.z, rate);
+        } else if (serverVelocity != null) {
+            motion.set(pos.x, pos.y, pos.z, serverVelocity.x * rate, serverVelocity.y * rate, serverVelocity.z * rate);
+        } else {
+            motion.set(pos.x, pos.y, pos.z, 0, 0, 0);
+        }
+        locallySampled = resolvedLocally;
+        boolean moving = !motion.still() || !listener.motion().still();
+        if (moving && resolver != null && resolver.sharesVehicle(level, source, ear)) doppler.relax();
+        else doppler.update(motion, listener.motion(), listener.strength());
     }
 
     /** PRD §4.9: muffled only when the horn is waterlogged and the listener camera is outside water. */
@@ -307,6 +360,11 @@ final class HornVoice implements HornSoundInstance.GainSource {
     @Override
     public Vec3 position() {
         return pos;
+    }
+
+    @Override
+    public float pitchFactor() {
+        return doppler.factor();
     }
 
     double distance() {

@@ -1,8 +1,11 @@
 package com.radaeli.create_horns.compat.create;
 
+import java.util.UUID;
+
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.core.Direction;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -13,6 +16,7 @@ import net.minecraft.world.phys.Vec3;
 import com.simibubi.create.content.contraptions.AbstractContraptionEntity;
 import com.simibubi.create.content.contraptions.Contraption;
 import com.simibubi.create.content.trains.entity.Carriage;
+import com.simibubi.create.content.trains.entity.CarriageContraptionEntity;
 import com.simibubi.create.content.trains.entity.Train;
 
 import com.radaeli.create_horns.api.HornClientState;
@@ -39,6 +43,24 @@ final class ContraptionHornResolver implements PositionResolver {
             }
         }
         return null;
+    }
+
+    @Override
+    public @Nullable Vec3 previousPosition(Level level, HornSource source) {
+        AbstractContraptionEntity entity = ContraptionHorns.entity(level, source);
+        return entity == null ? null : entity.toGlobalVector(Vec3.atCenterOf(source.pos()), 0f, true);
+    }
+
+    /** Any carriage of the same train, or the same contraption. */
+    @Override
+    public boolean sharesVehicle(Level level, HornSource source, Entity listener) {
+        UUID id = source.container().orElse(null);
+        if (id == null) return false;
+        boolean carriage = ContraptionHorns.CARRIAGE.equals(source.kind());
+        for (Entity vehicle = listener.getVehicle(); vehicle != null; vehicle = vehicle.getVehicle()) {
+            if (carriage ? vehicle instanceof CarriageContraptionEntity c && id.equals(c.trainId) : id.equals(vehicle.getUUID())) return true;
+        }
+        return false;
     }
 
     @Override

@@ -43,6 +43,7 @@ import com.radaeli.create_horns.api.HornPhase;
 import com.radaeli.create_horns.api.HornSource;
 import com.radaeli.create_horns.api.HornTrigger;
 import com.radaeli.create_horns.api.HornsApi;
+import com.radaeli.create_horns.api.PositionResolver;
 import com.radaeli.create_horns.api.PositionResolvers;
 import com.radaeli.create_horns.compat.VehicleHornSessions.Channel;
 import com.radaeli.create_horns.compat.VehicleHornSessions.Target;
@@ -299,6 +300,32 @@ class VehicleAndTrainCompatTest {
         when(ace.isAlive()).thenReturn(false);
         world.advance(1);
         assertEquals(HornPhase.IDLE, HornsApi.phase(world.level(), src));
+    }
+
+    @Test
+    @DisplayName("VEI-08: Doppler hooks give the contraption's previous position and recognise its riders")
+    void vei08DopplerHooks() {
+        BlockPos local = new BlockPos(2, 1, 0);
+        AbstractContraptionEntity ace = mockContraption(221, UUID.randomUUID(), Map.of(), null, 5.0);
+        when(ace.toGlobalVector(Vec3.atCenterOf(local), 0f, true)).thenReturn(new Vec3(49, 70, -20));
+        HornSource src = ContraptionHorns.source(ace, local);
+        PositionResolver resolver = PositionResolvers.get(src.kind());
+        assertEquals(new Vec3(49, 70, -20), resolver.previousPosition(world.level(), src));
+
+        ServerPlayer rider = world.addPlayer(UUID.randomUUID(), Vec3.ZERO);
+        assertFalse(resolver.sharesVehicle(world.level(), src, rider));
+        when(rider.getVehicle()).thenReturn(ace);
+        assertTrue(resolver.sharesVehicle(world.level(), src, rider));
+
+        // Any carriage of the same train counts, another train does not
+        UUID train = UUID.randomUUID();
+        CarriageContraptionEntity other = mock(CarriageContraptionEntity.class);
+        other.trainId = train;
+        when(rider.getVehicle()).thenReturn(other);
+        HornSource onTrain = HornSource.of(ContraptionHorns.CARRIAGE, local, 3, train);
+        PositionResolver carriages = PositionResolvers.get(ContraptionHorns.CARRIAGE);
+        assertTrue(carriages.sharesVehicle(world.level(), onTrain, rider));
+        assertFalse(carriages.sharesVehicle(world.level(), HornSource.of(ContraptionHorns.CARRIAGE, local, 3, UUID.randomUUID()), rider));
     }
 
     @Test

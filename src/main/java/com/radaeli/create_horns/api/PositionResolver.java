@@ -2,6 +2,7 @@ package com.radaeli.create_horns.api;
 
 import org.jetbrains.annotations.Nullable;
 
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
@@ -20,6 +21,19 @@ public interface PositionResolver {
      * then keeps the last known position).
      */
     @Nullable Vec3 resolve(Level level, HornSource source);
+
+    /**
+     * Client side: where the source was one tick ago, so a horn that starts on a moving vehicle has the right
+     * Doppler pitch from its first moment. {@code null} if unknown: the pitch then settles over a few ticks.
+     */
+    default @Nullable Vec3 previousPosition(Level level, HornSource source) {
+        return null;
+    }
+
+    /** Client side: whether the listener rides the vehicle carrying the source, and so hears no Doppler effect. */
+    default boolean sharesVehicle(Level level, HornSource source, Entity listener) {
+        return false;
+    }
 
     /**
      * Server side: whether the source still exists. Returning {@code false} stops the horn immediately.

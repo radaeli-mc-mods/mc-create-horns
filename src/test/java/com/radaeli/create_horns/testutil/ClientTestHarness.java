@@ -23,6 +23,7 @@ import net.minecraft.client.sounds.WeighedSoundEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.TickRateManager;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -69,6 +70,9 @@ public final class ClientTestHarness implements AutoCloseable {
     private final List<EmittedParticle> particles = new ArrayList<>();
 
     private long time;
+    private final TickRateManager tickRate = new TickRateManager();
+    private Entity listener;
+    private Vec3 listenerPos = Vec3.ZERO;
     private Vec3 cameraPos = Vec3.ZERO;
     private FogType cameraFluid = FogType.NONE;
     private boolean paused;
@@ -91,6 +95,8 @@ public final class ClientTestHarness implements AutoCloseable {
         when(minecraft.getSoundManager()).thenReturn(soundManager);
         when(minecraft.getConnection()).thenReturn(connection);
         when(minecraft.isPaused()).thenAnswer(inv -> paused);
+        when(minecraft.getCameraEntity()).thenAnswer(inv -> listener);
+        this.listener = newListener();
         when(gameRenderer.getMainCamera()).thenReturn(camera);
         when(camera.getPosition()).thenAnswer(inv -> cameraPos);
         when(camera.getFluidInCamera()).thenAnswer(inv -> cameraFluid);
@@ -98,6 +104,7 @@ public final class ClientTestHarness implements AutoCloseable {
         doAnswer(inv -> {
             SoundInstance instance = inv.getArgument(0);
             playedSounds.add(instance);
+            instance.resolve(soundManager);
             if (!failNextPlay) activeSounds.add(instance);
             else failNextPlay = false;
             return null;
@@ -112,11 +119,21 @@ public final class ClientTestHarness implements AutoCloseable {
         WeighedSoundEvents weighed = mock(WeighedSoundEvents.class);
         Sound dummySound = mock(Sound.class);
         when(dummySound.getVolume()).thenReturn(net.minecraft.util.valueproviders.ConstantFloat.of(1.0f));
+        when(dummySound.getPitch()).thenReturn(net.minecraft.util.valueproviders.ConstantFloat.of(1.0f));
         when(weighed.getSound(any())).thenReturn(dummySound);
         when(soundManager.getSoundEvent(any())).thenReturn(weighed);
 
         this.minecraftStatic = Mockito.mockStatic(Minecraft.class);
         this.minecraftStatic.when(Minecraft::getInstance).thenReturn(minecraft);
+    }
+
+    private Entity newListener() {
+        Entity entity = mock(Entity.class);
+        when(entity.getId()).thenReturn(-100);
+        when(entity.getX()).thenAnswer(inv -> listenerPos.x);
+        when(entity.getY()).thenAnswer(inv -> listenerPos.y);
+        when(entity.getZ()).thenAnswer(inv -> listenerPos.z);
+        return entity;
     }
 
     private ClientLevel newClientLevel() {
@@ -125,6 +142,7 @@ public final class ClientTestHarness implements AutoCloseable {
         when(cl.getRandom()).thenReturn(RandomSource.create(42L));
         when(cl.getGameTime()).thenAnswer(inv -> time);
         when(cl.isClientSide()).thenReturn(true);
+        when(cl.tickRateManager()).thenReturn(tickRate);
         when(cl.isLoaded(any(BlockPos.class))).thenAnswer(inv -> !unloaded.contains(inv.getArgument(0)));
         when(cl.getBlockState(any(BlockPos.class))).thenAnswer(inv ->
                 blocks.getOrDefault(inv.getArgument(0), Blocks.AIR.defaultBlockState()));
@@ -150,6 +168,27 @@ public final class ClientTestHarness implements AutoCloseable {
 
     public void setTime(long time) { this.time = time; }
     public void setCameraPos(Vec3 pos) { this.cameraPos = pos; }
+    /** The camera entity, whose tick position is what the Doppler effect follows. */
+    public Entity listener() { return listener; }
+    public TickRateManager tickRate() { return tickRate; }
+
+    /** Moves the listening entity and the camera, keeping the previous tick position as the game does. */
+    public void moveListener(Vec3 pos) {
+        listener.xo = listenerPos.x;
+        listener.yo = listenerPos.y;
+        listener.zo = listenerPos.z;
+        listenerPos = pos;
+        cameraPos = pos;
+    }
+
+    /** Switches the camera to another entity (spectating, respawning). */
+    public Entity replaceListener(Vec3 pos) {
+        listener = newListener();
+        listenerPos = pos;
+        moveListener(pos);
+        return listener;
+    }
+
     public void setCameraFluid(FogType fluid) { this.cameraFluid = fluid; }
     public void setPaused(boolean paused) { this.paused = paused; }
     public void setFailNextPlay(boolean fail) { this.failNextPlay = fail; }
