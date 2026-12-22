@@ -230,6 +230,44 @@ def truck_airhorn():
     return h
 
 
+def _preview_trumpet(boxes, prefix):
+    # One highlight at the lip. The throat, steps and rim share a continuous falloff.
+    for b in boxes:
+        if not b.name.startswith(prefix):
+            continue
+        part = b.name[len(prefix):]
+        if part.startswith('mouth_'):
+            side = part[6:]
+            edge = {'top': 'klaxon_top', 'bottom': 'klaxon_bot'}.get(side, 'klaxon_side')
+            b.faces = dict(north=edge, south=edge, east=edge, west=edge, up='klaxon_crown', down='klaxon_bot')
+            b.faces[{'top': 'down', 'bottom': 'up', 'east': 'west', 'west': 'east'}[side]] = 'klaxon_inner'
+        elif part in ('throat', 'tube', 'flare', 'flare_3', 'flare_4', 'collar'):
+            front = 'hole' if part in ('flare', 'flare_4') else 'klaxon_side'
+            b.faces = dict(north=front, south='klaxon_side', east='klaxon_side', west='klaxon_side',
+                           up='klaxon_crown', down='klaxon_bot')
+
+
+def new_truck_airhorn():
+    h = truck_airhorn()
+    h.id = 'new_truck_airhorn'
+    groups = {g.name: g for g, _ in h.groups()}
+    for side, cx in (('left', 4), ('right', 12)):
+        horn = groups['horn_' + side]
+        boxes = {b.name: b for b in horn.boxes}
+        horn.boxes.remove(boxes[side + '_band'])
+        # Fixed socket on the casting. The moving pipe stays seated through recoil.
+        groups['body'].boxes.append(tube(side + '_socket', cx, 10, 11, 12, 3, 'brass',
+                                          faces={'north': 'klaxon_side'}, skip=('south',)))
+        pipe = boxes[side + '_tube']
+        pipe.to = (cx + 1, 11, 12.25)
+        pipe.crop_uv = True
+        _preview_trumpet(horn.boxes, side + '_')
+        plate = groups['cap_' + side].boxes[0]
+        plate.faces = dict(north='truck_cap', south='klaxon_side', east='klaxon_side', west='klaxon_side',
+                           up='klaxon_top', down='klaxon_bot')
+    return h
+
+
 # ============================================================== T4 ship_foghorn
 def _foghorn_front(b):  # shift a box authored in front-block space into back-block space
     b.frm = (b.frm[0], b.frm[1], b.frm[2] - 16)
@@ -609,6 +647,24 @@ def brass_bugle():
     return h
 
 
+def new_brass_bugle():
+    h = brass_bugle()
+    h.id = 'new_brass_bugle'
+    groups = {g.name: g for g, _ in h.groups()}
+    _preview_trumpet(groups['bell'].boxes, 'bell_')
+    loop = groups['loop']
+    loop.boxes = [b for b in loop.boxes if b.name != 'loop_band_top']
+    for b in loop.boxes:
+        if b.name == 'loop_upper_pipe':
+            # The painted ferrule takes one texel at the centre of the 5 px run.
+            b.faces = dict(east='bugle_pipe', west='bugle_pipe', up='bugle_top', down='bugle_bottom',
+                           north='klaxon_side', south='klaxon_side')
+        elif b.name in ('loop_front_bend', 'loop_rear_bend', 'loop_bottom'):
+            b.faces = dict(east='klaxon_side', west='klaxon_side', north='klaxon_side', south='klaxon_side',
+                           up='klaxon_crown', down='klaxon_bot')
+    return h
+
+
 # ============================================================== T3 diesel_train_horn
 def _k5la_chime(idx, cx, cy, z_root, z_mouth, facing_north=True):
     """One Nathan K5LA chime bell pointing north (-Z) or south (+Z)."""
@@ -663,6 +719,40 @@ def diesel_train_horn():
     return h
 
 
+def new_diesel_train_horn():
+    h = diesel_train_horn()
+    h.id = 'new_diesel_train_horn'
+    groups = {g.name: g for g, _ in h.groups()}
+    for i in range(1, 6):
+        name = f'chime_{i}'
+        bells = groups[name].boxes
+        parts = {b.name.removeprefix(name + '_'): b for b in bells}
+        band, flare = parts['band'], parts['flare']
+        if i > 3:
+            # Both rear ferrules already have the same section as the flare.
+            flare.frm = band.frm
+            bells.remove(band)
+            # Keep both vibrating risers seated. The short elbow also clears
+            # the manifold's front face at Z=8 to avoid coplanar surfaces.
+            riser = parts['riser']
+            riser.frm = (riser.frm[0], 8.75, max(riser.frm[2], 8.125))
+            riser.crop_uv = True
+            if i == 5:
+                parts['tube'].frm = (*parts['tube'].frm[:2], 8.125)
+                parts['tube'].crop_uv = True
+        else:
+            band.mat = 'iron'
+            band.faces = dict(north='klaxon_side', south='klaxon_side', up='klaxon_crown',
+                              down='klaxon_bot', east='klaxon_side', west='klaxon_side')
+        _preview_trumpet(bells, name + '_')
+        if i > 3:
+            flare.faces['south'], flare.faces['north'] = 'hole', 'klaxon_side'
+        parts['mouth_top'].faces.update(north='diesel_lip', south='diesel_lip')
+    bar = next(b for b in groups['manifold'].boxes if b.name == 'manifold_bar')
+    bar.faces = dict(north='klaxon_side', south='klaxon_side', up='klaxon_crown')
+    return h
+
+
 # ============================================================== T3 steam_chime_whistle
 def steam_chime_whistle():
     chimes = Group('chimes', (8, 8, 10), 'chimes', 'bell', boxes=[
@@ -709,6 +799,34 @@ def steam_chime_whistle():
     ], children=[body])
     h = Horn('steam_chime_whistle', root, {}, particle_mat='brass')
     h.display = centered_display(h, BLOCKY_DISPLAY)
+    return h
+
+
+def new_steam_chime_whistle():
+    h = steam_chime_whistle()
+    h.id = 'new_steam_chime_whistle'
+    groups = {g.name: g for g, _ in h.groups()}
+    pipes = groups['chimes'].boxes
+    for b in list(pipes):
+        if b.name.endswith('_slit'):
+            # Inset the moving seat to clear the coplanar bottom of the bowl at Y=5.
+            # Leave the 3x2 labium and its texels untouched.
+            x, y, _ = b.frm
+            pipes.append(Box(b.name.replace('_slit', '_seat'), (x+.125, y+.125, 10),
+                             (x+2.875, y+2.875, 10.5), 'copper', crop_uv=True,
+                             faces={d: 'klaxon_inner' for d in ('up', 'down', 'east', 'west')},
+                             skip=('north', 'south')))
+        elif b.name == 'center_rod':
+            b.to = (*b.to[:2], 10.5)
+            b.crop_uv = True
+        elif b.name.endswith('_body'):
+            b.faces = {d: 'steam_pipe_' + d for d in ('up', 'down', 'east', 'west')}
+    for b in groups['body'].boxes:
+        if b.name.startswith('steam_bowl'):
+            b.faces = dict(north='klaxon_side', east='klaxon_inner', west='klaxon_side',
+                           up='klaxon_crown', down='klaxon_bot')
+    knob = next(b for b in groups['valve_arm'].boxes if b.name == 'valve_knob')
+    knob.faces = dict(down='klaxon_inner')
     return h
 
 
@@ -856,13 +974,80 @@ def submarine_klaxon():
     return h
 
 
+def new_airship_tyfon():
+    horn = airship_tyfon()
+    horn.id = 'new_airship_tyfon'
+    sides = dict(up='klaxon_top', down='klaxon_bot', west='klaxon_side', east='klaxon_side')
+    for group, _ in horn.groups():
+        if group.name.startswith('bell_'):
+            side = group.name.removeprefix('bell_')
+            x = group.pivot[0]
+            # A narrower sliding neck stays inside the fixed 4 px socket on the return stroke.
+            group.boxes = [
+                tube(side + '_neck', x, 9, -3, 0.75, 3, 'iron', faces=sides, crop_uv=True),
+                tube(side + '_flare_5', x, 9, -7, -3, 5, 'brass', faces=sides),
+                tube(side + '_flare_6', x, 9, -11, -7, 6, 'brass', faces=sides),
+                tube(side + '_flare_7', x, 9, -14, -11, 7, 'copper', faces=dict(sides, north='hole')),
+                *ring(side + '_rim', x, 9, -16, -14, 7, 'brass'),
+            ]
+            for b in group.boxes[4:]:
+                edge = b.name.rsplit('_', 1)[1]
+                tone = {'top': 'klaxon_tip', 'bottom': 'klaxon_bot'}.get(edge, 'klaxon_side')
+                b.faces = dict(sides, north=tone)
+                if edge in ('west', 'east'):
+                    b.faces['east' if edge == 'west' else 'west'] = 'klaxon_inner'
+                else:
+                    b.faces['down' if edge == 'top' else 'up'] = 'klaxon_inner'
+        elif group.name == 'cradle':
+            group.boxes = [
+                Box('cradle_base', (1, 0, -14), (15, 2, -1), 'iron', faces={'north': 'rivets'}),
+                Box('cradle_saddle_l', (2, 2, -10), (6, 6.25, -8), 'andesite', crop_uv=True),
+                Box('cradle_saddle_r', (10, 2, -10), (14, 6.25, -8), 'andesite', crop_uv=True),
+                Box('cradle_bridge', (6, 2, -10), (10, 4, -8), 'brass'),
+            ]
+        else:
+            for b in group.boxes:
+                if b.name.startswith('plinth_'):
+                    b.faces = {'south': 'rivets'} if b.name == 'plinth_base' else {}
+                elif b.name.startswith('band_') or b.name == 'gauge_case':
+                    b.faces = dict(sides, **(b.faces or {}))
+    return horn
+
+
+def new_submarine_klaxon():
+    horn = submarine_klaxon()
+    horn.id = 'new_submarine_klaxon'
+    for b in horn.root.children[0].boxes:
+        if b.name.startswith('cage_'):
+            # Advance the grille and lengthen its four ties back to the stationary bezel.
+            b.frm = (*b.frm[:2], b.frm[2] - 1)
+            if not b.name.startswith('cage_tie_'):
+                b.to = (*b.to[:2], b.to[2] - 1)
+            b.axis = None
+            b.faces = {'north': 'klaxon_side'}
+        elif b.name == 'beacon_cap':
+            b.frm, b.to = (5, 15, 6), (11, 16, 12)
+        elif b.name == 'casing':
+            b.faces = {'east': 'klaxon_side', 'west': 'klaxon_side'}
+        elif b.name.startswith(('rib_', 'frame_')):
+            b.faces = dict(up='klaxon_top', down='klaxon_bot', west='klaxon_side', east='klaxon_side',
+                           north='klaxon_side')
+        elif b.name == 'speaker_back':
+            b.faces = {'north': 'klaxon_shadow'}
+    horn.display = centered_display(horn, BLOCKY_DISPLAY)
+    return horn
+
+
 HORNS = {f.__name__: f for f in (
+    new_airship_tyfon, new_submarine_klaxon,
     bike_bell, new_bike_bell, bulb_horn, new_bulb_horn, scooter_beep, new_scooter_beep,
-    klaxon_horn, new_klaxon_horn, car_dual_horn, new_car_dual_horn, brass_bugle,
+    klaxon_horn, new_klaxon_horn, car_dual_horn, new_car_dual_horn, brass_bugle, new_brass_bugle,
+    new_truck_airhorn,
     truck_airhorn, diesel_train_horn, steam_chime_whistle,
+    new_diesel_train_horn, new_steam_chime_whistle,
     ship_foghorn, new_ship_foghorn, airship_tyfon, submarine_klaxon,
 )}
-TWO_BLOCK_HORNS = {'ship_foghorn', 'new_ship_foghorn', 'airship_tyfon'}
+TWO_BLOCK_HORNS = {'ship_foghorn', 'new_ship_foghorn', 'airship_tyfon', 'new_airship_tyfon'}
 HANDHELD_HORNS = {'bike_bell', 'new_bike_bell', 'bulb_horn', 'new_bulb_horn'}
 
 if __name__ == '__main__':

@@ -162,22 +162,33 @@ class ResourceAndRecipeIntegrityTest {
                 }
             }
 
-            // The command-only Klaxon reuses the original animator but must load its own geometry.
-            String preview = "new_klaxon_horn";
-            var variants = readJson(jar, "assets/create_horns/blockstates/" + preview + ".json").getAsJsonObject("variants");
-            assertEquals(6, variants.size());
-            for (var variant : variants.entrySet()) {
-                assertEquals("create_horns:block/" + preview + "/block", variant.getValue().getAsJsonObject().get("model").getAsString());
+            // Previews share the animator but every variant and moving part must use its own geometry.
+            for (HornDefinition def : HornRegistry.all()) {
+                String preview = "new_" + def.name();
+                String base = "create_horns:block/" + preview + "/";
+                var variants = readJson(jar, "assets/create_horns/blockstates/" + preview + ".json").getAsJsonObject("variants");
+                var original = readJson(jar, "assets/create_horns/blockstates/" + def.name() + ".json").getAsJsonObject("variants");
+                assertEquals(original.keySet(), variants.keySet(), preview);
+                for (var variant : variants.entrySet()) {
+                    var expected = original.getAsJsonObject(variant.getKey()).deepCopy();
+                    String model = expected.get("model").getAsString().replace("/" + def.name() + "/", "/" + preview + "/");
+                    expected.addProperty("model", model);
+                    assertEquals(expected, variant.getValue(), preview + " " + variant.getKey());
+                    validateModelAndTextures(jar, model, checkedModels);
+                }
+                for (HornAnimator.Part part : HornAnimators.prototype(def).parts()) {
+                    validateModelAndTextures(jar, base + part.name(), checkedModels);
+                }
+                var item = readJson(jar, "assets/create_horns/models/item/" + preview + ".json");
+                assertEquals(base + "item", item.get("parent").getAsString());
+                validateModelAndTextures(jar, "create_horns:item/" + preview, checkedModels);
+                assertNull(jar.getJarEntry("data/create_horns/loot_table/blocks/" + preview + ".json"));
+                assertTrue(jar.stream().noneMatch(e -> e.getName().startsWith("data/create_horns/recipe/")
+                        && e.getName().endsWith("/" + preview + ".json")));
             }
-            for (String part : new String[]{"block", "cone", "rotor", "item"}) {
-                validateModelAndTextures(jar, "create_horns:block/" + preview + "/" + part, checkedModels);
-            }
-            validateModelAndTextures(jar, "create_horns:item/" + preview, checkedModels);
-            assertNull(jar.getJarEntry("data/create_horns/loot_table/blocks/" + preview + ".json"));
-            assertTrue(jar.stream().noneMatch(e -> e.getName().startsWith("data/create_horns/recipe/")
-                    && e.getName().endsWith("/" + preview + ".json")));
 
             // Extra partials and incomplete items
+            validateModelAndTextures(jar, "create_horns:block/new_bulb_horn/grip", checkedModels);
             validateModelAndTextures(jar, "create_horns:block/bulb_horn/grip", checkedModels);
             validateModelAndTextures(jar, "create_horns:item/incomplete_truck_airhorn", checkedModels);
             validateModelAndTextures(jar, "create_horns:item/incomplete_submarine_klaxon", checkedModels);
@@ -194,6 +205,10 @@ class ResourceAndRecipeIntegrityTest {
                 assertEquals(formatTokens(enVal), formatTokens(ptVal), "Format specifiers mismatch for " + key);
             }
             for (HornDefinition def : HornRegistry.all()) {
+                for (var lang : List.of(en, pt)) {
+                    assertEquals("NEW " + lang.get("block.create_horns." + def.name()).getAsString(),
+                            lang.get("block.create_horns.new_" + def.name()).getAsString());
+                }
                 assertTrue(en.has("block.create_horns." + def.name()), "Missing block lang key for " + def.name());
                 assertTrue(en.has("subtitles.create_horns.horn." + def.name()), "Missing subtitle lang key for " + def.name());
             }

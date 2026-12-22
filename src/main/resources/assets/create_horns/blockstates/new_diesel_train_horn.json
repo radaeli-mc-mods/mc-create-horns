@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "create_horns:block/new_diesel_train_horn/block"
+    },
+    "facing=east": {
+      "model": "create_horns:block/new_diesel_train_horn/block",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "create_horns:block/new_diesel_train_horn/block",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "create_horns:block/new_diesel_train_horn/block",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "create_horns:block/new_diesel_train_horn/block",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "create_horns:block/new_diesel_train_horn/block",
+      "x": 90
+    }
+  }
+}

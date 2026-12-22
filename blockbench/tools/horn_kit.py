@@ -160,6 +160,40 @@ def _klaxon_tile(mat, variant, w, h):
 
 def paint(mat, variant, w, h, circ=None, seed=0):
     """Return an (h, w, 4) uint8 tile. circ = 'u'|'v'|None: circumferential direction for tubes."""
+    if variant == 'diesel_lip':
+        tile = _klaxon_tile(mat, 'klaxon_top', w, h)
+        tile[0, 1, :3] = RAMPS[mat][4]
+        return tile
+    if variant.startswith('steam_pipe_'):
+        # Row zero is the cap end, columns span the three-pixel pipe.
+        side = variant.removeprefix('steam_pipe_')
+        tones = {'up': [3, 4, 3], 'down': [1, 2, 1], 'east': [3, 3, 2], 'west': [3, 3, 2]}
+        length = h if side in ('up', 'down') else w
+        strip = np.tile(tones[side], (length, 1))
+        strip[0] -= 1
+        if side == 'down':
+            strip = strip[::-1]
+        elif side in ('east', 'west'):
+            strip = strip.T[:, ::-1] if side == 'east' else strip.T
+        tile = np.full((h, w, 4), 255, dtype=np.uint8)
+        tile[:, :, :3] = np.asarray(RAMPS[mat])[strip]
+        return tile
+    if variant in ('bugle_pipe', 'bugle_top', 'bugle_bottom'):
+        finish = {'bugle_pipe': 'klaxon_side', 'bugle_top': 'klaxon_crown', 'bugle_bottom': 'klaxon_bot'}[variant]
+        tile = _klaxon_tile(mat, finish, w, h)
+        copper = _klaxon_tile('copper', finish, w, h)
+        if variant == 'bugle_pipe':
+            tile[:, 2] = copper[:, 2]
+        else:
+            tile[2] = copper[2]
+        return tile
+    if variant == 'truck_cap':
+        assert w == h == 6
+        tile = _klaxon_tile(mat, 'klaxon_side', w, h)
+        tile[0, 1:4, :3] = [RAMPS[mat][4], RAMPS[mat][5], RAMPS[mat][4]]
+        tile[1, 1:3, :3] = RAMPS[mat][4]
+        tile[-1, :, :3] = RAMPS[mat][2]
+        return tile
     if variant.startswith('snail_'):
         return _snail_tile(mat, variant, w, h)
     if variant.startswith('klaxon_'):
