@@ -261,7 +261,7 @@ INTENT['new_brass_bugle'] = dict(
     INTENT['brass_bugle'],
     title='NEW Coiled Brass Bugle (`new_brass_bugle`) - Tier 2', size='8.5 x 14 x 15 px',
     summary='The top copper ferrule is painted into the brass loop, leaving the rotary cross handle proud. '
-            'A single glint runs along the upper lip of the recessed bell. The lower ferrule stays raised.',
+            'One reflection runs along the brass bell from throat to lip and lights the floor of the mouth. The lower ferrule stays raised.',
     collision=[('collision', '(4, 0, 1) -> (13, 14, 16)', 'original solid volume'),
                ('selection', 'BrassBuglePreviewBlock.OUTLINE', 'open loop and recessed mouth at rest')],
 )
@@ -281,7 +281,7 @@ INTENT['new_diesel_train_horn'] = dict(
     INTENT['diesel_train_horn'],
     title='NEW 5-Chime Train Horn (`new_diesel_train_horn`) - Tier 3',
     summary='Three forward bells and two rear bells on an iron manifold. The rear flares incorporate '
-            'their ferrules. Both risers extend 0.25 px into the manifold. Brass lips surround five '
+            'their ferrules. Both risers extend 0.25 px into the manifold. Brass lips with one bright streak per side surround five '
             'recessed mouths. Command-only preview.',
     collision=[('collision', '(1, 0, 0) -> (15, 14, 16)', 'unchanged from diesel_train_horn'),
                ('outline', 'rest pose', 'five open rims, flares, tubes, risers, manifold, bracket, inlet and plate')],
@@ -300,8 +300,8 @@ INTENT['new_klaxon_horn'] = dict(
     INTENT['klaxon_horn'],
     title='NEW Classic Klaxon (`new_klaxon_horn`) - Tier 2',
     summary='Command-only preview. Four copper blades span 6.5 px inside a 2.5 px window. '
-            'The hub and bars reach the rear plate at Z 13.5. The brass lip, cone and vented plate '
-            'share a soft highlight. Uses the original sound, animator and mounting dimensions.',
+            'The hub and bars reach the rear plate at Z 13.5. One reflection runs along the brass cone and another crosses the drum. '
+            'Uses the original sound, animator and mounting dimensions.',
     collision=[
         ('collision', '(3, 2, 2) -> (13, 14, 16)', 'unchanged from klaxon_horn'),
         ('outline', 'rest pose', 'open mouth, flare, collar, motor envelope, strap, terminal and wall plate'),
@@ -350,7 +350,7 @@ INTENT['new_bike_bell'] = dict(
 INTENT['new_bulb_horn'] = dict(
     INTENT['bulb_horn'],
     title='NEW Bulb Horn (`new_bulb_horn`) - Tier 1',
-    summary='Copper flare with a brass rim, rigid ferrule and a matte rubber bulb. '
+    summary='Copper flare between a brass collar and rim that share one reflection, rigid ferrule and a matte rubber bulb. '
             'The recessed spigot keeps the neck connected throughout the rebound.',
     collision=[('Selection and collision', 'Union of rest-pose cubes in item.json',
                 'Includes the recessed mouth, narrow support and stepped bulb.')],
@@ -359,8 +359,8 @@ INTENT['new_bulb_horn'] = dict(
 INTENT['new_airship_tyfon'] = dict(
     INTENT['airship_tyfon'],
     title='NEW Airship Tyfon (`new_airship_tyfon`) - Tier 4',
-    summary='Twin brass resonators sit on two short andesite saddles. Each has a copper throat and a sliding '
-            'iron neck inside a fixed socket on the pressure tank. The outline follows the two mouths and the '
+    summary='Twin brass resonators, each with one long reflection, sit on short andesite saddles. A copper band and a copper throat frame the brass. A sliding '
+            'iron neck enters a fixed socket on the pressure tank. The outline follows the two mouths and the '
             'instruments at rest. The collision volumes below are unchanged. The saddles reach Y 6.25 '
             'at local Z 6..8. Each 3 px neck engages its socket by 0.75 px at rest. Recoil is staggered '
             'by two ticks. The second condensation ring starts on attack tick 4.',

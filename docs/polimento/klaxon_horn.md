@@ -102,3 +102,15 @@ Na [bancada a quatro blocos](../../runs/new_klaxon_horn-review/pair01/bancada.pn
 Em `pair01`, com Flywheel ativo, o primeiro ciclo acompanha a [prévia sozinha](../../runs/new_klaxon_horn-review/pair01/A23.png). No segundo, compare o [repouso](../../runs/new_klaxon_horn-review/pair01/B3.png), o [toque simultâneo](../../runs/new_klaxon_horn-review/pair01/B23.png) e a [volta](../../runs/new_klaxon_horn-review/pair01/B116.png). Cada ciclo tem 120 quadros, com acionamento no quadro 8 e soltura no 55. As capturas locais usam 1440 × 960, luz de meio-dia e campo de visão de 38° no estúdio e 70° na bancada. O vídeo é mudo, amostrado a 20 quadros por segundo. A colisão foi comparada por geometria, sem caminhada manual nesta sessão.
 
 [Sem Flywheel em repouso](../../runs/new_klaxon_horn-review/pairFallback/B3.png) · [Toque](../../runs/new_klaxon_horn-review/pairFallback/B24.png) · [Retorno](../../runs/new_klaxon_horn-review/pairFallback/B112.png)
+
+## Reflexos no latão da prévia
+
+O latão da prévia estava sem brilho na [cena compare](../../runs/brass-flat-diag/prancha_04_klaxon_horn.jpg). O acabamento testado na Coiled Brass Bugle e na 5-Chime Train Horn chegou a esta horn.
+
+Um reflexo contínuo percorre o cone até o lábio. Outro cruza o tambor de latão acima das fendas e termina na primeira barra. Rotor e carcaça mantêm o acabamento anterior.
+
+Os pixels de latão do tom 4,5 para cima passaram de 1,5% para 6,1% (7,8% na original). O contraste médio por face foi de 0,85 para 1,48 (2,27 na original).
+
+[Antes e depois na cena compare](../../runs/brass-final/antes_depois_04_klaxon_horn.jpg) · [Prancha offline](../models/previews/new_klaxon_horn.png) · [Ficha atualizada](../models/new_klaxon_horn.md). A geometria e os movimentos permanecem iguais.
+
+As capturas usam o cliente com Flywheel, só com o Create, ao meio-dia e sem shader. A aparência com shader e o renderizador alternativo estão pendentes.

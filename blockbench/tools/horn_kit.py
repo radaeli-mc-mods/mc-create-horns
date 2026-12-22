@@ -62,22 +62,6 @@ def _noise(x, y, seed):
     return (h & 0xFFFF) / 65535.0
 
 
-# Fractional palette stops preserve the small changes of value without Bayer bands.
-_BULB_BRASS = {
-    'bulb_lip_top': [[3.45, 3.65, 4.25, 4.05, 3.65, 3.45]],
-    'bulb_lip_east': [[3.45], [3.3], [3.1], [3.0]],
-    'bulb_lip_west': [[3.45], [3.35], [3.15], [3.0]],
-    'bulb_lip_bottom': [[3, 2.95, 2.9, 2.9, 2.95, 3]],
-    'bulb_outer_top': [[3.45, 3.8, 4.35, 4.1, 3.6, 3.45],
-                       [3.4, 3.55, 3.85, 3.7, 3.45, 3.4]],
-    'bulb_outer_bottom': [[2.85] * 6, [2.95] * 6],
-    'bulb_end_top': [[3.4, 3.4]],
-    'bulb_end_bottom': [[2.95, 2.95]],
-    'bulb_outer_east': [[3.5, 3.8], [3.35, 3.55], [3.15, 3.2], [3, 3]],
-    'bulb_outer_west': [[3.8, 3.5], [3.55, 3.35], [3.2, 3.15], [3, 3]],
-}
-
-
 # One highlight across the stepped rim, with a quieter lower edge.
 _SCOOTER_RIM = {
     'scooter_top': [[3.25, 4.25, 3.65, 3.15]],
@@ -143,6 +127,10 @@ def _klaxon_tile(mat, variant, w, h):
         tones[:] = np.linspace(3.4, 2.65, h)[:, None]
         if variant == 'klaxon_inner':
             tones[:] = np.linspace(2.25, 1.8, h)[:, None] if h == 6 else 2.0
+        elif variant == 'klaxon_vents':
+            # The drum's reflection crosses the plate above the slots and fades on the first slat.
+            tones[0, 1:4] = [4.1, 4.8, 4.0]
+            tones[2, 2] = 3.9
     elif variant == 'klaxon_tip':
         tones[:] = 5
     elif variant == 'klaxon_shadow':
@@ -159,33 +147,28 @@ def _klaxon_tile(mat, variant, w, h):
 
 
 def paint(mat, variant, w, h, circ=None, seed=0):
-    """Return an (h, w, 4) uint8 tile. circ = 'u'|'v'|None: circumferential direction for tubes."""
-    if variant == 'diesel_lip':
-        tile = _klaxon_tile(mat, 'klaxon_top', w, h)
-        tile[0, 1, :3] = RAMPS[mat][4]
-        return tile
-    if variant.startswith('steam_pipe_'):
-        # Row zero is the cap end, columns span the three-pixel pipe.
-        side = variant.removeprefix('steam_pipe_')
-        tones = {'up': [3, 4, 3], 'down': [1, 2, 1], 'east': [3, 3, 2], 'west': [3, 3, 2]}
-        length = h if side in ('up', 'down') else w
-        strip = np.tile(tones[side], (length, 1))
-        strip[0] -= 1
-        if side == 'down':
-            strip = strip[::-1]
-        elif side in ('east', 'west'):
-            strip = strip.T[:, ::-1] if side == 'east' else strip.T
+    """Return an (h, w, 4) uint8 tile. circ = 'u'|'v'|None: circumferential direction for tubes.
+
+    A tuple of rows is a finished tile of fractional palette stops, see tone_face.
+    """
+    if isinstance(variant, tuple):
+        stops = np.asarray(variant)
+        assert stops.shape == (h, w), f'{stops.shape} tones on a {h}x{w} face'
         tile = np.full((h, w, 4), 255, dtype=np.uint8)
-        tile[:, :, :3] = np.asarray(RAMPS[mat])[strip]
+        for channel, values in enumerate(zip(*RAMPS[mat])):
+            tile[:, :, channel] = np.rint(np.interp(stops, np.arange(len(values)), values))
         return tile
     if variant in ('bugle_pipe', 'bugle_top', 'bugle_bottom'):
-        finish = {'bugle_pipe': 'klaxon_side', 'bugle_top': 'klaxon_crown', 'bugle_bottom': 'klaxon_bot'}[variant]
-        tile = _klaxon_tile(mat, finish, w, h)
-        copper = _klaxon_tile('copper', finish, w, h)
+        # The straight run of the loop, lit like its bends, with a copper ferrule painted at the centre.
         if variant == 'bugle_pipe':
-            tile[:, 2] = copper[:, 2]
+            stops = np.array([[4.4] * w, [2.9] * w])
+            ferrule = np.s_[:, 2]
         else:
-            tile[2] = copper[2]
+            stops = np.array([[3.1, 4.6] if variant == 'bugle_top' else [2.3, 3.8]] * h)
+            ferrule = np.s_[2, :]
+        rows = tuple(map(tuple, stops))
+        tile = paint(mat, rows, w, h)
+        tile[ferrule] = paint('copper', rows, w, h)[ferrule]
         return tile
     if variant == 'truck_cap':
         assert w == h == 6
@@ -200,15 +183,11 @@ def paint(mat, variant, w, h, circ=None, seed=0):
         return _klaxon_tile(mat, variant, w, h)
     ramp = RAMPS[mat]
     ys, xs = np.mgrid[0:h, 0:w]
-    if variant in _BULB_BRASS or variant in _SCOOTER_RIM or variant in ('bulb_inside', 'bulb_copper'):
+    if variant in _SCOOTER_RIM or variant == 'bulb_copper':
         if variant in _SCOOTER_RIM:
             stops = np.asarray(_SCOOTER_RIM[variant])
-        elif variant == 'bulb_inside':
-            stops = np.full((h, w), 2.45)
-        elif variant == 'bulb_copper':
-            stops = 3.25 - 0.45 * ys / max(1, h - 1)
         else:
-            stops = np.asarray(_BULB_BRASS[variant])
+            stops = 3.25 - 0.45 * ys / max(1, h - 1)
         assert stops.shape == (h, w), variant
         tile = np.full((h, w, 4), 255, dtype=np.uint8)
         for channel, values in enumerate(zip(*ramp)):
@@ -604,6 +583,27 @@ def face_size(box, d):
     f, t = box.frm, box.to
     ua, _, va, _ = FACE_UV[d]
     return (round(t[ua] - f[ua], 3), round(t[va] - f[va], 3))
+
+
+def tone_face(box, d, tone):
+    """Paint face `d` from tone(x, y, z), sampled at each texel centre in model space.
+
+    Neighbouring boxes sample the same function, so a highlight crosses their seams unbroken.
+    """
+    ua, us, va, vs = FACE_UV[d]
+    na, ns = FACE_NORMAL[d]
+    w, h = (math.ceil(n) for n in face_size(box, d))
+    rows = []
+    for j in range(h):
+        row = []
+        for i in range(w):
+            pos = [0, 0, 0]
+            pos[na] = box.to[na] if ns > 0 else box.frm[na]
+            pos[ua] = box.frm[ua] + i + 0.5 if us > 0 else box.to[ua] - i - 0.5
+            pos[va] = box.frm[va] + j + 0.5 if vs > 0 else box.to[va] - j - 0.5
+            row.append(round(tone(*pos), 2))
+        rows.append(tuple(row))
+    box.faces = {**(box.faces or {}), d: tuple(rows)}
 
 
 def face_variant(box, d):

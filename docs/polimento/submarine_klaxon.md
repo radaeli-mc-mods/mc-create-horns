@@ -71,3 +71,15 @@ O clipe do catálogo mostra a original numa gravação anterior. A versão exata
 4. A seleção estática segue a grade, a face fechada em Z 3, a caixa e o volume da gaiola superior. O espaço entre os postes do farol é aproximado por um único volume. A colisão continua com o recuo original em Z 1.
 
 A prévia permanece exclusiva de comando. A prancha mostra poses isoladas.
+
+## Reflexos no latão da prévia
+
+O latão da prévia estava sem brilho na [cena compare](../../runs/brass-flat-diag/prancha_12_submarine_klaxon.jpg). O acabamento testado na Coiled Brass Bugle e na 5-Chime Train Horn chegou a esta horn.
+
+Retoque na moldura de latão da grade, tratada como um aro único com o brilho no piso interno. Os postes e a base do sinalizador não mudaram.
+
+Os pixels de latão do tom 4,5 para cima passaram de 1,5% para 4,2% (1,5% na original). O contraste médio por face foi de 0,84 para 1,37 (1,38 na original).
+
+[Antes e depois na cena compare](../../runs/brass-final/antes_depois_12_submarine_klaxon.jpg) · [Prancha offline](../models/previews/new_submarine_klaxon.png) · [Ficha atualizada](../models/new_submarine_klaxon.md). A geometria e os movimentos permanecem iguais.
+
+As capturas usam o cliente com Flywheel, só com o Create, ao meio-dia e sem shader. A aparência com shader e o renderizador alternativo estão pendentes.

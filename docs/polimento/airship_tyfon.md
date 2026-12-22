@@ -66,8 +66,22 @@ O clipe do catálogo mostra a original numa gravação anterior. A versão exata
 [Prancha offline](../models/previews/new_airship_tyfon.png) · [Ficha da prévia](../models/new_airship_tyfon.md) · [Teste de geometria e seleção](../../src/test/java/com/radaeli/create_horns/content/AirshipTyfonPreviewBlockTest.java)
 
 1. As selas chegam a Y 6,25 entre Z local 6 e 8, entrando 0,25 px no degrau de 6 px em repouso. A raiz móvel de 3 px entra 0,75 px no encaixe fixo de 4 px. O teste compara a fresta antiga e acompanha as duas junções com o animador durante ataque, sustentação e retorno.
-2. Cada corneta perdeu a cinta estreita. A expansão de latão ocupa o trecho inteiro até o pescoço. O cobre marca a transição para o aro. Os perfis da prancha mostram as selas em contato e a frente conserva as duas cavidades separadas. A prancha também mostra o ponteiro na zona vermelha e a válvula estendida em poses simuladas.
+2. Uma [cinta estreita de cobre](#reflexos-no-latão-da-prévia) separa a expansão de latão do pescoço, como na original. O cobre também marca a transição para o aro. Os perfis da prancha mostram as selas em contato e a frente conserva as duas cavidades separadas. A prancha também mostra o ponteiro na zona vermelha e a válvula estendida em poses simuladas.
 3. A prévia usa a definição e o animador originais. O recuo de 0,4 px mantém a defasagem de dois ticks. O segundo anel continua no tick 4. As partículas partem dos pontos de repouso orientados com o bloco.
 4. A seleção estática usa coordenadas locais distintas na frente e atrás. Os raios de teste procuram o fundo das bocas em Z 2 da frente e o tanque em Z 2 de trás pelo vão central. A colisão continua delegada à forma original de cada metade.
 
 A prévia permanece exclusiva de comando. A prancha mostra poses isoladas.
+
+## Reflexos no latão da prévia
+
+O latão da prévia estava sem brilho na [cena compare](../../runs/brass-flat-diag/prancha_11_airship_tyfon.jpg). O acabamento testado na Coiled Brass Bugle e na 5-Chime Train Horn chegou a esta horn.
+
+Cada corneta tem um reflexo que segue pelos dois trechos de latão e termina no aro. As molduras do tanque e a caixa do manômetro receberam o mesmo acabamento.
+
+A cinta de cobre de 1 px atrás de cada corneta voltou, a pedido, na posição e com a textura da original. A decisão anterior de fundi-la ao latão foi revertida. O contorno externo não muda, porque a cinta tem a mesma seção de 5 × 5 px da expansão.
+
+Os pixels de latão do tom 4,5 para cima passaram de 1,8% para 4,3% (7,3% na original). O contraste médio por face foi de 1,13 para 1,56 (2,25 na original).
+
+[Antes e depois na cena compare](../../runs/brass-final/antes_depois_11_airship_tyfon.jpg) · [Prancha offline](../models/previews/new_airship_tyfon.png) · [Ficha atualizada](../models/new_airship_tyfon.md). Os movimentos permanecem iguais.
+
+As capturas usam o cliente com Flywheel, só com o Create, ao meio-dia e sem shader. A aparência com shader e o renderizador alternativo estão pendentes.

@@ -6,7 +6,7 @@ Two-block Tier 4 horns (ship_foghorn, airship_tyfon) use the BACK block as origi
 import json
 import sys
 
-from horn_kit import Box, Group, Horn, Locator, build, centered_display, octo, ring, tube, PROJECT
+from horn_kit import Box, Group, Horn, Locator, build, centered_display, octo, ring, tone_face, tube, PROJECT
 
 GUI = [30, 225, 0]
 BLOCKY_DISPLAY = {
@@ -138,6 +138,95 @@ def klaxon_horn():
     return h
 
 
+# Lit edge, shaded edge and highlight of each outer side. Light comes from the upper front, on +X.
+# The game dims east and west to 60%, so both keep the full highlight to stay visible on a wall.
+_BRASS_SIDES = {'up': (3.6, 3.0, 5.0), 'east': (3.5, 2.1, 5.0), 'west': (3.4, 2.0, 5.0), 'down': (2.7, 2.1, 4.0)}
+
+
+# Painted details that the shared finish leaves alone.
+_BRASS_KEEP = {'hole', 'gauge', 'klaxon_vents', 'klaxon_shadow'}
+
+
+def _streak(s, half, lit, shaded, peak):
+    """Tone at distance s from the lit edge of a side: a short ramp, one core texel, a soft shoulder."""
+    n = round(2 * half)
+    if n == 1:
+        return lit
+    i, core = int(s), round((n - 1) * 0.28)
+    base = lit + (shaded - lit) * i / (n - 1)
+    if i == core:
+        return peak
+    # Two or three texels only have room for one shoulder.
+    if i == core + 1 or (i == core - 1 and n > 4):
+        return base + 0.5 * (peak - base)
+    return base
+
+
+def _brass_bell(boxes, cx, cy, mouth, size=None, rim='_mouth_', contact=None):
+    """One reflection from throat to lip along a horn, with a bright spot inside the lower lip.
+
+    size: (half width, half height) of the whole section. By default each box is a centred square.
+    rim: marks the four bars of an open rim. contact: Z of a face whose first row sits in shadow.
+    """
+    for b in boxes:
+        if b.mat != 'brass':
+            continue
+        side = b.name.rsplit('_', 1)[1] if rim in b.name else None
+        half = max(abs(b.frm[0] - cx), abs(b.to[0] - cx), abs(b.frm[1] - cy), abs(b.to[1] - cy))
+        hx, hy = size or (half, half)
+        inner = {'top': 'down', 'bottom': 'up', 'bot': 'up', 'east': 'west', 'e': 'west',
+                 'west': 'east', 'w': 'east'}.get(side)
+
+        def outer(d):
+            lit, shaded, peak = _BRASS_SIDES[d]
+
+            def tone(x, y, z):
+                # Only the row at the opening reaches the brightest stop.
+                top = peak if abs(z - mouth) < 1 else min(peak, 4.6)
+                across = (cx + hx - x, hx) if d in ('up', 'down') else (cy + hy - y, hy)
+                shadow = 0.9 if contact is not None and abs(z - contact) < 1 else 0
+                return _streak(*across, lit, shaded, top) - shadow
+            return tone
+
+        def lip(x, y, z):
+            if y > cy + hy - 1:
+                return _streak(cx + hx - x, hx, 3.6, 3.2, 5.0 if z == mouth else 4.2)
+            return 3.4 - 0.9 * (cy + hy - y) / (2 * hy)
+
+        def bore(x, y, z):
+            fall = (cy + hy - y) / (2 * hy)
+            if inner == 'up':
+                return _streak(cx + hx - 1 - x, hx - 1, 3.4, 2.6, 5.0)
+            return {'down': 1.8, 'west': 2.4 - 0.5 * fall, 'east': 2.9 - 0.7 * fall}[inner]
+
+        for d in ('north', 'south', 'east', 'west', 'up', 'down'):
+            if d in b.skip or (b.faces or {}).get(d) in _BRASS_KEEP:
+                continue
+            tone_face(b, d, bore if d == inner else lip if d in ('north', 'south') else outer(d))
+
+
+def _brass_pipe(b):
+    """Two-texel pipe: the lit half follows the light around the bends, the other half stays quiet."""
+    axis = 'xyz'.index(b.axis)
+    lit_edge = (b.to[0], b.to[1], b.frm[2])
+
+    def tone(d):
+        normal = 'xyz'.index({'e': 'x', 'w': 'x', 'u': 'y', 'd': 'y', 'n': 'z', 's': 'z'}[d[0]])
+        across = 3 - axis - normal
+        shade = {'up': 0.2, 'north': 0.1, 'east': 0, 'west': -0.2, 'south': -0.4, 'down': -0.6}[d]
+
+        def at(x, y, z):
+            pos = (x, y, z)
+            if normal == axis:
+                return 3.1 + shade
+            return (4.4 if abs(pos[across] - lit_edge[across]) < 1 else 2.9) + shade
+        return at
+
+    for d in ('north', 'south', 'east', 'west', 'up', 'down'):
+        if d not in b.skip:
+            tone_face(b, d, tone(d))
+
+
 def new_klaxon_horn():
     h = klaxon_horn()
     h.id = 'new_klaxon_horn'
@@ -172,17 +261,9 @@ def new_klaxon_horn():
         rotor.boxes.append(Box('rotor_blade_' + suffix, (*lo, 11.75), (*hi, 12.75),
                                'copper', faces={tip: 'klaxon_tip'}, skip=(root,), crop_uv=True))
 
-    # Shade the flare as a single surface. Leave the recessed 6x6 throat dark.
-    for name in ('throat', 'flare_3', 'flare_4', 'flare_6'):
-        b = boxes['cone_' + name]
-        b.faces = dict(north='hole' if name == 'flare_6' else 'klaxon_side',
-                       south='klaxon_side', east='klaxon_side', west='klaxon_side',
-                       up='klaxon_crown', down='klaxon_bot')
-    for side, inner in (('top', 'down'), ('bottom', 'up'), ('east', 'west'), ('west', 'east')):
-        b = boxes['cone_mouth_' + side]
-        edge = {'top': 'klaxon_top', 'bottom': 'klaxon_bot'}.get(side, 'klaxon_side')
-        b.faces = dict(north=edge, south=edge, east=edge, west=edge, up='klaxon_crown', down='klaxon_bot')
-        b.faces[inner] = 'klaxon_inner'
+    # The drum and the bell each carry one reflection. Leave the recessed 6x6 throat dark.
+    _brass_bell([boxes['drum_front_' + part] for part in ('mid', 'top', 'bot')], 8, 8, mouth=10, size=(4, 4))
+    _brass_bell(groups['cone'].boxes, 8, 8, mouth=2)
     return h
 
 
@@ -257,7 +338,8 @@ def new_truck_airhorn():
         horn.boxes.remove(boxes[side + '_band'])
         # Fixed socket on the casting. The moving pipe stays seated through recoil.
         groups['body'].boxes.append(tube(side + '_socket', cx, 10, 11, 12, 3, 'brass',
-                                          faces={'north': 'klaxon_side'}, skip=('south',)))
+                                          skip=('south',)))
+        _brass_bell(groups['body'].boxes[-1:], cx, 10, mouth=11)
         pipe = boxes[side + '_tube']
         pipe.to = (cx + 1, 11, 12.25)
         pipe.crop_uv = True
@@ -265,6 +347,8 @@ def new_truck_airhorn():
         plate = groups['cap_' + side].boxes[0]
         plate.faces = dict(north='truck_cap', south='klaxon_side', east='klaxon_side', west='klaxon_side',
                            up='klaxon_top', down='klaxon_bot')
+        knuckles = groups['cap_' + side].boxes[1:]
+        _brass_bell(knuckles, cx, 13.5, mouth=knuckles[0].frm[2], size=(3, 0.5))
     return h
 
 
@@ -451,20 +535,13 @@ def new_bulb_horn():
     h.id = 'new_bulb_horn'
     groups = {g.name: g for g, _ in h.groups()}
     parts = {b.name: b for g in groups.values() for b in g.boxes}
-    parts['horn_collar'].mat = 'copper'
-    for name in ('horn_throat', 'horn_collar', 'horn_flare'):
+    for name in ('horn_throat', 'horn_flare'):
         part = parts[name]
         part.faces = {**(part.faces or {}), 'east': 'bulb_copper', 'west': 'bulb_copper',
                       'up': 'bulb_copper', 'down': 'bulb_copper'}
-    # One highlight across the assembled lip. Each rail samples its own part of it.
-    for side in ('top', 'bottom', 'east', 'west'):
-        outer = {'top': 'up', 'bottom': 'down'}.get(side, side)
-        rail = parts['horn_mouth_' + side]
-        rail.faces = dict.fromkeys(('north', 'south', 'east', 'west', 'up', 'down'), 'bulb_inside')
-        rail.faces['north'] = 'bulb_lip_' + side
-        if side in ('top', 'bottom'):
-            rail.faces.update(east='bulb_end_' + side, west='bulb_end_' + side)
-        rail.faces[outer] = 'bulb_outer_' + side
+    # One reflection crosses the collar, the copper flare and the assembled lip.
+    _brass_bell(groups['horn'].boxes, 8, 9, mouth=2)
+    _brass_bell([parts['bulb_ring']], 8, 9, mouth=10)
     parts['bulb_body'].faces.update(east='bulb_shoulder', west='bulb_shoulder')
     # Keep the ferrule rigid. Its recessed spigot bridges the rubber's rebound.
     ferrule = parts['bulb_ring']
@@ -652,6 +729,7 @@ def new_brass_bugle():
     h.id = 'new_brass_bugle'
     groups = {g.name: g for g, _ in h.groups()}
     _preview_trumpet(groups['bell'].boxes, 'bell_')
+    _brass_bell(groups['bell'].boxes, 8, 10, mouth=1)
     loop = groups['loop']
     loop.boxes = [b for b in loop.boxes if b.name != 'loop_band_top']
     for b in loop.boxes:
@@ -660,8 +738,7 @@ def new_brass_bugle():
             b.faces = dict(east='bugle_pipe', west='bugle_pipe', up='bugle_top', down='bugle_bottom',
                            north='klaxon_side', south='klaxon_side')
         elif b.name in ('loop_front_bend', 'loop_rear_bend', 'loop_bottom'):
-            b.faces = dict(east='klaxon_side', west='klaxon_side', north='klaxon_side', south='klaxon_side',
-                           up='klaxon_crown', down='klaxon_bot')
+            _brass_pipe(b)
     return h
 
 
@@ -747,7 +824,8 @@ def new_diesel_train_horn():
         _preview_trumpet(bells, name + '_')
         if i > 3:
             flare.faces['south'], flare.faces['north'] = 'hole', 'klaxon_side'
-        parts['mouth_top'].faces.update(north='diesel_lip', south='diesel_lip')
+        cx, cy, _ = groups[name].pivot
+        _brass_bell(bells, cx, cy, mouth=groups[name].locators[0].pos[2])
     bar = next(b for b in groups['manifold'].boxes if b.name == 'manifold_bar')
     bar.faces = dict(north='klaxon_side', south='klaxon_side', up='klaxon_crown')
     return h
@@ -820,11 +898,10 @@ def new_steam_chime_whistle():
             b.to = (*b.to[:2], 10.5)
             b.crop_uv = True
         elif b.name.endswith('_body'):
-            b.faces = {d: 'steam_pipe_' + d for d in ('up', 'down', 'east', 'west')}
-    for b in groups['body'].boxes:
-        if b.name.startswith('steam_bowl'):
-            b.faces = dict(north='klaxon_side', east='klaxon_inner', west='klaxon_side',
-                           up='klaxon_crown', down='klaxon_bot')
+            # The copper cap shades the first row of its pipe.
+            cap = b.frm[2]
+            _brass_bell([b], (b.frm[0] + b.to[0]) / 2, (b.frm[1] + b.to[1]) / 2, mouth=cap, contact=cap)
+    _brass_bell([b for b in groups['body'].boxes if b.name.startswith('steam_bowl')], 8, 8, mouth=10, size=(4, 4))
     knob = next(b for b in groups['valve_arm'].boxes if b.name == 'valve_knob')
     knob.faces = dict(down='klaxon_inner')
     return h
@@ -985,19 +1062,13 @@ def new_airship_tyfon():
             # A narrower sliding neck stays inside the fixed 4 px socket on the return stroke.
             group.boxes = [
                 tube(side + '_neck', x, 9, -3, 0.75, 3, 'iron', faces=sides, crop_uv=True),
-                tube(side + '_flare_5', x, 9, -7, -3, 5, 'brass', faces=sides),
-                tube(side + '_flare_6', x, 9, -11, -7, 6, 'brass', faces=sides),
-                tube(side + '_flare_7', x, 9, -14, -11, 7, 'copper', faces=dict(sides, north='hole')),
+                tube(side + '_band', x, 9, -4, -3, 5, 'copper', faces={'north': 'flat', 'south': 'flat'}),
+                tube(side + '_flare_5', x, 9, -7, -4, 5, 'brass'),
+                tube(side + '_flare_6', x, 9, -11, -7, 6, 'brass'),
+                tube(side + '_flare_7', x, 9, -14, -11, 7, 'copper', faces={'north': 'hole'}),
                 *ring(side + '_rim', x, 9, -16, -14, 7, 'brass'),
             ]
-            for b in group.boxes[4:]:
-                edge = b.name.rsplit('_', 1)[1]
-                tone = {'top': 'klaxon_tip', 'bottom': 'klaxon_bot'}.get(edge, 'klaxon_side')
-                b.faces = dict(sides, north=tone)
-                if edge in ('west', 'east'):
-                    b.faces['east' if edge == 'west' else 'west'] = 'klaxon_inner'
-                else:
-                    b.faces['down' if edge == 'top' else 'up'] = 'klaxon_inner'
+            _brass_bell(group.boxes, x, 9, mouth=-16, rim='_rim_')
         elif group.name == 'cradle':
             group.boxes = [
                 Box('cradle_base', (1, 0, -14), (15, 2, -1), 'iron', faces={'north': 'rivets'}),
@@ -1010,7 +1081,9 @@ def new_airship_tyfon():
                 if b.name.startswith('plinth_'):
                     b.faces = {'south': 'rivets'} if b.name == 'plinth_base' else {}
                 elif b.name.startswith('band_') or b.name == 'gauge_case':
-                    b.faces = dict(sides, **(b.faces or {}))
+                    centre = [(lo + hi) / 2 for lo, hi in zip(b.frm, b.to)]
+                    size = [(hi - lo) / 2 for lo, hi in zip(b.frm, b.to)]
+                    _brass_bell([b], *centre[:2], mouth=b.frm[2], size=size[:2])
     return horn
 
 
@@ -1029,7 +1102,9 @@ def new_submarine_klaxon():
             b.frm, b.to = (5, 15, 6), (11, 16, 12)
         elif b.name == 'casing':
             b.faces = {'east': 'klaxon_side', 'west': 'klaxon_side'}
-        elif b.name.startswith(('rib_', 'frame_')):
+        elif b.name.startswith('frame_'):
+            _brass_bell([b], 8, 6.5, mouth=3, size=(6, 4.5), rim='frame_')
+        elif b.name.startswith('rib_'):
             b.faces = dict(up='klaxon_top', down='klaxon_bot', west='klaxon_side', east='klaxon_side',
                            north='klaxon_side')
         elif b.name == 'speaker_back':

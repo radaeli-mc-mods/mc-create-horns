@@ -1,6 +1,6 @@
 # NEW Coiled Brass Bugle (`new_brass_bugle`) - Tier 2 - model rig
 
-The top copper ferrule is painted into the brass loop, leaving the rotary cross handle proud. A single glint runs along the upper lip of the recessed bell. The lower ferrule stays raised.
+The top copper ferrule is painted into the brass loop, leaving the rotary cross handle proud. One reflection runs along the brass bell from throat to lip and lights the floor of the mouth. The lower ferrule stays raised.
 
 - Overall size: 8.5 x 14 x 15 px; bounds in rig space (4, 0, 1) -> (12.5, 14, 16) px.
 - Textures: `textures/block/new_brass_bugle/atlas*.png` (32x32, Create-style palette: brass, copper, andesite, dark iron, chrome).
