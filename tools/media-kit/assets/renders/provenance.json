@@ -21,11 +21,11 @@
     "files": [
       {
         "path": "assets/create_horns/models/block/bike_bell/item.json",
-        "sha256": "cdd9b73109201be3d533c206e8cdda6f779a179d9f5689d9ea0e3da66221cc65"
+        "sha256": "0a594f1d7c1529085419040c5d9cbe4d5c81ed7889ca1993b0e9a1719c798ebf"
       },
       {
         "path": "assets/create_horns/textures/block/bike_bell/atlas.png",
-        "sha256": "aeace01991c07c2cf0e9b32af574345d149920ad70336cd719d23b5a3d012596"
+        "sha256": "80eae8744a1b91a09b4df169b2f5baf0d8f62eff9ddf4cc794afdf41531d6d36"
       },
       {
         "path": "assets/create_horns/textures/block/bike_bell/particle.png",
@@ -56,11 +56,11 @@
     "files": [
       {
         "path": "assets/create_horns/models/block/bulb_horn/item.json",
-        "sha256": "20cb6958b1a0dbed4d33abe39dcb41d877996d9a7e85636e203ee8c07b6757d6"
+        "sha256": "b45e74987a01fc81a4039bf281460288cc0d9f0390eba1eae3ee916cc751deee"
       },
       {
         "path": "assets/create_horns/textures/block/bulb_horn/atlas.png",
-        "sha256": "0df603d49ad29abad4309e000c2e91b90795b6eaa6b13bfa454f09b086965e48"
+        "sha256": "9f1d15b22b61df559fe5fdfd6f715f37b7af2bccde3d35d5b812cacc3b66a24a"
       },
       {
         "path": "assets/create_horns/textures/block/bulb_horn/particle.png",
@@ -91,11 +91,11 @@
     "files": [
       {
         "path": "assets/create_horns/models/block/scooter_beep/item.json",
-        "sha256": "90d577386347c121200dc52233347fefcdf5b034aa4db079ba4d6bad14703c9a"
+        "sha256": "0bddd1820f99833fc1920ca4145173c726587477ccfce01953a23c9542db78a0"
       },
       {
         "path": "assets/create_horns/textures/block/scooter_beep/atlas.png",
-        "sha256": "20d47513dc05faffd5fd76a187097a0639b688df37b307dd7efa4bd711c32497"
+        "sha256": "1ac6bfa2de3281071f41bec4d949cfa452833542d6383b92e38969710438d9c2"
       },
       {
         "path": "assets/create_horns/textures/block/scooter_beep/particle.png",
@@ -126,11 +126,15 @@
     "files": [
       {
         "path": "assets/create_horns/models/block/klaxon_horn/item.json",
-        "sha256": "7765ecfdd597e984de4cf6876214161ce26c8f268ce7720c5e666f2e0b91ad26"
+        "sha256": "c3430aa16704f0298f3210b07fbb8ce519d1f175221f65d7edd18f1a5b1bc325"
       },
       {
         "path": "assets/create_horns/textures/block/klaxon_horn/atlas.png",
-        "sha256": "112775c0f63031298c54d6cf5ea11ae43ecc64b281c366f531779b8b4db6ec3c"
+        "sha256": "eb5b29de23a043079ced4b05fe05c65b1bde341e34e2b8309c7e716184ab8927"
+      },
+      {
+        "path": "assets/create_horns/textures/block/klaxon_horn/atlas_2.png",
+        "sha256": "ce1a0a82d8f3eb3d73cddaada889b430124c310690d4009bbb04b2517fe85be4"
       },
       {
         "path": "assets/create_horns/textures/block/klaxon_horn/particle.png",
@@ -161,11 +165,11 @@
     "files": [
       {
         "path": "assets/create_horns/models/block/car_dual_horn/item.json",
-        "sha256": "8531e7fc5663954e124ae2e0e87011e5e1763ffa66d85c1e8fb809334f096b4d"
+        "sha256": "c2d02f7ab8a1f466c3005001e59e817bcb91b4a71e6a0bc19fef1c3482d83411"
       },
       {
         "path": "assets/create_horns/textures/block/car_dual_horn/atlas.png",
-        "sha256": "592e80c29cd129960d6ff54ea434fcafdc9f11926f467a4fb36c381516947d85"
+        "sha256": "63a860f243dc625c77339aa06a94a9c6fe52b2fe66f4bcbed2fa7ad9b0b79cdf"
       },
       {
         "path": "assets/create_horns/textures/block/car_dual_horn/particle.png",
@@ -196,11 +200,11 @@
     "files": [
       {
         "path": "assets/create_horns/models/block/brass_bugle/item.json",
-        "sha256": "20409cb4c675bd705038a7ffa852a2b272b03a55e1ec9761ba61ea5386863628"
+        "sha256": "0aa525b1607d0268233ce2d71d581e85b3498e7f26c33b9fff505470535bf4a1"
       },
       {
         "path": "assets/create_horns/textures/block/brass_bugle/atlas.png",
-        "sha256": "64acd559fbcefd386fca7662a61b783d64129b42c4b5aca5d3259a2ba86d3e38"
+        "sha256": "a6f008d876c51475112ef3b1f9b20d9d9fcf4a6af694e785cd4f9e0fbe8ea250"
       },
       {
         "path": "assets/create_horns/textures/block/brass_bugle/particle.png",
@@ -231,11 +235,11 @@
     "files": [
       {
         "path": "assets/create_horns/models/block/truck_airhorn/item.json",
-        "sha256": "423d61cf08f479168e628e6144fef95a45d2f16ee45bfbe360c2619ba71c81a6"
+        "sha256": "dea5e642b120d4ed1205400ee2e6938ae7889aa7f64303d2d04633b04a849527"
       },
       {
         "path": "assets/create_horns/textures/block/truck_airhorn/atlas.png",
-        "sha256": "fc9ae543fb9f476b31275f09d842e3ba9c4855893f59789e17fe8614109ca040"
+        "sha256": "6c9a717a02b268da1642dbcdc15b1bfe2d36840a17fc9e9851e25fc13bca08c7"
       },
       {
         "path": "assets/create_horns/textures/block/truck_airhorn/particle.png",
@@ -266,11 +270,11 @@
     "files": [
       {
         "path": "assets/create_horns/models/block/diesel_train_horn/item.json",
-        "sha256": "d2e38f595ff6f72cba41dca6fb668d2ae2dab3036ad6fe20acaa7565c4454ca2"
+        "sha256": "bcd780801631af866d32f7e0fabf739110876a3efb488d5277f6999f78bba04e"
       },
       {
         "path": "assets/create_horns/textures/block/diesel_train_horn/atlas.png",
-        "sha256": "fcbf00afc95b75f3acdc5a42eb95577eaed52f1e0b6c318438bd1231d8d18f42"
+        "sha256": "96330bccaab2d6b0abd0b4af585f9e62dd56dc61b865cbc123eee440141b9d83"
       },
       {
         "path": "assets/create_horns/textures/block/diesel_train_horn/particle.png",
@@ -301,11 +305,11 @@
     "files": [
       {
         "path": "assets/create_horns/models/block/steam_chime_whistle/item.json",
-        "sha256": "1dfe7ab35227e03effc4431b04977188c6d6e524aa250c9c673a5ae93e876a86"
+        "sha256": "9d4ad1dadff5a51bae7745f7c143cefe279db29c076fda27f692498e34de5bf5"
       },
       {
         "path": "assets/create_horns/textures/block/steam_chime_whistle/atlas.png",
-        "sha256": "4f9477f05ef5812fb05d8da7046905a9ef92b12229ad1ffc6e3965e56497516d"
+        "sha256": "7532ff264196ec294109166c8eed36af313c2d58b2f8391a54a810e0b70afc6d"
       },
       {
         "path": "assets/create_horns/textures/block/steam_chime_whistle/particle.png",
@@ -336,19 +340,23 @@
     "files": [
       {
         "path": "assets/create_horns/models/block/ship_foghorn/item.json",
-        "sha256": "15258c29ffb6a9ef57c0e1ea5120ccc445728fa9431d60922cfb743591e6d50a"
+        "sha256": "e8d758a413aeca424ecf9f0922004149400e6800807467878da473f62b68192a"
       },
       {
         "path": "assets/create_horns/textures/block/ship_foghorn/atlas.png",
-        "sha256": "fa5674f10f05d7c953b201bffc09e490a0caf9f2815d0acb40ac9e1a2954f273"
+        "sha256": "5a8ba2e56b8093f3c0b8fb092b6ce29516a2ed9221ee60b604fed21deae3a211"
       },
       {
         "path": "assets/create_horns/textures/block/ship_foghorn/atlas_2.png",
-        "sha256": "960016f0d49c89ebece08b96fe21a6a0c7d808e4e767feb5310d41933fcbcad5"
+        "sha256": "c21354c2108f1fe71ae569a6f0579fabe34a0da7e3834a301248f66829735709"
       },
       {
         "path": "assets/create_horns/textures/block/ship_foghorn/atlas_3.png",
-        "sha256": "81f261859faf68195924a930cc5de80c8af51205b9c8c3aa5fa3bcce4ea11b44"
+        "sha256": "04da11c7ceea33af71ae6613e1a70ef7f53926da2cf5f5b4279cfb29dedfe795"
+      },
+      {
+        "path": "assets/create_horns/textures/block/ship_foghorn/atlas_4.png",
+        "sha256": "338693969db4f5fba35a22fdc1682e9e81df4b32670ec589e63f0611973a12f1"
       },
       {
         "path": "assets/create_horns/textures/block/ship_foghorn/particle.png",
@@ -379,19 +387,19 @@
     "files": [
       {
         "path": "assets/create_horns/models/block/airship_tyfon/item.json",
-        "sha256": "c63faad4cb4b80b1dd944f9f6594a55b0916fe30a0450a0fad963741be20818c"
+        "sha256": "2bee53021db851f7e43d40d2ce6c206b2bf2352b2c83c195c29b4ef30a0ca2d6"
       },
       {
         "path": "assets/create_horns/textures/block/airship_tyfon/atlas.png",
-        "sha256": "0fa13666e60e4fd54b7a7e8edeacf8af17e9dec6bcd51e3973192e65e96a3f44"
+        "sha256": "1f188d7bd85f2a262c29047b48099988943db23de5fe4d4aed1d8a269500ff7e"
       },
       {
         "path": "assets/create_horns/textures/block/airship_tyfon/atlas_2.png",
-        "sha256": "40d2497659c435c99e4743ea55f287b432d72a21340145759194d95314b61661"
+        "sha256": "c298693bbfdcef03f471cc8ff814c8e57383d06f3f8c6e7f1d0cad5d4c867142"
       },
       {
         "path": "assets/create_horns/textures/block/airship_tyfon/atlas_3.png",
-        "sha256": "35f93335c25dc7108605d11d80942f30e802f1345be6d442cbaf18b27e0770ff"
+        "sha256": "7a4dd36eb1109f02ca750d1971cf1b261a1a4ba18981fda081c28faf3629838b"
       },
       {
         "path": "assets/create_horns/textures/block/airship_tyfon/particle.png",
@@ -422,15 +430,15 @@
     "files": [
       {
         "path": "assets/create_horns/models/block/submarine_klaxon/item.json",
-        "sha256": "514eb271dca3190101d5212b75266297690cd66cbfc2c9e9524bccb1b43bc49a"
+        "sha256": "2a35fa6cdfddf32b92cc90d5b29131b68211d9db98e75e12948e1daf00d79eef"
       },
       {
         "path": "assets/create_horns/textures/block/submarine_klaxon/atlas.png",
-        "sha256": "12120ac09c41bb465020f45631e4f458dd126f56d3ce0c786db7d14a864a46a4"
+        "sha256": "e846960c5be2859912f79617bf0571411bb672f44af011a0fd7e8753812ec9d4"
       },
       {
         "path": "assets/create_horns/textures/block/submarine_klaxon/atlas_2.png",
-        "sha256": "b215e939e1da9e0c45869b9778a6d67f654457e4346dd60cb990f10ec01752b7"
+        "sha256": "464441623b30381b59f1ed2f569efb9753d58213c34f289a766dca6b928abd55"
       },
       {
         "path": "assets/create_horns/textures/block/submarine_klaxon/particle.png",
@@ -461,11 +469,11 @@
     "files": [
       {
         "path": "assets/create_horns/models/block/bike_bell/item.json",
-        "sha256": "cdd9b73109201be3d533c206e8cdda6f779a179d9f5689d9ea0e3da66221cc65"
+        "sha256": "0a594f1d7c1529085419040c5d9cbe4d5c81ed7889ca1993b0e9a1719c798ebf"
       },
       {
         "path": "assets/create_horns/textures/block/bike_bell/atlas.png",
-        "sha256": "aeace01991c07c2cf0e9b32af574345d149920ad70336cd719d23b5a3d012596"
+        "sha256": "80eae8744a1b91a09b4df169b2f5baf0d8f62eff9ddf4cc794afdf41531d6d36"
       },
       {
         "path": "assets/create_horns/textures/block/bike_bell/particle.png",
