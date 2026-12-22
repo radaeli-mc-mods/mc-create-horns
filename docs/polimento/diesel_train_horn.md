@@ -71,3 +71,15 @@ O clipe do catálogo mostra a original numa gravação anterior. A versão exata
 4. **Mira.** O [contorno](../../src/main/java/com/radaeli/create_horns/content/DieselTrainHornPreviewBlock.java) mantém abertos os cinco aros e os intervalos entre bocas. O teste cobre as cavidades, as bordas, o vão superior, o coletor em Z 8 e a entrada em Z 10 nas seis direções. A colisão continua sendo a caixa original.
 
 O teste com o animador usa as matrizes das peças e um ciclo de 90 ticks. A medição geométrica não comprova visibilidade da junta, origem aparente dos jatos nem passagem manual em jogo.
+
+## Reflexos no latão da prévia
+
+O primeiro ajuste ainda deixava o latão sem brilho na [cena compare](../../runs/brass-flat-diag/prancha_08_diesel_train_horn.jpg). Este é o piloto do novo acabamento, que toma a Cargo Ship Foghorn como referência.
+
+Cada lado dos cinco aros tem um reflexo do lábio à traseira, com o tom mais claro na abertura e no piso interno da boca. Tubos, cintas e distribuidor de ferro mantêm o acabamento anterior.
+
+Os pixels de latão do tom 4,5 para cima passaram de 0% para 12,5% (11,9% na original). O contraste médio por face foi de 0,27 para 1,08 (1,95 na original). As faces sem reflexo são os outros lados do lábio e as sombras internas da boca.
+
+[Antes e depois na cena compare](../../runs/brass-pilot/antes_depois_08_diesel_train_horn.jpg) · [Prancha offline](../models/previews/new_diesel_train_horn.png) · [Ficha atualizada](../models/new_diesel_train_horn.md). A geometria e os movimentos permanecem iguais.
+
+As capturas usam o cliente com Flywheel, só com o Create, ao meio-dia e sem shader. O piloto foi aprovado e o acabamento seguiu para as outras seis. A aparência com shader e o renderizador alternativo estão pendentes.

@@ -76,3 +76,15 @@ A exportação passou pela verificação de sobreposição do gerador. Os 22 vol
 ## Renderizador alternativo
 
 [Sem Flywheel em repouso](../../runs/new_brass_bugle-review/pairFallback/B3.png) · [Toque](../../runs/new_brass_bugle-review/pairFallback/B24.png) · [Retorno](../../runs/new_brass_bugle-review/pairFallback/B112.png)
+
+## Reflexos no latão da prévia
+
+O primeiro ajuste ainda deixava o latão sem brilho na [cena compare](../../runs/brass-flat-diag/prancha_06_brass_bugle.jpg). Este é o piloto do novo acabamento, que toma a Cargo Ship Foghorn como referência.
+
+Um único reflexo percorre a corneta da garganta ao lábio e atravessa os degraus sem reiniciar. O tom mais claro fica na fileira da abertura e no piso interno da boca, que antes era um marrom liso. Na espiral, metade de cada tubo acompanha a luz nas curvas. A cinta pintada continua de cobre.
+
+Os pixels de latão do tom 4,5 para cima passaram de 0% para 7,6% (13,4% na original). O contraste médio por face foi de 0,51 para 1,20 (2,04 na original). As faces sem reflexo são os outros lados do lábio, as sombras internas da boca e as pontas ou lados de baixo dos tubos.
+
+[Antes e depois na cena compare](../../runs/brass-pilot/antes_depois_06_brass_bugle.jpg) · [Prancha offline](../models/previews/new_brass_bugle.png) · [Ficha atualizada](../models/new_brass_bugle.md). A geometria e os movimentos permanecem iguais.
+
+As capturas usam o cliente com Flywheel, só com o Create, ao meio-dia e sem shader. O piloto foi aprovado e o acabamento seguiu para as outras seis. A aparência com shader e o renderizador alternativo estão pendentes.

@@ -1,6 +1,6 @@
 # NEW Bulb Horn (`new_bulb_horn`) - Tier 1 - model rig
 
-Copper flare with a brass rim, rigid ferrule and a matte rubber bulb. The recessed spigot keeps the neck connected throughout the rebound.
+Copper flare between a brass collar and rim that share one reflection, rigid ferrule and a matte rubber bulb. The recessed spigot keeps the neck connected throughout the rebound.
 
 - Overall size: ~6 x 8 x 14 px (trumpet + rubber bulb); bounds in rig space (5, 4, 2) -> (11, 12, 16) px.
 - Textures: `textures/block/new_bulb_horn/atlas*.png` (32x32, Create-style palette: brass, copper, andesite, dark iron, chrome).

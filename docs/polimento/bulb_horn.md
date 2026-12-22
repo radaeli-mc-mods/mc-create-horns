@@ -82,3 +82,15 @@ No [painel a quatro blocos](../../runs/bulb_horn-review/diag01/bancada.png), a m
 - A barra rápida e a primeira pessoa em repouso aparecem no painel. O [renderizador](../../src/main/java/com/radaeli/create_horns/client/render/HandheldHornItemRenderer.java) usa uma pega sem braço nem placa na mão. A ficha gerada menciona sino e alavanca por engano. Conferir o inventário aberto, toque em primeira e terceira pessoa, canhoto, duas mãos e segundo cliente na próxima rodada. As outras cinco direções foram conferidas apenas no cadastro. Faltam teste físico de colisão e renderizador alternativo.
 - Áudio aprovado na checagem técnica do pipeline. OGG mono 44,1 kHz, 515 ms, −15,5 LUFS, pico verdadeiro −2,1 dBTP. Toque de 10 ticks na nota média, alcance de 28 blocos. O [ciclo de mão](../../src/main/java/com/radaeli/create_horns/server/BulbHornCycle.java) prevê 12 ticks com uma buzina e alternância a cada 6 com duas no padrão. Sem avaliação auditiva em jogo. Preservar áudio, notas, cadência e poses.
 - A sessão `diag01` registrou apenas a original. As decisões e os resultados da comparação posterior estão no início do relatório.
+
+## Reflexos no latão da prévia
+
+O latão da prévia estava sem brilho na [cena compare](../../runs/brass-flat-diag/prancha_02_bulb_horn.jpg). O acabamento testado na Coiled Brass Bugle e na 5-Chime Train Horn chegou a esta horn.
+
+Um reflexo atravessa a peça de latão entre os trechos de cobre e chega ao lábio, com o tom mais claro na abertura e no piso interno da boca. A ponteira junto à borracha recebeu o mesmo acabamento.
+
+Os pixels de latão do tom 4,5 para cima passaram de 0% para 7,9% (14,9% na original). O contraste médio por face foi de 0,52 para 1,13 (2,20 na original).
+
+[Antes e depois na cena compare](../../runs/brass-final/antes_depois_02_bulb_horn.jpg) · [Prancha offline](../models/previews/new_bulb_horn.png) · [Ficha atualizada](../models/new_bulb_horn.md). A geometria e os movimentos permanecem iguais.
+
+As capturas usam o cliente com Flywheel, só com o Create, ao meio-dia e sem shader. A aparência com shader e o renderizador alternativo estão pendentes.

@@ -71,3 +71,15 @@ O clipe do catálogo mostra a original numa gravação anterior. A versão exata
 4. **Mira.** O [contorno](../../src/main/java/com/radaeli/create_horns/content/SteamChimeWhistlePreviewBlock.java) acompanha os três níveis em repouso, a cuba e o comando lateral. O teste verifica as tampas em Z 0, 2 e 4, o punho em Z 7 e o vazio ao lado nas seis orientações. A colisão permanece igual à original.
 
 As medidas usam os centros das extremidades em um ciclo de 90 ticks, com quatro amostras por tick. A prancha offline não avalia a visibilidade da junta através do vapor nem a passagem manual em jogo.
+
+## Reflexos no latão da prévia
+
+O latão da prévia estava sem brilho na [cena compare](../../runs/brass-flat-diag/prancha_09_steam_chime_whistle.jpg). O acabamento testado na Coiled Brass Bugle e na 5-Chime Train Horn chegou a esta horn.
+
+Cada tubo tem um reflexo ao longo do comprimento e uma fileira de sombra sob a tampa de cobre. A cuba recebeu um reflexo próprio.
+
+Os pixels de latão do tom 4,5 para cima passaram de 1,5% para 10,4% (5,7% na original). O contraste médio por face foi de 1,67 para 1,56 (2,00 na original).
+
+[Antes e depois na cena compare](../../runs/brass-final/antes_depois_09_steam_chime_whistle.jpg) · [Prancha offline](../models/previews/new_steam_chime_whistle.png) · [Ficha atualizada](../models/new_steam_chime_whistle.md). A geometria e os movimentos permanecem iguais.
+
+As capturas usam o cliente com Flywheel, só com o Create, ao meio-dia e sem shader. A aparência com shader e o renderizador alternativo estão pendentes.

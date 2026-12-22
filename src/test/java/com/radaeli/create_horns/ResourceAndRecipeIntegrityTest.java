@@ -42,6 +42,64 @@ import static org.junit.jupiter.api.Assertions.*;
  * Covers matrix IDs CAT-03, CAT-04, and CAT-05 against the built production JAR resources.
  */
 class ResourceAndRecipeIntegrityTest {
+    @Test
+    @DisplayName("CAT-04: Preview brass highlights and Tyfon copper survive atlas packing")
+    void previewBellHighlights() throws IOException {
+        try (JarFile jar = new JarFile(DistributionAndCatalogTest.modJarPath().toFile())) {
+            for (String[] part : new String[][] {
+                    {"new_klaxon_horn", "cone_mouth_east"}, {"new_bulb_horn", "horn_mouth_east"},
+                    {"new_steam_chime_whistle", "steam_bowl_mid"}, {"new_submarine_klaxon", "frame_e"},
+                    {"new_truck_airhorn", "right_socket"}}) {
+                int peak = peakGreen(jar, part[0], part[1]);
+                assertTrue(peak >= 230, part[0] + " " + part[1] + ": " + peak);
+            }
+            // The streak starts on the flare and reaches the brightest brass stop at the lip.
+            int flare = peakGreen(jar, "new_brass_bugle", "bell_flare");
+            assertTrue(flare >= 210, "Bugle flare: " + flare);
+            int lip = peakGreen(jar, "new_brass_bugle", "bell_mouth_east");
+            assertTrue(lip >= 230, "Bugle lip: " + lip);
+            assertTrue(peakGreen(jar, "new_bulb_horn", "horn_collar") >= 195, "Gold collar");
+            for (String side : List.of("left", "right")) {
+                assertTrue(peakGreen(jar, "new_airship_tyfon", side + "_flare_6") >= 210);
+                assertTrue(peakGreen(jar, "new_airship_tyfon", side + "_rim_east") >= 230);
+                for (String copper : List.of("_band", "_flare_7")) {
+                    assertEquals(peakGreen(jar, "airship_tyfon", side + copper),
+                            peakGreen(jar, "new_airship_tyfon", side + copper), side + copper);
+                }
+            }
+            for (int i = 1; i <= 5; i++) {
+                int chime = peakGreen(jar, "new_diesel_train_horn", "chime_" + i + "_mouth_east");
+                assertTrue(chime >= 230, "Chime " + i + " lip: " + chime);
+            }
+        }
+    }
+
+    private static int peakGreen(JarFile jar, String id, String part) throws IOException {
+        String root = "assets/create_horns/";
+        var model = readJson(jar, root + "models/block/" + id + "/item.json");
+        for (var element : model.getAsJsonArray("elements")) {
+            var box = element.getAsJsonObject();
+            if (!part.equals(box.get("name").getAsString())) continue;
+            var face = box.getAsJsonObject("faces").getAsJsonObject("east");
+            var uv = face.getAsJsonArray("uv");
+            var key = face.get("texture").getAsString().substring(1);
+            var atlas = model.getAsJsonObject("textures").get(key).getAsString().split(":")[1];
+            try (var input = jar.getInputStream(jar.getJarEntry(root + "textures/" + atlas + ".png"))) {
+                var image = javax.imageio.ImageIO.read(input);
+                int peak = 0;
+                for (int y = Math.round(uv.get(1).getAsFloat() * image.getHeight() / 16);
+                     y < Math.round(uv.get(3).getAsFloat() * image.getHeight() / 16); y++) {
+                    for (int x = Math.round(uv.get(0).getAsFloat() * image.getWidth() / 16);
+                         x < Math.round(uv.get(2).getAsFloat() * image.getWidth() / 16); x++) {
+                        peak = Math.max(peak, (image.getRGB(x, y) >> 8) & 255);
+                    }
+                }
+                return peak;
+            }
+        }
+        throw new AssertionError(id + " missing " + part);
+    }
+
     private static final Pattern FORMAT_SPEC = Pattern.compile("%(\\d+\\$)?[a-zA-Z%]");
 
     private static final Map<String, String> EXPECTED_RECIPES = Map.ofEntries(

@@ -1,6 +1,6 @@
 # NEW 5-Chime Train Horn (`new_diesel_train_horn`) - Tier 3 - model rig
 
-Three forward bells and two rear bells on an iron manifold. The rear flares incorporate their ferrules. Both risers extend 0.25 px into the manifold. Brass lips surround five recessed mouths. Command-only preview.
+Three forward bells and two rear bells on an iron manifold. The rear flares incorporate their ferrules. Both risers extend 0.25 px into the manifold. Brass lips with one bright streak per side surround five recessed mouths. Command-only preview.
 
 - Overall size: ~14 x 14 x 16 px; bounds in rig space (1, 0, 0) -> (15, 14, 16) px.
 - Textures: `textures/block/new_diesel_train_horn/atlas*.png` (32x32, Create-style palette: brass, copper, andesite, dark iron, chrome).

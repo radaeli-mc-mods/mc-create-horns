@@ -70,3 +70,15 @@ O clipe do catálogo mostra a original numa gravação anterior. A versão exata
 - [x] **4.** A seleção acompanha as tampas fechadas e suas dobradiças. O teste prevê impactos frontais em Z 0, 3 e 12 e um raio vertical livre em X 8, Z 5 nas seis orientações. A colisão continua delegada ao original.
 
 A exportação passou pela verificação de sobreposição do gerador. Os 30 volumes do item correspondem aos do conjunto montado. As 165 faces dos modelos de bloco e peças móveis têm UVs dentro do atlas na escala de um texel por pixel do modelo. As poses offline não comprovam as partículas nem o aceite no cliente.
+
+## Reflexos no latão da prévia
+
+O latão da prévia estava sem brilho na [cena compare](../../runs/brass-flat-diag/prancha_07_truck_airhorn.jpg). O acabamento testado na Coiled Brass Bugle e na 5-Chime Train Horn chegou a esta horn.
+
+Retoque nos dois encaixes e nas dobradiças de latão. As cornetas cromadas não mudaram.
+
+Os pixels de latão do tom 4,5 para cima passaram de 1,8% para 12,3% (4,5% na original). O contraste médio por face foi de 1,36 para 1,81 (2,67 na original).
+
+[Antes e depois na cena compare](../../runs/brass-final/antes_depois_07_truck_airhorn.jpg) · [Prancha offline](../models/previews/new_truck_airhorn.png) · [Ficha atualizada](../models/new_truck_airhorn.md). A geometria e os movimentos permanecem iguais.
+
+As capturas usam o cliente com Flywheel, só com o Create, ao meio-dia e sem shader. A aparência com shader e o renderizador alternativo estão pendentes.

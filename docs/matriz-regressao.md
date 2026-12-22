@@ -36,6 +36,8 @@ A CI em `.github/workflows/ci.yml` executa os três perfis (`base` com `-PnoSabl
 | `VIS-STEAM` | `content/SteamChimeWhistlePreviewBlockTest` | Curso dos tubos, três alturas e alavanca |
 | `VIS-TYFON` | `content/AirshipTyfonPreviewBlockTest` | Apoios, união e seleção das duas metades |
 | `VIS-SUB` | `content/SubmarineKlaxonPreviewBlockTest` | Folga das venezianas, tampa e seleção da lanterna |
+| `VIS-COMPARE` | `showcase/ComparisonSiteTest` | Ordem, pares, orientações, apoios e reconstrução da bancada |
+| `VIS-TANK` | `showcase/WaterTankBuilderTest` | Tanque de vidro de 10 × 10 × 10, interior de água-fonte e reconstrução confinada ao volume |
 | `NET-07`, `CLI-01`..`CLI-05`, `VIS-01`..`VIS-04` | `client/ClientAudioAndVisualTest` | Áudio, abafamento, culling, animadores, partículas e shake (+ revisão `CLI-02`/`VIS-02`) |
 | `EST-01`, `EST-02` | `StabilityAndStressTest` | 100 ciclos sem vazamento e estabilidade sob jitter/perda de soltura |
 
@@ -87,7 +89,7 @@ Valores extraídos de `HornDefinitions`. Comparar com uma referência revisada a
 | CAT-01 | P0 · Mundo | Conferir as 12 definições da tabela, bloco, item, entidade de bloco, aba criativa e suporte ao apito. Verificar separadamente que cada prévia tem bloco, item e entidade válidos e fica fora da aba. Os dois itens intermediários devem existir com IDs distintos. |
 | CAT-02 | P1 · Lógica | Em registro isolado, tentar ID duplicado e registro após congelamento. Ambos falham sem substituir a definição anterior. Consulta desconhecida não inicia som. |
 | CAT-03 | P0 · JAR + Mundo | Validar os 12 caminhos de receita, ingredientes, padrões e saída. Fabricar um exemplar por tipo. Nas duas sequenciadas, acompanhar intermediário, operações, repetições e produto final. |
-| CAT-04 | P1 · JAR | Resolver estados, modelos de bloco e item, pais, texturas, peças móveis e loot. Validar chaves EN/pt-BR de nomes, notas, legendas, atalhos e dicas, com parâmetros compatíveis. |
+| CAT-04 | P1 · JAR | Resolver estados, modelos de bloco e item, pais, texturas, peças móveis e loot. Validar chaves EN/pt-BR de nomes, notas, legendas, atalhos e dicas, com parâmetros compatíveis. Conferir nas UVs laterais do atlas o tom mais claro do latão em uma peça visível de cada NEW ajustada (Bulb, Classic, Bugle, Truck, as cinco bocas da Train, Steam, Tyfon e Submarine), o reflexo da Bugle já na campana, e o pico de brilho do cobre original na cinta e na garganta das duas saídas da Tyfon. |
 | CAT-05 | P0 · JAR + Cliente | Conferir 35 eventos de áudio esperados, incluindo três variantes abafadas. Cruzar registro, sounds.json, legenda, caminho com capitalização exata e OGG decodificável. Reproduzir após recarga. |
 | CAT-06 | P1 · Mundo | Reabrir o mundo de migração com notas extremas, água e energia salvas. Conferir os dois controladores grandes e ausência de itens perdidos ou substituídos. |
 
@@ -221,6 +223,8 @@ Antes de implementar, cruzar LOC-01 a LOC-04 com `LoconauticsCompatTest`, em des
 | VIS-STEAM | P1 · Lógica + Cliente | NEW Multi-Tone Steam Whistle mantém os tubos ligados à cuba durante a elevação. Mirar nas três tampas e no punho. Verificar a alavanca e o alívio sob o vapor. |
 | VIS-TYFON | P1 · Lógica + Cliente | NEW Airship Tyfon mantém os dois ressonadores assentados e o intervalo central aberto até o tanque. Conferir dianteira e traseira nas quatro direções, a junta no recuo, o manômetro e a descarga. |
 | VIS-SUB | P1 · Lógica + Cliente | NEW Submarine Klaxon abre as venezianas sem atravessar a grade. Conferir o apoio da tampa nos quatro postes, a visibilidade da lâmpada girando e o vazio lateral acima da carcaça. |
+| VIS-COMPARE | P1 · Lógica + Cliente | Executar `/showcase compare` duas vezes. Conferir 12 pares por fileira, original à esquerda e NEW à direita. Parede voltada ao sul e bancada para cima, com Ship e Airship horizontais sobre as duas prateleiras. |
+| VIS-TANK | P1 · Lógica + Cliente | Executar `/showcase water_tank` e conferir as seis faces de vidro e o interior preenchido. Remover um vidro e um bloco de água e executar novamente para restaurar o tanque. |
 | EST-01 | P2 · MP | Repetir 100 ciclos de montar, tocar, abandonar e desmontar. Após as caudas, conferir ausência de fontes, sessões, sons, poses e filas pendentes. Comparar memória e tempo por tick com o início. |
 | EST-02 | P2 · MP + Revisão | Repetir Bulb dupla e veículo sob latência, variação de TPS e perda de foco. Registrar tempos em ticks e tempo real. Detectar batidas duplicadas, braço preso e divergência persistente entre clientes. |
 | EST-03 | P0 · Lógica + Cliente + MP | 100 buzinas no mesmo tick, em 1 e em 10 veículos, com vários ouvintes: até 48 canais, um pacote de posição por ouvinte a cada 4 ticks e nada restante no fim. No cliente real, capturar spark em idle, com 1 e com 100, movendo a buzina e movendo o jogador, com o efeito ligado e desligado. |

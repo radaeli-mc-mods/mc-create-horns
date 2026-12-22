@@ -1,6 +1,6 @@
 # NEW Airship Tyfon (`new_airship_tyfon`) - Tier 4 - model rig
 
-Twin brass resonators sit on two short andesite saddles. Each has a copper throat and a sliding iron neck inside a fixed socket on the pressure tank. The outline follows the two mouths and the instruments at rest. The collision volumes below are unchanged. The saddles reach Y 6.25 at local Z 6..8. Each 3 px neck engages its socket by 0.75 px at rest. Recoil is staggered by two ticks. The second condensation ring starts on attack tick 4.
+Twin brass resonators, each with one long reflection, sit on short andesite saddles. A copper band and a copper throat frame the brass. A sliding iron neck enters a fixed socket on the pressure tank. The outline follows the two mouths and the instruments at rest. The collision volumes below are unchanged. The saddles reach Y 6.25 at local Z 6..8. Each 3 px neck engages its socket by 0.75 px at rest. Recoil is staggered by two ticks. The second condensation ring starts on attack tick 4.
 
 - Overall size: 16 x 16 x 32 px (2 blocks); bounds in rig space (0, 0, -16) -> (16, 16, 16) px.
 - Textures: `textures/block/new_airship_tyfon/atlas*.png` (32x32, Create-style palette: brass, copper, andesite, dark iron, chrome).

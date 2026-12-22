@@ -1,6 +1,6 @@
 # NEW Classic Klaxon (`new_klaxon_horn`) - Tier 2 - model rig
 
-Command-only preview. Four copper blades span 6.5 px inside a 2.5 px window. The hub and bars reach the rear plate at Z 13.5. The brass lip, cone and vented plate share a soft highlight. Uses the original sound, animator and mounting dimensions.
+Command-only preview. Four copper blades span 6.5 px inside a 2.5 px window. The hub and bars reach the rear plate at Z 13.5. One reflection runs along the brass cone and another crosses the drum. Uses the original sound, animator and mounting dimensions.
 
 - Overall size: 9 x 12 x 14 px; bounds in rig space (3.5, 2, 2) -> (12.5, 14, 16) px.
 - Textures: `textures/block/new_klaxon_horn/atlas*.png` (32x32, Create-style palette: brass, copper, andesite, dark iron, chrome).
