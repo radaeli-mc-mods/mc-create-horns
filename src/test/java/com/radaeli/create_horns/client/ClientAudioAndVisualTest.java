@@ -240,6 +240,65 @@ class ClientAudioAndVisualTest {
     }
 
     @Test
+    @DisplayName("CLI-06: Voices over the limit hold no channel, follow their phases and rejoin without restarting old clips")
+    void cli06VoicesOverLimitUseNoChannel() {
+        ConfigTestSupport.setClient("sound.maxInstances", 4);
+        List<HornSource> sources = new ArrayList<>();
+        for (int i = 0; i < 20; i++) {
+            HornSource s = HornSource.fixed(UUID.randomUUID());
+            sources.add(s);
+            // farthest first, so the closest ones arrive with every slot already taken
+            ClientHornManager.onStart(new HornStartPayload(s, HornDefinitions.SHIP_FOGHORN.id(),
+                    new Vec3((20 - i) * 10, 0, 0), 1, 1f, HornPhase.ATTACK, 0, 384f, 1f, false));
+        }
+        assertEquals(4, client.activeSounds().size());
+        client.advance(6);
+        assertEquals(4, client.activeSounds().size());
+        for (int i = 0; i < 20; i++) {
+            assertEquals(i >= 16, ClientHornManager.stateFor(sources.get(i)).audibleGain() > 0f, "voice " + i);
+            assertEquals(HornPhase.ATTACK, ClientHornManager.stateFor(sources.get(i)).phase());
+        }
+        // The closest ones took over within the tick, so they still played their start clip
+        assertTrue(client.activeSounds().stream().allMatch(s -> s.getLocation().getPath().contains("start")));
+
+        // A voice regaining its slot mid-attack stays quiet until the loop instead of starting the clip late
+        client.setCameraPos(new Vec3(200, 0, 0));
+        client.advance(1);
+        int played = client.playedSounds().size();
+        client.advance(4);
+        assertEquals(played, client.playedSounds().size());
+        assertEquals(0, client.activeSounds().size());
+        client.advance(20);
+        assertEquals(HornPhase.SUSTAIN, ClientHornManager.stateFor(sources.get(0)).phase());
+        assertEquals(4, client.activeSounds().size());
+        assertTrue(client.activeSounds().stream().allMatch(s -> s.getLocation().getPath().contains("loop")));
+
+        // Release while silent plays no tail and leaves nothing behind
+        sources.forEach(s -> ClientHornManager.onPhase(new HornPhasePayload(s, HornPhase.RELEASE)));
+        client.advance(5);
+        assertEquals(4, client.activeSounds().size());
+        sources.forEach(s -> ClientHornManager.onStop(new HornStopPayload(s)));
+        client.advance(10);
+        assertEquals(0, client.activeSounds().size());
+        sources.forEach(s -> assertNull(ClientHornManager.stateFor(s)));
+    }
+
+    @Test
+    @DisplayName("CLI-07: Voices at nearly the same distance do not trade slots every tick")
+    void cli07SlotHysteresis() {
+        ConfigTestSupport.setClient("sound.maxInstances", 1);
+        for (int i = 0; i < 2; i++) {
+            ClientHornManager.onStart(new HornStartPayload(HornSource.fixed(UUID.randomUUID()), HornDefinitions.SHIP_FOGHORN.id(),
+                    new Vec3(i * 100, 0, 0), 1, 1f, HornPhase.SUSTAIN, 0, 384f, 1f, false));
+        }
+        for (int t = 0; t < 40; t++) {
+            client.setCameraPos(new Vec3(t % 2 == 0 ? 49 : 51, 0, 0));
+            client.tickClient();
+        }
+        assertEquals(1, client.playedSounds().size());
+    }
+
+    @Test
     @DisplayName("CLI-05: Failed loop retries after 20 ticks, stops retrying on HornStop, and clear() silences all")
     void cli05FailedLoopRetryAndClear() {
         HornSource src = HornSource.fixed(UUID.randomUUID());
