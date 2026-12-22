@@ -71,6 +71,7 @@ Client options live in `config/create_horns-client.toml` and server options in `
 | :--- | :--- | :--- | :--- |
 | `masterVolume` / `gainHardCap` | Client | `1.0` / `0.85` | Overall horn volume and max close-range loudness |
 | `maxInstances` | Client | `24` | Max simultaneous horns audible (farthest cut first) |
+| `dopplerEnabled` / `dopplerStrength` | Client | `true` / `1.0` | Horns sound higher while approaching and lower while moving away; strength goes from `0` to `2` |
 | `cameraShake` / `cameraShakeIntensity` | Client | `true` / `1.0` | Gentle screen shake within 10 blocks of Tier 4 horns |
 | `particleDensity` | Client | `1.0` | Multiplier for horn particles (`0` disables) |
 | `rangeMultiplier` / `volumeMultiplier` | Server | `1.0` / `1.0` | Global multipliers applied on top of per-tier and per-horn values |

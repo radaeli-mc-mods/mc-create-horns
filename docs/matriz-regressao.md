@@ -23,11 +23,13 @@ A CI em `.github/workflows/ci.yml` executa os três perfis (`base` com `-PnoSabl
 | `SOM-01`..`SOM-06` | `server/HornServiceLifecycleTest` | 42 combinações buzina × nota, antispam, limpeza e dimensões |
 | `CFG-01`, `CFG-02`, `FX-01`..`FX-03` | `server/ConfigAndWorldEffectsTest` | Escalas, overrides, bloqueios e raios de efeitos no mundo |
 | `MAO-01`..`MAO-08` | `server/HandheldAndBulbHornTest` | Portáteis, Bulb dupla e ciclo/pose no cliente (+ revisão visual `MAO-08`) |
-| `VEI-01`..`VEI-07`, `TRE-01`..`TRE-03` | `compat/VehicleAndTrainCompatTest` | Contraptions, trens Create, apito manual e chegada |
-| `SAB-01`, `SAB-02` | `compat/SableCompatTest` | Subníveis Sable/Aeronautics (ignorado no perfil Base via assumption) |
+| `VEI-01`..`VEI-08`, `TRE-01`..`TRE-03` | `compat/VehicleAndTrainCompatTest` | Contraptions, trens Create, apito manual e chegada |
+| `SAB-01`..`SAB-03` | `compat/SableCompatTest` | Subníveis Sable/Aeronautics (ignorado no perfil Base via assumption) |
 | `LOC-01`..`LOC-04` | `LoconauticsCompatTest` | Mixins, consist, caldeira e chegada Loconautics (ignorado sem o mod) |
-| `NET-01`..`NET-06` | `server/NetworkAndObserverTest` | Codecs de 8 pacotes, chaves `HornSource`, late-join e posição móvel |
-| `NET-07`, `CLI-01`..`CLI-05`, `VIS-01`..`VIS-04` | `client/ClientAudioAndVisualTest` | Áudio, abafamento, culling, animadores, partículas e shake (+ revisão `CLI-02`/`VIS-02`) |
+| `NET-01`..`NET-06`, `NET-08`..`NET-10`, `EST-03` | `server/NetworkAndObserverTest` | Codecs de 8 pacotes, chaves `HornSource`, late-join, posição móvel e tráfego com 100 buzinas |
+| `NET-07`, `CLI-01`..`CLI-07`, `VIS-01`..`VIS-04` | `client/ClientAudioAndVisualTest` | Áudio, abafamento, culling, animadores, partículas e shake (+ revisão `CLI-02`/`VIS-02`) |
+| `DOP-01`..`DOP-03` | `client/sound/doppler/DopplerCoreTest` | Física, suavização e zero alocação do Doppler |
+| `DOP-04`..`DOP-13`, `EST-03` | `client/DopplerIntegrationTest` | Doppler nas 12 buzinas, casos-limite, ouvintes diferentes, idle e 100 buzinas |
 | `EST-01`, `EST-02` | `StabilityAndStressTest` | 100 ciclos sem vazamento e estabilidade sob jitter/perda de soltura |
 
 ## Como usar
@@ -38,6 +40,8 @@ Cada ID descreve uma família de testes. Registrar por execução o ID, perfil, 
 - **P1** cobre regras específicas, combinações e compatibilidade. Executar antes de uma versão pública.
 - **P2** cobre qualidade perceptiva, estabilidade prolongada e situações raras.
 - **JAR** inspeciona o artefato distribuído. **Lógica** usa relógio controlado e eventos observáveis. **Mundo** exige registros e mundo NeoForge. **Cliente** exige o cliente real. **MP** usa servidor dedicado com dois clientes independentes. **Revisão** exige escuta ou inspeção visual até haver referência aprovada.
+
+`.\gradlew dopplerBenchmark` mede o tempo do cálculo do Doppler por tick. Só relata: tempo de relógio varia demais para reprovar um build.
 
 | Perfil | Ambiente futuro | O que comparar |
 |---|---|---|
@@ -142,11 +146,13 @@ Valores extraídos de `HornDefinitions`. Comparar com uma referência revisada a
 | VEI-05 | P0 · Mundo | Em movimento, alternar alavanca, contato, bloco e tocha de redstone adjacentes. Conferir direção de saída e ambas as metades. Fonte que depende de rede indisponível não deve travar a estrutura. |
 | VEI-06 | P1 · Mundo | Montar uma buzina afinada, clicar e usar Wrench em movimento, desmontar e montar novamente. Persistir a nota no controlador, sem fonte duplicada. Shift + Wrench não altera afinação em movimento. |
 | VEI-07 | P0 · MP | Girar, mover, desmontar e remover veículo durante sustentação. Comparar posição mundial com a boca do modelo, som e partículas. Ausência temporária de rastreamento no cliente não deve deslocar o som para a origem do mundo. |
+| VEI-08 | P1 · Mundo + Cliente | Tocar em contraption e trem com ouvinte embarcado e fora. Embarcado em qualquer vagão do mesmo trem ouve a nota pura. Outro trem não conta como o mesmo veículo. |
 | TRE-01 | P0 · MP | Sprint nos Train Controls aciona apenas buzinas elegíveis do trem dirigido. Rejeitar UUID inválido ou de outro trem. Repetir com apito Create instalado e H simultâneo. |
 | TRE-02 | P0 · Mundo | Iniciar navegação a 99, 100 e 101 blocos. Observar a flag de anúncio do Create e passagem por 60. Só uma transição armada para desarmada perto do destino gera fila. Testar cancelamento distante e múltiplos vagões observando o mesmo evento. |
 | TRE-03 | P1 · Mundo | Usar trem reto com buzinas separadas por 3 blocos. Conferir disparos defasados em 6 ticks e ordem invertida na marcha a ré. Repetir viagem e parar servidor com fila pendente. |
 | SAB-01 | P0 · MP | Sentar em subnível com duas buzinas e outro veículo ao lado. H alcança apenas controladores carregados do veículo ocupado. Sair do assento, trocar de veículo ou remover subnível libera a sessão. |
 | SAB-02 | P0 · Mundo + Cliente | Transladar e rotacionar subnível. Resolver posição, orientação e efeitos no mundo, mantendo a identidade da fonte do início à parada. Comparar com bloco comum fora do plot. |
+| SAB-03 | P1 · Mundo + Cliente | Projetar a posição anterior do subnível e reconhecer quem está sentado ou em pé nele, sem Doppler para essa pessoa. |
 
 ### Loconautics em desenvolvimento
 
@@ -170,6 +176,9 @@ Antes de implementar, cruzar LOC-01 a LOC-04 com `LoconauticsCompatTest`, em des
 | NET-05 | P1 · MP | Fonte móvel sem rastreamento local. Deslocar 4 blocos em 4 ticks e validar velocidade de 1 bloco/tick. Verificar deslocamentos abaixo de 0,05, extrapolação e retorno à resolução local. |
 | NET-06 | P0 · MP | Um ouvinte sai, troca de dimensão e reconecta durante loop. O outro ouvinte continua normalmente. Ao reentrar, receber apenas a fase atual e limpar vozes antigas. |
 | NET-07 | P1 · Cliente | Receber fase, posição ou parada sem início conhecido, parada duplicada e novo início sobre a mesma fonte. Não criar voz fantasma nem deixar duas sustentações simultâneas. |
+| NET-08 | P0 · MP | Fonte fora do alcance do cliente anda e para. O som para no mesmo lugar. Sem novas atualizações, a extrapolação termina em 10 ticks. |
+| NET-09 | P1 · Lógica | Fonte muito lenta informa a velocidade real, medida entre amostras consecutivas. |
+| NET-10 | P1 · Lógica | 300 fontes móveis geram no máximo 2 pacotes de posição por ouvinte a cada 4 ticks, com inícios defasados. |
 
 ## Áudio, animação e estabilidade
 
@@ -180,12 +189,25 @@ Antes de implementar, cruzar LOC-01 a LOC-04 com `LoconauticsCompatTest`, em des
 | CLI-03 | P1 · Cliente | Cruzar bloco seco ou alagado com câmera seca ou submersa. Somente fonte alagada e câmera seca usam variante abafada no Submarine ou ganho ×0,45 nos demais simples. Comparar entrada e saída da água durante loop. Ver R2. |
 | CLI-04 | P1 · Cliente | Criar 23, 24 e 25 fontes sustentadas com distâncias distintas. As 24 mais próximas permanecem audíveis. Mover a câmera e reduzir quantidade para conferir recuperação. Repetir com limite 1. |
 | CLI-05 | P1 · Cliente | Provocar falha de início do loop em ambiente isolado. Verificar nova tentativa após 20 ticks e encerramento após parada. Sair do mundo com vozes e caudas ativas deve silenciar ambas. |
+| CLI-06 | P0 · Cliente | Acima do limite, a voz não ocupa canal, segue as fases e volta sem começar clipe pelo meio. Soltar em silêncio não toca cauda. |
+| CLI-07 | P1 · Cliente | Duas fontes quase à mesma distância no limite não trocam de canal a cada tick. |
+| DOP-01 | P0 · Lógica | A 28 blocos/s, cerca de +1,47 semitom aproximando e −1,36 afastando. Movimento conjunto é neutro. Pitch final sempre entre 0,5 e 2. |
+| DOP-02 | P0 · Lógica | Passagem rente sem salto nem repique. Teleporte segura o fator por 2 ticks e depois relaxa. |
+| DOP-03 | P0 · Lógica | 100 vozes por 1000 ticks sem alocar memória. |
+| DOP-04, DOP-05 | P0 · Cliente + Revisão | Nas 12 buzinas, mover a fonte e depois o ouvinte. Pitch certo desde o primeiro instante e volta à nota ao parar. |
+| DOP-06 | P0 · Cliente | Passageiro e movimento em formação ouvem a nota pura, mesmo com a câmera interpolada por frame. |
+| DOP-07, DOP-08 | P0 · Cliente | Teleporte, troca de câmera, veículo recriado e troca entre posição local e do servidor não geram pico. |
+| DOP-09 | P1 · Cliente | Pausa congela o fator, `/tick rate` o escala e a config muda sem salto. |
+| DOP-10 | P1 · Cliente | Transições seguem o áudio tocado, sem buraco com pitch alto nem corte com pitch baixo. |
+| DOP-11, DOP-12 | P0 · MP | Os mesmos pacotes soam mais agudos à frente, mais graves atrás e normais a bordo. Portátil muda para os outros, nunca para quem segura. |
+| DOP-13 | P0 · Cliente | Sem buzina tocando, nenhuma leitura de câmera, ouvinte ou fonte. |
 | VIS-01 | P1 · Lógica | Instanciar animador de cada ID. Conferir peças, hierarquia, matrizes finitas, reação à fase, reinício na mesma fase e retorno ao repouso. Interpolar em 0, 0,5 e 1. |
 | VIS-02 | P1 · Cliente + Revisão | Capturar os 12 modelos em inventário, bloco, estrutura móvel e, quando aplicável, na mão. Comparar Flywheel e renderização alternativa. Conferir pivôs, partes emissivas, encaixe das metades, orientação e ausência de peças duplicadas. |
 | VIS-03 | P1 · Cliente | Conferir partículas na boca durante rotação, movimento, água e redução de densidade até zero. Verificar recarga de recursos e retorno de região descarregada sem animação congelada. |
 | VIS-04 | P1 · Cliente | Tremor só no tier 4. Com envelope cheio, força relativa 1, 0,25 e 0 a 0, 5 e 10 blocos. Múltiplas fontes usam o máximo. Desligar, zerar intensidade ou pausar elimina o efeito. |
 | EST-01 | P2 · MP | Repetir 100 ciclos de montar, tocar, abandonar e desmontar. Após as caudas, conferir ausência de fontes, sessões, sons, poses e filas pendentes. Comparar memória e tempo por tick com o início. |
 | EST-02 | P2 · MP + Revisão | Repetir Bulb dupla e veículo sob latência, variação de TPS e perda de foco. Registrar tempos em ticks e tempo real. Detectar batidas duplicadas, braço preso e divergência persistente entre clientes. |
+| EST-03 | P0 · Lógica + Cliente + MP | 100 buzinas no mesmo tick, em 1 e em 10 veículos, com vários ouvintes: até 48 canais, um pacote de posição por ouvinte a cada 4 ticks e nada restante no fim. No cliente real, capturar spark em idle, com 1 e com 100, movendo a buzina e movendo o jogador, com o efeito ligado e desligado. |
 
 ## Riscos e decisões resolvidas
 

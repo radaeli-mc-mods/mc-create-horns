@@ -145,7 +145,7 @@ Com base na auditoria dos arquivos em `src/main/java/com/radaeli/create_horns/`:
   - `content/*` e `content/contraption/*`: `HornBlock`, `LargeHornBlock`, `HornBlockEntity`, `HandheldHornItem`, `HornShapes`, `HornPart`, `HornDefinitionHolder`, `HornMovementBehaviour`, `HornMovingInteraction`, `ContraptionRedstone` (e eventuais preview blocks/items se mantidos)
   - `server/*`: `HornService`, `ActiveHorn`, `BikeBellCycle`, `BulbHornCycle`, `HornWorldEffects`
   - `client/*` (exceto `anim/*` puros e `HornRolloff`): `ClientHornManager`, `HornVoice`, `HornSoundInstance`, `VehicleHornKeys`, `CameraShake`, `client/render/*`, `client/mixin/BikeBellHandLayerMixin`
-  - `network/*`: todos os payloads (`HornStartPayload`, `HornPhasePayload`, `HornStopPayload`, `HornPositionPayload`, `BikeBellGesturePayload`, `BulbHonkPayload`, `BulbReleasePayload`, `VehicleHornPayload`, `TrainWhistlePayload`) e `HornNetwork`
+  - `network/*`: todos os payloads (`HornStartPayload`, `HornPhasePayload`, `HornStopPayload`, `HornPositionsPayload`, `BikeBellGesturePayload`, `BulbHonkPayload`, `BulbReleasePayload`, `VehicleHornPayload`, `TrainWhistlePayload`) e `HornNetwork`
   - `config/*`: `HornsClientConfig`, `HornsServerConfig`
   - `compat/`: `CompatSetup`, `VehicleHornHolds`, `VehicleHornSessions`, `VehicleHornKeyHandler`, e `compat/create/*` (`CreateCompat`, `ContraptionHorns`, `ContraptionHornResolver`, `TrainHornEvents`)
 

@@ -59,6 +59,17 @@ Várias entradas podem segurar a mesma buzina ao mesmo tempo (`compat/VehicleHor
 | `create_horns:contraption` | id/UUID da entidade + posição local | `toGlobalVector` da `AbstractContraptionEntity`. |
 | `create_horns:sable_block` | posição no plot | `SubLevel.logicalPose().transformPosition` (só carregado com Sable). |
 
-Todos marcam `syncsPosition()`: enquanto a buzina toca, o servidor manda `HornPositionPayload` (posição + velocidade por tick) a cada 4 ticks se ela se moveu. O cliente só usa isso quando não consegue resolver sozinho (vagão fora do alcance de entidades, sublevel não carregado) e extrapola com a velocidade entre os pacotes.
+Todos marcam `syncsPosition()`: enquanto a buzina toca, o servidor manda `HornPositionsPayload` a cada 4 ticks, com posição e velocidade por tick das buzinas que se moveram ou mudaram de velocidade. É um pacote por ouvinte (dividido acima de 256 buzinas), agrupado por veículo. Uma buzina que para recebe uma última atualização. O cliente só usa isso quando não consegue resolver sozinho (vagão fora do alcance de entidades, sublevel não carregado) e extrapola com a velocidade entre os pacotes, por no máximo 10 ticks.
+
+### Efeito Doppler
+
+É calculado só no cliente, uma vez por tick, e apenas para vozes com canal de áudio (`client/sound/doppler`). O servidor não participa. O pitch da nota é multiplicado por um fator em `HornSoundInstance`; o Doppler do OpenAL não é usado, porque o Sable altera seus valores globais.
+
+Um resolver de fonte móvel deve implementar também:
+
+- `previousPosition`: posição um tick atrás, para a buzina já começar com o pitch certo;
+- `sharesVehicle`: se o ouvinte está no mesmo veículo, caso em que a nota não muda.
+
+O ouvinte é a posição por tick da entidade da câmera. A posição da câmera é interpolada por frame e criaria um efeito falso para passageiros.
 
 A animação continua lendo o `HornClientState` do block entity renderizado: na contraption é `Contraption.getBlockEntityClientSide(localPos)`; no sublevel é o próprio block entity do plot.

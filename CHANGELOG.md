@@ -5,6 +5,20 @@ All notable changes to Create: Horns & Whistles are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this
 project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **Doppler effect** — Horns sound higher while approaching you and lower while moving away, whether the horn, you, or both are moving. Everyone riding the same vehicle keeps hearing the normal note. Turn it off or adjust it with `dopplerEnabled` and `dopplerStrength` in the client config.
+
+### Changed
+
+- **Many horns at once** — Vehicles with dozens of horns now use far less network traffic and no longer crowd out other game sounds. Clients and servers must run the same version of the mod.
+
+### Fixed
+
+- Horns on distant vehicles no longer keep drifting away after the vehicle stops.
+
 ## [0.2.0] - 2026-12-20
 
 ### Added
