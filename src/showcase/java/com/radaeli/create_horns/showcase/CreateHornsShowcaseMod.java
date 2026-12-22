@@ -14,6 +14,7 @@ public final class CreateHornsShowcaseMod {
     public CreateHornsShowcaseMod(IEventBus modBus) {
         modBus.addListener(ShowcaseNetwork::register);
         NeoForge.EVENT_BUS.register(ShowcaseServerController.class);
+        NeoForge.EVENT_BUS.register(BenchController.class);
         if (FMLEnvironment.dist == Dist.CLIENT) {
             modBus.addListener(ShowcaseClientDirector::registerKeys);
         }
