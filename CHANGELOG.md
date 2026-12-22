@@ -5,7 +5,7 @@ All notable changes to Create: Horns & Whistles are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this
 project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.3.0-beta.1] - 2026-12-22
 
 ### Added
 
@@ -13,11 +13,15 @@ project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
-- **Many horns at once** — Vehicles with dozens of horns now use far less network traffic and no longer crowd out other game sounds. Clients and servers must run the same version of the mod.
+- **Many horns at once** — Vehicles with dozens of horns now use far less network traffic and no longer crowd out other game sounds.
 
 ### Fixed
 
+- Right-clicking a placed horn now sounds it.
 - Horns on distant vehicles no longer keep drifting away after the vehicle stops.
+- Horns on moving contraptions and vehicles now sound muffled underwater, and the **Submarine Klaxon** releases bubbles there, like placed horns do.
+- A horn held with the vehicle horn controls no longer stops when its redstone signal turns off.
+- Setting `tier4MaxConcurrent` to 0 now removes the limit on Colossal horns instead of silencing them.
 
 ## [0.2.0] - 2026-12-20
 
