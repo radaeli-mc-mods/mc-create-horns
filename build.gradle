@@ -85,6 +85,15 @@ dependencies {
     testImplementation 'org.mockito:mockito-core:5.14.2'
 }
 
+// NeoForge loads test classes in the tested mod's module. Include only the studio builders,
+// leaving the showcase entrypoint, event handlers and metadata out of the test runtime.
+tasks.named('compileTestJava', JavaCompile) {
+    source fileTree('src/showcase/java') {
+        include '**/ComparisonSite.java', '**/ShowcaseScenes.java', '**/StudioBuilder.java'
+        include '**/WaterTankBuilder.java'
+    }
+}
+
 test {
     dependsOn tasks.jar
     useJUnitPlatform()
