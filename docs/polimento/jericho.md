@@ -2,7 +2,22 @@
 
 **Prioridade 1 de 3** na próxima rodada de desenvolvimento.
 
+## Modelo final
+
+Bloco `create_horns:jericho_siren`, ainda sem som. [Contrato do rig](../models/jericho_siren.md) · [Prévia](../models/previews/jericho_siren.png)
+
+- **Montagem.** Placa de 6 × 8 em Z 15–16. De frente, some atrás do tambor e as pás dominam o contorno.
+- **Janela.** Quatro postes de 1 × 1 deixam 3 px livres em Z 8–11, com o rotor de cobre à vista dos dois lados. O aro ficou menos brilhante que as pontas das pás.
+- **Hélice.** 22,5° em repouso, já aplicados na malha. Pivô (8, 8, 2), raio 7,28 e folga de 0,72 até a borda do bloco. O rotor passa a mais de 0,24 dos postes.
+- **Movimento.** Até 900°/s. Ao soltar, freia até a meia-volta seguinte, que coincide com o repouso.
+- **Emissão.** (4, 8, 9,5) e (12, 8, 9,5), para os lados.
+- **Interação.** A seleção acompanha as pás em repouso com caixas escalonadas. A colisão cobre tambor e cubo, e as pás ficam livres.
+
+Falta conferir em veículo em movimento, com dois clientes e sem Flywheel.
+
 ## Refinamento V2
+
+Plano que orientou o modelo final. As escolhas estão na seção anterior.
 
 [Plano comum](../concepts/refinamento.md) · [Comparação com o Classic Klaxon](klaxon_horn.md)
 

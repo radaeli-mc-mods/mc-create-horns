@@ -33,6 +33,9 @@ public final class HornAnimators {
         register(CreateHorns.id("ship_foghorn"), ShipFoghornAnimator::new);
         register(CreateHorns.id("airship_tyfon"), AirshipTyfonAnimator::new);
         register(CreateHorns.id("submarine_klaxon"), SubmarineKlaxonAnimator::new);
+        register(CreateHorns.id("jericho_siren"), JerichoSirenAnimator::new);
+        register(CreateHorns.id("ocean_liner_whistle"), UprightWhistleAnimator::oceanLiner);
+        register(CreateHorns.id("british_whistle"), UprightWhistleAnimator::british);
     }
 
     private HornAnimators() {}

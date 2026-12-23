@@ -31,6 +31,7 @@ public final class HornDefinition {
     private final boolean supportsTrainWhistle;
     private final boolean handheld;
     private final boolean muffledVariant;
+    private final boolean silent;
     private final List<HornNote> notes;
     private final int defaultNote;
     private final HornMultiblock multiblock;
@@ -69,6 +70,7 @@ public final class HornDefinition {
         this.supportsTrainWhistle = b.supportsTrainWhistle;
         this.handheld = b.handheld;
         this.muffledVariant = b.muffledVariant;
+        this.silent = b.silent;
         this.notes = List.copyOf(b.notes);
         this.original = b.original;
         this.rootKey = b.rootKey;
@@ -141,6 +143,8 @@ public final class HornDefinition {
     public boolean supportsTrainWhistle() { return supportsTrainWhistle; }
     public boolean handheld() { return handheld; }
     public boolean hasMuffledVariant() { return muffledVariant; }
+    /** No clips yet: the horn animates and emits particles, but plays nothing and the world does not react to it. */
+    public boolean silent() { return silent; }
     public List<HornNote> notes() { return notes; }
     public int defaultNote() { return defaultNote; }
     public HornNote note(int index) { return notes.get(Math.floorMod(index, notes.size())); }
@@ -176,8 +180,9 @@ public final class HornDefinition {
         return ResourceLocation.fromNamespaceAndPath(id.getNamespace(), "horn." + id.getPath() + "." + part);
     }
 
-    /** Clip parts this horn uses (including {@code *_muffled} variants when enabled). */
+    /** Clip parts this horn uses (including {@code *_muffled} variants when enabled). Empty for a {@link #silent()} horn. */
     public List<String> soundParts() {
+        if (silent) return List.of();
         if (audioMode == AudioMode.ONESHOT) {
             return muffledVariant ? List.of("oneshot", "oneshot_muffled") : List.of("oneshot");
         }
@@ -200,6 +205,7 @@ public final class HornDefinition {
         private boolean supportsTrainWhistle = true;
         private boolean handheld;
         private boolean muffledVariant;
+        private boolean silent;
         private List<HornNote> notes = List.of(HornNote.of("low", 0.84f), HornNote.of("mid", 1.0f), HornNote.of("high", 1.19f));
         private int defaultNote = 1;
         private HornMultiblock multiblock = HornMultiblock.SINGLE;
@@ -230,6 +236,11 @@ public final class HornDefinition {
         public Builder noTrainWhistle() { this.supportsTrainWhistle = false; return this; }
         public Builder handheld() { this.handheld = true; return this; }
         public Builder muffledVariant() { this.muffledVariant = true; return this; }
+        /**
+         * Horn without clips. The timings still drive its phases. Also excluded from the train whistle, so it never
+         * replaces an audible whistle with silence.
+         */
+        public Builder silent() { this.silent = true; return noTrainWhistle(); }
         public Builder notes(int defaultNote, HornNote... notes) { this.notes = List.of(notes); this.defaultNote = defaultNote; return this; }
         public Builder multiblock(HornMultiblock multiblock) { this.multiblock = multiblock; return this; }
         public Builder animator(ResourceLocation key) { this.animator = key; return this; }

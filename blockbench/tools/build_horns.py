@@ -1,4 +1,4 @@
-"""Builds all 12 horns (models, textures, .bbmodel). Run: python blockbench/tools/build_horns.py
+"""Builds every horn (models, textures, .bbmodel). Run: python blockbench/tools/build_horns.py
 
 All coordinates in block pixels, facing=north (mouth -> -Z). T1-T3 and submarine_klaxon mount on the SOUTH face (z=16).
 Two-block Tier 4 horns (ship_foghorn, airship_tyfon) use the BACK block as origin; the front block occupies z -16..0.
@@ -18,6 +18,18 @@ BLOCKY_DISPLAY = {
     'thirdperson_lefthand': ([75, 45, 0], 0.375, [0, 2.5, 0], None),
     'firstperson_righthand': ([0, 45, 0], 0.4, [0, 0, 0], None),
     'firstperson_lefthand': ([0, 45, 0], 0.4, [0, 0, 0], None),
+}
+
+# Whistles stand up in the inventory, on the ground and in the hand, as they do on a deck or boiler.
+UPRIGHT_DISPLAY = {
+    'gui': ([120, 0, 135], None, [0, 0, 0], 14.5),
+    'ground': ([90, 0, 0], 0.25, [0, 3, 0], None),
+    'fixed': ([0, 0, 0], None, [0, 0, 0], 15.0),
+    'head': ([90, 0, 0], None, [0, 10, 0], 14.0),
+    'thirdperson_righthand': ([165, 0, 45], 0.375, [0, 2.5, 0], None),
+    'thirdperson_lefthand': ([165, 0, 45], 0.375, [0, 2.5, 0], None),
+    'firstperson_righthand': ([90, 0, 45], 0.4, [0, 0, 0], None),
+    'firstperson_lefthand': ([90, 0, 45], 0.4, [0, 0, 0], None),
 }
 
 
@@ -127,11 +139,12 @@ def _streak(s, half, lit, shaded, peak):
     return base
 
 
-def _brass_bell(boxes, cx, cy, mouth, size=None, rim='_mouth_', contact=None):
+def _brass_bell(boxes, cx, cy, mouth, size=None, rim='_mouth_', contact=None, sides=_BRASS_SIDES):
     """One reflection from throat to lip along a horn, with a bright spot inside the lower lip.
 
     size: (half width, half height) of the whole section. By default each box is a centred square.
     rim: marks the four bars of an open rim. contact: Z of a face whose first row sits in shadow.
+    sides: tones of each outer side, see _BRASS_SIDES.
     """
     for b in boxes:
         if b.mat != 'brass':
@@ -143,7 +156,7 @@ def _brass_bell(boxes, cx, cy, mouth, size=None, rim='_mouth_', contact=None):
                  'west': 'east', 'w': 'east'}.get(side)
 
         def outer(d):
-            lit, shaded, peak = _BRASS_SIDES[d]
+            lit, shaded, peak = sides[d]
 
             def tone(x, y, z):
                 # Only the row at the opening reaches the brightest stop.
@@ -978,14 +991,196 @@ def submarine_klaxon():
     return horn
 
 
+# ============================================================== T3 jericho_siren
+# The ring stays behind the propeller, so its reflection is duller than a bell's.
+_RING_SIDES = {d: (3.0, 2.2, 3.7) for d in ('up', 'down', 'east', 'west')}
+
+
+def _satin(b, *skip):
+    """Quiet vertical falloff shared by the plain metal parts."""
+    b.faces = {**dict(up='klaxon_top', down='klaxon_bot', east='klaxon_side', west='klaxon_side',
+                      north='klaxon_side', south='klaxon_side'), **(b.faces or {})}
+    b.skip = (*b.skip, *skip)
+    return b
+
+
+def jericho_siren():
+    # The whole shaft turns as one piece. Its rest angle is baked here, so the animator starts from zero.
+    rest = ('z', 22.5, (8, 8, 2))
+    spin = [
+        tube('spinner_nut', 8, 8, 0, 1, 2, 'copper', skip=('south',)),
+        tube('hub', 8, 8, 1, 3, 4, 'iron'),
+        tube('shaft', 8, 8, 3, 11, 2, 'copper', skip=('north', 'south')),
+    ]
+    for side, s in (('up', 1), ('down', -1)):
+        def blade(name, x0, y0, z0, x1, y1, z1, mat, **kw):
+            (xa, xb), (ya, yb) = sorted((8 + s * x0, 8 + s * x1)), sorted((8 + s * y0, 8 + s * y1))
+            return Box(f'blade_{side}_{name}', (xa, ya, z0), (xb, yb, z1), mat, **kw)
+        root, tip = ('down', 'up') if s > 0 else ('up', 'down')
+        # Two overlapping strips, one step apart in depth, read as a pitched blade.
+        spin += [
+            blade('face', -1, 2, 1, 2, 6, 2, 'andesite', skip=(root, tip)),
+            blade('back', -2, 2, 2, 0, 6, 3, 'andesite', skip=(root,)),
+            blade('tip', -1, 6, 1, 2, 7, 2, 'brass', skip=(root,)),
+        ]
+    for name, lo, hi, root in (('w', (4.75, 7.5), (7, 8.5), 'east'), ('e', (9, 7.5), (11.25, 8.5), 'west'),
+                               ('s', (7.5, 4.75), (8.5, 7), 'up'), ('n', (7.5, 9), (8.5, 11.25), 'down')):
+        spin.append(Box('impeller_' + name, (*lo, 8.75), (*hi, 10.25), 'copper', skip=(root,), crop_uv=True))
+    for b in spin:
+        b.rot = rest
+        b.axis = None
+        if b.mat == 'brass':
+            b.faces = dict.fromkeys(('north', 'south', 'east', 'west', 'up', 'down'), 'klaxon_top')
+        elif b.mat == 'andesite':
+            # The strip nearest the front catches the light. The rear strip stays one step darker.
+            front = b.name.endswith('face')
+            w, h = b.to[0] - b.frm[0], b.to[1] - b.frm[1]
+            lead = [3.9, 3.3, 3.0] if front else [2.6, 2.4]
+            row = lead if 'up' in b.name else lead[::-1]
+            b.faces = dict(north=tuple(tuple(row) for _ in range(int(h))),
+                           south=tuple(tuple(2.7 for _ in range(int(w))) for _ in range(int(h))),
+                           east='klaxon_side', west='klaxon_side', up='klaxon_top', down='klaxon_bot')
+        else:
+            _satin(b)
+    propeller = Group('propeller', (8, 8, 2), 'propeller', 'actuator', boxes=spin,
+                      motion='continuous rotation about Z',
+                      motion_range='0 -> 900 deg/s with the envelope, coasts to the next half turn on release')
+
+    rear = octo('drum_rear', 8, 8, 11, 13, 8, 'iron')
+    ring_ = octo('drum_ring', 8, 8, 7, 8, 8, 'brass')
+    nose = octo('nose', 8, 8, 5, 7, 6, 'iron')
+    for b in rear:
+        _satin(b).faces['north'] = 'klaxon_shadow'
+    for b in ring_:
+        b.faces = {'south': 'klaxon_shadow'}
+    for b in nose:
+        _satin(b, 'south')
+    _brass_bell(ring_, 8, 8, mouth=99, size=(4, 4), sides=_RING_SIDES)
+    bars = [_satin(tube(f'cage_bar_{i}', x, y, 8, 11, 1, 'iron', skip=('north', 'south')))
+            for i, (x, y) in enumerate([(5, 5), (11, 5), (5, 11), (11, 11)])]
+    body = Group('body', (8, 8, 10), 'block', 'body', boxes=[
+        _satin(tube('neck', 8, 8, 13, 15, 6, 'iron'), 'north', 'south'), *rear, *bars, *ring_, *nose,
+    ], children=[propeller], locators=[
+        Locator('emitter_west', (4, 8, 9.5), (-1, 0, 0), 'west window (air thrown out by the impeller)'),
+        Locator('emitter_east', (12, 8, 9.5), (1, 0, 0), 'east window (air thrown out by the impeller)')])
+    root = Group('root', (8, 8, 16), 'block', 'root', boxes=[
+        Box('mount_plate', (5, 4, 15), (11, 12, 16), 'andesite', faces={'north': 'rivets', 'south': 'rivets'}),
+    ], children=[body])
+    h = Horn('jericho_siren', root, {}, particle_mat='iron')
+    h.display = centered_display(h, BLOCKY_DISPLAY)
+    return h
+
+
+# ============================================================== T3 upright whistles
+# Drawn lying down like every other horn: the bells point north and stand up when placed on a floor.
+# Standing up, all four sides are walls, so none of them is painted as an underside.
+_UPRIGHT_SIDES = {'up': (3.5, 3.0, 4.7), 'down': (3.4, 2.9, 4.7), 'east': (3.5, 2.9, 5.0), 'west': (3.4, 2.8, 5.0)}
+
+
+def _open_bowl(boxes, cx, r):
+    """Dark well inside a one texel lip, painted across the split top of a bowl."""
+    def well(x, y, z):
+        dx, dy = abs(x - cx), abs(y - 8)
+        inside = max(dx, dy) < r - 1 and dx + dy < 2 * r - 2
+        return 0.0 if inside else 3.9 - 0.12 * (y - 8 + r)
+    for b in boxes:
+        tone_face(b, 'north', well)
+
+
+def _whistle(name, cx, r, bowl, gap, top, bowl_mat='brass', crown=None, nut=False):
+    """Bell over an open bowl with a rod across the steam gap. Heights are measured up from the mount.
+
+    r: half width. bowl: height of the bowl. gap: heights of the gap. top: height of the bell's shoulder.
+    """
+    z = lambda height: 16 - height
+    section = (lambda part, z0, z1, mat: [tube(f'{name}_{part}', cx, 8, z0, z1, 3, mat)]) if r == 1.5 else \
+              (lambda part, z0, z1, mat: octo(f'{name}_{part}', cx, 8, z0, z1, 2 * r, mat))
+    cup = section('bowl', z(gap[0]), z(bowl), bowl_mat)
+    bell = section('bell', z(top), z(gap[1]), 'brass')
+    for b in bell:
+        b.faces = {'south': 'klaxon_shadow'}
+    if crown:
+        bell.append(tube(f'{name}_crown', cx, 8, z(top + 1), z(top), crown, 'brass', skip=('south',)))
+    _brass_bell(bell, cx, 8, mouth=z(gap[1]), size=(r, r), sides=_UPRIGHT_SIDES)
+    if crown:
+        _brass_bell(bell[-1:], cx, 8, mouth=99, sides=_UPRIGHT_SIDES)
+    if bowl_mat == 'brass':
+        _brass_bell(cup, cx, 8, mouth=99, size=(r, r), sides=_UPRIGHT_SIDES)
+    else:
+        for b in cup:
+            _satin(b)
+    _open_bowl(cup, cx, r)
+    rod = _satin(tube(f'{name}_rod', cx, 8, z(gap[1]), z(gap[0]), 1 if r == 1.5 else 2, 'iron',
+                      skip=('north', 'south')))
+    parts = [*cup, rod, *bell]
+    if nut:
+        parts.append(_satin(tube(f'{name}_nut', cx, 8, z(top + 2), z(top + 1), 2, 'copper'), 'south'))
+    return parts
+
+
+def ocean_liner_whistle():
+    lever = Group('lever', (8, 5.5, 13), 'lever', 'actuator', boxes=[
+        _satin(Box('lever_arm', (7.5, 2, 12.5), (8.5, 6, 13.5), 'brass', skip=('up', 'down'))),
+        _satin(Box('lever_grip', (7, 1, 12), (9, 2, 14), 'copper')),
+    ], motion='rotation about X (grip pulled toward the deck)',
+        motion_range='0 deg closed -> -20 deg while sounding, spring return')
+    body = Group('body', (8, 8, 13), 'block', 'body', boxes=[
+        tube('steam_chest', 8, 8, 12, 15, 4, 'copper', faces=dict.fromkeys(('up', 'down', 'east', 'west'), 'rivets')),
+        _satin(Box('manifold', (0.5, 7, 12), (15.5, 9, 14), 'iron', crop_uv=True)),
+        *_whistle('mid', 1.5, 1.5, bowl=4, gap=(5, 7), top=12, bowl_mat='copper', crown=1),
+        *_whistle('low', 8, 3, bowl=4, gap=(5, 7), top=15, bowl_mat='copper', crown=4),
+        *_whistle('high', 14.5, 1.5, bowl=4, gap=(5, 7), top=10, bowl_mat='copper', crown=1),
+    ], children=[lever], locators=[
+        Locator('emitter_low_front', (8, 5, 10), (0, -0.9, -0.44), 'front of the low whistle gap (steam)'),
+        Locator('emitter_low_back', (8, 11, 10), (0, 0.9, -0.44), 'back of the low whistle gap (steam)'),
+        Locator('emitter_mid', (0, 8, 10), (-0.9, 0, -0.44), 'outer side of the mid whistle gap (steam)'),
+        Locator('emitter_high', (16, 8, 10), (0.9, 0, -0.44), 'outer side of the high whistle gap (steam)')])
+    root = Group('root', (8, 8, 16), 'block', 'root', boxes=[
+        _satin(tube('deck_flange', 8, 8, 15, 16, 8, 'iron', faces={'north': 'foghorn_plate'})),
+    ], children=[body])
+    h = Horn('ocean_liner_whistle', root, {}, particle_mat='brass')
+    h.display = centered_display(h, UPRIGHT_DISPLAY)
+    return h
+
+
+def british_whistle():
+    lever = Group('lever', (9.5, 8, 14), 'lever', 'actuator', boxes=[
+        _satin(Box('lever_arm', (9, 7.5, 11), (10, 8.5, 14.5), 'iron', skip=('north', 'south'), crop_uv=True)),
+        _satin(Box('lever_grip', (9, 7, 10), (10, 9, 11), 'copper')),
+    ], motion='rotation about X (grip pulled back along the boiler)',
+        motion_range='0 deg closed -> 24 deg while sounding, spring return')
+    low = _whistle('low', 5, 3, bowl=4, gap=(5, 7), top=14, crown=4, nut=True)
+    high = _whistle('high', 13, 2, bowl=3, gap=(4, 6), top=11, crown=2, nut=True)
+    feet = [tube('low_foot', 5, 8, 12, 14, 4, 'brass', skip=('north', 'south')),
+            tube('high_foot', 13, 8, 13, 14, 2, 'brass', skip=('north', 'south'))]
+    for b, cx in zip(feet, (5, 13)):
+        _brass_bell([b], cx, 8, mouth=99, contact=12 if cx == 5 else 13, sides=_UPRIGHT_SIDES)
+    body = Group('body', (8, 8, 14), 'block', 'body', boxes=[
+        _satin(Box('steam_chest', (2, 6, 14), (14, 10, 15), 'iron')), *feet, *low, *high,
+    ], children=[lever], locators=[
+        Locator('emitter_low_front', (5, 5, 10), (0, -0.9, -0.44), 'front of the low whistle gap (steam)'),
+        Locator('emitter_low_back', (5, 11, 10), (0, 0.9, -0.44), 'back of the low whistle gap (steam)'),
+        Locator('emitter_high_front', (13, 6, 11), (0, -0.9, -0.44), 'front of the high whistle gap (steam)'),
+        Locator('emitter_high_back', (13, 10, 11), (0, 0.9, -0.44), 'back of the high whistle gap (steam)')])
+    root = Group('root', (8, 8, 16), 'block', 'root', boxes=[
+        _satin(Box('mount_plate', (1, 4, 15), (15, 12, 16), 'copper', faces={'north': 'rivets'})),
+    ], children=[body])
+    h = Horn('british_whistle', root, {}, particle_mat='brass')
+    h.display = centered_display(h, UPRIGHT_DISPLAY)
+    return h
+
+
 HORNS = {f.__name__: f for f in (
     bike_bell, bulb_horn, scooter_beep,
     klaxon_horn, car_dual_horn, brass_bugle,
     truck_airhorn, diesel_train_horn, steam_chime_whistle,
     ship_foghorn, airship_tyfon, submarine_klaxon,
+    jericho_siren, ocean_liner_whistle, british_whistle,
 )}
 TWO_BLOCK_HORNS = {'ship_foghorn', 'airship_tyfon'}
 HANDHELD_HORNS = {'bike_bell', 'bulb_horn'}
+# Meant to stand on a deck, cab roof or boiler. The previews show them placed with facing=up.
+UPRIGHT_HORNS = {'ocean_liner_whistle', 'british_whistle'}
 
 if __name__ == '__main__':
     ids = sys.argv[1:] or list(HORNS)

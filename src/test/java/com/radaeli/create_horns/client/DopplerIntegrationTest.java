@@ -105,12 +105,12 @@ class DopplerIntegrationTest {
         return sound.getPitch();
     }
 
-    static List<HornDefinition> allHorns() {
-        return List.copyOf(HornRegistry.all());
+    static List<HornDefinition> audibleHorns() {
+        return HornRegistry.all().stream().filter(def -> !def.silent()).toList();
     }
 
     @ParameterizedTest
-    @MethodSource("allHorns")
+    @MethodSource("audibleHorns")
     @DisplayName("DOP-04: Every horn sounds higher approaching and lower receding, right from its first moment")
     void dop04HornMoving(HornDefinition def) {
         HornPhase phase = def.audioMode() == AudioMode.ONESHOT ? HornPhase.ONESHOT : HornPhase.SUSTAIN;

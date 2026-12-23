@@ -288,6 +288,51 @@ INTENT = {
         collision=[('collision', '(1, 1, 1) -> (15, 16, 16)', 'one box'),
                    ('outline', 'rest pose', 'flange, casing, ribs, closed louvers, grille with ties and beacon cage')],
     ),
+    'jericho_siren': dict(
+        title='Jericho Siren (`jericho_siren`) - Tier 3', size='~8 x 14 x 16 px',
+        summary='Two pitched blades with brass tips drive a copper impeller through one shaft. Four corner posts '
+                'leave the 3 px window behind the brass ring open on every side. No clips yet: the horn is silent.',
+        intent=[
+            ('Propeller spins up with the wind and coasts', '`propeller`: turns about Z up to 900 deg/s with the '
+             'envelope. On release it brakes into the next half turn. The rest slope of 22.5 deg is baked into the '
+             'geometry, so the animator starts at 0.'),
+            ('Air thrown out of the side windows', 'fans of air alternate between `emitter_west` and `emitter_east`, '
+             'growing with the spin.'),
+        ],
+        collision=[('collision', '(4, 4, 5) -> (12, 12, 16)', 'drum, the blades do not collide'),
+                   ('collision', '(5.5, 5.5, 0) -> (10.5, 10.5, 5)', 'hub'),
+                   ('outline', 'rest pose', 'plate, neck, drum, ring, nose, hub and blades stepped along their slope')],
+    ),
+    'ocean_liner_whistle': dict(
+        title='Ocean Liner Whistle (`ocean_liner_whistle`) - Tier 3', size='16 x 11 x 16 px',
+        summary='Three brass bells of different heights stand on one dark manifold, each over its own bowl. The centre '
+                'bell is 6 px wide and the outer ones 3 px. No clips yet: the horn is silent.',
+        intent=[
+            ('Valve lever pulled while steam flows', '`lever`: rotates to -20 deg about X with a slight tremor, then '
+             'springs back against the closed stop. The bells never move.'),
+            ('Steam from the three gaps', 'jets alternate between the four emitters and leave the bells visible.'),
+        ],
+        collision=[('collision', '(4, 4, 15) -> (12, 12, 16)', 'deck flange'),
+                   ('collision', '(5, 5, 0) -> (11, 11, 15)', 'centre whistle'),
+                   ('collision', '(0, 6.5, 3) -> (3, 9.5, 14)', 'middle whistle'),
+                   ('collision', '(13, 6.5, 5) -> (16, 9.5, 14)', 'high whistle'),
+                   ('collision', '(3, 7, 12) -> (13, 9, 14)', 'manifold'),
+                   ('outline', 'rest pose', 'equal to the item mesh')],
+    ),
+    'british_whistle': dict(
+        title='British Twin Whistle (`british_whistle`) - Tier 3', size='14 x 8 x 16 px',
+        summary='A 6 px low bell and a 4 px high bell share one copper plate, 3 px apart, each with its own bowl and '
+                'crown nut. No clips yet: the horn is silent.',
+        intent=[
+            ('Valve lever pulled while steam flows', '`lever`: rotates to +24 deg about X with a slight tremor, then '
+             'springs back against the closed stop. The bells never move.'),
+            ('Steam from both gaps', 'jets alternate between the front and back of each gap.'),
+        ],
+        collision=[('collision', '(1, 4, 14) -> (15, 12, 16)', 'plate and chest'),
+                   ('collision', '(2, 5, 0) -> (8, 11, 14)', 'low whistle'),
+                   ('collision', '(11, 6, 3) -> (15, 10, 14)', 'high whistle'),
+                   ('outline', 'rest pose', 'equal to the item mesh')],
+    ),
 }
 
 
@@ -329,7 +374,8 @@ def doc(hid):
     emitter_note = ('The particle renderer rotates the rest positions with the block facing only.'
                     if hid in ('car_dual_horn', 'klaxon_horn', 'brass_bugle', 'truck_airhorn',
                                'diesel_train_horn', 'steam_chime_whistle',
-                               'airship_tyfon', 'submarine_klaxon')
+                               'airship_tyfon', 'submarine_klaxon', 'jericho_siren',
+                               'ocean_liner_whistle', 'british_whistle')
                     else 'They move with their parent part (apply its transform).')
     L += ['## Emitter points', '', 'Locators in the `.bbmodel`; positions in rig space at rest. ' + emitter_note, '',
           '| Name | Parent part | Position (px) | Direction | Use |', '| :-- | :-- | :-- | :-- | :-- |']

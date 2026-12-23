@@ -239,7 +239,7 @@ class ResourceAndRecipeIntegrityTest {
             }
             for (HornDefinition def : HornRegistry.all()) {
                 assertTrue(en.has("block.create_horns." + def.name()), "Missing block lang key for " + def.name());
-                assertTrue(en.has("subtitles.create_horns.horn." + def.name()), "Missing subtitle lang key for " + def.name());
+                assertEquals(!def.silent(), en.has("subtitles.create_horns.horn." + def.name()), "Subtitle lang key for " + def.name());
             }
             for (String noteKey : List.of("lowest", "low", "mid", "high", "highest")) {
                 assertTrue(en.has("create_horns.note." + noteKey), "Missing note lang key " + noteKey);

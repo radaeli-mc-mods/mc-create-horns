@@ -64,13 +64,13 @@ class HornServiceLifecycleTest {
                 args.add(Arguments.of(def, i));
             }
         }
-        assertEquals(42, args.size(), "Expected 42 horn x note combinations");
+        assertEquals(45, args.size(), "Expected 45 horn x note combinations");
         return args.stream();
     }
 
     @ParameterizedTest(name = "{0} note {1}")
     @MethodSource("allHornNoteCombinations")
-    @DisplayName("SOM-01: Exact tick transitions across all 42 horn x note combinations")
+    @DisplayName("SOM-01: Exact tick transitions across all 45 horn x note combinations")
     void som01All42HornNoteStateMachines(HornDefinition def, int noteIndex) {
         float pitch = def.note(noteIndex).pitch();
         HornSource source = HornSource.fixed(UUID.randomUUID());
