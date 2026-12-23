@@ -6,13 +6,13 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 
 /** Builds the showcase tank east of the comparison site. */
-final class WaterTankBuilder {
-    static final BlockPos ORIGIN = new BlockPos(96, 180, -64);
+public final class WaterTankBuilder {
+    public static final BlockPos ORIGIN = new BlockPos(96, 180, -64);
     private static final int LAST = 9;
 
     private WaterTankBuilder() {}
 
-    static void build(ServerLevel level) {
+    public static void build(ServerLevel level) {
         var glass = Blocks.GLASS.defaultBlockState();
         for (int y = 0; y <= LAST; y++) {
             for (int z = 0; z <= LAST; z++) {

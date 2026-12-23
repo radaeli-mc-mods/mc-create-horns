@@ -1,4 +1,4 @@
-package com.radaeli.create_horns.showcase;
+package com.radaeli.create_horns.studio;
 
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -9,6 +9,8 @@ import org.junit.jupiter.api.Test;
 import com.radaeli.create_horns.content.HornBlock;
 import com.radaeli.create_horns.content.HornPart;
 import com.radaeli.create_horns.content.LargeHornBlock;
+import com.radaeli.create_horns.showcase.ComparisonSite;
+import com.radaeli.create_horns.showcase.ShowcaseScenes;
 import com.radaeli.create_horns.testutil.ConfigTestSupport;
 import com.radaeli.create_horns.testutil.TestWorldHarness;
 
