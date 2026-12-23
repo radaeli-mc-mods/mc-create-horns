@@ -83,15 +83,9 @@ dependencies {
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.11.4'
     testImplementation 'org.mockito:mockito-core:5.14.2'
-}
-
-// NeoForge loads test classes in the tested mod's module. Include only the studio builders,
-// leaving the showcase entrypoint, event handlers and metadata out of the test runtime.
-tasks.named('compileTestJava', JavaCompile) {
-    source fileTree('src/showcase/java') {
-        include '**/ComparisonSite.java', '**/ShowcaseScenes.java', '**/StudioBuilder.java'
-        include '**/WaterTankBuilder.java'
-    }
+    // The showcase loads as its own mod in tests. Test classes join the tested mod's module, so none may be in a
+    // showcase package: Java refuses to start when two modules have the same one.
+    testImplementation sourceSets.showcase.output
 }
 
 test {
@@ -151,7 +145,7 @@ neoForge {
     unitTest {
         enable()
         testedMod = mods[mod_id]
-        loadedMods = [mods[mod_id]]
+        loadedMods = [mods[mod_id], mods["${mod_id}_showcase"]]
     }
 
     runs {

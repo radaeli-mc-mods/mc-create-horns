@@ -1,10 +1,11 @@
-package com.radaeli.create_horns.showcase;
+package com.radaeli.create_horns.studio;
 
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.Fluids;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
+import com.radaeli.create_horns.showcase.WaterTankBuilder;
 import com.radaeli.create_horns.testutil.ConfigTestSupport;
 import com.radaeli.create_horns.testutil.TestWorldHarness;
 

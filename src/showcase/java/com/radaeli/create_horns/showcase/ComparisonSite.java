@@ -14,14 +14,14 @@ import com.radaeli.create_horns.api.HornMultiblock;
 import com.radaeli.create_horns.api.HornRegistry;
 
 /** Walkable wall with the whole catalog side by side, outside the recording bays. Viewed from the south, east is right. */
-final class ComparisonSite {
-    static final BlockPos ORIGIN = new BlockPos(0, 180, -64);
-    static final int STRIDE = 2;
+public final class ComparisonSite {
+    public static final BlockPos ORIGIN = new BlockPos(0, 180, -64);
+    public static final int STRIDE = 2;
     private static final int DEPTH = 12;
 
     private ComparisonSite() {}
 
-    static void build(ServerLevel level) {
+    public static void build(ServerLevel level) {
         var horns = List.copyOf(HornRegistry.all());
         int width = horns.size() * STRIDE;
         for (int x = -1; x < width; x++) {

@@ -36,8 +36,8 @@ A CI em `.github/workflows/ci.yml` executa os três perfis (`base` com `-PnoSabl
 | `VIS-STEAM` | `content/SteamChimeWhistlePreviewBlockTest` | Curso dos tubos, três alturas e alavanca |
 | `VIS-TYFON` | `content/AirshipTyfonPreviewBlockTest` | Apoios, união e seleção das duas metades |
 | `VIS-SUB` | `content/SubmarineKlaxonPreviewBlockTest` | Folga das venezianas, tampa e seleção da lanterna |
-| `VIS-COMPARE` | `showcase/ComparisonSiteTest` | Ordem, pares, orientações, apoios e reconstrução da bancada |
-| `VIS-TANK` | `showcase/WaterTankBuilderTest` | Tanque de vidro de 10 × 10 × 10, interior de água-fonte e reconstrução confinada ao volume |
+| `VIS-COMPARE` | `studio/ComparisonSiteTest` | Ordem, pares, orientações, apoios e reconstrução da bancada |
+| `VIS-TANK` | `studio/WaterTankBuilderTest` | Tanque de vidro de 10 × 10 × 10, interior de água-fonte e reconstrução confinada ao volume |
 | `NET-07`, `CLI-01`..`CLI-05`, `VIS-01`..`VIS-04` | `client/ClientAudioAndVisualTest` | Áudio, abafamento, culling, animadores, partículas e shake (+ revisão `CLI-02`/`VIS-02`) |
 | `EST-01`, `EST-02` | `StabilityAndStressTest` | 100 ciclos sem vazamento e estabilidade sob jitter/perda de soltura |
 
