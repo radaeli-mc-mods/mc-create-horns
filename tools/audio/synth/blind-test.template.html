@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teste às cegas das buzinas</title>
+<style>
+  :root { --bg: #f6efe0; --card: #fffaf0; --ink: #33261a; --soft: #6f5b45; --line: #dcccb0; --brass: #8f5a12; --on-brass: #fff; --synth: #1f6b5c; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #1d1813; --card: #29221b; --ink: #f3e8d6; --soft: #bda98d; --line: #463a2d; --brass: #e0a347; --on-brass: #241a0e; --synth: #7fd0bd; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 16px 64px; }
+  h1 { font-size: 1.75rem; line-height: 1.2; margin: 0 0 8px; }
+  h2, h3 { font-size: 1.1rem; margin: 0; }
+  .part { font-size: 1.35rem; margin: 32px 0 12px; }
+  input[type="text"] { width: 100%; min-height: 44px; margin-top: 12px; padding: 8px 12px; font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; }
+  p { margin: 0; }
+  .intro { color: var(--soft); max-width: 62ch; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; margin: 20px 0; }
+  .bar label { display: flex; gap: 8px; align-items: center; min-height: 44px; }
+  .horn { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin-bottom: 12px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
+  .row > span { color: var(--soft); flex-basis: 100%; }
+  button { font: inherit; min-height: 44px; padding: 8px 16px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: var(--ink); cursor: pointer; }
+  button:hover:not(:disabled) { border-color: var(--brass); }
+  button:focus-visible, input:focus-visible { outline: 3px solid var(--brass); outline-offset: 2px; }
+  button[aria-pressed="true"] { background: var(--brass); border-color: var(--brass); color: var(--on-brass); }
+  button:disabled { cursor: default; }
+  button:disabled:not([aria-pressed="true"]) { opacity: .55; }
+  .play { min-width: 112px; font-weight: 600; }
+  progress { display: block; width: 100%; height: 6px; margin-top: 12px; accent-color: var(--brass); }
+  .answer { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .answer b { color: var(--synth); }
+  textarea { width: 100%; min-height: 15em; margin-top: 12px; padding: 12px; font: 14px/1.5 ui-monospace, Consolas, monospace; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Teste às cegas das buzinas</h1>
+  <p class="intro">Em cada buzina, A e B são o som atual e o sintetizado, em ordem sorteada. Ouça os dois, escolha o que soa melhor e revele. Trocar de A para B enquanto toca continua do mesmo ponto.</p>
+  <div class="bar">
+    <label><input type="checkbox" id="repeat"> Repetir até eu parar</label>
+    <button id="stop">Parar</button>
+    <button id="reveal-all">Revelar tudo</button>
+    <span id="progress" role="status"></span>
+  </div>
+  <div id="horns"></div>
+  <section class="horn" aria-labelledby="result-title">
+    <h2 id="result-title">Resultado</h2>
+    <p id="score"></p>
+    <textarea id="summary" readonly aria-label="Resumo das respostas"></textarea>
+    <div class="row"><button id="copy">Copiar resultado</button><button id="again">Sortear de novo</button></div>
+  </section>
+</main>
+<script>
+const HORNS = /*DATA*/[];
+const VOTES = {A: 'A', B: 'B', same: 'Tanto faz', none: 'Nenhum serve'};
+const KEY = 'create-horns-blind-test-ROUND';
+const $ = (id) => document.getElementById(id);
+
+const newState = () => Object.fromEntries(HORNS.map((h) => [h.id, {synth: crypto.getRandomValues(new Uint8Array(1))[0] & 1 ? 'A' : 'B', vote: null, open: false, note: ''}]));
+function readState() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY));
+    if (saved && HORNS.every((h) => saved[h.id])) return saved;
+  } catch { /* storage may be blocked; the test still works without it */ }
+  return newState();
+}
+let state = readState();
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* same as above */ } };
+save();
+
+let context;
+let playing = null; // {horn, side, gains, sources, started, duration}
+let request = 0;
+const decoded = new Map();
+
+function decode(horn) {
+  if (!decoded.has(horn.id)) {
+    decoded.set(horn.id, Promise.all([horn.current, horn.synth].map((text) =>
+      context.decodeAudioData(Uint8Array.from(atob(text), (c) => c.charCodeAt(0)).buffer))));
+  }
+  return decoded.get(horn.id);
+}
+
+function stop() {
+  request++;
+  if (playing) playing.sources.forEach((s) => { s.onended = null; s.stop(); });
+  playing = null;
+  paint();
+}
+
+async function play(horn, side) {
+  context ??= new AudioContext();
+  if (context.state === 'suspended') context.resume();
+  if (playing && playing.horn === horn) {
+    if (playing.side === side) return stop();
+    const now = context.currentTime;
+    for (const s of ['A', 'B']) playing.gains[s].gain.setTargetAtTime(s === side ? 1 : 0, now, 0.006);
+    playing.side = side;
+    return paint();
+  }
+  stop();
+  const mine = request;
+  const [current, synth] = await decode(horn);
+  if (mine !== request) return; // another button was pressed while decoding
+  const synthSide = state[horn.id].synth;
+  const buffers = {[synthSide]: synth, [synthSide === 'A' ? 'B' : 'A']: current};
+  const gains = {};
+  const started = context.currentTime + 0.03;
+  const sources = ['A', 'B'].map((s) => {
+    const source = context.createBufferSource();
+    source.buffer = buffers[s];
+    source.loop = $('repeat').checked;
+    gains[s] = context.createGain();
+    gains[s].gain.value = s === side ? 1 : 0;
+    source.connect(gains[s]).connect(context.destination);
+    source.start(started);
+    return source;
+  });
+  playing = {horn, side, gains, sources, started, duration: current.duration};
+  sources[0].onended = stop;
+  paint();
+  requestAnimationFrame(tick);
+}
+
+function tick() {
+  if (!playing) return;
+  const t = Math.max(0, context.currentTime - playing.started) % playing.duration;
+  cards.get(playing.horn.id).bar.value = t / playing.duration;
+  requestAnimationFrame(tick);
+}
+
+function element(tag, props = {}, ...children) {
+  const e = Object.assign(document.createElement(tag), props);
+  e.append(...children);
+  return e;
+}
+
+const cards = new Map();
+HORNS.forEach((horn, i) => {
+  const button = (text, action, className = '') => element('button', {textContent: text, onclick: action, className});
+  const playButtons = {A: button('Ouvir A', () => play(horn, 'A'), 'play'), B: button('Ouvir B', () => play(horn, 'B'), 'play')};
+  const voteButtons = Object.fromEntries(Object.entries(VOTES).map(([value, label]) =>
+    [value, button(label, () => { state[horn.id].vote = state[horn.id].vote === value ? null : value; save(); paint(); })]));
+  const reveal = button('Revelar', () => { state[horn.id].open = true; save(); paint(); });
+  const bar = element('progress', {max: 1, value: 0, ariaLabel: 'Andamento'});
+  const answer = element('p', {className: 'answer', hidden: true});
+  answer.setAttribute('role', 'status');
+  const votes = element('div', {className: 'row'}, element('span', {textContent: 'Qual soa melhor?'}), ...Object.values(voteButtons), reveal);
+  votes.setAttribute('role', 'group');
+  votes.setAttribute('aria-label', `Qual soa melhor, ${horn.name}`);
+  for (const s of ['A', 'B']) playButtons[s].setAttribute('aria-label', `Ouvir ${s}, ${horn.name}`);
+  reveal.setAttribute('aria-label', `Revelar ${horn.name}`);
+  if (horn.section && horn.section !== HORNS[i - 1]?.section) $('horns').append(element('h2', {className: 'part', textContent: horn.section}));
+  const note = element('input', {type: 'text', placeholder: 'O que incomodou? (opcional)', value: state[horn.id].note, oninput: () => { state[horn.id].note = note.value; save(); summarize(); }});
+  note.setAttribute('aria-label', `Comentário, ${horn.name}`);
+  $('horns').append(element('section', {className: 'horn'}, element('h3', {textContent: `${horn.number}. ${horn.name}`}),
+    element('div', {className: 'row'}, playButtons.A, playButtons.B), bar, votes, answer, note));
+  cards.set(horn.id, {playButtons, voteButtons, reveal, bar, answer});
+});
+
+const preferred = (s) => (s.vote === 'same' ? 'tanto faz' : s.vote === 'none' ? 'nenhum serve' : s.vote === s.synth ? 'sintetizado' : 'atual');
+
+function paint() {
+  for (const horn of HORNS) {
+    const card = cards.get(horn.id);
+    const s = state[horn.id];
+    const active = playing && playing.horn === horn ? playing.side : null;
+    if (!active) card.bar.value = 0;
+    for (const side of ['A', 'B']) {
+      card.playButtons[side].setAttribute('aria-pressed', String(active === side));
+      card.playButtons[side].textContent = active === side ? `Tocando ${side}` : `Ouvir ${side}`;
+    }
+    for (const [value, b] of Object.entries(card.voteButtons)) {
+      b.setAttribute('aria-pressed', String(s.vote === value));
+      b.disabled = s.open;
+    }
+    card.reveal.disabled = s.open;
+    card.answer.hidden = !s.open;
+    if (s.open) {
+      card.answer.replaceChildren(element('b', {textContent: `${s.synth} é o sintetizado`}), `, ${s.synth === 'A' ? 'B' : 'A'} é o som atual. `,
+        s.vote ? `Sua preferência: ${preferred(s)}.` : 'Você revelou sem escolher.');
+    }
+  }
+  const open = HORNS.filter((h) => state[h.id].open);
+  const count = (what) => open.filter((h) => state[h.id].vote && preferred(state[h.id]) === what).length;
+  $('reveal-all').disabled = open.length === HORNS.length;
+  $('progress').textContent = `${open.length} de ${HORNS.length} reveladas`;
+  $('score').textContent = open.length ? `Sintetizado: ${count('sintetizado')}. Atual: ${count('atual')}. Tanto faz: ${count('tanto faz')}. Nenhum serve: ${count('nenhum serve')}.` : 'Aparece aqui conforme você revela.';
+  summarize();
+}
+
+function summarize() {
+  $('summary').value = HORNS.map((h, i) => {
+    const s = state[h.id];
+    const heading = h.section && h.section !== HORNS[i - 1]?.section ? `${i ? '\n' : ''}${h.section}\n` : '';
+    return `${heading}${h.number}. ${h.name}: ${s.open ? (s.vote ? preferred(s) : 'sem escolha') : 'não revelada'}${s.note.trim() ? ` - ${s.note.trim()}` : ''}`;
+  }).join('\n');
+}
+
+$('stop').onclick = stop;
+$('reveal-all').onclick = () => {
+  for (const horn of HORNS) state[horn.id].open = true;
+  save();
+  paint();
+};
+$('repeat').onchange = () => { if (playing) playing.sources.forEach((s) => { s.loop = $('repeat').checked; }); };
+$('copy').onclick = async () => {
+  $('summary').select();
+  try { await navigator.clipboard.writeText($('summary').value); } catch { document.execCommand('copy'); }
+  $('copy').textContent = 'Copiado';
+  setTimeout(() => { $('copy').textContent = 'Copiar resultado'; }, 1500);
+};
+$('again').onclick = () => {
+  if (Object.values(state).some((s) => s.vote || s.open) && !confirm('Apagar as respostas e sortear de novo?')) return;
+  stop();
+  state = newState();
+  document.querySelectorAll('input[type="text"]').forEach((e) => { e.value = ''; });
+  save();
+  paint();
+};
+paint();
+</script>
+</body>
+</html>
