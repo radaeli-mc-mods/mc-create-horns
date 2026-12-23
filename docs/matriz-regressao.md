@@ -20,7 +20,8 @@ A CI em `.github/workflows/ci.yml` executa os três perfis (`base` com `-PnoSabl
 | `CAT-02` | `api/HornRegistryTest` | Registro isolado (`HornRegistry.Store`), congelamento e ID desconhecido |
 | `CAT-03`, `CAT-04`, `CAT-05` | `ResourceAndRecipeIntegrityTest` | 12 receitas, blockstates/modelos/texturas/loot/lang EN+pt-BR e 35 OGGs |
 | `BL-01`..`BL-10`, `CAT-06` | `content/BlockAndPersistenceTest` | Blocos simples/duplos, Wrench, redstone, NBT e migração |
-| `SOM-01`..`SOM-06` | `server/HornServiceLifecycleTest` | 42 combinações buzina × nota, antispam, limpeza e dimensões |
+| `SOM-01`..`SOM-06` | `server/HornServiceLifecycleTest` | 45 combinações buzina × nota, antispam, limpeza e dimensões |
+| `SOM-07` | `SilentHornTest` | Buzinas sem clipe: fases, partículas e nenhum som |
 | `CFG-01`, `CFG-02`, `FX-01`..`FX-03` | `server/ConfigAndWorldEffectsTest` | Escalas, overrides, bloqueios e raios de efeitos no mundo |
 | `MAO-01`..`MAO-08` | `server/HandheldAndBulbHornTest` | Portáteis, Bulb dupla e ciclo/pose no cliente (+ revisão visual `MAO-08`) |
 | `VEI-01`..`VEI-08`, `TRE-01`..`TRE-03` | `compat/VehicleAndTrainCompatTest` | Contraptions, trens Create, apito manual e chegada |
@@ -29,6 +30,7 @@ A CI em `.github/workflows/ci.yml` executa os três perfis (`base` com `-PnoSabl
 | `NET-01`..`NET-06` | `server/NetworkAndObserverTest` | Codecs de 8 pacotes, chaves `HornSource`, late-join e posição móvel |
 | `VIS-05` | `content/ScooterBeepPreviewBlockTest` | Grade, seleção e colisão da prévia da Scooter Horn |
 | `VIS-06` | `prototype/WorkshopModelTest` | Integridade dos oito protótipos V1 da oficina, externos ao catálogo |
+| `VIS-07`, `VIS-08` | `content/NewHornShapeTest` | Jericho Siren, Ocean Liner Whistle e British Twin Whistle: seleção, colisão, folgas e retorno ao repouso |
 | `VIS-KLAXON` | `content/KlaxonHornPreviewBlockTest` | Folga do rotor, UVs, seleção e colisão da prévia da Classic Klaxon |
 | `VIS-DUAL` | `content/CarDualHornPreviewBlockTest` | Encaixe móvel, malha, seleção e colisão da prévia da Dual Snail Horn |
 | `VIS-BUGLE` | `content/BrassBuglePreviewBlockTest` | Abertura da espiral, comando e boca |
@@ -62,7 +64,7 @@ Cada ID descreve uma família de testes. Registrar por execução o ID, perfil, 
 | Ferrovia | Voo + Loconautics 0.1.4BETA em desenvolvimento | Repetir controle e chegada do Create e acrescentar os casos LOC |
 | Migração | Mundo salvo com a versão publicada anterior e dependências equivalentes | Reabrir cópia, comparar IDs, notas, energia e estruturas antes e depois de outro salvamento |
 
-Para a primeira rodada, cruzar todas as notas com o ciclo de som em lógica. Em mundo, passar pelas 12 buzinas na nota padrão. Para MP e cliente, usar ao menos Bike Bell, Bulb Horn, Scooter, Diesel, Ship e Submarine, expandindo para os dois multiblocos e todos os modelos nos casos visuais. Evitar multiplicar todas as dimensões da matriz quando o comportamento é compartilhado.
+Para a primeira rodada, cruzar todas as notas com o ciclo de som em lógica. Em mundo, passar pelas 15 buzinas na nota padrão. Para MP e cliente, usar ao menos Bike Bell, Bulb Horn, Scooter, Diesel, Ship e Submarine, expandindo para os dois multiblocos e todos os modelos nos casos visuais. Evitar multiplicar todas as dimensões da matriz quando o comportamento é compartilhado.
 
 ## Referência independente do catálogo
 
@@ -82,6 +84,11 @@ Valores extraídos de `HornDefinitions`. Comparar com uma referência revisada a
 | ship_foghorn | 4 | 384 | 1 | 1 | 0,84 / 1 / 1,19 | 16 / 24 / 39 | Mecânica |
 | airship_tyfon | 4 | 448 | 1 | 1 | 0,84 / 1 / 1,19 | 9 / 24 / 53 | Mecânica |
 | submarine_klaxon | 4 | 320 | 1 | 1 | 0,84 / 1 / 1,19 | 10 / 16 / 25 | Sequenciada |
+| jericho_siren (muda) | 3 | 192 | 1 | 0 | 1 | 24 / 20 / 40 | Sem receita |
+| ocean_liner_whistle (muda) | 3 | 192 | 1 | 0 | 1 | 10 / 20 / 20 | Sem receita |
+| british_whistle (muda) | 3 | 192 | 1 | 0 | 1 | 6 / 12 / 14 | Sem receita |
+
+As três últimas aguardam os áudios. Tier, alcance, nota e tempos são provisórios.
 
 ## Distribuição, registros e recursos
 
@@ -89,7 +96,7 @@ Valores extraídos de `HornDefinitions`. Comparar com uma referência revisada a
 |---|---|---|
 | DIST-01 | P0 · JAR | Abrir o JAR de produção. Conferir metadados expandidos, versão, dependências, extensão de enum e classes referenciadas. Excluir showcase, testes e cópias dos mods externos. |
 | DIST-02 | P0 · Mundo + Cliente | Iniciar cliente e dedicado em cada perfil. Entrar no mundo, recarregar dados e recursos, sair e reabrir. Sem falha de registro, classe opcional ausente ou classe exclusiva do cliente no dedicado. |
-| CAT-01 | P0 · Mundo | Conferir as 12 definições da tabela, bloco, item, entidade de bloco, aba criativa e suporte ao apito. Nenhum bloco de prévia fica registrado. Os dois itens intermediários devem existir com IDs distintos. |
+| CAT-01 | P0 · Mundo | Conferir as 15 definições da tabela, bloco, item, entidade de bloco, aba criativa e suporte ao apito. As três mudas ficam fora do apito de trem. Nenhum bloco de prévia fica registrado. Os dois itens intermediários devem existir com IDs distintos. |
 | CAT-02 | P1 · Lógica | Em registro isolado, tentar ID duplicado e registro após congelamento. Ambos falham sem substituir a definição anterior. Consulta desconhecida não inicia som. |
 | CAT-03 | P0 · JAR + Mundo | Validar os 12 caminhos de receita, ingredientes, padrões e saída. Fabricar um exemplar por tipo. Nas duas sequenciadas, acompanhar intermediário, operações, repetições e produto final. |
 | CAT-04 | P1 · JAR | Resolver estados, modelos de bloco e item, pais, texturas, peças móveis e loot. Validar chaves EN/pt-BR de nomes, notas, legendas, atalhos e dicas, com parâmetros compatíveis. Conferir nas UVs laterais do atlas o tom mais claro do latão em uma peça visível de cada horn ajustada (Bulb, Classic, Bugle, Truck, as cinco bocas da Train, Steam, Tyfon e Submarine), o reflexo da Bugle já na campana, e o cobre mais escuro que o latão na cinta e na garganta das duas saídas da Tyfon. |
@@ -116,12 +123,13 @@ Valores extraídos de `HornDefinitions`. Comparar com uma referência revisada a
 
 | ID | Prioridade · ambiente | Cenário e critério de aceite |
 |---|---|---|
-| SOM-01 | P0 · Lógica | Para cada uma das 42 combinações de buzina e nota, observar o tick anterior e o tick de cada transição. Toque único termina em repouso. Os demais passam por ataque, sustentação, cauda e repouso. Arredondar duração do clipe dividida pelo pitch. Sustentação mínima permanece fixa. |
+| SOM-01 | P0 · Lógica | Para cada uma das 45 combinações de buzina e nota, observar o tick anterior e o tick de cada transição. Toque único termina em repouso. Os demais passam por ataque, sustentação, cauda e repouso. Arredondar duração do clipe dividida pelo pitch. Sustentação mínima permanece fixa. |
 | SOM-02 | P0 · Lógica | Segurar além da duração mínima. Liberar durante ataque e durante sustentação. Conferir uma única cauda. Novo toque durante cauda reinicia o ataque sem perder ouvintes. |
 | SOM-03 | P1 · Lógica | Repetir clique durante ataque e sustentação curta. Ataque não reinicia, novo clique na sustentação renova o mínimo e entrada contínua assume o controle. |
 | SOM-04 | P0 · Lógica | Manter Bike e Bulb energizadas por três repetições. Conferir intervalos por pitch, interrupção das repetições ao soltar e término do último clipe. |
 | SOM-05 | P0 · Lógica | Ativar oito colossais próximas. A nona a 128 blocos é recusada e a 129 é aceita. Excluir a própria fonte e caudas da contagem. Conferir prévia, bypass e outra dimensão. |
 | SOM-06 | P0 · Mundo | Comparar mesma posição em duas dimensões. Remover fonte, matar entidade, parar servidor e reabrir. Limpar apenas a fonte afetada durante o jogo e todas no encerramento. |
+| SOM-07 | P0 · Lógica | Acionar cada buzina muda. As fases, a animação e as partículas seguem os tempos, sem evento de áudio, reação de entidades ou troca do apito de trem. Várias mudas não tiram o canal de uma buzina com som. |
 | CFG-01 | P1 · Lógica | Combinar alcance e volume globais, por tier e por ID. A substituição individual precede o multiplicador global. Testar ID curto, qualificado, valor inválido e recarga sem cache antigo. |
 | CFG-02 | P0 · Mundo | Desabilitar por tier e por ID. Conferir clique, prévia, redstone, tecla e bypass. Nenhum inicia áudio ou efeitos. Reabilitar e tentar novamente. |
 | FX-01 | P1 · Mundo | Em cada raio abaixo, posicionar alvos dentro, na borda e fora, inclusive na diagonal. Observar ação correspondente e ausência de reação fora da esfera. |
@@ -208,7 +216,7 @@ Antes de implementar, cruzar LOC-01 a LOC-04 com `LoconauticsCompatTest`, em des
 | DOP-01 | P0 · Lógica | A 28 blocos/s, cerca de +1,47 semitom aproximando e −1,36 afastando. Movimento conjunto é neutro. Pitch final sempre entre 0,5 e 2. |
 | DOP-02 | P0 · Lógica | Passagem rente sem salto nem repique. Teleporte segura o fator por 2 ticks e depois relaxa. |
 | DOP-03 | P0 · Lógica | 100 vozes por 1000 ticks sem alocar memória. |
-| DOP-04, DOP-05 | P0 · Cliente + Revisão | Nas 12 buzinas, mover a fonte e depois o ouvinte. Pitch certo desde o primeiro instante e volta à nota ao parar. |
+| DOP-04, DOP-05 | P0 · Cliente + Revisão | Nas 12 buzinas com som, mover a fonte e depois o ouvinte. Pitch certo desde o primeiro instante e volta à nota ao parar. |
 | DOP-06 | P0 · Cliente | Passageiro e movimento em formação ouvem a nota pura, mesmo com a câmera interpolada por frame. |
 | DOP-07, DOP-08 | P0 · Cliente | Teleporte, troca de câmera, veículo recriado e troca entre posição local e do servidor não geram pico. |
 | DOP-09 | P1 · Cliente | Pausa congela o fator, `/tick rate` o escala e a config muda sem salto. |
@@ -216,11 +224,13 @@ Antes de implementar, cruzar LOC-01 a LOC-04 com `LoconauticsCompatTest`, em des
 | DOP-11, DOP-12 | P0 · MP | Os mesmos pacotes soam mais agudos à frente, mais graves atrás e normais a bordo. Portátil muda para os outros, nunca para quem segura. |
 | DOP-13 | P0 · Cliente | Sem buzina tocando, nenhuma leitura de câmera, ouvinte ou fonte. |
 | VIS-01 | P1 · Lógica | Instanciar animador de cada ID. Conferir peças, hierarquia, matrizes finitas, reação à fase, reinício na mesma fase e retorno ao repouso. Interpolar em 0, 0,5 e 1. |
-| VIS-02 | P1 · Cliente + Revisão | Capturar os 12 modelos em inventário, bloco, estrutura móvel e, quando aplicável, na mão. Comparar Flywheel e renderização alternativa. Conferir pivôs, partes emissivas, encaixe das metades, orientação e ausência de peças duplicadas. |
+| VIS-02 | P1 · Cliente + Revisão | Capturar os 15 modelos em inventário, bloco, estrutura móvel e, quando aplicável, na mão. Comparar Flywheel e renderização alternativa. Conferir pivôs, partes emissivas, encaixe das metades, orientação e ausência de peças duplicadas. |
 | VIS-03 | P1 · Cliente | Conferir partículas na boca durante rotação, movimento, água e redução de densidade até zero. Verificar recarga de recursos e retorno de região descarregada sem animação congelada. |
 | VIS-04 | P1 · Cliente | Tremor só no tier 4. Com envelope cheio, força relativa 1, 0,25 e 0 a 0, 5 e 10 blocos. Múltiplas fontes usam o máximo. Desligar, zerar intensidade ou pausar elimina o efeito. |
 | VIS-05 | P1 · Lógica + Cliente | Scooter Horn mantém as duas fendas visíveis e o disco ligado à bobina durante o ataque. Comparar seleção com a malha em repouso e colisão em caixa única nas seis direções. Mirar no vão sob o disco deve alcançar o fundo. |
 | VIS-06 | P1 · Oficina | Verificar o atlas PNG embutido, os limites dos cubos antes das rotações de grupo, as seis faces com UVs válidos e a associação única de cada cubo a um grupo nas oito V1. Revisar a silhueta e os movimentos no comparador e nas fichas individuais. |
+| VIS-07 | P1 · Lógica + Cliente | A hélice da Jericho gira com folga até a borda do bloco e os postes da janela, sem salto nem recuo, e para em meia-volta inclusive após corte brusco. Mirar nos quadrantes vazios alcança o fundo nas seis direções. |
+| VIS-08 | P1 · Lógica + Cliente | Seleção dos dois apitos igual à malha, com os vãos entre campânulas livres. A alavanca não toca a base, não passa do batente e volta ao repouso. O vapor não esconde as campânulas. |
 | VIS-KLAXON | P1 · Lógica + Cliente | Classic Klaxon tem quatro pás de 6,5 px de diâmetro na janela de 2,5 px. Conferir folga em todo o giro, UVs e malha do item. Nas seis orientações, mirar na boca, no motor, no colar e na placa, liberar o vão sob o cone e preservar a colisão. Comparar o giro, a junta e o pulso durante o toque. |
 | VIS-DUAL | P1 · Lógica + Cliente | Dual Snail Horn mantém os dois braços no eixo durante o toque. Nas seis orientações, conferir malha do item e seleção em repouso, acertar os aros, fundos e suporte e liberar os vãos acima do relé e sob a aguda. Manter a colisão em caixa única. Comparar o encaixe por baixo e a alternância dos jatos no cliente. |
 | VIS-BUGLE | P1 · Lógica + Cliente | Coiled Brass Bugle deixa passar a mira lateral em Y 7, Z 9 e mantém selecionáveis as duas curvas, o comando e a boca. Acompanhar o giro e a volta da válvula pelo lado direito. |
@@ -231,7 +241,7 @@ Antes de implementar, cruzar LOC-01 a LOC-04 com `LoconauticsCompatTest`, em des
 | VIS-SUB | P1 · Lógica + Cliente | Submarine Klaxon abre as venezianas sem atravessar a grade. Conferir o apoio da tampa nos quatro postes, a visibilidade da lâmpada girando e o vazio lateral acima da carcaça. |
 | VIS-BELL | P1 · Lógica + Cliente | Bike Bell mantém a seleção igual à malha em repouso nas seis orientações e a colisão em caixa única. Segurar o uso ergue as duas mãos e repete a puxada. |
 | VIS-SHIP | P1 · Lógica + Cliente | Cargo Ship Foghorn tem contorno próprio em cada metade nas quatro direções. Mirar no aro, na base e na ponta do pistão na frente e na cinta, no cilindro e no escape atrás. Manter a colisão. |
-| VIS-COMPARE | P1 · Lógica + Cliente | Executar `/showcase compare` duas vezes. Conferir as 12 horns em cada fileira, na ordem do catálogo. Parede voltada ao sul e bancada para cima, com Ship e Airship horizontais sobre as duas prateleiras. |
+| VIS-COMPARE | P1 · Lógica + Cliente | Executar `/showcase compare` duas vezes. Conferir as 15 horns em cada fileira, na ordem do catálogo. Parede voltada ao sul e bancada para cima, com Ship e Airship horizontais sobre as duas prateleiras. |
 | VIS-TANK | P1 · Lógica + Cliente | Executar `/showcase water_tank` e conferir as seis faces de vidro e o interior preenchido. Remover um vidro e um bloco de água e executar novamente para restaurar o tanque. |
 | EST-01 | P2 · MP | Repetir 100 ciclos de montar, tocar, abandonar e desmontar. Após as caudas, conferir ausência de fontes, sessões, sons, poses e filas pendentes. Comparar memória e tempo por tick com o início. |
 | EST-02 | P2 · MP + Revisão | Repetir Bulb dupla e veículo sob latência, variação de TPS e perda de foco. Registrar tempos em ticks e tempo real. Detectar batidas duplicadas, braço preso e divergência persistente entre clientes. |

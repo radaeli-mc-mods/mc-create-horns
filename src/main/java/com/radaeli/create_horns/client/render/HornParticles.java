@@ -61,6 +61,8 @@ public final class HornParticles {
             case "ship_foghorn" -> foghorn(e, phase, ticksInPhase, entered);
             case "airship_tyfon" -> airshipTyfon(e, phase, ticksInPhase, entered);
             case "submarine_klaxon" -> submarineKlaxon(level, source, e, phase, ticksInPhase, entered, envelope);
+            case "jericho_siren" -> jerichoSiren(e, phase, ticksInPhase, envelope);
+            case "ocean_liner_whistle", "british_whistle" -> uprightWhistle(e, phase, ticksInPhase, entered);
             default -> generic(e, def, phase);
         }
     }
@@ -358,6 +360,35 @@ public final class HornParticles {
             for (int i = e.count(4); i > 0; i--) {
                 e.add(ParticleTypes.CLOUD, mouth.add(e.jitter(0.2), e.jitter(0.15), 0),
                         fwd.scale(0.18).add(e.jitter(0.04), e.jitter(0.04), e.jitter(0.04)));
+            }
+        }
+    }
+
+    private static void jerichoSiren(Emitters e, HornPhase phase, int ticks, float envelope) {
+        // The impeller throws air out of both side windows, in fans that grow with the spin.
+        if (phase == HornPhase.IDLE || envelope < 0.25f || ticks % 4 != 0) return;
+        int side = (ticks / 4) % 2;
+        Vec3 window = e.at(side, 0, 0, 0), out = e.dir(side), up = e.axis(0, 1, 0);
+        int n = e.count(5 * envelope);
+        for (int i = 0; i < n; i++) {
+            double a = Math.toRadians(-45 + 90 * (n == 1 ? 0.5 : i / (double) (n - 1)));
+            e.add(new AirParticleData(0.5f, 0.13f), window, out.scale(Math.cos(a)).add(up.scale(Math.sin(a))).scale(1.8));
+        }
+    }
+
+    private static void uprightWhistle(Emitters e, HornPhase phase, int ticks, boolean entered) {
+        // One emitter per open side of the steam gaps. They take turns, so the bells stay visible.
+        boolean blowing = phase == HornPhase.ATTACK || phase == HornPhase.SUSTAIN;
+        if (!blowing && !(phase == HornPhase.RELEASE && ticks < 6)) return;
+        for (int m = 0; m < e.points.size(); m++) {
+            if (!entered && (ticks + m) % 2 != 0) continue;
+            Vec3 p = e.at(m, 0, 0, 0), dir = e.dir(m);
+            if (blowing) {
+                for (int i = e.count(entered ? 1 : 0.5f); i > 0; i--) e.add(new SteamJetParticleData(1f), p, dir);
+            }
+            for (int i = e.count(blowing ? 0.35f : 0.3f); i > 0; i--) {
+                e.add(ParticleTypes.CLOUD, p, dir.scale((blowing ? 0.28 : 0.1) + e.random.nextDouble() * 0.08)
+                        .add(e.jitter(0.03), e.jitter(0.03), e.jitter(0.03)));
             }
         }
     }

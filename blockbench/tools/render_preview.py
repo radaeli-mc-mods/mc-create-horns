@@ -13,7 +13,7 @@ import sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-from build_horns import HORNS, TWO_BLOCK_HORNS, HANDHELD_HORNS
+from build_horns import HORNS, TWO_BLOCK_HORNS, HANDHELD_HORNS, UPRIGHT_HORNS
 from horn_kit import PROJECT, SHEET, resolve_faces, _rot_xyz
 
 CELL, SS = 300, 2
@@ -223,6 +223,12 @@ def display_transform(disp):
     return lambda p, vec=False: tr + R @ ((np.asarray(p, float) - 8) * sc)
 
 
+def stand_up(p, vec=False):
+    """Rig space to block space for facing=up, as HornPartials.facing does."""
+    x, y, z = np.asarray(p, float)
+    return np.array([x, -z if vec else 16 - z, y])
+
+
 def sheet(horn_id):
     horn = HORNS[horn_id]()
     atlas, faces = resolve_faces(horn)
@@ -243,9 +249,13 @@ def sheet(horn_id):
     ext = max(ext * 1.12, 7.0)
     scale = CELL * 0.44 / ext
 
-    cells = [(f'rest - {name}', render(horn, faces, sheets, {}, v, center, scale, blocks)) for name, v in VIEWS.items()]
+    stand = stand_up if horn_id in UPRIGHT_HORNS else None
+    if stand:
+        center = stand(center)
+    cells = [(f'rest - {name}', render(horn, faces, sheets, {}, v, center, scale, blocks, transform=stand))
+             for name, v in VIEWS.items()]
     for name, pose, view in poses:
-        cells.append((name, render(horn, faces, sheets, pose, VIEWS[view], center, scale, blocks)))
+        cells.append((name, render(horn, faces, sheets, pose, VIEWS[view], center, scale, blocks, transform=stand)))
     # item GUI preview (display.gui applied, viewed like the inventory slot)
     gui = horn.display['gui']
     slot = [((-8, -8, 0), (8, -8, 0)), ((8, -8, 0), (8, 8, 0)), ((8, 8, 0), (-8, 8, 0)), ((-8, 8, 0), (-8, -8, 0))]
@@ -277,7 +287,8 @@ def sheet(horn_id):
     except OSError:
         font = big = ImageFont.load_default()
     dr.text((10, 9), f'{horn_id}  -  offline QA preview (orthographic, no perspective; not in-game evidence).'
-                     f'  Facing north: mouth -> -Z.  Cyan dots = emitter points.', fill=(225, 220, 205), font=big)
+                     + ('  Placed on the floor (facing=up).' if stand else
+                        '  Facing north: mouth -> -Z.  Cyan dots = emitter points.'), fill=(225, 220, 205), font=big)
     for i, (label, img) in enumerate(cells):
         x, y = (i % cols) * CELL, title_h + (i // cols) * (CELL + head)
         out.paste(img, (x, y + head))
@@ -360,6 +371,18 @@ POSES = {
                                   'louver_top': [('rot', 'x', 50)],
                                   'louver_mid': [('rot', 'x', 50)],
                                   'louver_bot': [('rot', 'x', 50)]}, 'side (east)'),
+    ],
+    'jericho_siren': [
+        ('propeller 45 deg', {'propeller': [('rot', 'z', -45)]}, '3/4 front-right'),
+        ('propeller 90 deg', {'propeller': [('rot', 'z', -90)]}, 'front (north)'),
+    ],
+    'ocean_liner_whistle': [
+        ('grip pulled -20 deg', {'lever': [('rot', 'x', -20)]}, 'side (east)'),
+        ('grip pulled -20 deg', {'lever': [('rot', 'x', -20)]}, '3/4 front-left'),
+    ],
+    'british_whistle': [
+        ('grip pulled 24 deg', {'lever': [('rot', 'x', 24)]}, 'side (east)'),
+        ('grip pulled 24 deg', {'lever': [('rot', 'x', 24)]}, '3/4 front-left'),
     ],
 }
 

@@ -20,6 +20,7 @@ public final class HornWorldEffects {
     private HornWorldEffects() {}
 
     public static void apply(ServerLevel level, HornDefinition def, Vec3 pos) {
+        if (def.silent()) return;
         int look = HornsServerConfig.effectRadius(def, Effect.ANIMALS_LOOK);
         int flee = HornsServerConfig.effectRadius(def, Effect.ANIMALS_FLEE);
         int villagers = HornsServerConfig.effectRadius(def, Effect.WAKE_VILLAGERS);

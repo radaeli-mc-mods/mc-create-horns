@@ -21,12 +21,12 @@ Cada nome abre a ficha do modelo. A seleção acompanha a malha em repouso nas 1
 | [Airship Tyfon](../models/airship_tyfon.md) | [Polimento](airship_tyfon.md) | Traseira cheia, frente 16 × 14 × 16 | Ressonadores apoiados, pescoços encaixados e seleção por metade |
 | [Submarine Klaxon](../models/submarine_klaxon.md) | [Polimento](submarine_klaxon.md) | Caixa única | Venezianas livres da grade e tampa apoiada nos quatro postes |
 
-## Conceitos prioritários da oficina
+## Conceitos promovidos, ainda sem som
 
-[Plano de refinamento e passagem para bloco](../concepts/refinamento.md). As V1 são estudos externos ao catálogo. As propostas de V2 ainda não foram modeladas.
+[Plano de refinamento](../concepts/refinamento.md). Os três são blocos do mod desde 23/12/2026, com animação e partículas. Aparecem na aba criativa, sem receita e fora do apito de trem até terem áudio. A seleção acompanha a malha em repouso.
 
-| Ordem | Ficha | Próxima comparação |
-| --- | --- | --- |
-| 1 | [Jericho](jericho.md#refinamento-v2) | Placa 6 × 10 ou 6 × 8, com folga da hélice preservada |
-| 2 | [Transatlântico](transatlantico.md#refinamento-v2) | Laterais 4 × 4 ou 3 × 3 na mesma largura de bloco |
-| 3 | [Britânico](britanico.md#refinamento-v2) | Vão de 2 ou 3 unidades no teto da cabine |
+| Horn | Relatório | Colisão | Resultado ou próxima verificação |
+| --- | --- | --- | --- |
+| [Jericho Siren](../models/jericho_siren.md) | [Conceito](jericho.md) | Tambor e cubo | Hélice livre em toda a volta. Conferir em aeronave |
+| [Ocean Liner Whistle](../models/ocean_liner_whistle.md) | [Conceito](transatlantico.md) | Cinco caixas | Três tubos distintos a quatro blocos. Conferir em convés |
+| [British Twin Whistle](../models/british_whistle.md) | [Conceito](britanico.md) | Três caixas | Vão de 3 entre os tubos. Conferir no teto da cabine |

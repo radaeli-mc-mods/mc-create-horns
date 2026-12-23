@@ -2,7 +2,21 @@
 
 **Prioridade 2 de 3** na próxima rodada de desenvolvimento.
 
+## Modelo final
+
+Bloco `create_horns:ocean_liner_whistle`, ainda sem som. [Contrato do rig](../models/ocean_liner_whistle.md) · [Prévia](../models/previews/ocean_liner_whistle.png)
+
+- **Separação.** Centro de 6 × 6 e laterais de 3 × 3, em X 0–3 e 13–16. O vão projetado a 29° passou de −0,58 para 0,05. As laterais não têm chanfro, para não parecerem hastes. A 45° ainda há sobreposição de 1,06, resolvida pelas alturas.
+- **Peso.** Coletor escuro de 15 × 2 × 2 sobre caixa de cobre e flange de 8 × 8. Cada campânula tem concha própria.
+- **Movimento.** Só a alavanca se move, com pivô (8, 5,5, 13) e curso de −20°. O limite antes de tocar o convés é −24°.
+- **Emissão.** Frente e verso do tubo central e lado externo de cada lateral.
+- **Interação.** Seleção igual à malha. Os canais entre os tubos ficam livres na mira. A colisão usa cinco caixas.
+
+Um bloco bastou para ler três tubos a quatro blocos ou mais. A linha dos tubos segue um eixo fixo no chão, porque o bloco só guarda a direção da face. Falta conferir em veículo, com dois clientes e sem Flywheel.
+
 ## Refinamento V2
+
+Plano que orientou o modelo final. As escolhas estão na seção anterior.
 
 [Plano comum](../concepts/refinamento.md) · [Comparação com o Multi-Tone Steam Whistle](steam_chime_whistle.md)
 

@@ -15,7 +15,7 @@ import com.radaeli.create_horns.api.HornRegistry;
 import com.radaeli.create_horns.api.HornTier;
 
 /**
- * All 12 built-in horns (4 tiers). Shapes are north-facing collision boxes in pixels (the horn's mouth points north;
+ * All built-in horns (4 tiers). Shapes are north-facing collision boxes in pixels (the horn's mouth points north;
  * single-block horns mount on the south face), matching the rig docs in {@code docs/models/<id>.md}.
  * Clip timings match the audio pipeline's clips.
  */
@@ -169,6 +169,39 @@ public final class HornDefinitions {
             .notes(1, HornNote.of("low", 0.84f), HornNote.of("mid", 1.0f), HornNote.of("high", 1.19f))
             .shape(1, 1, 1, 15, 16, 16) // rig doc: watertight casing, cage and top beacon
             .outline(HornOutlines.SUBMARINE_KLAXON)
+            .build());
+
+    // --- Awaiting audio: final models, no clips. Tier, range, notes and timings are provisional. ---
+
+    public static final HornDefinition JERICHO_SIREN = HornRegistry.register(HornDefinition.builder(id("jericho_siren"))
+            .tier(HornTier.HEAVY)
+            .maxDistance(192)
+            .timing(24, 20, 40)
+            .silent()
+            .notes(0, HornNote.of("mid", 1.0f))
+            .shape(Shapes.or(Block.box(4, 4, 5, 12, 12, 16), Block.box(5.5, 5.5, 0, 10.5, 10.5, 5))) // drum + hub, blades pass
+            .outline(HornOutlines.JERICHO_SIREN)
+            .build());
+
+    public static final HornDefinition OCEAN_LINER_WHISTLE = HornRegistry.register(HornDefinition.builder(id("ocean_liner_whistle"))
+            .tier(HornTier.HEAVY)
+            .maxDistance(192)
+            .timing(10, 20, 20)
+            .silent()
+            .notes(0, HornNote.of("mid", 1.0f))
+            .shape(Shapes.or(Block.box(4, 4, 15, 12, 12, 16), Block.box(5, 5, 0, 11, 11, 15), // flange, low whistle
+                    Block.box(0, 6.5, 3, 3, 9.5, 14), Block.box(13, 6.5, 5, 16, 9.5, 14), Block.box(3, 7, 12, 13, 9, 14)))
+            .outline(HornOutlines.OCEAN_LINER_WHISTLE)
+            .build());
+
+    public static final HornDefinition BRITISH_WHISTLE = HornRegistry.register(HornDefinition.builder(id("british_whistle"))
+            .tier(HornTier.HEAVY)
+            .maxDistance(192)
+            .timing(6, 12, 14)
+            .silent()
+            .notes(0, HornNote.of("mid", 1.0f))
+            .shape(Shapes.or(Block.box(1, 4, 14, 15, 12, 16), Block.box(2, 5, 0, 8, 11, 14), Block.box(11, 6, 3, 15, 10, 14)))
+            .outline(HornOutlines.BRITISH_WHISTLE)
             .build());
 
     /**

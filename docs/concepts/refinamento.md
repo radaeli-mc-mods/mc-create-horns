@@ -1,5 +1,7 @@
 # Da oficina ao primeiro bloco jogável
 
+**Concluído em 23/12/2026 para os três modelos, exceto o áudio.** Eles entraram direto com o ID final, sem passar pela prévia `new_<id>`. Decisões e pendências estão nas fichas e na [matriz visual](../polimento/matriz.md). O texto abaixo é o plano original.
+
 Ordem de trabalho para Minecraft 1.21.1, NeoForge 21.1.236 e Create 6.0.10. Refinar um modelo de cada vez. Começar pela Jericho, que permite validar a montagem e a separação de peças móveis antes de repetir o processo nos dois apitos.
 
 | Prioridade | V1 e plano individual | Manter | Primeira decisão da V2 |
@@ -43,4 +45,4 @@ Para reproduzir, projetar os cantos dos cubos de cada tubo em `x cos(θ) + z sen
 - [ ] No cliente de desenvolvimento, comparar a prévia e os pares indicados nas fichas com a mesma luz e câmera. Capturar inventário, mão, perto e a quatro blocos, em estrutura fixa e móvel. Conferir Flywheel e renderização alternativa, repouso, ataque, sustentação e retorno.
 - [ ] Repetir a interação com dois clientes. Registrar resultados e pendências na [matriz visual](../polimento/matriz.md). A passagem para o catálogo público depende de decisão explícita.
 
-Esta rodada é de planejamento. As medidas vêm dos arquivos da oficina. Nenhum dos três modelos foi validado como bloco no jogo.
+As medidas acima vêm das V1 da oficina.

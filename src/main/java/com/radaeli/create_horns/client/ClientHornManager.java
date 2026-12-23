@@ -68,7 +68,7 @@ public final class ClientHornManager {
         HornVoice voice = new HornVoice(def, payload, LISTENER, level.getGameTime());
         LISTENER.prepare(Minecraft.getInstance(), level);
         // With every slot taken the voice waits for the next tick, when the closest ones are picked.
-        voice.begin(level, camera(), audibleCount() < maxInstances());
+        voice.begin(level, camera(), def.silent() || audibleCount() < maxInstances());
         VOICES.put(payload.source(), voice);
         if (previous != null) {
             previous.detach();
@@ -158,7 +158,11 @@ public final class ClientHornManager {
             for (HornVoice voice : VOICES.values()) voice.setAudible(!previewing(voice.source), now);
             return;
         }
-        RANKED.addAll(VOICES.values());
+        // Silent horns need no channel, only their particles, so they never compete for a slot.
+        for (HornVoice voice : VOICES.values()) {
+            if (voice.definition.silent()) voice.setAudible(true, now);
+            else RANKED.add(voice);
+        }
         RANKED.sort(BY_SLOT_PRIORITY);
         for (int i = 0; i < RANKED.size(); i++) RANKED.get(i).setAudible(i < max && !previewing(RANKED.get(i).source), now);
         RANKED.clear();
@@ -170,7 +174,7 @@ public final class ClientHornManager {
 
     private static int audibleCount() {
         int count = 0;
-        for (HornVoice voice : VOICES.values()) if (voice.audible()) count++;
+        for (HornVoice voice : VOICES.values()) if (voice.audible() && !voice.definition.silent()) count++;
         return count;
     }
 

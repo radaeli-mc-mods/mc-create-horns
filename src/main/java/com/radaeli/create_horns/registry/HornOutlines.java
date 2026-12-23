@@ -214,7 +214,70 @@ final class HornOutlines {
             box(13, 2, 1, 14, 3, 3),
             box(5, 11, 6, 11, 16, 12)); // beacon cage
 
+    static final VoxelShape JERICHO_SIREN = Shapes.or(
+            box(5, 4, 15, 11, 12, 16), // plate
+            box(5, 5, 13, 11, 11, 15), // neck
+            drum(8, 4, 11, 13),
+            box(4.5, 4.5, 8, 11.5, 11.5, 11), // cage around the impeller
+            drum(8, 4, 7, 8), // ring
+            drum(8, 3, 5, 7), // nose
+            box(7, 7, 3, 9, 9, 5), // shaft
+            box(5.5, 5.5, 1, 10.5, 10.5, 3), // hub
+            box(6.75, 6.75, 0, 9.25, 9.25, 1), // nut
+            box(4.75, 10.5, 1, 8.75, 12.25, 3), // blades at rest, stepped along their 22.5 degree slope
+            box(4, 12.25, 1, 8, 14, 3),
+            box(4.5, 14, 1, 7.25, 15, 2),
+            box(7.25, 3.75, 1, 11.25, 5.5, 3),
+            box(8, 2, 1, 12, 3.75, 3),
+            box(8.75, 1, 1, 11.5, 2, 2));
+
+    static final VoxelShape OCEAN_LINER_WHISTLE = Shapes.or(
+            box(4, 4, 15, 12, 12, 16), // flange
+            box(6, 6, 12, 10, 10, 15), // steam chest
+            box(0.5, 7, 12, 15.5, 9, 14), // manifold
+            sideWhistle(1.5, 4),
+            drum(8, 3, 11, 12), // low whistle: bowl, rod, bell, crown
+            box(7, 7, 9, 9, 9, 11),
+            drum(8, 3, 1, 9),
+            box(6, 6, 0, 10, 10, 1),
+            sideWhistle(14.5, 6),
+            box(7.5, 2, 12.5, 8.5, 6, 13.5), // lever and grip
+            box(7, 1, 12, 9, 2, 14));
+
+    static final VoxelShape BRITISH_WHISTLE = Shapes.or(
+            box(1, 4, 15, 15, 12, 16), // plate
+            box(2, 6, 14, 14, 10, 15), // steam chest
+            box(3, 6, 12, 7, 10, 14), // low whistle: foot, bowl, rod, bell, crown, nut
+            drum(5, 3, 11, 12),
+            box(4, 7, 9, 6, 9, 11),
+            drum(5, 3, 2, 9),
+            box(3, 6, 1, 7, 10, 2),
+            box(4, 7, 0, 6, 9, 1),
+            box(12, 7, 13, 14, 9, 14), // high whistle
+            drum(13, 2, 12, 13),
+            box(12, 7, 10, 14, 9, 12),
+            drum(13, 2, 5, 10),
+            box(12, 7, 3, 14, 9, 5),
+            box(9, 7.5, 11, 10, 8.5, 14), // lever and grip
+            box(9, 7, 10, 10, 9, 11));
+
     private HornOutlines() {}
+
+    /** Drum along Z with one pixel cut off each corner. */
+    private static VoxelShape drum(double x, double r, double z1, double z2) {
+        return Shapes.or(
+                box(x - r, 9 - r, z1, x + r, 7 + r, z2),
+                box(x - r + 1, 8 - r, z1, x + r - 1, 8 + r, z2));
+    }
+
+    /** Bowl, rod, bell and crown of a 3 px ocean liner whistle whose bell starts at {@code z}. */
+    private static VoxelShape sideWhistle(double x, double z) {
+        return Shapes.or(
+                box(x - 1.5, 6.5, 11, x + 1.5, 9.5, 12),
+                box(x - 0.5, 7.5, 9, x + 0.5, 8.5, 11),
+                box(x - 1.5, 6.5, z, x + 1.5, 9.5, 9),
+                box(x - 0.5, 7.5, z - 1, x + 0.5, 8.5, z));
+    }
 
     private static VoxelShape snailRim(double x, double y, double z, double size) {
         return Shapes.or(

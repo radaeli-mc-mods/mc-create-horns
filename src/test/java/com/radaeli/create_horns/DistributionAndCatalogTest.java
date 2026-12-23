@@ -8,6 +8,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.List;
+import java.util.Set;
 import java.util.jar.JarEntry;
 import java.util.jar.JarFile;
 import java.util.regex.Pattern;
@@ -60,6 +61,8 @@ class DistributionAndCatalogTest {
             float[] pitches, AudioMode mode, int t1, int t2, int t3,
             boolean handheld, HornMultiblock multiblock, boolean muffled) {}
 
+    private static final Set<String> SILENT = Set.of("jericho_siren", "ocean_liner_whistle", "british_whistle");
+
     private static final List<ExpectedHorn> EXPECTED_CATALOG = List.of(
             new ExpectedHorn("bike_bell", HornTier.LIGHT, 24, 0.80f, 1, new float[]{0.89f, 1.0f, 1.12f}, AudioMode.ONESHOT, 19, 9, 0, true, HornMultiblock.SINGLE, false),
             new ExpectedHorn("bulb_horn", HornTier.LIGHT, 28, 0.85f, 1, new float[]{0.84f, 1.0f, 1.19f}, AudioMode.ONESHOT, 10, 10, 0, true, HornMultiblock.SINGLE, false),
@@ -72,7 +75,11 @@ class DistributionAndCatalogTest {
             new ExpectedHorn("steam_chime_whistle", HornTier.HEAVY, 192, 1.0f, 2, new float[]{0.75f, 0.89f, 1.0f, 1.19f}, AudioMode.THREE_PART, 14, 12, 45, false, HornMultiblock.SINGLE, false),
             new ExpectedHorn("ship_foghorn", HornTier.COLOSSAL, 384, 1.0f, 1, new float[]{0.84f, 1.0f, 1.19f}, AudioMode.THREE_PART, 16, 24, 39, false, HornMultiblock.TWO_BLOCK, false),
             new ExpectedHorn("airship_tyfon", HornTier.COLOSSAL, 448, 1.0f, 1, new float[]{0.84f, 1.0f, 1.19f}, AudioMode.THREE_PART, 9, 24, 53, false, HornMultiblock.TWO_BLOCK, false),
-            new ExpectedHorn("submarine_klaxon", HornTier.COLOSSAL, 320, 1.0f, 1, new float[]{0.84f, 1.0f, 1.19f}, AudioMode.THREE_PART, 10, 16, 25, false, HornMultiblock.SINGLE, true)
+            new ExpectedHorn("submarine_klaxon", HornTier.COLOSSAL, 320, 1.0f, 1, new float[]{0.84f, 1.0f, 1.19f}, AudioMode.THREE_PART, 10, 16, 25, false, HornMultiblock.SINGLE, true),
+            // Final models still waiting for their clips
+            new ExpectedHorn("jericho_siren", HornTier.HEAVY, 192, 1.0f, 0, new float[]{1.0f}, AudioMode.THREE_PART, 24, 20, 40, false, HornMultiblock.SINGLE, false),
+            new ExpectedHorn("ocean_liner_whistle", HornTier.HEAVY, 192, 1.0f, 0, new float[]{1.0f}, AudioMode.THREE_PART, 10, 20, 20, false, HornMultiblock.SINGLE, false),
+            new ExpectedHorn("british_whistle", HornTier.HEAVY, 192, 1.0f, 0, new float[]{1.0f}, AudioMode.THREE_PART, 6, 12, 14, false, HornMultiblock.SINGLE, false)
     );
 
     static Path modJarPath() {
@@ -210,11 +217,11 @@ class DistributionAndCatalogTest {
     }
 
     @Test
-    @DisplayName("CAT-01: All 12 horn definitions, blocks, items, block entity, creative tab, and intermediates")
+    @DisplayName("CAT-01: All 15 horn definitions, blocks, items, block entity, creative tab, and intermediates")
     void cat01CatalogCompletenessAndAccuracy() {
-        assertEquals(12, HornRegistry.all().size());
+        assertEquals(15, HornRegistry.all().size());
         assertEquals(EXPECTED_CATALOG.size() + HornRegistry.commandOnly().size(), ModBlocks.all().size());
-        assertEquals(12, ModItems.hornItems().size());
+        assertEquals(15, ModItems.hornItems().size());
         assertNotNull(ModCreativeTabs.MAIN.get());
 
         // Distinct sequenced-assembly intermediate items
@@ -248,7 +255,9 @@ class DistributionAndCatalogTest {
             assertEquals(exp.handheld(), def.handheld(), exp.id());
             assertEquals(exp.multiblock(), def.multiblock(), exp.id());
             assertEquals(exp.muffled(), def.hasMuffledVariant(), exp.id());
-            assertTrue(def.supportsTrainWhistle(), exp.id() + " should support train whistle by default");
+            assertEquals(SILENT.contains(exp.id()), def.silent(), exp.id());
+            assertEquals(!def.silent(), def.supportsTrainWhistle(), exp.id() + " train whistle support");
+            assertEquals(def.silent(), def.soundParts().isEmpty(), exp.id() + " sound parts");
 
             Block block = BuiltInRegistries.BLOCK.get(id);
             assertSame(block, ModBlocks.all().get(id).get());
