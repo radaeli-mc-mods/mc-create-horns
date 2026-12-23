@@ -24,3 +24,5 @@ reference/minecraft-textures/
 /tools/media-kit/.cache/
 __pycache__/
 *.pyc
+# Clips of the synthesized horns; tools/audio/synth regenerates them
+/generated/synth-horns/

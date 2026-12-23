@@ -213,7 +213,7 @@ class DistributionAndCatalogTest {
     @DisplayName("CAT-01: All 12 horn definitions, blocks, items, block entity, creative tab, and intermediates")
     void cat01CatalogCompletenessAndAccuracy() {
         assertEquals(12, HornRegistry.all().size());
-        assertEquals(EXPECTED_CATALOG.size(), ModBlocks.all().size());
+        assertEquals(EXPECTED_CATALOG.size() + HornRegistry.commandOnly().size(), ModBlocks.all().size());
         assertEquals(12, ModItems.hornItems().size());
         assertNotNull(ModCreativeTabs.MAIN.get());
 

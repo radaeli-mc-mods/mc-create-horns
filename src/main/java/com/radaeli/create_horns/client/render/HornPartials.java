@@ -41,9 +41,8 @@ public final class HornPartials {
 
     public static void init() {
         HornDefinitions.bootstrap();
-        for (HornDefinition def : HornRegistry.all()) {
-            register(def);
-        }
+        HornRegistry.all().forEach(HornPartials::register);
+        HornRegistry.commandOnly().forEach(HornPartials::register);
     }
 
     private static void register(HornDefinition def) {
@@ -51,8 +50,8 @@ public final class HornPartials {
         if (prototype == null) return;
         List<HornAnimator.Part> parts = prototype.parts();
         PartialModel[] models = new PartialModel[parts.size()];
-        for (int i = 0; i < models.length; i++) models[i] = PartialModel.of(model(def.id(), parts.get(i).name()));
-        PartialModel body = def.handheld() ? PartialModel.of(model(def.id(), "block")) : null;
+        for (int i = 0; i < models.length; i++) models[i] = PartialModel.of(model(def.base().id(), parts.get(i).name()));
+        PartialModel body = def.handheld() ? PartialModel.of(model(def.base().id(), "block")) : null;
         BY_HORN.put(def.id(), new Set(models, body));
     }
 

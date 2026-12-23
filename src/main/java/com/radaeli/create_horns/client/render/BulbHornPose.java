@@ -139,7 +139,7 @@ public final class BulbHornPose {
 
     private static boolean holding(LivingEntity entity, InteractionHand hand) {
         return entity.getItemInHand(hand).getItem() instanceof HandheldHornItem item
-                && item.hornDefinition() == HornDefinitions.BULB_HORN;
+                && item.hornDefinition().base() == HornDefinitions.BULB_HORN;
     }
 
     static boolean active(LivingEntity entity, InteractionHand hand) {

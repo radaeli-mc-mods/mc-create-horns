@@ -37,7 +37,7 @@ public class HandheldHornItem extends BlockItem implements HornDefinitionHolder 
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
-        if (definition == HornDefinitions.BULB_HORN) {
+        if (definition.base() == HornDefinitions.BULB_HORN) {
             if (level instanceof ServerLevel server) BulbHornCycle.press(server, player, hand);
             return InteractionResultHolder.consume(stack);
         }

@@ -11,6 +11,18 @@
     "create_horns:steam_chime_whistle",
     "create_horns:ship_foghorn",
     "create_horns:airship_tyfon",
-    "create_horns:submarine_klaxon"
+    "create_horns:submarine_klaxon",
+    "create_horns:new_bike_bell",
+    "create_horns:new_bulb_horn",
+    "create_horns:new_scooter_beep",
+    "create_horns:new_klaxon_horn",
+    "create_horns:new_car_dual_horn",
+    "create_horns:new_brass_bugle",
+    "create_horns:new_truck_airhorn",
+    "create_horns:new_diesel_train_horn",
+    "create_horns:new_steam_chime_whistle",
+    "create_horns:new_ship_foghorn",
+    "create_horns:new_airship_tyfon",
+    "create_horns:new_submarine_klaxon"
   ]
 }

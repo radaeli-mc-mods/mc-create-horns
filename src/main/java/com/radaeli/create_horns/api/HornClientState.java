@@ -21,6 +21,8 @@ public final class HornClientState {
     private float pitch = 1f;
     /** Gain heard at the camera this tick (0..1), after rolloff; handy for distance-based animation LOD. */
     private float audibleGain;
+    /** Redstone strength (0..15) at a tunable horn, its air pressure while it is held. */
+    private int signal;
 
     public HornPhase phase() { return phase; }
     public long phaseStartTick() { return phaseStartTick; }
@@ -29,6 +31,7 @@ public final class HornClientState {
     public int note() { return note; }
     public float pitch() { return pitch; }
     public float audibleGain() { return audibleGain; }
+    public int signal() { return signal; }
 
     /** Envelope interpolated between the last two ticks. */
     public float envelope(float partialTick) {
@@ -67,6 +70,11 @@ public final class HornClientState {
         this.audibleGain = gain;
     }
 
+    /** Written by the block entity from its synced data, not by the sound manager. */
+    public void setSignal(int signal) {
+        this.signal = signal;
+    }
+
     /** Copies everything from another state (e.g. when a stand-in takes over a block's horn). */
     public void copyFrom(HornClientState other) {
         this.phase = other.phase;
@@ -76,5 +84,6 @@ public final class HornClientState {
         this.note = other.note;
         this.pitch = other.pitch;
         this.audibleGain = other.audibleGain;
+        this.signal = other.signal;
     }
 }

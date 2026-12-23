@@ -8,6 +8,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.network.PacketDistributor;
 
+import com.radaeli.create_horns.api.HornDefinition;
 import com.radaeli.create_horns.api.HornSource;
 import com.radaeli.create_horns.api.HornTrigger;
 import com.radaeli.create_horns.api.HornsApi;
@@ -96,12 +97,13 @@ public final class BulbHornCycle {
     }
 
     private static boolean holding(Player player, InteractionHand hand) {
-        return player.getItemInHand(hand).getItem() instanceof HandheldHornItem item && item.hornDefinition() == BULB_HORN;
+        return player.getItemInHand(hand).getItem() instanceof HandheldHornItem item && item.hornDefinition().base() == BULB_HORN;
     }
 
     private boolean sound(ServerLevel level, Player player, InteractionHand hand, boolean dual) {
+        HornDefinition horn = player.getItemInHand(hand).getItem() instanceof HandheldHornItem item ? item.hornDefinition() : BULB_HORN;
         boolean played = HornsApi.start(level, HornSource.handheld(player.getId(), hand), player.getEyePosition(),
-                BULB_HORN.id(), BULB_HORN.defaultNote(), HornTrigger.CLICK);
+                horn.id(), horn.defaultNote(), HornTrigger.CLICK);
         if (played) PacketDistributor.sendToPlayersTrackingEntityAndSelf(player,
                 new BulbHonkPayload(player.getId(), hand, dual, interval));
         return played;

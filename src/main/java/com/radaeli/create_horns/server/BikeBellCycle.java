@@ -9,10 +9,12 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
 
+import com.radaeli.create_horns.api.HornDefinition;
 import com.radaeli.create_horns.api.HornSource;
 import com.radaeli.create_horns.api.HornTrigger;
 import com.radaeli.create_horns.api.HornsApi;
 import com.radaeli.create_horns.config.HornsServerConfig;
+import com.radaeli.create_horns.content.HornDefinitionHolder;
 import com.radaeli.create_horns.network.BikeBellGesturePayload;
 import com.radaeli.create_horns.network.BikeBellGesturePayload.Stage;
 
@@ -26,6 +28,7 @@ public final class BikeBellCycle {
 
     private final InteractionHand hand;
     private final ItemStack stack;
+    private final HornDefinition horn;
     private long nextPull;
     private long strike = Long.MAX_VALUE;
     private long lower;
@@ -34,6 +37,7 @@ public final class BikeBellCycle {
     private BikeBellCycle(Player player, InteractionHand hand) {
         this.hand = hand;
         stack = player.getItemInHand(hand);
+        horn = stack.getItem() instanceof HornDefinitionHolder holder ? holder.hornDefinition() : BIKE_BELL;
     }
 
     public static void press(ServerLevel level, Player player, InteractionHand hand) {
@@ -70,7 +74,7 @@ public final class BikeBellCycle {
         }
         if (now >= strike) {
             HornsApi.start(level, HornSource.handheld(player.getId(), hand), player.getEyePosition(),
-                    BIKE_BELL.id(), BIKE_BELL.defaultNote(), HornTrigger.CLICK);
+                    horn.id(), horn.defaultNote(), HornTrigger.CLICK);
             strike = Long.MAX_VALUE;
             lower = now + 2;
         }
@@ -83,7 +87,7 @@ public final class BikeBellCycle {
             strike = now + PULL;
             lower = 0;
             int cooldown = HornsServerConfig.SPEC.isLoaded() ? HornsServerConfig.CLICK_COOLDOWN_TICKS.get() : 4;
-            nextPull = now + Math.max(BIKE_BELL.oneshotRepeatTicks(), cooldown);
+            nextPull = now + Math.max(horn.oneshotRepeatTicks(), cooldown);
         }
     }
 

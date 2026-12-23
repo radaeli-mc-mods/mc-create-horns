@@ -71,7 +71,7 @@ public final class ContraptionHorns {
     /** Selected note stored in the captured block-entity data, or the definition's default. */
     public static int note(@Nullable CompoundTag blockEntityData, HornDefinition definition) {
         if (blockEntityData == null || !blockEntityData.contains("Note")) return definition.defaultNote();
-        return Math.floorMod(blockEntityData.getInt("Note"), definition.notes().size());
+        return definition.noteIndex(blockEntityData.getInt("Note"));
     }
 
     public static HornSource source(AbstractContraptionEntity entity, BlockPos localPos) {

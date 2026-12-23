@@ -7,6 +7,9 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jetbrains.annotations.Nullable;
+
+import com.radaeli.create_horns.tuning.HornTuning;
 
 /**
  * Data-driven description of one horn (PRD §6, "Dados"). Adding a horn = one definition registered in
@@ -41,6 +44,8 @@ public final class HornDefinition {
     private final VoxelShape frontShapeNorth;
     private final VoxelShape outlineNorth;
     private final VoxelShape frontOutlineNorth;
+    private final @Nullable HornDefinition original;
+    private final int rootKey;
 
     private HornDefinition(Builder b) {
         this.id = b.id;
@@ -52,7 +57,9 @@ public final class HornDefinition {
         this.handheld = b.handheld;
         this.muffledVariant = b.muffledVariant;
         this.notes = List.copyOf(b.notes);
-        this.defaultNote = Math.max(0, Math.min(b.defaultNote, notes.size() - 1));
+        this.original = b.original;
+        this.rootKey = b.rootKey;
+        this.defaultNote = original != null ? HornTuning.DEFAULT.encode() : Math.max(0, Math.min(b.defaultNote, notes.size() - 1));
         this.multiblock = b.multiblock;
         this.animator = b.animator == null ? b.id : b.animator;
         this.oneshotTicks = b.oneshotTicks;
@@ -73,6 +80,42 @@ public final class HornDefinition {
         return new Builder(id);
     }
 
+    /**
+     * A tunable copy of {@code original}: same model, timing and behaviour, but its clips are synthesized, one per note,
+     * and its note is a whole {@link HornTuning}.
+     *
+     * @param recordedHz pitch of the original recording
+     */
+    public static HornDefinition synthesized(ResourceLocation id, HornDefinition original, double recordedHz) {
+        Builder b = new Builder(id);
+        b.tier = original.tier;
+        b.maxDistance = original.maxDistance;
+        b.volume = original.volume;
+        b.audioMode = original.audioMode;
+        b.supportsTrainWhistle = original.supportsTrainWhistle;
+        b.handheld = original.handheld;
+        b.muffledVariant = original.muffledVariant;
+        b.notes = List.of(HornNote.of("tuned", 1));
+        b.multiblock = original.multiblock;
+        b.animator = original.animator;
+        b.oneshotTicks = original.oneshotTicks;
+        b.oneshotRepeatTicks = original.oneshotRepeatTicks;
+        b.timing(original.startTicks, original.minSustainTicks, original.endTicks);
+        b.shapeNorth = original.shapeNorth;
+        b.frontShapeNorth = original.frontShapeNorth;
+        b.outlineNorth = original.outlineNorth;
+        b.frontOutlineNorth = original.frontOutlineNorth;
+        b.original = original;
+        b.rootKey = (int) Math.round(69 + 12 * Math.log(recordedHz / 440) / Math.log(2));
+        return new HornDefinition(b);
+    }
+
+    /** Whether the horn is a {@link #synthesized} one, with a {@link HornTuning} in place of a note index. */
+    public boolean isTunable() { return original != null; }
+    /** The horn whose models and behaviour this one uses: itself unless it is a synthesized copy. */
+    public HornDefinition base() { return original == null ? this : original; }
+    /** Recorded note of a tunable horn, as a MIDI key. */
+    public int rootKey() { return rootKey; }
     public ResourceLocation id() { return id; }
     /** Path part of the id, used for block/item/sound names. */
     public String name() { return id.getPath(); }
@@ -86,6 +129,16 @@ public final class HornDefinition {
     public List<HornNote> notes() { return notes; }
     public int defaultNote() { return defaultNote; }
     public HornNote note(int index) { return notes.get(Math.floorMod(index, notes.size())); }
+    /** A valid note from a saved one: an index into {@link #notes()}, or an encoded {@link HornTuning}. */
+    public int noteIndex(int saved) {
+        return isTunable() ? HornTuning.decode(saved).encode() : Math.floorMod(saved, notes.size());
+    }
+    /** The note the Wrench selects after {@code note}. */
+    public int nextNote(int note) {
+        if (!isTunable()) return (note + 1) % notes.size();
+        HornTuning tuning = HornTuning.decode(note);
+        return tuning.with(tuning.mood().ordinal(), (tuning.note() + 1) % (HornTuning.MAX_NOTE + 1)).encode();
+    }
     public HornMultiblock multiblock() { return multiblock; }
     public ResourceLocation animator() { return animator; }
     public int oneshotTicks() { return oneshotTicks; }
@@ -145,6 +198,8 @@ public final class HornDefinition {
         private VoxelShape frontShapeNorth = Shapes.block();
         private VoxelShape outlineNorth;
         private VoxelShape frontOutlineNorth;
+        private @Nullable HornDefinition original;
+        private int rootKey;
 
         private Builder(ResourceLocation id) {
             this.id = Objects.requireNonNull(id, "id");

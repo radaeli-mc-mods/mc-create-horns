@@ -46,7 +46,7 @@ public class HandheldHornItemRenderer extends CustomRenderedItemModelRenderer {
         for (Matrix4f m : model) m.identity();
 
         Entity holder = holder(context);
-        boolean heldBulb = def == HornDefinitions.BULB_HORN && (context.firstPerson()
+        boolean heldBulb = def.base() == HornDefinitions.BULB_HORN && (context.firstPerson()
                 || context == ItemDisplayContext.THIRD_PERSON_LEFT_HAND || context == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND);
         if (BikeBellPose.isBell(stack) && (context.firstPerson()
                 || context == ItemDisplayContext.THIRD_PERSON_LEFT_HAND || context == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND)) {

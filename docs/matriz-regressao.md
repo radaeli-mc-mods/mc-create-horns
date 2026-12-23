@@ -40,6 +40,7 @@ A CI em `.github/workflows/ci.yml` executa os três perfis (`base` com `-PnoSabl
 | `VIS-TANK` | `studio/WaterTankBuilderTest` | Tanque de vidro de 10 × 10 × 10, interior de água-fonte e reconstrução confinada ao volume |
 | `NET-07`, `CLI-01`..`CLI-05`, `VIS-01`..`VIS-04` | `client/ClientAudioAndVisualTest` | Áudio, abafamento, culling, animadores, partículas e shake (+ revisão `CLI-02`/`VIS-02`) |
 | `EST-01`, `EST-02` | `StabilityAndStressTest` | 100 ciclos sem vazamento e estabilidade sob jitter/perda de soltura |
+| `AFI-NEW` | `tuning/TunableHornTest` | Cópias `new_`: fora do catálogo, painéis, afinação salva e sincronizada, duração por estilo, redstone, Wrench, pressão e volume por tier |
 
 ## Como usar
 
@@ -107,6 +108,7 @@ Valores extraídos de `HornDefinitions`. Comparar com uma referência revisada a
 | BL-08 | P0 · Mundo | Alimentar ambas as metades e desligar uma por vez. Só a retirada do último sinal libera o som. Verificar quebra durante sustentação e ausência de fonte órfã. |
 | BL-09 | P0 · Mundo | Salvar, descarregar e recarregar com e sem energia. Conferir Note e Powered, retomada única no controlador e silêncio após desligar. Nota ausente usa padrão e índice positivo excedente volta ao intervalo. |
 | BL-10 | P1 · MP | Afinar por um cliente e observar óculos e nota no segundo após entrada tardia e recarga de chunk. O segundo jogador deve ouvir o mesmo pitch na próxima ativação. |
+| AFI-NEW | P0 · Lógica + Cliente | As 12 cópias `new_` só saem por `/give`. Segurar o botão direito com a Wrench abre os painéis de nota/acorde e de estilo (sem estilo nas de toque único), com prévia do som. A escolha persiste ao salvar, sincroniza e acompanha contraptions. Todo toque dura o mesmo em qualquer nota. Curto toca uma vez por sinal, Normal segura e Expressivo segue a força do sinal. Sem a pasta `generated/synth-horns` elas ficam mudas, sem erro. |
 
 ## Ciclo do servidor e efeitos
 

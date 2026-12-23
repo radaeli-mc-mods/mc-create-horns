@@ -14,6 +14,7 @@ public final class HornsClientConfig {
     public static final ModConfigSpec.BooleanValue CAMERA_SHAKE;
     public static final ModConfigSpec.DoubleValue CAMERA_SHAKE_INTENSITY;
     public static final ModConfigSpec.DoubleValue PARTICLE_DENSITY;
+    public static final ModConfigSpec.BooleanValue ADVANCED_TUNING;
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -34,6 +35,10 @@ public final class HornsClientConfig {
         CAMERA_SHAKE_INTENSITY = b.defineInRange("cameraShakeIntensity", 1.0, 0.0, 3.0);
         PARTICLE_DENSITY = b.comment("Multiplier for horn particles (0 disables).").defineInRange("particleDensity", 1.0, 0.0, 4.0);
         b.pop();
+        b.push("interface");
+        ADVANCED_TUNING = b.comment("Show musical names in the tuning panel (Major, C#5) instead of the simple ones (Happy, C#).")
+                .define("advancedTuningPanel", false);
+        b.pop();
         SPEC = b.build();
     }
 
@@ -43,6 +48,10 @@ public final class HornsClientConfig {
     public static double dopplerStrength() {
         if (!SPEC.isLoaded()) return 1.0;
         return DOPPLER_ENABLED.get() ? DOPPLER_STRENGTH.get() : 0.0;
+    }
+
+    public static boolean advancedTuning() {
+        return SPEC.isLoaded() && ADVANCED_TUNING.get();
     }
 
     public static double get(ModConfigSpec.DoubleValue value, double fallback) {
