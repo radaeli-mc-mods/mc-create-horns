@@ -196,6 +196,7 @@ Antes de implementar, cruzar LOC-01 a LOC-04 com `LoconauticsCompatTest`, em des
 | ID | Prioridade · ambiente | Cenário e critério de aceite |
 |---|---|---|
 | CLI-01 | P0 · Lógica | Por alcance, medir ganho em 0, 1, ponto intermediário, limite e além. Até 1, ganho integral antes do teto. Depois, queda monotônica até zero. Conferir alcance mínimo, volume mestre zero e teto padrão de 0,85. |
+| CLI-01b | P0 · Lógica | Nas cópias sintetizadas (`new_`), medir ganho de 0,5 a 16 blocos. Colossais em volume integral até 8 blocos e pelo menos 35% acima de qualquer outro tier; demais tiers a 0,5, 0,6 e 0,71 do volume original. Reduzir `gainHardCap` ainda reduz as colossais. Buzinas originais mantêm teto de 0,85. |
 | CLI-02 | P0 · Cliente + Revisão | Escutar ataque, loop prolongado, cauda e novo ataque nas notas extremas. Conferir transição de 3 ticks sem estalo, buraco ou clipe preso. Em portáteis, a cauda anterior pode terminar sem cortar o novo toque. |
 | CLI-03 | P1 · Cliente | Cruzar bloco seco ou alagado com câmera seca ou submersa. Somente fonte alagada e câmera seca usam variante abafada no Submarine ou ganho ×0,45 nos demais simples. Comparar entrada e saída da água durante loop. Ver R2. |
 | CLI-04 | P1 · Cliente | Criar 23, 24 e 25 fontes sustentadas com distâncias distintas. As 24 mais próximas permanecem audíveis. Mover a câmera e reduzir quantidade para conferir recuperação. Repetir com limite 1. |

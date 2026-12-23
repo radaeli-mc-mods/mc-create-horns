@@ -47,6 +47,19 @@ public final class HornDefinition {
     private final @Nullable HornDefinition original;
     private final int rootKey;
 
+    /**
+     * Volume of the synthesized copies by tier. Every clip is about equally loud, so without this a small horn next to you
+     * is as loud as a colossal one.
+     */
+    private static float synthesizedVolume(HornTier tier) {
+        return switch (tier) {
+            case LIGHT -> 0.5f; // -6 dB
+            case MEDIUM -> 0.6f; // -4.5 dB
+            case HEAVY -> 0.71f; // -3 dB
+            case COLOSSAL -> 1f;
+        };
+    }
+
     private HornDefinition(Builder b) {
         this.id = b.id;
         this.tier = Objects.requireNonNull(b.tier, "tier");
@@ -90,7 +103,7 @@ public final class HornDefinition {
         Builder b = new Builder(id);
         b.tier = original.tier;
         b.maxDistance = original.maxDistance;
-        b.volume = original.volume;
+        b.volume = original.volume * synthesizedVolume(original.tier);
         b.audioMode = original.audioMode;
         b.supportsTrainWhistle = original.supportsTrainWhistle;
         b.handheld = original.handheld;
@@ -114,6 +127,8 @@ public final class HornDefinition {
     public boolean isTunable() { return original != null; }
     /** The horn whose models and behaviour this one uses: itself unless it is a synthesized copy. */
     public HornDefinition base() { return original == null ? this : original; }
+    /** Synthesized colossal horns play at full volume for several blocks around them and pass the usual gain cap. */
+    public boolean isOverpowering() { return isTunable() && tier == HornTier.COLOSSAL; }
     /** Recorded note of a tunable horn, as a MIDI key. */
     public int rootKey() { return rootKey; }
     public ResourceLocation id() { return id; }

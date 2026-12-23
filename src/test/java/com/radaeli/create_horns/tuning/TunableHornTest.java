@@ -22,6 +22,7 @@ import com.radaeli.create_horns.api.HornDefinition;
 import com.radaeli.create_horns.api.HornPhase;
 import com.radaeli.create_horns.api.HornRegistry;
 import com.radaeli.create_horns.api.HornSource;
+import com.radaeli.create_horns.api.HornTier;
 import com.radaeli.create_horns.api.HornTrigger;
 import com.radaeli.create_horns.api.HornsApi;
 import com.radaeli.create_horns.compat.create.ContraptionHorns;
@@ -93,6 +94,22 @@ class TunableHornTest {
             assertFalse(tab.contains(copy.name()));
             assertTrue(copy.isTunable());
             assertFalse(copy.base().isTunable());
+        }
+    }
+
+    @Test
+    @DisplayName("Copies get quieter from tier to tier below the colossal ones")
+    void volumeFollowsTheTier() {
+        for (HornDefinition copy : HornRegistry.commandOnly()) {
+            float volume = copy.volume() / copy.base().volume();
+            assertEquals(switch (copy.tier()) {
+                case LIGHT -> 0.5f;
+                case MEDIUM -> 0.6f;
+                case HEAVY -> 0.71f;
+                case COLOSSAL -> 1f;
+            }, volume, 0.001f, copy.name());
+            assertEquals(copy.tier() == HornTier.COLOSSAL, copy.isOverpowering(), copy.name());
+            assertFalse(copy.base().isOverpowering());
         }
     }
 
