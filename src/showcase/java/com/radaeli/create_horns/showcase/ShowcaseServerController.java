@@ -108,6 +108,17 @@ public final class ShowcaseServerController {
                                     + " Ship and Airship use horizontal shelves."), false);
                             return 1;
                         }))
+                .then(Commands.literal("new")
+                        .executes(ctx -> {
+                            ServerPlayer player = ctx.getSource().getPlayerOrException();
+                            if (activeRun != null) stopActive(player, false);
+                            SynthComparisonSite.build(player.serverLevel());
+                            SynthComparisonSite.visit(player);
+                            ctx.getSource().sendSuccess(() -> Component.literal(tag
+                                    + " Current horns on wood, synthesized new_ horns on iron."
+                                    + " Point a Wrench at a new_ horn and hold right-click to tune it."), false);
+                            return 1;
+                        }))
                 .then(Commands.literal("build")
                         .executes(ctx -> {
                             ServerPlayer player = ctx.getSource().getPlayerOrException();
