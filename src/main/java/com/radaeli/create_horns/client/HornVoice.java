@@ -38,6 +38,9 @@ import com.radaeli.create_horns.tuning.HornTuning;
  */
 final class HornVoice implements HornSoundInstance.GainSource {
     private static final int CROSSFADE_TICKS = 3;
+    private static final float DEFAULT_GAIN_CAP = 0.85f;
+    /** Blocks around an overpowering horn where it plays at full volume. */
+    private static final float OVERPOWERING_BLOCKS = 8f;
     /** Extra ticks over the definition's clip length before a clip is considered finished anyway. */
     private static final int CLIP_GRACE_TICKS = 10;
     /** Ticks a server position update may be extrapolated before the source is assumed to have stopped. */
@@ -373,9 +376,14 @@ final class HornVoice implements HornSoundInstance.GainSource {
         distance = pos.distanceTo(camera);
         muffled = isSubmergedToDryListener(level);
         float master = (float) HornsClientConfig.get(HornsClientConfig.MASTER_VOLUME, 1.0);
-        float cap = (float) HornsClientConfig.get(HornsClientConfig.GAIN_HARD_CAP, 0.85);
+        float cap = (float) HornsClientConfig.get(HornsClientConfig.GAIN_HARD_CAP, DEFAULT_GAIN_CAP);
+        float fullDistance = 1f;
+        if (definition.isOverpowering()) {
+            cap = Math.min(1f, cap / DEFAULT_GAIN_CAP); // full volume by default, lower when the player lowers the cap
+            fullDistance = OVERPOWERING_BLOCKS;
+        }
         float muffleScale = muffled && !definition.hasMuffledVariant() ? 0.45f : 1.0f;
-        gain = Math.min(cap, HornRolloff.gain(distance, maxDistance) * volume * master * muffleScale);
+        gain = Math.min(cap, HornRolloff.gain(distance, maxDistance, fullDistance) * volume * master * muffleScale);
     }
 
     private void updateDoppler(ClientLevel level) {

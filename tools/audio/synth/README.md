@@ -50,6 +50,24 @@ Without that folder the `new_` horns are silent; with it, `gradlew build` puts t
 `/showcase new` places every current horn on wood with its copy next to it on iron. Hold right-click with a Wrench on a
 copy to tune it.
 
+### Loudness
+
+Clips are as loud as the shipped ones, which are all about equally loud. Two things make the colossal copies stand out:
+
+- **In the game**, copies of tiers 1 to 3 play 6, 4.5 and 3 dB lower (`HornDefinition.synthesized`). Colossal copies keep
+  full volume for 8 blocks and may use all of the gain that `gainHardCap` normally holds back (`HornVoice`).
+- **In the clips**, a horn with `mids` in `recipes.mjs` gets a louder middle range made from its own low tones
+  (`mids.mjs`). `ship_foghorn` needs it: nearly all of its sound is below 300 Hz, where ears and small speakers are weak.
+
+| `mids` | Meaning |
+| :-- | :-- |
+| `mix` | Strength of the new range. Up for more presence. |
+| `drive` | How hard the low tones are clipped. Up for a rougher tone. |
+| `top` | Where the new range fades out, in Hz. Down if it sounds shrill. |
+| `level` | Loudness of the loop in dBFS RMS. Above about -7, the peaks that have to be turned down become audible. |
+
+Do not raise the upper harmonics in the profile for this: it was tried, and sounded shrill and robotic.
+
 The recording used as reference is `audio-src/<horn>/reference.wav` when it exists, otherwise `master.wav`.
 
 ## Using a render in the mod

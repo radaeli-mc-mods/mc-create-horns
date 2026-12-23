@@ -29,6 +29,7 @@ import com.radaeli.create_horns.api.HornDefinition;
 import com.radaeli.create_horns.api.HornPhase;
 import com.radaeli.create_horns.api.HornRegistry;
 import com.radaeli.create_horns.api.HornSource;
+import com.radaeli.create_horns.api.HornTier;
 import com.radaeli.create_horns.api.PositionResolver;
 import com.radaeli.create_horns.api.PositionResolvers;
 import com.radaeli.create_horns.client.anim.EnvelopeProgress;
@@ -121,6 +122,47 @@ class ClientAudioAndVisualTest {
         ConfigTestSupport.setClient("sound.masterVolume", 0.0);
         client.tickClient();
         assertEquals(0f, ClientHornManager.stateFor(src).audibleGain(), 0.001f);
+    }
+
+    /** Gain of a horn sounding {@code blocks} away from the camera, with the volume and range of its definition. */
+    private float gainAt(HornDefinition def, double blocks) {
+        ClientHornManager.clear(); // one at a time: only 24 horns sound at once
+        HornSource src = HornSource.fixed(UUID.randomUUID());
+        ClientHornManager.onStart(new HornStartPayload(src, def.id(), new Vec3(blocks, 0, 0), def.defaultNote(), 1f,
+                HornPhase.SUSTAIN, 0, def.maxDistance(), def.volume(), false));
+        client.tickClient();
+        return ClientHornManager.stateFor(src).audibleGain();
+    }
+
+    @Test
+    @DisplayName("CLI-01b: Synthesized colossal horns keep full volume for 8 blocks and stay above every other synthesized horn")
+    void cli01bColossalCopiesOverpower() {
+        // a longer full range never cuts a short range off, and 1 block is the plain curve
+        assertEquals(HornRolloff.gain(20, 64), HornRolloff.gain(20, 64, 1f));
+        assertEquals(1f, HornRolloff.gain(8, 384, 8f));
+        assertTrue(HornRolloff.gain(9, 384, 8f) < 1f);
+        assertEquals(0f, HornRolloff.gain(384, 384, 8f));
+        assertTrue(HornRolloff.gain(5, 6, 8f) < 1f);
+        assertEquals(0f, HornRolloff.gain(6, 6, 8f));
+
+        for (double blocks : new double[]{0.5, 2, 5, 8, 16}) {
+            float quietestColossal = 1f;
+            float loudestOther = 0f;
+            for (HornDefinition def : HornRegistry.commandOnly()) {
+                float gain = gainAt(def, blocks);
+                if (def.tier() == HornTier.COLOSSAL) quietestColossal = Math.min(quietestColossal, gain);
+                else loudestOther = Math.max(loudestOther, gain);
+            }
+            if (blocks <= 8) assertEquals(1f, quietestColossal, 0.001f, blocks + " blocks");
+            assertTrue(quietestColossal > loudestOther * 1.35f, blocks + " blocks: " + quietestColossal + " vs " + loudestOther);
+        }
+        assertEquals(0.85f, gainAt(HornDefinitions.SHIP_FOGHORN, 0.5), 0.001f, "the shipped horn keeps its cap");
+
+        // lowering the cap still protects the ears
+        ConfigTestSupport.setClient("sound.gainHardCap", 0.425);
+        HornDefinition foghorn = HornRegistry.commandOnly().stream()
+                .filter(d -> d.base() == HornDefinitions.SHIP_FOGHORN).findFirst().orElseThrow();
+        assertEquals(0.5f, gainAt(foghorn, 0.5), 0.001f);
     }
 
     @Test
