@@ -29,10 +29,13 @@ public final class ModBlocks {
     private ModBlocks() {}
 
     public static void register(IEventBus modBus) {
-        for (HornDefinition def : HornRegistry.all()) {
-            BY_HORN.put(def.id(), BLOCKS.register(def.name(), () -> create(def)));
-        }
+        HornRegistry.all().forEach(ModBlocks::register);
+        HornRegistry.commandOnly().forEach(ModBlocks::register);
         BLOCKS.register(modBus);
+    }
+
+    private static void register(HornDefinition def) {
+        BY_HORN.put(def.id(), BLOCKS.register(def.name(), () -> create(def)));
     }
 
     private static BlockBehaviour.Properties properties(HornDefinition def) {

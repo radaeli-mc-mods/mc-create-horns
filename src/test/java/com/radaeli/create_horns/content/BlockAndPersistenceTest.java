@@ -419,13 +419,13 @@ class BlockAndPersistenceTest {
         TestWorldHarness.resetGlobalState();
         HornBlockEntity reloadedBack = new HornBlockEntity(back, large.defaultBlockState());
         reloadedBack.setLevel(world.level());
-        reloadedBack.loadAdditional(saved, RegistryAccess.EMPTY);
+        reloadedBack.loadWithComponents(saved, RegistryAccess.EMPTY);
         reloadedBack.onLoad();
         assertTrue(HornsApi.isHeld(world.level(), HornSource.block(back)));
 
         CompoundTag frontTag = new CompoundTag();
         frontTag.putBoolean("Powered", true);
-        frontBe.loadAdditional(frontTag, RegistryAccess.EMPTY);
+        frontBe.loadWithComponents(frontTag, RegistryAccess.EMPTY);
         frontBe.onLoad();
         assertEquals(HornPhase.ATTACK, HornsApi.phase(world.level(), HornSource.block(back)));
 
@@ -436,12 +436,12 @@ class BlockAndPersistenceTest {
 
         // Missing Note uses default; positive out-of-range wraps modulo size
         CompoundTag noNote = new CompoundTag();
-        reloadedBack.loadAdditional(noNote, RegistryAccess.EMPTY);
+        reloadedBack.loadWithComponents(noNote, RegistryAccess.EMPTY);
         assertEquals(HornDefinitions.AIRSHIP_TYFON.defaultNote(), reloadedBack.noteIndex());
 
         CompoundTag highNote = new CompoundTag();
         highNote.putInt("Note", 17);
-        reloadedBack.loadAdditional(highNote, RegistryAccess.EMPTY);
+        reloadedBack.loadWithComponents(highNote, RegistryAccess.EMPTY);
         assertEquals(17 % 3, reloadedBack.noteIndex());
 
         // CAT-06: Migration round-trip across all 12 horns with extreme notes and powered states
@@ -453,7 +453,7 @@ class BlockAndPersistenceTest {
                 CompoundTag tag = new CompoundTag();
                 tag.putInt("Note", n);
                 tag.putBoolean("Powered", true);
-                be.loadAdditional(tag, RegistryAccess.EMPTY);
+                be.loadWithComponents(tag, RegistryAccess.EMPTY);
                 assertEquals(n, be.noteIndex());
                 assertTrue(be.isPowered());
 
@@ -489,7 +489,7 @@ class BlockAndPersistenceTest {
         }
         HornBlockEntity clientBe = new HornBlockEntity(pos, block.defaultBlockState());
         clientBe.setLevel(clientLevel);
-        clientBe.loadAdditional(updateTag, RegistryAccess.EMPTY);
+        clientBe.loadWithComponents(updateTag, RegistryAccess.EMPTY);
 
         assertEquals(2, clientBe.noteIndex());
         assertEquals(2, clientBe.hornClientState().note());

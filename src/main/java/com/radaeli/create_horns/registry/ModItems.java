@@ -33,16 +33,19 @@ public final class ModItems {
     private ModItems() {}
 
     public static void register(IEventBus modBus) {
-        for (HornDefinition def : HornRegistry.all()) {
-            var block = ModBlocks.all().get(def.id());
-            HORN_ITEMS.add(ITEMS.register(def.name(), () -> {
-                var properties = new Item.Properties().stacksTo(def.handheld() || def.tier().level() >= 4 ? 16 : 64);
-                if (def == HornDefinitions.BIKE_BELL) return new BikeBellItem(block.get(), properties);
-                return def.handheld() ? new HandheldHornItem(block.get(), def, properties)
-                        : new BlockItem(block.get(), properties);
-            }));
-        }
+        HornRegistry.all().forEach(def -> HORN_ITEMS.add(register(def)));
+        HornRegistry.commandOnly().forEach(ModItems::register); // keep them out of HORN_ITEMS and the creative tab
         ITEMS.register(modBus);
+    }
+
+    private static DeferredItem<? extends Item> register(HornDefinition def) {
+        var block = ModBlocks.all().get(def.id());
+        return ITEMS.register(def.name(), () -> {
+            var properties = new Item.Properties().stacksTo(def.handheld() || def.tier().level() >= 4 ? 16 : 64);
+            if (def.base() == HornDefinitions.BIKE_BELL) return new BikeBellItem(block.get(), def, properties);
+            return def.handheld() ? new HandheldHornItem(block.get(), def, properties)
+                    : new BlockItem(block.get(), properties);
+        });
     }
 
     public static List<DeferredItem<? extends Item>> hornItems() {

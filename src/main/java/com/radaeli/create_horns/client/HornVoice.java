@@ -1,6 +1,7 @@
 package com.radaeli.create_horns.client;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import org.jetbrains.annotations.Nullable;
@@ -29,6 +30,7 @@ import com.radaeli.create_horns.client.sound.doppler.MotionSampler;
 import com.radaeli.create_horns.config.HornsClientConfig;
 import com.radaeli.create_horns.network.HornStartPayload;
 import com.radaeli.create_horns.registry.ModSounds;
+import com.radaeli.create_horns.tuning.HornTuning;
 
 /**
  * Client half of one sounding horn: chains {@code start -> loop -> end} (or plays the one-shot), computes the
@@ -60,8 +62,8 @@ final class HornVoice implements HornSoundInstance.GainSource {
     private boolean finished;
     private int stopFadeTicks = -1;
 
-    private @Nullable HornSoundInstance main;
-    private final List<HornSoundInstance> fading = new ArrayList<>();
+    private @Nullable Clip main;
+    private final List<Clip> fading = new ArrayList<>();
 
     private Vec3 pos;
     /** Per-tick velocity from the last server position update (moving sources), for extrapolation. */
@@ -88,6 +90,16 @@ final class HornVoice implements HornSoundInstance.GainSource {
     /** Phase seen by the last particle emission, to detect phase entries. */
     private HornPhase particlePhase = HornPhase.IDLE;
 
+    /** Setting of a tunable horn; {@code null} for the others. */
+    private final @Nullable HornTuning tuning;
+    private final long started;
+    /** Redstone strength holding a tunable horn, or the last one once it is let go; 0 if no signal ever did. */
+    private int signal;
+    /** Air pressure of an expressive blast, 0..1. */
+    private float pressure = 1f;
+    /** Ticks until this voice lets itself go, for previews no server knows about; -1 otherwise. */
+    private int letGoTicks = -1;
+
     HornVoice(HornDefinition definition, HornStartPayload payload, ListenerMotion listener, long now) {
         this.listener = listener;
         this.source = payload.source();
@@ -109,6 +121,14 @@ final class HornVoice implements HornSoundInstance.GainSource {
         this.phaseStart = now - elapsed;
         this.playedTicks = elapsed;
         this.lastTick = now;
+        this.tuning = definition.isTunable() ? HornTuning.decode(note) : null;
+        this.signal = tuning == null ? 0 : HornTuning.signal(note);
+        this.started = phaseStart;
+        this.pressure = targetPressure(now);
+    }
+
+    void letGoAfter(int ticks) {
+        letGoTicks = ticks;
     }
 
     void begin(ClientLevel level, Vec3 camera, boolean audible) {
@@ -119,7 +139,7 @@ final class HornVoice implements HornSoundInstance.GainSource {
     }
 
     /** Plays the clip of the current phase from its beginning. */
-    private @Nullable HornSoundInstance playPhase(int fadeInTicks) {
+    private @Nullable Clip playPhase(int fadeInTicks) {
         return switch (phase) {
             case ONESHOT -> play("oneshot", false, fadeInTicks);
             case ATTACK -> play("start", false, fadeInTicks);
@@ -151,7 +171,7 @@ final class HornVoice implements HornSoundInstance.GainSource {
     }
 
     private boolean fadeOutMain() {
-        if (main == null || !isActive(main)) return false;
+        if (main == null || !main.isActive()) return false;
         main.fadeOut(CROSSFADE_TICKS);
         fading.add(main);
         return true;
@@ -161,9 +181,9 @@ final class HornVoice implements HornSoundInstance.GainSource {
 
     void onServerPhase(HornPhase serverPhase, long now) {
         if (serverPhase != HornPhase.RELEASE) return;
-        if (phase == HornPhase.ATTACK) {
+        if (phase == HornPhase.ATTACK && tuning == null) {
             pendingRelease = true;
-        } else if (phase == HornPhase.SUSTAIN) {
+        } else if (phase == HornPhase.ATTACK || phase == HornPhase.SUSTAIN) {
             enterRelease(now);
         }
     }
@@ -181,8 +201,8 @@ final class HornVoice implements HornSoundInstance.GainSource {
     }
 
     void stopImmediately() {
-        if (main != null) Minecraft.getInstance().getSoundManager().stop(main);
-        fading.forEach(s -> Minecraft.getInstance().getSoundManager().stop(s));
+        if (main != null) main.stop();
+        fading.forEach(Clip::stop);
         finished = true;
         if (!detached) writeIdle();
     }
@@ -191,8 +211,12 @@ final class HornVoice implements HornSoundInstance.GainSource {
 
     void tick(ClientLevel level, Vec3 camera, long now) {
         update(level, camera);
+        if (phase == HornPhase.ATTACK || phase == HornPhase.SUSTAIN) {
+            followPressure(level, now);
+            if (letGoTicks >= 0 && now - started >= letGoTicks) onServerPhase(HornPhase.RELEASE, now);
+        }
         int elapsed = (int) Math.max(0, now - phaseStart);
-        playedTicks += (now - lastTick) * (audible ? doppler.factor() : 1.0);
+        playedTicks += (now - lastTick) * (audible ? pitchFactor() : 1.0);
         lastTick = now;
 
         if (stopFadeTicks >= 0) {
@@ -209,7 +233,7 @@ final class HornVoice implements HornSoundInstance.GainSource {
                     int startTicks = scaledTicks(definition.startTicks());
                     int handoffTick = Math.max(1, startTicks - CROSSFADE_TICKS);
                     if ((main == null && playedTicks >= startTicks)
-                            || (main != null && (playedTicks >= handoffTick || (elapsed >= 1 && !isActive(main))))) {
+                            || (main != null && (playedTicks >= handoffTick || (elapsed >= 1 && !main.isActive())))) {
                         if (pendingRelease) {
                             enterRelease(now);
                         } else {
@@ -219,7 +243,7 @@ final class HornVoice implements HornSoundInstance.GainSource {
                 }
                 case SUSTAIN -> {
                     // A loop that failed to start (missing clip) is retried once a second.
-                    if (audible && (main == null || (!isActive(main) && elapsed % 20 == 19))) main = playPhase(0);
+                    if (audible && (main == null || (!main.isActive() && elapsed % 20 == 19))) main = playPhase(0);
                 }
                 case RELEASE -> {
                     if (clipEnded(main, elapsed, scaledTicks(definition.endTicks()))) finish(now);
@@ -227,7 +251,7 @@ final class HornVoice implements HornSoundInstance.GainSource {
                 default -> finished = true;
             }
         }
-        fading.removeIf(s -> !isActive(s));
+        fading.removeIf(s -> !s.isActive());
         if (!detached) writeState(level, now);
         if (audible && stopFadeTicks < 0) {
             boolean entered = phase != particlePhase;
@@ -267,25 +291,63 @@ final class HornVoice implements HornSoundInstance.GainSource {
         finished = true;
     }
 
-    private boolean clipEnded(@Nullable HornSoundInstance clip, int elapsed, int expectedTicks) {
+    private boolean clipEnded(@Nullable Clip clip, int elapsed, int expectedTicks) {
         if (clip == null) return playedTicks >= expectedTicks;
-        return (elapsed >= 1 && !isActive(clip)) || playedTicks >= expectedTicks + CLIP_GRACE_TICKS;
+        return (elapsed >= 1 && !clip.isActive()) || playedTicks >= expectedTicks + CLIP_GRACE_TICKS;
     }
 
-    private static boolean isActive(HornSoundInstance clip) {
-        return Minecraft.getInstance().getSoundManager().isActive(clip);
+    /** One clip of the horn; a chord plays it once per note. */
+    private record Clip(List<HornSoundInstance> voices) {
+        boolean isActive() {
+            var sounds = Minecraft.getInstance().getSoundManager();
+            return voices.stream().anyMatch(sounds::isActive);
+        }
+
+        void fadeOut(int ticks) {
+            voices.forEach(v -> v.fadeOut(ticks));
+        }
+
+        void stop() {
+            voices.forEach(Minecraft.getInstance().getSoundManager()::stop);
+        }
     }
 
-    private @Nullable HornSoundInstance play(String part, boolean looping, int fadeInTicks) {
+    private @Nullable Clip play(String part, boolean looping, int fadeInTicks) {
         clipPending = !audible;
         if (!audible) return null;
         String actualPart = muffled && definition.hasMuffledVariant() ? part + "_muffled" : part;
+        List<HornSoundInstance> voices = new ArrayList<>();
+        for (SoundEvent event : events(part, actualPart)) {
+            HornSoundInstance instance = new HornSoundInstance(event, category, this, pitch, looping, fadeInTicks);
+            Minecraft.getInstance().getSoundManager().play(instance);
+            voices.add(instance);
+        }
+        return voices.isEmpty() ? null : new Clip(voices);
+    }
+
+    private List<SoundEvent> events(String part, String actualPart) {
+        if (tuning != null) {
+            return Arrays.stream(tuning.notes()).mapToObj(n -> ModSounds.synthesized(definition, n, actualPart)).toList();
+        }
         SoundEvent event = ModSounds.get(definition, actualPart);
         if (event == null) event = ModSounds.get(definition, part);
-        if (event == null) return null;
-        HornSoundInstance instance = new HornSoundInstance(event, category, this, pitch, looping, fadeInTicks);
-        Minecraft.getInstance().getSoundManager().play(instance);
-        return instance;
+        return event == null ? List.of() : List.of(event);
+    }
+
+    // --- pressure of tunable horns ---
+
+    private void followPressure(ClientLevel level, long now) {
+        if (tuning == null) return;
+        PositionResolver resolver = PositionResolvers.get(source.kind());
+        HornClientState block = resolver == null || letGoTicks >= 0 ? null : resolver.clientState(level, source);
+        if (block != null && block.signal() > 0) signal = block.signal();
+        pressure += (targetPressure(now) - pressure) * 0.35f; // redstone has only 15 steps: glide between them
+    }
+
+    private float targetPressure(long now) {
+        if (tuning == null) return 1;
+        return signal > 0 ? signal / 15f
+                : tuning.style().freePressure((int) (now - started), tuning.style().tapTicks(definition));
     }
 
     // --- gain / position ---
@@ -354,7 +416,7 @@ final class HornVoice implements HornSoundInstance.GainSource {
 
     @Override
     public float gain() {
-        return gain;
+        return tuning == null ? gain : gain * tuning.style().gain(pressure) / Mth.sqrt(tuning.notes().length);
     }
 
     @Override
@@ -364,7 +426,7 @@ final class HornVoice implements HornSoundInstance.GainSource {
 
     @Override
     public float pitchFactor() {
-        return doppler.factor();
+        return tuning == null ? doppler.factor() : doppler.factor() * tuning.style().bend(pressure);
     }
 
     double distance() {

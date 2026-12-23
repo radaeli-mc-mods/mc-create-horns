@@ -1,5 +1,7 @@
 package com.radaeli.create_horns.registry;
 
+import java.util.List;
+
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -169,7 +171,30 @@ public final class HornDefinitions {
             .outline(HornOutlines.SUBMARINE_KLAXON)
             .build());
 
+    /**
+     * Command-only copies named {@code new_<id>}: same model and behaviour, but synthesized and tunable. The number is
+     * the pitch of the recording in Hz; the clips are tuned from it to the closest note of the scale. It is also read by
+     * {@code tools/audio/synth/horn-clips.mjs}, which generates the clips.
+     */
+    public static final List<HornDefinition> SYNTHESIZED = List.of(
+            synthesized(BIKE_BELL, 1892.0),
+            synthesized(BULB_HORN, 430.6),
+            synthesized(SCOOTER_BEEP, 415.6),
+            synthesized(KLAXON_HORN, 170.8),
+            synthesized(CAR_DUAL_HORN, 403.1),
+            synthesized(BRASS_BUGLE, 461.3),
+            synthesized(TRUCK_AIRHORN, 207.0),
+            synthesized(DIESEL_TRAIN_HORN, 241.1),
+            synthesized(STEAM_CHIME_WHISTLE, 369.3),
+            synthesized(SHIP_FOGHORN, 85.0),
+            synthesized(AIRSHIP_TYFON, 129.4),
+            synthesized(SUBMARINE_KLAXON, 226.8));
+
     private HornDefinitions() {}
+
+    private static HornDefinition synthesized(HornDefinition original, double hz) {
+        return HornRegistry.registerCommandOnly(HornDefinition.synthesized(id("new_" + original.name()), original, hz));
+    }
 
     private static ResourceLocation id(String path) {
         return ResourceLocation.fromNamespaceAndPath(CreateHorns.MOD_ID, path);

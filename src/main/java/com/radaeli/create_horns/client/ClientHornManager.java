@@ -13,18 +13,23 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.phys.Vec3;
 
+import com.radaeli.create_horns.api.AudioMode;
 import com.radaeli.create_horns.api.HornClientState;
 import com.radaeli.create_horns.api.HornDefinition;
+import com.radaeli.create_horns.api.HornPhase;
 import com.radaeli.create_horns.api.HornRegistry;
 import com.radaeli.create_horns.api.HornSource;
 import com.radaeli.create_horns.api.HornTier;
 import com.radaeli.create_horns.client.sound.doppler.ListenerMotion;
 import com.radaeli.create_horns.config.HornsClientConfig;
+import com.radaeli.create_horns.config.HornsServerConfig;
+import com.radaeli.create_horns.content.HornBlockEntity;
 import com.radaeli.create_horns.network.HornPhasePayload;
 import com.radaeli.create_horns.network.HornPositionsPayload;
 import com.radaeli.create_horns.network.HornStartPayload;
 import com.radaeli.create_horns.network.HornStopPayload;
 import com.radaeli.create_horns.registry.HornDefinitions;
+import com.radaeli.create_horns.tuning.HornTuning;
 
 /**
  * Client registry of sounding horns: receives the server payloads, ticks every {@link HornVoice}, gives an audio
@@ -43,6 +48,8 @@ public final class ClientHornManager {
             v -> v.audible() ? v.distance() * SLOT_HYSTERESIS : v.distance());
     private static final ListenerMotion LISTENER = new ListenerMotion();
     private static @Nullable ClientLevel lastLevel;
+    /** What the player hears while tuning a horn. It is one of the {@link #TAILS}, and mutes the horn itself. */
+    private static @Nullable HornVoice preview;
 
     private ClientHornManager() {}
 
@@ -53,9 +60,10 @@ public final class ClientHornManager {
         HornDefinition def = HornRegistry.get(payload.hornId());
         if (level == null || def == null) return;
         checkLevel(level);
+        if (previewing(payload.source())) endPreview();
         HornVoice previous = VOICES.remove(payload.source());
         // Let the previous handheld clip finish even if two server beats arrive close together.
-        if (previous != null && !(previous.definition == HornDefinitions.BULB_HORN
+        if (previous != null && !(previous.definition.base() == HornDefinitions.BULB_HORN
                 && HornSource.ENTITY.equals(payload.source().kind()))) previous.stop();
         HornVoice voice = new HornVoice(def, payload, LISTENER, level.getGameTime());
         LISTENER.prepare(Minecraft.getInstance(), level);
@@ -66,6 +74,35 @@ public final class ClientHornManager {
             previous.detach();
             TAILS.add(previous);
         }
+    }
+
+    /** Sounds a tuning for this player only. Replaces the last one, so dragging across the panel does not pile notes up. */
+    public static void preview(HornBlockEntity horn, HornTuning tuning) {
+        ClientLevel level = Minecraft.getInstance().level;
+        HornDefinition def = horn.definition();
+        if (level == null || def == null) return;
+        checkLevel(level);
+        endPreview();
+        HornPhase phase = def.audioMode() == AudioMode.ONESHOT ? HornPhase.ONESHOT : HornPhase.ATTACK;
+        HornStartPayload payload = new HornStartPayload(horn.source(), def.id(), horn.getBlockPos().getCenter(), tuning.encode(), 1,
+                phase, 0, HornsServerConfig.maxDistance(def), HornsServerConfig.volume(def), false);
+        preview = new HornVoice(def, payload, LISTENER, level.getGameTime());
+        preview.letGoAfter(tuning.style().tapTicks(def));
+        preview.detach();
+        LISTENER.prepare(Minecraft.getInstance(), level);
+        HornVoice sounding = VOICES.get(horn.source());
+        if (sounding != null) sounding.setAudible(false, level.getGameTime());
+        preview.begin(level, camera(), true);
+        TAILS.add(preview);
+    }
+
+    private static boolean previewing(HornSource source) {
+        return preview != null && preview.source.equals(source);
+    }
+
+    private static void endPreview() {
+        if (preview != null) preview.stop();
+        preview = null;
     }
 
     public static void onPhase(HornPhasePayload payload) {
@@ -104,6 +141,7 @@ public final class ClientHornManager {
             tail.tick(level, camera, now);
             return tail.isFinished();
         });
+        if (preview != null && preview.isFinished()) preview = null;
         Iterator<HornVoice> it = VOICES.values().iterator();
         while (it.hasNext()) {
             HornVoice voice = it.next();
@@ -117,12 +155,12 @@ public final class ClientHornManager {
     private static void assignSlots(long now) {
         int max = maxInstances();
         if (VOICES.size() <= max) {
-            for (HornVoice voice : VOICES.values()) voice.setAudible(true, now);
+            for (HornVoice voice : VOICES.values()) voice.setAudible(!previewing(voice.source), now);
             return;
         }
         RANKED.addAll(VOICES.values());
         RANKED.sort(BY_SLOT_PRIORITY);
-        for (int i = 0; i < RANKED.size(); i++) RANKED.get(i).setAudible(i < max, now);
+        for (int i = 0; i < RANKED.size(); i++) RANKED.get(i).setAudible(i < max && !previewing(RANKED.get(i).source), now);
         RANKED.clear();
     }
 
@@ -148,6 +186,7 @@ public final class ClientHornManager {
         TAILS.forEach(HornVoice::stopImmediately);
         VOICES.clear();
         TAILS.clear();
+        preview = null;
         LISTENER.reset();
         lastLevel = null;
     }

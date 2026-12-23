@@ -35,6 +35,8 @@ import dev.engine_room.flywheel.lib.visualization.SimpleBlockEntityVisualizer;
 import com.simibubi.create.foundation.item.render.CustomRenderedItemModel;
 
 import com.radaeli.create_horns.CreateHorns;
+import com.radaeli.create_horns.client.ClientHornManager;
+import com.radaeli.create_horns.content.HornBlockEntity;
 import com.radaeli.create_horns.client.anim.HornAnimationCache;
 import com.radaeli.create_horns.registry.ModBlockEntities;
 
@@ -48,6 +50,7 @@ public final class HornRenderSetup {
     private static final ThreadLocal<Entity> RENDERING_ENTITY = new ThreadLocal<>();
 
     public HornRenderSetup(IEventBus modBus) {
+        HornBlockEntity.setPreviewPlayer(ClientHornManager::preview);
         HornPartials.init(); // before model loading, so Flywheel registers the partials
         modBus.addListener(HornRenderSetup::clientSetup);
         modBus.addListener(HornRenderSetup::registerRenderers);

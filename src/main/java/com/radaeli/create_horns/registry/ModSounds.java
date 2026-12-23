@@ -36,6 +36,15 @@ public final class ModSounds {
         SOUNDS.register(modBus);
     }
 
+    /**
+     * Clip of a tunable horn at one note. Only the client knows these events, through the {@code sounds.json} that
+     * {@code tools/audio/synth} generates.
+     */
+    public static SoundEvent synthesized(HornDefinition def, int note, String part) {
+        return SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(CreateHorns.MOD_ID + "_synth",
+                def.base().name() + "." + note + "." + part));
+    }
+
     public static @Nullable SoundEvent get(HornDefinition def, String part) {
         DeferredHolder<SoundEvent, SoundEvent> holder = BY_ID.get(def.soundId(part));
         return holder == null ? null : holder.get();

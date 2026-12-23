@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,part=back": {
+      "model": "create_horns:block/ship_foghorn/block_back"
+    },
+    "facing=north,part=front": {
+      "model": "create_horns:block/ship_foghorn/block_front"
+    },
+    "facing=east,part=back": {
+      "model": "create_horns:block/ship_foghorn/block_back",
+      "y": 90
+    },
+    "facing=east,part=front": {
+      "model": "create_horns:block/ship_foghorn/block_front",
+      "y": 90
+    },
+    "facing=south,part=back": {
+      "model": "create_horns:block/ship_foghorn/block_back",
+      "y": 180
+    },
+    "facing=south,part=front": {
+      "model": "create_horns:block/ship_foghorn/block_front",
+      "y": 180
+    },
+    "facing=west,part=back": {
+      "model": "create_horns:block/ship_foghorn/block_back",
+      "y": 270
+    },
+    "facing=west,part=front": {
+      "model": "create_horns:block/ship_foghorn/block_front",
+      "y": 270
+    }
+  }
+}

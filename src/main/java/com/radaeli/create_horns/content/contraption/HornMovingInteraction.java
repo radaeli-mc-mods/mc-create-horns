@@ -49,7 +49,7 @@ public class HornMovingInteraction extends MovingInteractionBehaviour {
             boolean held = HornsApi.isHeld(level, source);
             if (!held && HornsApi.isActive(level, source)) HornsApi.stop(level, source);
 
-            note = (note + 1) % def.notes().size();
+            note = def.nextNote(note);
             CompoundTag nbt = info.nbt() == null ? new CompoundTag() : info.nbt().copy();
             nbt.putInt("Note", note);
             setContraptionBlockData(entity, controllerPos, new StructureBlockInfo(controllerPos, info.state(), nbt));

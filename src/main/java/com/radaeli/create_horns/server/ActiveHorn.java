@@ -5,10 +5,13 @@ import java.util.Set;
 import java.util.UUID;
 
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 import com.radaeli.create_horns.api.HornDefinition;
 import com.radaeli.create_horns.api.HornPhase;
 import com.radaeli.create_horns.api.HornSource;
+import com.radaeli.create_horns.tuning.BlastStyle;
+import com.radaeli.create_horns.tuning.HornTuning;
 
 /** One entry of the server's active-horn registry (PRD §4.3). */
 final class ActiveHorn {
@@ -23,6 +26,10 @@ final class ActiveHorn {
 
     HornPhase phase;
     long phaseStartTick;
+    /** How a tunable horn answers its input; {@code null} for the others. */
+    final @Nullable BlastStyle style;
+    /** When a tap on a tunable horn lets go. */
+    long tapEnd;
     /** Input still held (redstone on, key down). */
     boolean held;
     /** Released as a tap/pulse: play start -> minimum sustain -> end to completion. */
@@ -54,6 +61,13 @@ final class ActiveHorn {
         this.lastSentPos = pos;
         this.lastSamplePos = pos;
         this.lastSampleTick = now;
+        this.style = definition.isTunable() ? HornTuning.decode(note).style() : null;
+        this.tapEnd = style == null ? 0 : now + style.tapTicks(definition);
+    }
+
+    /** A tunable horn whose input ended. Unlike the others it may stop during its attack, for a shorter toot. */
+    boolean letGo(long now) {
+        return style != null && !held && (!shortCycle || now >= tapEnd);
     }
 
     int elapsed(long now) {

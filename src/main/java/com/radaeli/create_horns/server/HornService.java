@@ -34,6 +34,8 @@ import com.radaeli.create_horns.network.HornPhasePayload;
 import com.radaeli.create_horns.network.HornPositionsPayload;
 import com.radaeli.create_horns.network.HornStartPayload;
 import com.radaeli.create_horns.network.HornStopPayload;
+import com.radaeli.create_horns.tuning.BlastStyle;
+import com.radaeli.create_horns.tuning.HornTuning;
 
 /**
  * Server half of the horn state machine and the active-horn registry (PRD §4.2, §4.3). Phase timing comes from
@@ -70,12 +72,17 @@ public final class HornService {
         ActiveHorn existing = horns.get(source);
         long now = level.getGameTime();
 
+        // A tunable horn set to Short toots once however long it is held.
+        boolean hold = trigger == HornTrigger.HELD
+                && !(def.isTunable() && HornTuning.decode(note).style() == BlastStyle.SHORT);
+
         if (existing != null && (existing.phase == HornPhase.ATTACK || existing.phase == HornPhase.SUSTAIN)) {
-            if (trigger == HornTrigger.HELD) {
+            if (hold) {
                 existing.held = true;
                 existing.shortCycle = false;
             } else if (existing.phase == HornPhase.SUSTAIN && existing.shortCycle) {
                 existing.phaseStartTick = now; // another tap extends the minimum sustain
+                existing.tapEnd = Math.max(existing.tapEnd, now + def.minSustainTicks());
             }
             return true;
         }
@@ -87,8 +94,8 @@ public final class HornService {
         ActiveHorn horn = new ActiveHorn(source, def, note, HornsServerConfig.maxDistance(def), HornsServerConfig.volume(def),
                 !preview, now, pos);
         horn.phase = def.audioMode() == AudioMode.ONESHOT ? HornPhase.ONESHOT : HornPhase.ATTACK;
-        horn.held = trigger == HornTrigger.HELD;
-        horn.shortCycle = trigger != HornTrigger.HELD;
+        horn.held = hold;
+        horn.shortCycle = !hold;
         if (existing != null) horn.listeners.addAll(existing.listeners);
         horns.put(source, horn);
 
@@ -187,13 +194,17 @@ public final class HornService {
                     }
                 }
                 case ATTACK -> {
-                    if (elapsed >= horn.ticks(def.startTicks())) {
-                        boolean sustain = horn.held || (horn.shortCycle && def.minSustainTicks() > 0);
+                    if (horn.letGo(now)) {
+                        setPhase(level, horn, HornPhase.RELEASE, now);
+                    } else if (elapsed >= horn.ticks(def.startTicks())) {
+                        boolean sustain = horn.held || horn.style != null || (horn.shortCycle && def.minSustainTicks() > 0);
                         setPhase(level, horn, sustain ? HornPhase.SUSTAIN : HornPhase.RELEASE, now);
                     }
                 }
                 case SUSTAIN -> {
-                    if (!horn.held && (!horn.shortCycle || elapsed >= def.minSustainTicks())) {
+                    boolean over = horn.style != null ? horn.letGo(now)
+                            : !horn.held && (!horn.shortCycle || elapsed >= def.minSustainTicks());
+                    if (over) {
                         setPhase(level, horn, HornPhase.RELEASE, now);
                     }
                 }
