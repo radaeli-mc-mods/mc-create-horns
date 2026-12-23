@@ -41,6 +41,7 @@ A CI em `.github/workflows/ci.yml` executa os três perfis (`base` com `-PnoSabl
 | `NET-07`, `CLI-01`..`CLI-05`, `VIS-01`..`VIS-04` | `client/ClientAudioAndVisualTest` | Áudio, abafamento, culling, animadores, partículas e shake (+ revisão `CLI-02`/`VIS-02`) |
 | `EST-01`, `EST-02` | `StabilityAndStressTest` | 100 ciclos sem vazamento e estabilidade sob jitter/perda de soltura |
 | `AFI-NEW` | `tuning/TunableHornTest` | Cópias `new_`: fora do catálogo, painéis, afinação salva e sincronizada, duração por estilo, redstone, Wrench, pressão e volume por tier |
+| `PRO-01`..`PRO-10` | `prototype/TuningBellTest` | Sinos de teste da afinação (`src/showcase`, fora do JAR): notas, acordes, painéis, persistência, toque, traduções, redstone, pressão e clipes sintetizados |
 
 ## Como usar
 

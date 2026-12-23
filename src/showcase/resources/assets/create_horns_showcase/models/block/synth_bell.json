@@ -1,0 +1,7 @@
+{
+  "parent": "create_horns_showcase:block/tuning_bell",
+  "textures": {
+    "gold": "minecraft:block/copper_block",
+    "particle": "minecraft:block/copper_block"
+  }
+}
