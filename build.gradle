@@ -93,6 +93,8 @@ dependencies {
 test {
     dependsOn tasks.jar
     useJUnitPlatform()
+    inputs.files(fileTree('docs/concepts') { include '*/v01.bbmodel' })
+    systemProperty 'create_horns.concepts', file('docs/concepts').absolutePath
     maxHeapSize = '3G'
     workingDir layout.buildDirectory.dir('unit-test-work')
     doFirst { workingDir.mkdirs() }

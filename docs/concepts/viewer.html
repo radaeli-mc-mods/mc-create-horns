@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Oficina · Estudo voxel</title>
+<style>
+*{box-sizing:border-box}
+body{font:15px system-ui;color:#183633;background:#f8f7ef;margin:0}
+header,footer,nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,footer{padding:16px 4vw;justify-content:space-between}
+header a{color:#934622}
+h1{font: bold 26px Georgia;margin:4px 0}
+button,select,.file{font:inherit;color:inherit;border:1px solid #c1c9c1;background:#fffdf8;padding:8px 12px;border-radius:7px;cursor:pointer}
+button:hover,.file{background:#16463f;color:white;text-decoration:none}
+main{position:relative;background:radial-gradient(ellipse,#354a47,#1a292b);height:clamp(360px,71dvh,1100px)}
+canvas{width:100%;height:100%;touch-action:none;cursor:grab;display:block}
+canvas:active{cursor:grabbing}
+small{color:#d0e0d9;position:absolute;top:14px;left:18px;pointer-events:none;font:13px monospace}
+label{display:flex;gap:6px;align-items:center}
+input{accent-color:#99612b}
+footer span{font-size:13px}
+.mini header,.mini footer,.mini small{display:none}
+.mini main{height:100dvh}
+.collection main{height:auto;background:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:0 4vw 12px}
+.collection article{border-radius:10px;overflow:hidden;background:#243537}
+.collection iframe{border:0;display:block;width:100%;aspect-ratio:1/1}
+.collection article a{color:#f8f7ef;display:flex;align-items:center;justify-content:space-between;gap:4px;padding:10px 12px;text-decoration:none}
+.collection article a:hover{background:#16463f}
+.collection article span{font:12px monospace;color:#edd38f}
+@media(max-width:920px){.collection main{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:440px){.collection main{grid-template-columns:1fr}}
+</style>
+<header>
+ <div><a href="/">← Oficina</a><h1 id="name">Estudo voxel</h1></div>
+ <nav><label>Versão <select id="versions"></select></label><a id="download" class="file">Baixar .bbmodel</a></nav>
+</header>
+<main><canvas aria-label="Modelo 3D girável"></canvas><small id="stats"></small></main>
+<footer>
+ <nav><button data-angle="29,21">¾</button><button data-angle="0,0">Frente</button><button data-angle="90,0">Perfil</button><button data-angle="180,0">Verso</button><button data-angle="0,90">Topo</button></nav>
+ <button id="spin" hidden>Girar hélice</button>
+ <label><input type="checkbox" id="grid" checked>Grade 16 × 16</label>
+ <label>Zoom <input type="range" id="zoom" min="45" max="225" value="100"></label>
+ <span>Arraste para girar · Roda para ampliar</span>
+</footer>
+<script>
+const $=s=>document.querySelector(s), canvas=$('canvas'),ctx=canvas.getContext('2d')
+const [slug,...list]=location.hash.slice(1).split('/')
+const versions=$('#versions'),zoom=$('#zoom')
+if(slug==='colecao'){
+ document.body.classList.add('collection')
+ $('#name').textContent='Oficina · Modelos em escala'
+ $('header nav').remove()
+ $('footer span').textContent='Arraste cada modelo ou escolha uma vista para todos.'
+ $('main').replaceChildren()
+ const tiles=[]
+ for(const path of list.join('/').split(',').slice(0,16)){
+  if(!/^[a-z_]+(\/v\d+)+$/.test(path))continue
+  const tile=document.createElement('article'),link=document.createElement('a'),frame=document.createElement('iframe')
+  const [key,...options]=path.split('/')
+  link.href='#'+path
+  link.target='_blank'
+  link.rel='noopener'
+  const title=key.replaceAll('_',' ').replace(/^./,c=>c.toUpperCase())
+  link.textContent=title
+  const version=document.createElement('span')
+  version.textContent=options.at(-1)+' ↗'
+  link.append(version)
+  frame.title=title
+  frame.src='viewer.html#'+path+'/mini'
+  frame.onload=()=>{
+   const doc=frame.contentDocument
+   const sync=()=>{
+    const [label,,priority]=doc.querySelector('#name').textContent.split(' • ')
+    version.textContent=(priority?priority.replace('Prioridade ','P')+' · ':'')+options.at(-1)+' ↗'
+    link.firstChild.nodeValue=frame.title=label==='GWR'?'Britânico · GWR':label
+   }
+   sync()
+   new MutationObserver(sync).observe(doc.querySelector('#name'),{childList:true})
+  }
+  tile.append(frame,link)
+  $('main').append(tile)
+  tiles.push(frame)
+ }
+ function broadcast(selector,callback){
+  for(const frame of tiles){
+   const target=frame.contentDocument?.querySelector(selector)
+   if(target)callback(target)
+  }
+ }
+ document.querySelectorAll('[data-angle]').forEach(btn=>btn.onclick=()=>broadcast('[data-angle="'+btn.dataset.angle+'"]',t=>t.click()))
+ $('#grid').onchange=()=>broadcast('#grid',t=>{if(t.checked!==$('#grid').checked)t.click()})
+ zoom.oninput=()=>broadcast('#zoom',t=>{t.value=zoom.value;t.oninput()})
+}else{
+if(list.at(-1)==='mini')document.body.classList.add('mini')
+let yaw=29,pitch=21,drag=null,faces=[],atlas,request
+let spinning=false,phase=0,lastFrame=0
+const mechanisms={
+ 'Hélice':{axis:'z',speed:.18,label:'Girar hélice'},
+ 'Rotor':{axis:'y',speed:.09,label:'Girar rotor'},
+ 'Alavanca':{axis:'z',travel:-17,label:'Puxar alavanca'},
+ 'Gatilho':{axis:'z',travel:-25,label:'Apertar gatilho'},
+ 'Chave':{axis:'z',travel:24,label:'Abrir válvula'},
+ 'Puxador':{axis:'slide',travel:-1,label:'Puxar haste'}
+}
+let motion
+const spin=$('#spin')
+function setSpin(active){
+ spinning=active
+ lastFrame=0
+ if(!active)phase=0
+ spin.textContent=active?'Parar':motion?.label
+ spin.setAttribute('aria-pressed',String(active))
+ draw()
+}
+spin.onclick=()=>setSpin(!spinning)
+// Start corner, U edge and V edge in Blockbench's XYZ coordinate system.
+const axes={
+ north:[1,1,0,-1,0,0,0,-1,0],south:[0,1,1,1,0,0,0,-1,0],
+ east:[1,1,1,0,0,-1,0,-1,0],west:[0,1,0,0,0,1,0,-1,0],
+ up:[0,1,0,1,0,0,0,0,1],down:[0,0,1,1,0,0,0,0,-1]
+}
+async function load(){
+ const path=slug+'/'+versions.value+'.bbmodel'
+ const response=await fetch(path)
+ if(!response.ok)throw Error('Modelo indisponível')
+ const m=await response.json(),image=new Image()
+ image.src=m.textures[0].source
+ await image.decode()
+ if(path!==slug+'/'+versions.value+'.bbmodel')return
+ const tmp=document.createElement('canvas')
+ tmp.width=image.width;tmp.height=image.height
+ const brush=tmp.getContext('2d')
+ brush.drawImage(image,0,0)
+ atlas=brush.getImageData(0,0,tmp.width,tmp.height)
+ faces=[]
+ const groups=new Map()
+ for(const group of m.outliner){
+  for(const uuid of group.children)groups.set(uuid,group)
+ }
+ motion=m.outliner.map(g=>mechanisms[g.name]).find(Boolean)
+ spin.hidden=!motion
+ setSpin(false)
+ for(const cube of m.elements){
+  if(cube.type!=='cube'||cube.rotation?.some(Boolean))throw Error('A prévia aceita cubos alinhados aos eixos.')
+  for(const [side,{uv}] of Object.entries(cube.faces)){
+   const a=axes[side],point=k=>cube.from.map((p,i)=>p+(cube.to[i]-p)*(a[i]+(k?a[i+k]:0)))
+   const light={up:1.05,down:.55,north:.96,south:.81,east:.79,west:.72}[side]
+   faces.push({points:[point(0),point(3),point(6)],light,group:groups.get(cube.uuid),
+    uv:uv.map((v,i)=>v*(i%2?tmp.height/m.resolution.height:tmp.width/m.resolution.width))})
+  }
+ }
+ $('#name').textContent=m.name
+ $('#stats').textContent=m.elements.length+' cubos · 1 bloco · prévia offline'
+ $('#download').href=path
+ $('#download').download=slug+'_'+versions.value+'.bbmodel'
+ draw()
+}
+function draw(){
+ cancelAnimationFrame(request)
+ request=requestAnimationFrame(render)
+}
+function render(now){
+ if(spinning){
+  if(lastFrame)phase=(phase+Math.min(80,now-lastFrame)*(motion.speed??.25))%360
+  lastFrame=now
+  draw()
+ }
+ const dpi=Math.min(1.5,devicePixelRatio),w=canvas.width=Math.round(canvas.clientWidth*dpi),h=canvas.height=Math.round(canvas.clientHeight*dpi)
+ const scale=Math.min(w,h)*zoom.value/2330
+ const a=yaw*Math.PI/180,b=pitch*Math.PI/180,c=Math.cos(a),s=Math.sin(a),t=Math.sin(b),u=Math.cos(b)
+ function project([x,y,z]){
+  x-=8;y-=8;z-=8
+  const front=x*s-z*c
+  return [w/2+scale*(-x*c-z*s),h/2+scale*(front*t-y*u),front*u+y*t]
+ }
+ const pixels=ctx.createImageData(w,h),depth=new Float32Array(w*h).fill(-Infinity)
+ // Orthographic projection. Each texel is sampled directly from the model's embedded atlas.
+ for(const {points,uv,light,group} of faces){
+  const mechanism=mechanisms[group?.name]
+  const turn=mechanism?.travel?mechanism.travel*(1-Math.cos(phase*Math.PI/180))/2:phase
+  const axisY=mechanism?.axis==='y'
+  const angle=((group?.rotation?.[axisY?1:2]||0)+(mechanism?turn:0))*Math.PI/180
+  const [[x,y,z],[xx,xy,xz],[yx,yy,yz]]=points.map(p=>{
+   if(mechanism?.axis==='slide')return project([p[0],p[1]+turn,p[2]])
+   if(!angle)return project(p)
+   const [ox,oy,oz]=group.origin,dx=p[0]-ox,dy=p[1]-oy,dz=p[2]-oz
+   if(axisY)return project([ox+dx*Math.cos(angle)+dz*Math.sin(angle),p[1],oz-dx*Math.sin(angle)+dz*Math.cos(angle)])
+   return project([ox+dx*Math.cos(angle)-dy*Math.sin(angle),oy+dx*Math.sin(angle)+dy*Math.cos(angle),p[2]])
+  })
+  const dx=xx-x,dy=xy-y,ex=yx-x,ey=yy-y,det=dx*ey-dy*ex
+  if(det<1e-6)continue
+  const left=Math.max(0,Math.floor(Math.min(x,xx,yx,xx+ex))),right=Math.min(w,Math.ceil(Math.max(x,xx,yx,xx+ex)))
+  const top=Math.max(0,Math.floor(Math.min(y,xy,yy,xy+ey))),bottom=Math.min(h,Math.ceil(Math.max(y,xy,yy,xy+ey)))
+  for(let j=top;j<bottom;j++)for(let i=left;i<right;i++){
+   const A=((i+.5-x)*ey-(j+.5-y)*ex)/det,B=((j+.5-y)*dx-(i+.5-x)*dy)/det
+   if(A<0||A>=1||B<0||B>=1)continue
+   const d=z+A*(xz-z)+B*(yz-z),k=j*w+i
+   if(depth[k]>=d)continue
+   const tx=Math.floor(uv[0]+A*(uv[2]-uv[0])),ty=Math.floor(uv[1]+B*(uv[3]-uv[1]))
+   const f=(ty*atlas.width+tx)*4
+   if(!atlas.data[f+3])continue
+   depth[k]=d
+   for(let ch=0;ch<3;ch++)pixels.data[4*k+ch]=atlas.data[f+ch]*light
+   pixels.data[4*k+3]=255
+  }
+ }
+ ctx.putImageData(pixels,0,0)
+ if($('#grid').checked){
+  ctx.globalCompositeOperation='destination-over'
+  for(let k=0;k<=16;k++){
+   ctx.strokeStyle=k%4?'#cfebda30':'#cfebda68'
+   ctx.beginPath()
+   ctx.moveTo(...project([k,0,0]));ctx.lineTo(...project([k,0,16]))
+   ctx.moveTo(...project([0,0,k]));ctx.lineTo(...project([16,0,k]));ctx.stroke()
+  }
+ }
+}
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,yaw,pitch]}
+canvas.onpointermove=e=>{
+ if(!drag)return
+ yaw=drag[2]+(e.clientX-drag[0])*.5
+ pitch=Math.max(-90,Math.min(90,drag[3]+(e.clientY-drag[1])*.5))
+ draw()
+}
+canvas.onlostpointercapture=()=>drag=null
+canvas.onwheel=e=>{e.preventDefault();zoom.value=Number(zoom.value)-Math.sign(e.deltaY)*10;draw()}
+document.querySelectorAll('[data-angle]').forEach(btn=>btn.onclick=()=>{[yaw,pitch]=btn.dataset.angle.split(',').map(Number);draw()})
+zoom.oninput=$('#grid').onchange=window.onresize=draw
+if(/^[a-z_]+$/.test(slug))for(const v of list)if(/^v[0-9]+$/.test(v))versions.add(new Option(v,v))
+versions.onchange=()=>load().catch(e=>$('#stats').textContent=e.message)
+versions.selectedIndex=versions.length-1
+versions.onchange()
+}
+</script>
+</html>

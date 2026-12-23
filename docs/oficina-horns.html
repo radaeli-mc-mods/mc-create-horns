@@ -1,0 +1,397 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
+<title>Oficina · Horns & Whistles</title>
+<style>
+:root{--border:#c7c5b8;--muted:#ecebe4;--card:#fffef8;--popover:white;--foreground:#183633;--ring:#ba5526;--yellow:#ffcd45}
+body{font:14px system-ui;margin:14px;color:var(--foreground);background:#f9f8f3}
+h2{font: bold 24px Georgia;margin:0}
+button,input,textarea{font:inherit;color:inherit;border:1px solid var(--border);border-radius:7px;background:white;padding:6px 10px;cursor:pointer}
+button:hover,.btn-primary{background:#17423d;color:white}
+button:disabled{opacity:.5}
+textarea,input{width:100%;box-sizing:border-box;resize:vertical}
+#hornlab .desk{height:max(470px,calc(100dvh - 154px))!important}
+#hornlab article .pad{padding:5px 9px;gap:4px}
+#hornlab article .copy{font-size:12px;line-height:15px;min-height:30px;max-height:30px;overflow:hidden}
+#hornlab article .strip{padding:5px 10px}
+#hornlab .edit{overflow:auto;max-height:96%}
+.photos{display:flex;gap:4px;padding:4px 6px 0}
+.photos button{flex:1;min-width:0;padding:2px;font-size:10px;white-space:nowrap}
+.photos img{display:block;width:100%;height:87px;object-fit:contain;background:#efeee8}
+.listen{display:grid;gap:3px;font-size:12px}
+.listen span{font-weight:600;color:#894227}
+.listen button{display:flex;align-items:center;justify-content:space-between;text-align:left;padding:6px;background:#e8efea;color:#17423d;border:none}
+.listen button:hover,.listen button:focus,.listen button[aria-pressed=true]{background:#17423d;color:white}
+.listen time{font-variant-numeric:tabular-nums;margin-left:4px}
+#hornlab article.playing{width:480px;z-index:5!important;box-shadow:0 6px 32px #10292555}
+.playing .photos,.playing .comments,.playing .actions,.playing .copy{display:none!important}
+.playing iframe{width:100%;height:260px;border:0;display:block}
+.playing .listen{font-size:14px}
+.playing .strip{font-size:14px!important}
+.playing .strip span:nth-child(2){display:none}
+.playing .strip{flex-wrap:wrap;gap:4px}
+.playing .cue{display:flex;align-items:center;gap:5px;font-size:12px}
+.playing .cue input{width:74px;cursor:text}
+.listen button{font-size:12px}
+dialog{max-width:92vw;border:none;border-radius:14px;background:#faf9f4;color:inherit}
+dialog::backdrop{background:#102925c9}dialog img{display:block;width: min(80vw,960px);height:68vh;object-fit:contain}
+dialog footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:12px}
+a{color:#97501f}
+#hornlab .actions{display:flex;align-items:center;justify-content:space-between;font-size:13px}
+.comments{height:86px;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;user-select:text;cursor:text;background:#f4f0e6;border-left:3px solid #c67442;padding:4px 6px;font:13px/17px system-ui;overflow-wrap:anywhere}
+.comments blockquote{margin:0;white-space:pre-wrap}
+.comments blockquote+blockquote{margin-top:8px}
+.comments a{display:block;font-size:12px;font-weight:600}
+</style>
+<body>
+<dialog id="photo"><img alt=""><footer><button id="prev">←</button><b></b><a target="_blank" rel="noopener noreferrer">Ver fonte ↗</a><button id="next">→</button><button id="close">Fechar</button></footer></dialog>
+<script>
+const sources=[["https://www.invaluable.com/auction-lot/lonergan-1-tone-lever-steam-whistle-101-c-b37427e906","https://image.invaluable.com/housePhotos/Chupp/23/767023/H5012-L366011745_original.jpg","Lonergan · alavanca"],["https://www.invaluable.com/auction-lot/lunkenheimer-brass-single-chime-steam-whistle-502-c-e90434db9e?srsltid=AfmBOorY1dtGLUgcBMkR9vbCsYtAKuQ1foLtx0iilVu7u_B5swwURRSP","https://image.invaluable.com/housePhotos/RailandRoad/61/719361/H22408-L282338724.JPG","Lunkenheimer · corpo"],["https://www.gwra.co.uk/auctions/great-western-railway-brass-locomotive-whistles-pa-2024mar-0008.html","https://www.gwra.co.uk/uploads/product-images/2024mar/extralarge/8.jpg","GWR · proporção"],["https://www.gwra.co.uk/auctions/pair-gwr-locomotive-whistles-large-small-large-whi-2017jul-0012.html","https://www.gwra.co.uk/uploads/product-images/2017jul/extralarge/12.jpg","GWR · montagem"],["https://www.ebay.com/itm/316074190851","https://i.ebayimg.com/images/g/fggAAOSwVhlnZhCp/s-l1200.jpg","JW-5 · miniatura"],["https://www.enginediy.com/products/solid-brass-whistle-model-for-willesco-steam-model","https://www.enginediy.com/cdn/shop/products/75bf6d46-9126-455f-8eb7-14156f648bfc_1200x1200.jpg?v=1616811331","Wilesco · miniatura"],["https://la-explorer.com/touring-titanic-experience/","https://i0.wp.com/2.bp.blogspot.com/-p2MfveaVyYo/UkhVihFp9YI/AAAAAAAALWM/CQXoM848uuk/s1600/IMG_2115.JPG","Réplica · Titanic"],["https://capitalmarine.blogspot.com/2020/01/rms-queen-mary-funnels.html","https://1.bp.blogspot.com/-TBHXVZc_xnU/Xix5KHJ4GfI/AAAAAAAAAsU/aD8-rMHqp5A3YSuz71bOU-hrfA6RUvtYgCLcBGAsYHQ/s1600/IMG_5147.JPG","Queen Mary · chaminé"],["https://www.ripleyauctions.com/auction-lot/antique-maritime-nautical-large-brass-ship-s-stea_66C484AB94/","https://image.invaluable.com/housePhotos/ripleyauctions/45/668245/H0071-L203324381.jpg","Naval · perfil similar"],["https://www.eldreds.com/auction-lot/cast-brass-ship-s-steam-whistle-made-by-ballou-se_85F443BBD3","https://image.invaluable.com/housePhotos/eldreds/92/432492/H0011-L51333736.jpg","Naval · tubo similar"],["https://ca.news.yahoo.com/corner-brook-apos-mill-whistle-103000027.html","https://s.yimg.com/ny/api/res/1.2/3NauK7uhVayVLgUShMoiTw--/YXBwaWQ9aGlnaGxhbmRlcjt3PTc4MDtoPTQzOTtjZj13ZWJw/https%3A/media.zenfs.com/en-CA/homerun/cbc.ca/b38047000614d68ed0164a30ba4c25ec","Corner Brook · fábrica"],["https://wkfr.com/plainwell-michigan-noon-whistle/","https://townsquare.media/site/689/files/2023/08/attachment-noon-whistle-2.jpg","Plainwell · restauro"],["https://feuerwehr-mr-cappel.de/aktuelles/verschiedenes/buergerinformationen/buergerinfo-sirenensignale","https://feuerwehr-mr-cappel.de/images/Daten/Beitraege/Alarmierung/Motorsirene_E57_2.jpg","E57 · rotor"],["https://feuerwehr-mr-cappel.de/aktuelles/verschiedenes/buergerinformationen/buergerinfo-sirenensignale","https://feuerwehr-mr-cappel.de/images/Daten/Beitraege/Alarmierung/Motorsirene_E57_1.jpg","E57 · cobertura"],["https://homsk.com/martin/ierihonskaya-truba-pochemu-nemeckie-bombardirovshchiki-izdavali-takoy-strashnyy-zvuk","https://homsk.com/upload/media/entries/2021-05/21/34036-entry-4-1621557594.jpg","Ju 87 · montagem"],["https://homsk.com/martin/ierihonskaya-truba-pochemu-nemeckie-bombardirovshchiki-izdavali-takoy-strashnyy-zvuk","https://homsk.com/upload/media/posts/2021-05/21/ierihonskaya-truba-pochemu-nemeckie-bombardirovshchiki-izdavali-takoy-strashnyy-zvuk_1621557594-b.jpg","Ju 87 · posição"]]
+const modal=document.querySelector('dialog')
+let index=0
+function show(i){
+ index=(i+sources.length)%sources.length
+ const [url,src,label]=sources[index]
+ modal.querySelector('img').src=src
+ modal.querySelector('img').alt=label
+ modal.querySelector('b').textContent=(index+1)+'/16 · '+label
+ modal.querySelector('a').href=url
+ if(!modal.open)modal.showModal()
+}
+modal.querySelector('#prev').onclick=()=>show(index-1)
+modal.querySelector('#next').onclick=()=>show(index+1)
+modal.querySelector('#close').onclick=()=>modal.close()
+modal.onkeydown=e=>{if(e.key==='ArrowLeft')show(index-1);if(e.key==='ArrowRight')show(index+1)}
+const issues=[20,20,20,21,21,22,23,24]
+const prototypes=[
+ ['classico','v01'],['britanico','v01'],['compacto','v01'],
+ ['transatlantico','v01'],['flauta_naval','v01'],['fabrica','v01'],
+ ['sirene_civil','v01'],['jericho','v01']
+]
+const viewerURL='http://127.0.0.1:18746/concepts/viewer.html#'
+const priorities=['jericho','transatlantico','britanico']
+// comments-71wm8rYBcTk.jsonl, grouped by concept rather than GitHub issue.
+const comments=[
+[{"id":"UgzJ7KfIFQCOEJ0v2It4AaABAg.AeZOdzkKvaKAe_DNpHcQ9q","author":"@BADVIBESMCTM","text":"Also here’s an Idea add some famous and infamous steam train horns/whistles/basic train whistles/ horns,etc"},{"id":"Ugz_bGXwhLEWLp1T2Rd4AaABAg","author":"@NateTheTrainGuy","text":"They only added a singular whistle 😭"}],
+[{"id":"UgxnpP3E_PSeS5CAept4AaABAg","author":"@kelorkalori","text":"You should definitely add those British locomotive whistles!"}],
+[{"id":"UgzoW2y23BPYko0nkuF4AaABAg","author":"@lordofthesandvich171","text":"Will we get the option to change the chords of these, specifically for the trains? I’ve been really hoping to make the Sierra Railway #3, but have only been able to do so with the current steam whistles which are WAY too tall to fit on any train."}],
+[{"id":"UgxKkHRont3FM0i3e6x4AaABAg","author":"@SD-J.Anderson-42","text":"Ocean liner steam whistles please"}],
+[{"id":"UgxpoilTel7VVZFPJyV4AaABAg","author":"@KingTheSaiyan9","text":"you should add more whistle types like S.S (Steam ship) Whistles or even long whistle (like kinda like a flute shaped whistle.)"}],
+[{"id":"Ugx0k9HrHQXrB5bTV2l4AaABAg","author":"@mxxstro","text":"No old timey factory whistle?"}],
+[{"id":"Ugy0KoIcxN0LAp_vduF4AaABAg","author":"@arturmorais23124","text":"You can make those sirens that make a sound with a spiral object spinning very fast inside a cylinder or something like that. I mean, I don't know if it fits the topic very well, I think the name is electromechanical siren or civil defense siren, but I think the point is electromechanical because my school has one...But with a less frightening sound."}],
+[{"id":"UgyA1A-xblz5kIdf3hR4AaABAg","author":"@sinisterisrandom8537","text":"Will we get Jericho sirens?"},{"id":"UgyNmJMXifXFWxlrIzF4AaABAg","author":"@shitstainer4000","text":"Add the jericho trumpet"}],
+]
+const recordings=[
+ [['N&W 475','8GlBKR1aBqQ',276],['Apitos de uma nota','kgpXbwkmgQM',16]],
+ [['GWR 5043','g00CQvgt7wo',233],['GWR 7812','g00CQvgt7wo',455]],
+ [['Sierra nº 3 · restauro','L5bYMyNBk0I',609],['Teste com compressor','TSrXf5Qmtlo',19]],
+ [['Titanic · St. Paul, 1999','C7BLGibGUTA',1],['Outro ângulo','j72Kpm4HaRc',2]],
+ [['Julia Belle Swain','QRKC7JUuyGk',4],['Delta Queen','QuZ4KxzYbek',4]],
+ [['Fábrica de Frederick','4R1rZbFJ7mg',1],['York · concerto','sct-Yqrw5hI',36]],
+ [['E57 · rotor em ação','FdJEziGhFA4',13],['Elektror E57 de 1965','65hIHlDHtLE',45]],
+ [['Ju 87 · Kedy Studio','q7EW4kfYYwI',5],['Ju 87B · estimativa','WfOwJyGu-C0',570],['FMS Ju 87 · vídeo integral','nuoT0oG7NX0',0]]
+]
+function attach(n,i,openRecording,formatCue,readCue){
+ const actions=document.createElement('div'),link=document.createElement('a'),edit=n.querySelector('.pad button')
+ actions.className='actions'
+ link.href='https://github.com/radaeli-mc-mods/mc-mods-issues/issues/'+issues[i]
+ link.textContent='GitHub #'+issues[i]+' ↗'
+ link.target='_blank'
+ link.rel='noopener noreferrer'
+ edit.replaceWith(actions)
+ actions.append(link,edit)
+ if(prototypes[i]){
+  const [slug,...versions]=prototypes[i]
+  const rank=priorities.indexOf(slug)+1
+  if(rank){
+   const badge=document.createElement('span')
+   badge.textContent='P'+rank+' · '
+   badge.title='Prioridade '+rank
+   badge.style.color='#934622'
+   n.querySelector('strong').prepend(badge)
+  }
+  const gallery=document.createElement('a')
+  gallery.href=viewerURL+[slug,...versions].join('/')
+  gallery.target='_blank'
+  gallery.rel='noopener'
+  gallery.textContent='3D ('+versions.length+')'
+  gallery.title='Ver modelos 3D de '+n.querySelector('strong').textContent
+  actions.insertBefore(gallery,edit)
+ }
+ const box=document.createElement('div')
+ box.className='comments'
+ box.tabIndex=0
+ box.setAttribute('aria-label','Comentários originais no YouTube')
+ for(const {id,author,text} of comments[i]){
+  const quote=document.createElement('blockquote'),authorLink=document.createElement('a')
+  authorLink.href='https://www.youtube.com/watch?v=71wm8rYBcTk&lc='+encodeURIComponent(id)
+  authorLink.target='_blank'
+  authorLink.rel='noopener noreferrer'
+  authorLink.textContent=author+' ↗'
+  authorLink.title='Abrir comentário no YouTube'
+  quote.cite=authorLink.href
+  quote.append(authorLink,text)
+  box.append(quote)
+ }
+ const listen=document.createElement('div'),heading=document.createElement('span')
+ listen.className='listen'
+  heading.textContent='Referências de áudio'
+ listen.append(heading)
+ for(const [name,id,start] of recordings[i]){
+  const play=document.createElement('button')
+  play.textContent='▶  '+name
+  const time=document.createElement('time')
+  time.textContent=formatCue(readCue(id,start))
+  play.append(time)
+  play.onclick=()=>openRecording(n,play,name,id,start)
+  listen.append(play)
+ }
+ actions.before(listen,box)
+ const row=document.createElement('div');row.className='photos'
+ for(let k=i*2;k<i*2+2;k++){
+ const [,src,label]=sources[k],btn=document.createElement('button'),img=new Image()
+ img.alt=label;img.src=src;btn.append(img,label);btn.onclick=()=>show(k);row.append(btn)
+ }
+ n.querySelector('.strip').after(row)
+}
+const key='horns.workshop.v2'
+let cached
+try{cached=JSON.parse(localStorage.getItem(key))}catch{}
+if(cached?.modelContent?.cards && !cached.commentLayout){
+ for(const c of cached.modelContent.cards)c.y=Math.round(c.y*448/346)
+}
+window.openai={widgetState:cached,async setWidgetState(data){localStorage.setItem(key,JSON.stringify({...data,commentLayout:true}))}}
+</script>
+<div id="hornlab">
+<style>
+#hornlab .desk{height:610px;overflow:hidden;position:relative;background:radial-gradient(var(--border) 1px,transparent 1.4px) 0 0/18px 18px var(--muted);touch-action:none;cursor:grab;border-radius:12px}
+#hornlab .world{position:absolute;transform-origin:0 0}
+#hornlab article{position:absolute;width:226px;background:var(--card);color:var(--card-foreground);border-radius:10px;box-shadow:0 2px 9px color-mix(in srgb,var(--foreground) 14%,transparent);overflow:hidden;user-select:none}
+#hornlab .strip{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;font-size:13px;font-weight:500}
+#hornlab .pad{padding:10px;display:grid;gap:8px}
+#hornlab .memo{background:color-mix(in srgb,var(--yellow) 32%,var(--card))}
+#hornlab .copy{font-size:14px;line-height:19px;min-height:38px;overflow-wrap:anywhere}
+#hornlab .bar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:10px 0}
+#hornlab .focus{outline:3px solid var(--ring)}
+#hornlab .edit{position:absolute;inset:8px 8px auto auto;width:min(320px,calc(100% - 16px));background:var(--popover);color:var(--popover-foreground);border-radius:12px;padding:14px;box-sizing:border-box;box-shadow:0 4px 24px color-mix(in srgb,var(--foreground) 20%,transparent);cursor:auto;touch-action:auto}
+#hornlab label{display:block;margin:8px 0}
+#hornlab textarea,#hornlab input{user-select:text;cursor:text;touch-action:auto}
+</style>
+<h2>Horns & Whistles · Oficina de conceitos</h2>
+<div class="bar">
+<button class="btn btn-primary" id="hn">+ Nota</button>
+<button class="btn" id="hc">Criar variante</button>
+<button class="btn" id="hu">Desfazer</button>
+<button class="btn" id="hm" aria-label="Afastar">−</button>
+<span class="text-small" id="hz"></span>
+<button class="btn" id="hp" aria-label="Aproximar">+</button>
+<button class="btn" id="hf">Enquadrar</button>
+<a class="btn" id="collection" target="_blank" rel="noopener">Comparar modelos 3D ↗</a>
+<button class="btn" id="hs">Resumo para o chat</button>
+</div>
+<div class="desk"><div class="world"></div>
+<div class="edit" hidden>
+<div class="strip"><strong>Editar conceito</strong><button class="btn" id="hx">Fechar</button></div>
+<label class="form-label">Nome<input class="form-control" maxlength="38" id="ht"></label>
+<label class="form-label">Forma e materiais<textarea class="form-control" rows="3" maxlength="150" id="hb"></textarea></label>
+<label class="form-label">Movimento e som<textarea class="form-control" rows="3" maxlength="150" id="ha"></textarea></label>
+<label class="form-label">Próxima mudança<textarea class="form-control" rows="3" maxlength="180" id="hq"></textarea></label>
+<button class="btn" id="hd">Excluir variante</button>
+</div></div>
+<div class="bar text-small" aria-live="polite" id="hi"></div>
+<textarea class="form-control" hidden readonly aria-label="Resumo para copiar no chat" id="hr" rows="5"></textarea>
+<template><article><div class="strip"><span></span><span>⠿</span></div><div class="pad"><strong></strong><div class="copy"></div><button class="btn btn-block">Editar</button></div></article></template>
+</div>
+<script>
+(()=>{
+const root=document.getElementById('hornlab'),$=s=>root.querySelector(s),desk=$('.desk'),world=$('.world'),editor=$('.edit'),info=$('#hi')
+$('#collection').href=viewerURL+'colecao/'+prototypes.map(entry=>entry.join('/')).join(',')
+if(location.hash==='#colecao')location.replace($('#collection').href)
+const initial=[
+['Clássico','Latão com alavanca lateral.','Alavanca baixa e solta um sopro encorpado.'],
+['Britânico','Dois tubos de cobre sobre verde ferroviário.','Duas notas próximas com entradas defasadas.'],
+['Compacto','Apito curto em cotovelo vermelho.','Pino recua com um toque agudo.'],
+['Transatlântico','Três torres em vermelho e marfim.','Vapor em sequência e acorde grave prolongado.'],
+['Flauta naval','Tubo de latão entre dois apoios.','Jato pela fenda e nota longa e limpa.'],
+['Fábrica','Cobre oxidado e corrente de ferro.','Corrente tensiona e volta com balanço. Ataque rouco.'],
+['Sirene civil','Rotor laranja sob cobertura creme.','Partida suave e desaceleração audível.'],
+['Jericho','Hélice bicolor e carcaça azul.','O tom sobe com a rotação da hélice.']]
+const context=[
+ 'Locomotivas a vapor com apito de uma nota.',
+ 'Dois trechos da mesma coletânea britânica.',
+ 'A Sierra nº 3 foi citada pelo autor do pedido.',
+ 'Apitos do Titanic acionados com ar comprimido.',
+ 'Aproximações com apitos de barcos fluviais.',
+ 'Sinal de fábrica e uso em concerto.',
+ 'Testes de sirenes eletromecânicas.',
+ 'Réplicas em escala com sirenes impressas em 3D.'
+]
+let cards=initial.map(([t],i)=>({t,b:'',a:'',q:'',i,x:i%4*246,y:Math.floor(i/4)*448})),sel=0,z=1,x=0,y=0,drag,history=[],last='',timer
+for(const c of cached?.modelContent?.cards??[]){
+ if(!initial[c.i])continue
+ if(c.b===initial[c.i][1])c.b=''
+ if(c.a===initial[c.i][2])c.a=''
+}
+cards[2].x=490;cards[2].y=3;cards.push({i:-1,t:"Nota",b:"",x:-236,y:-79});const selected=()=>cards[sel],snapshot=()=>JSON.stringify({cards,sel}),remember=()=>{history.push(snapshot());if(history.length>50)history.shift()}
+function save(){
+ last=snapshot();clearTimeout(timer)
+ const modelContent=JSON.parse(last)
+ if(new Blob([last]).size>15500){info.textContent='Quadro grande demais para salvar. Use Resumo para o chat para levar as ideias.';return}
+ window.openai?.setWidgetState?.({modelContent,privateContent:null})?.catch(()=>{info.textContent='Não foi possível salvar. Use Resumo para o chat.'})
+}
+function view(){world.style.transform='translate('+x+'px,'+y+'px) scale('+z+')';$('#hz').textContent=Math.round(z*100)+'%'}
+let listening=null
+function formatCue(s){return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function readCue(id,start){
+ try{
+  const value=Number(localStorage.getItem('horns.cue.'+id+'.'+start)??start)
+  return Number.isInteger(value)&&value>=0&&value<3600?value:start
+ }catch{return start}
+}
+function closeRecording(){
+ if(!listening)return
+ const {n,previous}=listening
+ n.querySelector('iframe')?.remove()
+ n.querySelector('.stop').remove()
+ n.querySelector('.restart').remove()
+ n.querySelector('.cue').remove()
+ n.classList.remove('playing')
+ n.querySelectorAll('.listen button').forEach(b=>b.removeAttribute('aria-pressed'))
+ ;[x,y,z]=previous
+ listening=null
+ mark()
+ view()
+}
+function openRecording(n,play,name,id,start){
+ if(location.protocol==='file:'){
+  save()
+  const target=new URL('http://127.0.0.1:18746/')
+  target.hash=encodeURIComponent(JSON.stringify({state:JSON.parse(snapshot()),card:+n.dataset.j,id,start}))
+  location.assign(target.href)
+  return
+ }
+ closeRecording()
+ editor.hidden=true
+ sel=+n.dataset.j
+ mark()
+ listening={n,previous:[x,y,z]}
+ n.classList.add('playing')
+ play.setAttribute('aria-pressed','true')
+ const stop=document.createElement('button')
+ stop.className='stop'
+ stop.textContent='Fechar ×'
+ stop.onclick=closeRecording
+ const restart=document.createElement('button')
+ restart.className='restart'
+ restart.textContent='Do início'
+ restart.onclick=()=>{frame.src='https://www.youtube.com/embed/'+id+'?autoplay=1&playsinline=1&rel=0'}
+ n.querySelector('.strip').append(restart,stop)
+ const frame=document.createElement('iframe')
+ frame.title=name
+ frame.allow='autoplay; encrypted-media; fullscreen; picture-in-picture'
+ frame.referrerPolicy='strict-origin-when-cross-origin'
+ const url='https://www.youtube.com/embed/'+id+'?autoplay=1&playsinline=1&rel=0&start='
+ const cue=document.createElement('form')
+ cue.className='cue'
+ cue.innerHTML='<label>Início <input aria-label="Início em minutos e segundos" required pattern="[0-5]?[0-9]:[0-5][0-9]" placeholder="0:00"></label><button>Salvar e tocar</button>'
+ const field=cue.querySelector('input')
+ field.value=formatCue(readCue(id,start))
+ cue.onsubmit=e=>{
+  e.preventDefault()
+  const [m,s]=field.value.split(':').map(Number),seconds=m*60+s
+  try{localStorage.setItem('horns.cue.'+id+'.'+start,String(seconds))}catch{info.textContent='Não foi possível salvar o tempo.'}
+  play.querySelector('time').textContent=formatCue(seconds)
+  frame.src=url+seconds
+ }
+ n.querySelector('.strip').firstElementChild.after(cue)
+ frame.src=url+readCue(id,start)
+ n.querySelector('.listen').before(frame)
+ z=Math.min(1.25,(desk.clientWidth-16)/480,(desk.clientHeight-16)/n.offsetHeight)
+ x=desk.clientWidth/2-(selected().x+240)*z
+ y=desk.clientHeight/2-(selected().y+n.offsetHeight/2)*z
+ view()
+ info.textContent='Clique na referência para repetir o trecho. Use “Do início” para assistir ao vídeo inteiro.'
+ save()
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeRecording()})
+function fit(){
+ closeRecording()
+ const nodes=[...world.children],l=Math.min(...cards.map(c=>c.x)),t=Math.min(...cards.map(c=>c.y)),w=Math.max(...cards.map(c=>c.x+226))-l,h=Math.max(...cards.map((c,j)=>c.y+nodes[j].offsetHeight))-t
+ z=Math.min(1.5,(desk.clientWidth-30)/w,(desk.clientHeight-30)/h);x=(desk.clientWidth-w*z)/2-l*z;y=(desk.clientHeight-h*z)/2-t*z;view()
+}
+function zoom(k,u=desk.clientWidth/2,v=desk.clientHeight/2){let n=Math.max(.12,Math.min(3,z*k));x=u-(u-x)*n/z;y=v-(v-y)*n/z;z=n;view()}
+function mark(){
+ Array.from(world.children).forEach((n,j)=>{n.classList.toggle('focus',j===sel);n.style.zIndex=j===sel?1:0})
+ $('#hc').disabled=selected().i<0;$('#hu').disabled=!history.length
+ info.textContent='Seleção · '+selected().t+'   —   Arraste o fundo ou os cartões. Use a roda para ampliar.'
+}
+function pos(n,c){n.style.left=c.x+'px';n.style.top=c.y+'px'}
+function render(){
+ closeRecording()
+ world.replaceChildren()
+ cards.forEach((c,j)=>{
+ const n=$('template').content.firstElementChild.cloneNode(true);world.append(n);pos(n,c);n.dataset.j=j
+ const btn=n.querySelector('button')
+ if(c.i<0){
+ n.className='memo';n.querySelector('span').textContent='Nota'
+ let a=document.createElement('textarea');a.className='form-control';a.setAttribute('aria-label','Nota');a.rows=5;a.maxLength=280;a.value=c.b;a.placeholder='Anote uma ideia…';n.querySelector('.pad').replaceChildren(a,btn)
+ a.onfocus=()=>{sel=j;mark();remember()};a.oninput=()=>{c.b=a.value;save()};btn.textContent='Excluir nota';btn.onclick=()=>remove(j)
+ }else{
+ n.querySelector('span').textContent='0'+(c.i+1)+'  /  '+(c.i<3?'Ferrovia':c.i<5?'Naval':'Indústria e aviação')
+ n.querySelector('strong').textContent=c.t;n.querySelector('.copy').textContent=c.q?'→ '+c.q:c.b||context[c.i]
+ attach(n,c.i,openRecording,formatCue,readCue);btn.onclick=()=>edit(j)
+ }
+ });mark()
+}
+function remove(j){remember();cards.splice(j,1);sel=0;editor.hidden=true;render();save()}
+function edit(j){
+ sel=j;mark();editor.hidden=false;$('#hd').hidden=j<8
+ for(const key of ['t','b','a','q']){
+ let f=$('#h'+key);f.value=selected()[key];f.onfocus=remember;f.oninput=()=>{selected()[key]=f.value;render();clearTimeout(timer);timer=setTimeout(save,280)}
+ }
+ save()
+}
+function add(note){
+ if(cards.length>=24){info.textContent='Limite de 24 cartões. Remova uma nota ou variante.';return}
+ remember();editor.hidden=true
+ let c=note?{i:-1,t:'Nota',b:'',x:(desk.clientWidth/2-x)/z-113,y:(desk.clientHeight/2-y)/z-100}:{...selected(),t:selected().t+' B',x:selected().x+248,y:selected().y}
+ if(!note)while(cards.some(d=>Math.abs(c.x-d.x)<235&&Math.abs(c.y-d.y)<440))c.x+=246
+ cards.push(c);sel=cards.length-1;render();z=Math.max(z,1);x=desk.clientWidth/2-(c.x+113)*z;y=desk.clientHeight/2-(c.y+145)*z;view();save()
+ if(note)world.lastChild.querySelector('textarea').focus();else edit(sel)
+}
+desk.onpointerdown=e=>{
+ if(e.target.closest('a,button,input,textarea,.edit,.comments')||e.button!==0)return
+ editor.hidden=true;let n=e.target.closest('article');if(n){sel=+n.dataset.j;mark()}
+ drag={n,u:e.clientX,v:e.clientY,l:n?selected().x:x,t:n?selected().y:y,id:e.pointerId};desk.setPointerCapture(e.pointerId)
+}
+desk.onpointermove=e=>{
+ if(!drag||drag.id!==e.pointerId)return
+ let {n,u,v,l,t}=drag,dx=e.clientX-u,dy=e.clientY-v
+ if(n){if(!drag.moved)remember();drag.moved=true;let c=selected();c.x=Math.round(l+dx/z);c.y=Math.round(t+dy/z);pos(n,c)}
+ else{x=l+dx;y=t+dy;view()}
+}
+desk.onlostpointercapture=()=>{if(drag?.n){mark();save()}drag=null}
+desk.addEventListener('wheel',e=>{if(e.target.closest('.edit,textarea,.comments'))return;e.preventDefault();let r=desk.getBoundingClientRect();zoom(Math.exp(-e.deltaY*.0015),e.clientX-r.left,e.clientY-r.top)},{passive:false})
+$('#hn').onclick=()=>add(true);$('#hc').onclick=()=>add(false);$('#hp').onclick=()=>zoom(1.25);$('#hm').onclick=()=>zoom(.8);$('#hf').onclick=()=>{editor.hidden=true;fit()};$('#hx').onclick=()=>{editor.hidden=true;save()};$('#hd').onclick=()=>remove(sel)
+function restore(m){if(!Array.isArray(m?.cards)||m.cards.length<8||!m.cards[m.sel]||m.cards.some(c=>!initial[c.i]&&c.i!==-1))return;cards=structuredClone(m.cards);sel=m.sel;editor.hidden=true;render()}
+$('#hu').onclick=()=>{if(history.length){restore(JSON.parse(history.pop()));save()}}
+$('#hs').onclick=async()=>{
+ save();const prompt='Vamos evoluir o conceito selecionado ('+selected().t+') usando este quadro. Preserve minhas edições e posições na próxima versão. '+last
+ try{await window.openai.sendFollowUpMessage({prompt,title:'Revisar '+selected().t+' no chat'})}catch{let r=$('#hr');r.hidden=false;r.value=prompt;r.select();r.scrollIntoView();info.textContent='Copie o resumo abaixo e cole no chat.'}
+}
+window.addEventListener("resize",fit);render();restore(window.openai?.widgetState?.modelContent);fit()
+if(desk.clientWidth<620){z=1;x=20;y=20;view()}
+if(location.hostname==='127.0.0.1'&&location.hash&&location.hash!=='#colecao'){
+ try{
+  const transfer=JSON.parse(decodeURIComponent(location.hash.slice(1)))
+  window.history.replaceState(null,'',location.pathname)
+  if(!cached){restore(transfer.state);fit();save()}
+  const i=transfer.state.cards[transfer.card].i
+  const j=cards[transfer.card]?.i===i?transfer.card:i
+  const k=recordings[i].findIndex(r=>r[1]===transfer.id&&r[2]===transfer.start)
+  world.children[j].querySelectorAll('.listen button')[k]?.click()
+ }catch{info.textContent='Selecione a gravação no cartão.'}
+}
+window.addEventListener('openai:set_globals',e=>{let m=e.detail?.globals?.widgetState?.modelContent;if(m&&JSON.stringify(m)!==last&&!drag&&editor.hidden&&!root.contains(document.activeElement)){restore(m);fit()}})
+})()
+</script>
+
+</body></html>
