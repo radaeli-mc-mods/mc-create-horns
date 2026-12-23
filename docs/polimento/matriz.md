@@ -20,3 +20,13 @@ Cada nome abre a ficha do modelo. A seleção acompanha a malha em repouso nas 1
 | [Cargo Ship Foghorn](../models/ship_foghorn.md) | [Polimento](ship_foghorn.md) | Traseira cheia, frente 14 × 16 × 16 | Grade recuada, haste livre na cinta e contorno por metade |
 | [Airship Tyfon](../models/airship_tyfon.md) | [Polimento](airship_tyfon.md) | Traseira cheia, frente 16 × 14 × 16 | Ressonadores apoiados, pescoços encaixados e seleção por metade |
 | [Submarine Klaxon](../models/submarine_klaxon.md) | [Polimento](submarine_klaxon.md) | Caixa única | Venezianas livres da grade e tampa apoiada nos quatro postes |
+
+## Conceitos prioritários da oficina
+
+[Plano de refinamento e passagem para bloco](../concepts/refinamento.md). As V1 são estudos externos ao catálogo. As propostas de V2 ainda não foram modeladas.
+
+| Ordem | Ficha | Próxima comparação |
+| --- | --- | --- |
+| 1 | [Jericho](jericho.md#refinamento-v2) | Placa 6 × 10 ou 6 × 8, com folga da hélice preservada |
+| 2 | [Transatlântico](transatlantico.md#refinamento-v2) | Laterais 4 × 4 ou 3 × 3 na mesma largura de bloco |
+| 3 | [Britânico](britanico.md#refinamento-v2) | Vão de 2 ou 3 unidades no teto da cabine |
