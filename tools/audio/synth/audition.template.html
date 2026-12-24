@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Escolha das novas horns</title>
+<style>
+  :root { color-scheme: light dark; --bg: light-dark(#f6f1e7, #1d1a16); --card: light-dark(#fffdf8, #28241e); --ink: light-dark(#2d261d, #efe7d9);
+    --soft: light-dark(#6b5f4e, #b3a78f); --line: light-dark(#ded3bf, #453d31); --brass: light-dark(#8a5a12, #e0ab55); --on: light-dark(#fff, #1d1a16); }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, sans-serif; }
+  main { max-width: 780px; margin: 0 auto; padding: 32px 16px 120px; }
+  h1 { font-size: 1.6rem; margin: 0 0 8px; }
+  h2 { font-size: 1.25rem; margin: 0 0 4px; }
+  p { margin: 0; }
+  .soft { color: var(--soft); }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; margin-top: 24px; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+  .references { margin-top: 12px; }
+  .label { flex: 1 1 260px; min-width: 0; }
+  .label label { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+  input[type=radio] { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--brass); flex: none; }
+  .label small { display: block; color: var(--soft); font-size: .9rem; }
+  button { font: inherit; min-height: 44px; padding: 6px 14px; border-radius: 8px; border: 1px solid var(--brass); background: transparent; color: var(--brass); cursor: pointer; }
+  button:hover { background: color-mix(in srgb, var(--brass) 12%, transparent); }
+  button.playing, #copy { background: var(--brass); color: var(--on); }
+  :focus-visible { outline: 3px solid var(--brass); outline-offset: 2px; }
+  textarea { width: 100%; margin-top: 12px; min-height: 60px; font: inherit; padding: 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+  footer { position: fixed; inset: auto 0 0; background: var(--card); border-top: 1px solid var(--line); padding: 10px 16px; display: flex; gap: 12px; justify-content: center; align-items: center; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Escolha das novas horns</h1>
+  <p class="soft">Ouça a gravação, depois as versões, e marque uma por horn. Todos os sons estão no mesmo volume. As gravações têm ruído e eco da cena, e as versões são secas de propósito.</p>
+  <div id="horns"></div>
+</main>
+<footer><span id="status" class="soft" role="status"></span><button id="copy">Copiar escolhas</button></footer>
+<script>
+const DATA = /*DATA*/[];
+const KEY = 'create-horns-audition-ROUND';
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(KEY)) ?? {}; } catch {}
+const audio = new Audio();
+let current = null;
+const make = (tag, props = {}, ...children) => {
+  const e = Object.assign(document.createElement(tag), props);
+  e.append(...children);
+  return e;
+};
+const stop = () => {
+  audio.pause();
+  if (current) { current.classList.remove('playing'); current.setAttribute('aria-pressed', 'false'); }
+  current = null;
+};
+audio.onended = stop;
+function player(text, sound, describe) {
+  const b = make('button', {type: 'button', textContent: text});
+  b.setAttribute('aria-label', `${text}: ${describe}`);
+  b.setAttribute('aria-pressed', 'false');
+  b.onclick = () => {
+    const again = current === b;
+    stop();
+    if (again) return;
+    current = b;
+    b.classList.add('playing');
+    b.setAttribute('aria-pressed', 'true');
+    audio.src = `data:audio/mpeg;base64,${sound}`;
+    audio.play().catch(() => { if (current === b) stop(); });
+  };
+  return b;
+}
+const status = document.getElementById('status');
+const chosen = () => DATA.filter((h) => saved[h.id]?.variant).length;
+function store() {
+  try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch {}
+  status.textContent = `${chosen()} de ${DATA.length} escolhidas`;
+}
+for (const h of DATA) {
+  saved[h.id] ??= {};
+  const references = make('div', {className: 'references'}, ...h.references.map((r) =>
+    make('div', {className: 'row'}, make('div', {className: 'label', textContent: r.name}), player('Ouvir', r.sound, r.name))));
+  const variants = h.variants.map((v) => {
+    const radio = make('input', {type: 'radio', name: h.id, value: v.id, checked: saved[h.id].variant === v.id});
+    radio.onchange = () => { saved[h.id].variant = v.id; store(); };
+    return make('div', {className: 'row'},
+      make('div', {className: 'label'}, make('label', {}, radio, make('span', {}, make('strong', {textContent: v.name}), make('small', {textContent: v.note})))),
+      player('Segurando', v.hold, v.name), player('Toque rápido', v.tap, v.name));
+  });
+  const note = make('textarea', {placeholder: 'O que mudar? Ex.: mais grave, menos chiado, ataque mais rápido', value: saved[h.id].note ?? ''});
+  note.setAttribute('aria-label', `Comentário sobre ${h.title}`);
+  note.oninput = () => { saved[h.id].note = note.value; store(); };
+  document.getElementById('horns').append(make('section', {}, make('h2', {textContent: h.title}), make('p', {className: 'soft', textContent: h.question}), references, ...variants, note));
+}
+document.getElementById('copy').onclick = async () => {
+  const text = DATA.map((h) => {
+    const s = saved[h.id];
+    const name = h.variants.find((v) => v.id === s.variant)?.name ?? 'sem escolha';
+    return `${h.title}: ${name}${s.note?.trim() ? ` (${s.note.trim()})` : ''}`;
+  }).join('\n');
+  try {
+    await navigator.clipboard.writeText(text);
+    status.textContent = 'Copiado. Cole na conversa.';
+  } catch {
+    prompt('Copie o texto:', text);
+  }
+};
+store();
+</script>
+</body>
+</html>

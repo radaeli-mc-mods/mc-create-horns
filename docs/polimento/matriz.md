@@ -21,9 +21,9 @@ Cada nome abre a ficha do modelo. A seleção acompanha a malha em repouso nas 1
 | [Airship Tyfon](../models/airship_tyfon.md) | [Polimento](airship_tyfon.md) | Traseira cheia, frente 16 × 14 × 16 | Ressonadores apoiados, pescoços encaixados e seleção por metade |
 | [Submarine Klaxon](../models/submarine_klaxon.md) | [Polimento](submarine_klaxon.md) | Caixa única | Venezianas livres da grade e tampa apoiada nos quatro postes |
 
-## Conceitos promovidos, ainda sem som
+## Conceitos promovidos
 
-[Plano de refinamento](../concepts/refinamento.md). Os três são blocos do mod desde 23/12/2026, com animação e partículas. Aparecem na aba criativa, sem receita e fora do apito de trem até terem áudio. A seleção acompanha a malha em repouso.
+[Plano de refinamento](../concepts/refinamento.md). Os três são blocos do mod desde 23/12/2026, com animação e partículas. Têm som e receita na fabricação mecânica. A seleção acompanha a malha em repouso.
 
 | Horn | Relatório | Colisão | Resultado ou próxima verificação |
 | --- | --- | --- | --- |

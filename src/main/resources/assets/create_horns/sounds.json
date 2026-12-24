@@ -62,6 +62,33 @@
       }
     ]
   },
+  "horn.british_whistle.start": {
+    "subtitle": "subtitles.create_horns.horn.british_whistle",
+    "sounds": [
+      {
+        "name": "create_horns:horns/british_whistle/start",
+        "stream": false
+      }
+    ]
+  },
+  "horn.british_whistle.loop": {
+    "subtitle": "subtitles.create_horns.horn.british_whistle",
+    "sounds": [
+      {
+        "name": "create_horns:horns/british_whistle/loop",
+        "stream": false
+      }
+    ]
+  },
+  "horn.british_whistle.end": {
+    "subtitle": "subtitles.create_horns.horn.british_whistle",
+    "sounds": [
+      {
+        "name": "create_horns:horns/british_whistle/end",
+        "stream": false
+      }
+    ]
+  },
   "horn.bulb_horn.oneshot": {
     "subtitle": "subtitles.create_horns.horn.bulb_horn",
     "sounds": [
@@ -125,6 +152,33 @@
       }
     ]
   },
+  "horn.jericho_siren.start": {
+    "subtitle": "subtitles.create_horns.horn.jericho_siren",
+    "sounds": [
+      {
+        "name": "create_horns:horns/jericho_siren/start",
+        "stream": false
+      }
+    ]
+  },
+  "horn.jericho_siren.loop": {
+    "subtitle": "subtitles.create_horns.horn.jericho_siren",
+    "sounds": [
+      {
+        "name": "create_horns:horns/jericho_siren/loop",
+        "stream": false
+      }
+    ]
+  },
+  "horn.jericho_siren.end": {
+    "subtitle": "subtitles.create_horns.horn.jericho_siren",
+    "sounds": [
+      {
+        "name": "create_horns:horns/jericho_siren/end",
+        "stream": false
+      }
+    ]
+  },
   "horn.klaxon_horn.start": {
     "subtitle": "subtitles.create_horns.horn.klaxon_horn",
     "sounds": [
@@ -148,6 +202,33 @@
     "sounds": [
       {
         "name": "create_horns:horns/klaxon_horn/end",
+        "stream": false
+      }
+    ]
+  },
+  "horn.ocean_liner_whistle.start": {
+    "subtitle": "subtitles.create_horns.horn.ocean_liner_whistle",
+    "sounds": [
+      {
+        "name": "create_horns:horns/ocean_liner_whistle/start",
+        "stream": false
+      }
+    ]
+  },
+  "horn.ocean_liner_whistle.loop": {
+    "subtitle": "subtitles.create_horns.horn.ocean_liner_whistle",
+    "sounds": [
+      {
+        "name": "create_horns:horns/ocean_liner_whistle/loop",
+        "stream": false
+      }
+    ]
+  },
+  "horn.ocean_liner_whistle.end": {
+    "subtitle": "subtitles.create_horns.horn.ocean_liner_whistle",
+    "sounds": [
+      {
+        "name": "create_horns:horns/ocean_liner_whistle/end",
         "stream": false
       }
     ]

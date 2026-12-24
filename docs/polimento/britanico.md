@@ -4,7 +4,7 @@
 
 ## Modelo final
 
-Bloco `create_horns:british_whistle`, ainda sem som. [Contrato do rig](../models/british_whistle.md) · [Prévia](../models/previews/british_whistle.png)
+Bloco `create_horns:british_whistle`, com som sintetizado. [Contrato do rig](../models/british_whistle.md) · [Prévia](../models/previews/british_whistle.png)
 
 - **Par.** Grave de 6 px em X 5 e agudo de 4 px em X 13, com vão de 3. A 29° restam 1,17. As alturas continuam 16 e 13.
 - **Base.** Placa de cobre de 14 × 8 e caixa escura de 12 × 4 por cima. O degrau ajuda a separar a montagem da caldeira.

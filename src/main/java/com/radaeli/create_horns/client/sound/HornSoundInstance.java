@@ -1,5 +1,7 @@
 package com.radaeli.create_horns.client.sound;
 
+import org.jetbrains.annotations.Nullable;
+
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.sounds.SoundEvent;
@@ -40,6 +42,10 @@ public class HornSoundInstance extends AbstractTickableSoundInstance {
     private int fadeOutProgress;
     private float fadeOutStart = 1f;
     private boolean fadeOutLinear;
+    private @Nullable HornSoundInstance follows;
+    private double pulse;
+    /** OpenAL name of the channel this clip plays on; 0 until it starts. Only the sound thread uses it. */
+    private int channel;
 
     public HornSoundInstance(SoundEvent event, SoundSource category, GainSource owner, float pitch, boolean looping) {
         this(event, category, owner, pitch, looping, 0, false);
@@ -119,6 +125,30 @@ public class HornSoundInstance extends AbstractTickableSoundInstance {
             fadeOutProgress = 0;
             fadeOutLinear = linear;
         }
+    }
+
+    /** Starts this clip in step with {@code previous}, a clip of a horn with {@code pulse} beats per second. */
+    public void follow(HornSoundInstance previous, double pulse) {
+        this.follows = previous;
+        this.pulse = pulse;
+    }
+
+    @Nullable HornSoundInstance follows() {
+        return follows;
+    }
+
+    double pulse() {
+        return pulse;
+    }
+
+    int channel() {
+        return channel;
+    }
+
+    void setChannel(int channel) {
+        this.channel = channel;
+        // the clip before the previous one is no longer needed
+        if (follows != null) follows.follows = null;
     }
 
     public boolean isFading() {

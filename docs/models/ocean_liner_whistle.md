@@ -1,6 +1,6 @@
 # Ocean Liner Whistle (`ocean_liner_whistle`) - Tier 3 - model rig
 
-Three brass bells of different heights stand on one dark manifold, each over its own bowl. The centre bell is 6 px wide and the outer ones 3 px. No clips yet: the horn is silent.
+Three brass bells of different heights stand on one dark manifold, each over its own bowl. The centre bell is 6 px wide and the outer ones 3 px.
 
 - Overall size: 16 x 11 x 16 px; bounds in rig space (0, 1, 0) -> (16, 12, 16) px.
 - Textures: `textures/block/ocean_liner_whistle/atlas*.png` (32x32, Create-style palette: brass, copper, andesite, dark iron, chrome).

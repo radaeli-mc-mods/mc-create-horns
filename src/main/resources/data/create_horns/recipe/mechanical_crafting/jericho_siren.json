@@ -1,0 +1,35 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": true,
+  "category": "misc",
+  "key": {
+    "I": {
+      "tag": "c:plates/iron"
+    },
+    "C": {
+      "tag": "c:plates/copper"
+    },
+    "H": {
+      "item": "create:propeller"
+    },
+    "P": {
+      "item": "create:precision_mechanism"
+    },
+    "S": {
+      "item": "create:shaft"
+    },
+    "B": {
+      "tag": "c:plates/brass"
+    }
+  },
+  "pattern": [
+    "ICI",
+    "HPS",
+    "IBI"
+  ],
+  "result": {
+    "count": 1,
+    "id": "create_horns:jericho_siren"
+  },
+  "show_notification": true
+}

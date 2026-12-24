@@ -28,6 +28,16 @@ Acompanhamento da troca dos sons provisórios (`placeholder: true`) pelos SFX de
 | 4 Colossal | `airship_tyfon` | Tyfon de Dirigível | `three_part` | ✅ Gerado | `9 / 24 / 53` | [ElevenLabs Flow](https://elevenlabs.io/app/flows/zbyxcJgfUFv8rriohPEx) (Take 4) | [ ] | Multibloco 2×1 · ~130 Hz · `450–2150 ms` (`xf 60 ms`) · `CHECK PASSED` |
 | 4 Colossal | `submarine_klaxon` | Klaxon de Submarino | `three_part` | ✅ Gerado | `10 / 16 / 25` | [ElevenLabs Flow](https://elevenlabs.io/app/flows/PXchud7vxMC7N4CAwxUW) (Take 2, -4 st) | [ ] | `muffled_variant` · ~230 Hz · `500–5500 ms` (`xf 60 ms`) · `CHECK PASSED` |
 
+## Horns novas
+
+Sintetizadas em `tools/audio/synth/drafts.mjs`, sem ElevenLabs. Medidas e escolhas em [sintese-novas-horns.md](sintese-novas-horns.md).
+
+| Tier | ID | Nome (pt-BR) | Modo | Status | Timings | QA in-game | Notas |
+| :--- | :--- | :--- | :--- | :--- | :--- | :---: | :--- |
+| 3 Pesado | `jericho_siren` | Sirene Jericho | `three_part` | ✅ Gerado | `40 / 10 / 55` | [ ] | 410 Hz sobre eixo de 82 Hz · `2000–6000 ms` · `CHECK PASSED` |
+| 3 Pesado | `british_whistle` | Apito Britânico Duplo | `three_part` | ✅ Gerado | `16 / 12 / 13` | [ ] | 758/910 Hz · `800–3800 ms` · `CHECK PASSED` |
+| 3 Pesado | `ocean_liner_whistle` | Apito de Transatlântico | `three_part` | ✅ Gerado | `22 / 20 / 29` | [ ] | 132/160/189 Hz · `1100–4600 ms` · `CHECK PASSED` |
+
 ---
 
 ## Legenda de status

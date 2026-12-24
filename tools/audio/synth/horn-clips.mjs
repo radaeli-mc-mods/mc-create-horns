@@ -4,6 +4,7 @@
 // than the shipped ones instead: see mids.mjs. Writes WAV files; horn_clips.py makes them .ogg.
 import fs from 'node:fs';
 import path from 'node:path';
+import {DRAFTS, draft} from './drafts.mjs';
 import {OUT_DIR, ROOT, fromDb, peak, writeWav} from './dsp.mjs';
 import {addMids} from './mids.mjs';
 import {atNote} from './note.mjs';
@@ -14,16 +15,21 @@ import {RECIPES} from './recipes.mjs';
 const OCTAVE = 12; // HornTuning: note 0 is an octave below the recording, note 24 an octave above
 const PRESS_SECONDS = 2;
 const TOP = 0.89; // -1 dBFS
+const OVERLAP_SECONDS = 0.05; // the start of a horn with a pulse runs on by at least this, in whole pulses, for PulseLock
+
+const java = fs.readFileSync(path.join(ROOT, 'src/main/java/com/radaeli/create_horns/registry/HornDefinitions.java'), 'utf8');
+const recordedHz = (horn) => Number(java.match(new RegExp(`synthesized\\(${horn.toUpperCase()}, ([\\d.]+)\\)`))?.[1]);
+/** Horns without a recording: their settled draft is the profile. */
+const drafted = Object.keys(DRAFTS).filter(recordedHz);
 
 /** Semitones from the recording to the closest note of the scale, from the pitches in HornDefinitions. */
 function tuningFix(horn) {
-  const java = fs.readFileSync(path.join(ROOT, 'src/main/java/com/radaeli/create_horns/registry/HornDefinitions.java'), 'utf8');
-  const semitone = 12 * Math.log2(Number(java.match(new RegExp(`synthesized\\(${horn.toUpperCase()}, ([\\d.]+)\\)`))[1]) / 440);
+  const semitone = 12 * Math.log2(recordedHz(horn) / 440);
   return Math.round(semitone) - semitone;
 }
 
-for (const horn of hornsFromArgs()) {
-  const p = loadProfile(horn);
+for (const horn of hornsFromArgs(drafted)) {
+  const p = DRAFTS[horn] ? {...draft(horn, Object.keys(DRAFTS[horn])[0]).p, horn} : loadProfile(horn);
   const dir = path.join(OUT_DIR, 'clips', horn);
   fs.mkdirSync(dir, {recursive: true});
   const shipped = shippedClips(horn);
@@ -37,7 +43,9 @@ for (const horn of hornsFromArgs()) {
   let limitedPeaks = 0;
   for (let note = 0; note <= 2 * OCTAVE; note++) {
     const semitones = note - OCTAVE + fix;
-    const clips = synthClips(atNote(p, semitones));
+    const tuned = atNote(p, semitones);
+    const [voice] = tuned.voices; // the only one of a drafted horn: a turn of its fundamental is the pulse
+    const clips = synthClips(tuned, DRAFTS[horn] ? Math.ceil(OVERLAP_SECONDS * voice.f0) / voice.f0 : 0);
     if (mids) {
       const {clips: loud, cutDb} = addMids(clips, mids);
       limitedPeaks = Math.max(limitedPeaks, cutDb);

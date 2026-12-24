@@ -99,7 +99,8 @@ function voicePhase(p, v, jitter) {
   for (let i = 0; i < p.samples; i++) {
     const t = i / SR;
     phase[i] = acc;
-    const cents = breakpoints(v.glide, t) + v.jitterCents * readPeriodic(jitter, t, p.period);
+    const bend = v.releaseGlide ? breakpoints(v.releaseGlide, t - p.loopEnd) : 0;
+    const cents = breakpoints(v.glide, t) + bend + v.jitterCents * readPeriodic(jitter, t, p.period);
     acc += 2 * Math.PI * v.f0 * 2 ** (cents / 1200) / SR;
   }
   if (p.oneshot) return phase; // nothing to close

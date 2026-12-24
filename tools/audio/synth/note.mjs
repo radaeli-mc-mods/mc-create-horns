@@ -127,6 +127,8 @@ export function atNote(p, semitones) {
     } else {
       next.amp = plan[i].map((q) => q.db);
       next.flutter = plan[i].map((q) => v.flutter[q.from]);
+      // harmonics that all line up have to do so on low notes too, where there are more of them
+      if (v.phase?.every((phase) => phase === v.phase[0])) next.phase = plan[i].map(() => v.phase[0]);
       next.bands = v.bands.map((b, n) => (n === v.bands.length - 1 ? {...b, k: [b.k[0], Math.max(b.k[1], plan[i].length)]} : b));
     }
     return next;

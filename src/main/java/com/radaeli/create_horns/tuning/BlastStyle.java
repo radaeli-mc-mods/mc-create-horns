@@ -46,6 +46,11 @@ public enum BlastStyle implements INamedIconOptions {
         return (float) (0.55 - 0.45 * Math.cos(4 * Math.PI * Mth.clamp(age / (double) tapTicks, 0, 1)));
     }
 
+    /** Share of its full strength, 0 to 1, that the horn blows with at a pressure from 0 to 1. */
+    public float power(float pressure) {
+        return this == EXPRESSIVE ? pressure : 1;
+    }
+
     /** Volume multiplier for a pressure from 0 to 1. */
     public float gain(float pressure) {
         return this == EXPRESSIVE ? Mth.lerp(pressure, MIN_GAIN, 1) : 1;

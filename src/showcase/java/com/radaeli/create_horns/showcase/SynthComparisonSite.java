@@ -28,7 +28,7 @@ import com.radaeli.create_horns.api.HornRegistry;
  */
 final class SynthComparisonSite {
     static final BlockPos ORIGIN = new BlockPos(0, 180, -128);
-    static final int COLUMNS = 6;
+    static final int COLUMNS = 7;
     /** From one pair to the next, and from a current horn to its copy. */
     static final int STRIDE = 5;
     static final int PAIR = 2;

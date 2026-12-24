@@ -1044,7 +1044,7 @@ def jericho_siren():
             _satin(b)
     propeller = Group('propeller', (8, 8, 2), 'propeller', 'actuator', boxes=spin,
                       motion='continuous rotation about Z',
-                      motion_range='0 -> 900 deg/s with the envelope, coasts to the next half turn on release')
+                      motion_range='0 -> 256 RPM with the pitch of the clip (times the pressure in Expressive), stops with the sound on a half turn')
 
     rear = octo('drum_rear', 8, 8, 11, 13, 8, 'iron')
     ring_ = octo('drum_ring', 8, 8, 7, 8, 8, 'brass')

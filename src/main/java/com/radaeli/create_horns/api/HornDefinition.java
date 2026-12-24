@@ -41,10 +41,12 @@ public final class HornDefinition {
     private final int startTicks;
     private final int endTicks;
     private final int minSustainTicks;
+    private final double pulse;
     private final VoxelShape shapeNorth;
     private final VoxelShape frontShapeNorth;
     private final VoxelShape outlineNorth;
     private final VoxelShape frontOutlineNorth;
+    private final VoxelShape movingOutlineNorth;
     private final @Nullable HornDefinition original;
     private final int rootKey;
 
@@ -82,10 +84,12 @@ public final class HornDefinition {
         this.startTicks = b.startTicks;
         this.endTicks = b.endTicks;
         this.minSustainTicks = b.minSustainTicks;
+        this.pulse = b.pulse;
         this.shapeNorth = b.shapeNorth;
         this.frontShapeNorth = b.frontShapeNorth;
         this.outlineNorth = b.outlineNorth == null ? b.shapeNorth : b.outlineNorth;
         this.frontOutlineNorth = b.frontOutlineNorth == null ? b.frontShapeNorth : b.frontOutlineNorth;
+        this.movingOutlineNorth = b.movingOutlineNorth == null ? outlineNorth : b.movingOutlineNorth;
         if (notes.isEmpty()) throw new IllegalArgumentException("Horn " + id + " needs at least one note");
         if (handheld && multiblock != HornMultiblock.SINGLE)
             throw new IllegalArgumentException("Handheld horn " + id + " must be a single block");
@@ -120,8 +124,11 @@ public final class HornDefinition {
         b.frontShapeNorth = original.frontShapeNorth;
         b.outlineNorth = original.outlineNorth;
         b.frontOutlineNorth = original.frontOutlineNorth;
+        b.movingOutlineNorth = original.movingOutlineNorth;
         b.original = original;
-        b.rootKey = (int) Math.round(69 + 12 * Math.log(recordedHz / 440) / Math.log(2));
+        double key = 69 + 12 * Math.log(recordedHz / 440) / Math.log(2);
+        b.rootKey = (int) Math.round(key);
+        b.pulse = original.pulse * Math.pow(2, (b.rootKey - key) / 12);
         return new HornDefinition(b);
     }
 
@@ -166,6 +173,8 @@ public final class HornDefinition {
     public int startTicks() { return startTicks; }
     public int endTicks() { return endTicks; }
     public int minSustainTicks() { return minSustainTicks; }
+    /** Beats per second that the whole sound repeats at on its recorded note, to line its clips up; {@code 0} if it has none. */
+    public double pulse() { return pulse; }
     /** Collision box in the north-facing orientation (back part for two-block horns). */
     public VoxelShape shapeNorth() { return shapeNorth; }
     /** Collision box of the front part, north-facing (two-block horns only). */
@@ -174,6 +183,8 @@ public final class HornDefinition {
     public VoxelShape outlineNorth() { return outlineNorth; }
     /** Selection outline of the front part, north-facing (two-block horns only). Defaults to {@link #frontShapeNorth()}. */
     public VoxelShape frontOutlineNorth() { return frontOutlineNorth; }
+    /** Selection outline while the horn is drawn away from its rest pose (single-block horns only). Defaults to {@link #outlineNorth()}. */
+    public VoxelShape movingOutlineNorth() { return movingOutlineNorth; }
 
     /** Sound event id for a clip part: {@code create_horns:horn.<id>.<part>} (PRD §6.1). */
     public ResourceLocation soundId(String part) {
@@ -215,10 +226,12 @@ public final class HornDefinition {
         private int startTicks = 10;
         private int endTicks = 12;
         private int minSustainTicks = 6;
+        private double pulse;
         private VoxelShape shapeNorth = Shapes.block();
         private VoxelShape frontShapeNorth = Shapes.block();
         private VoxelShape outlineNorth;
         private VoxelShape frontOutlineNorth;
+        private VoxelShape movingOutlineNorth;
         private @Nullable HornDefinition original;
         private int rootKey;
 
@@ -254,6 +267,12 @@ public final class HornDefinition {
             this.endTicks = endTicks;
             return this;
         }
+        /**
+         * For a horn whose whole sound repeats at one rate, like a siren on a shaft: beats per second of the loop clip. The
+         * clips are then crossfaded in step. The start and loop clips must end with a whole beat, and the pitch must be
+         * steady in the last 3 ticks of the start clip and the first 3 of the end clip.
+         */
+        public Builder pulse(double beatsPerSecond) { this.pulse = beatsPerSecond; return this; }
         /** Collision box in pixel units (0..16), north-facing. Also the selection outline unless {@link #outline} is set. */
         public Builder shape(VoxelShape north) { this.shapeNorth = north; return this; }
         public Builder shape(double x1, double y1, double z1, double x2, double y2, double z2) {
@@ -263,6 +282,8 @@ public final class HornDefinition {
         /** Selection outline in pixel units (0..16), north-facing, when it follows the model closer than the collision box. */
         public Builder outline(VoxelShape north) { this.outlineNorth = north; return this; }
         public Builder frontOutline(VoxelShape north) { this.frontOutlineNorth = north; return this; }
+        /** Leave out the parts that swing or spin away from the {@link #outline}. */
+        public Builder movingOutline(VoxelShape north) { this.movingOutlineNorth = north; return this; }
 
         public HornDefinition build() {
             return new HornDefinition(this);

@@ -18,9 +18,9 @@ A CI em `.github/workflows/ci.yml` executa os três perfis (`base` com `-PnoSabl
 |---|---|---|
 | `DIST-01`, `DIST-02`, `CAT-01` | `DistributionAndCatalogTest` | JAR de produção, pureza server/common via ASM, catálogo completo |
 | `CAT-02` | `api/HornRegistryTest` | Registro isolado (`HornRegistry.Store`), congelamento e ID desconhecido |
-| `CAT-03`, `CAT-04`, `CAT-05` | `ResourceAndRecipeIntegrityTest` | 12 receitas, blockstates/modelos/texturas/loot/lang EN+pt-BR e 35 OGGs |
+| `CAT-03`, `CAT-04`, `CAT-05` | `ResourceAndRecipeIntegrityTest` | 15 receitas, blockstates/modelos/texturas/loot/lang EN+pt-BR e 44 OGGs |
 | `BL-01`..`BL-10`, `CAT-06` | `content/BlockAndPersistenceTest` | Blocos simples/duplos, Wrench, redstone, NBT e migração |
-| `SOM-01`..`SOM-06` | `server/HornServiceLifecycleTest` | 45 combinações buzina × nota, antispam, limpeza e dimensões |
+| `SOM-01`..`SOM-06` | `server/HornServiceLifecycleTest` | 51 combinações buzina × nota, antispam, limpeza e dimensões |
 | `SOM-07` | `SilentHornTest` | Buzinas sem clipe: fases, partículas e nenhum som |
 | `CFG-01`, `CFG-02`, `FX-01`..`FX-03` | `server/ConfigAndWorldEffectsTest` | Escalas, overrides, bloqueios e raios de efeitos no mundo |
 | `MAO-01`..`MAO-08` | `server/HandheldAndBulbHornTest` | Portáteis, Bulb dupla e ciclo/pose no cliente (+ revisão visual `MAO-08`) |
@@ -31,6 +31,7 @@ A CI em `.github/workflows/ci.yml` executa os três perfis (`base` com `-PnoSabl
 | `VIS-05` | `content/ScooterBeepPreviewBlockTest` | Grade, seleção e colisão da prévia da Scooter Horn |
 | `VIS-06` | `prototype/WorkshopModelTest` | Integridade dos oito protótipos V1 da oficina, externos ao catálogo |
 | `VIS-07`, `VIS-08` | `content/NewHornShapeTest` | Jericho Siren, Ocean Liner Whistle e British Twin Whistle: seleção, colisão, folgas e retorno ao repouso |
+| `VIS-09` | `client/anim/JerichoSirenAnimatorTest` | Hélice da Jericho no ritmo do som: tom medido nos clipes, 256 RPM, proporção no Expressivo, parada e seleção durante o giro |
 | `VIS-KLAXON` | `content/KlaxonHornPreviewBlockTest` | Folga do rotor, UVs, seleção e colisão da prévia da Classic Klaxon |
 | `VIS-DUAL` | `content/CarDualHornPreviewBlockTest` | Encaixe móvel, malha, seleção e colisão da prévia da Dual Snail Horn |
 | `VIS-BUGLE` | `content/BrassBuglePreviewBlockTest` | Abertura da espiral, comando e boca |
@@ -42,6 +43,7 @@ A CI em `.github/workflows/ci.yml` executa os três perfis (`base` com `-PnoSabl
 | `VIS-COMPARE` | `studio/ComparisonSiteTest` | Ordem, pares, orientações, apoios e reconstrução da bancada |
 | `VIS-TANK` | `studio/WaterTankBuilderTest` | Tanque de vidro de 10 × 10 × 10, interior de água-fonte e reconstrução confinada ao volume |
 | `NET-07`, `CLI-01`..`CLI-05`, `VIS-01`..`VIS-04` | `client/ClientAudioAndVisualTest` | Áudio, abafamento, culling, animadores, partículas e shake (+ revisão `CLI-02`/`VIS-02`) |
+| `CLI-08` | `client/sound/PulseLockTest` | Clipes alinhados no pulso, medidos na mixagem real do OpenAL (dispositivo loopback) |
 | `EST-01`, `EST-02` | `StabilityAndStressTest` | 100 ciclos sem vazamento e estabilidade sob jitter/perda de soltura |
 | `AFI-NEW` | `tuning/TunableHornTest` | Cópias `new_`: fora do catálogo, painéis, afinação salva e sincronizada, duração por estilo, redstone, Wrench, pressão e volume por tier |
 | `PRO-01`..`PRO-10` | `prototype/TuningBellTest` | Sinos de teste da afinação (`src/showcase`, fora do JAR): notas, acordes, painéis, persistência, toque, traduções, redstone, pressão e clipes sintetizados |
@@ -84,11 +86,9 @@ Valores extraídos de `HornDefinitions`. Comparar com uma referência revisada a
 | ship_foghorn | 4 | 384 | 1 | 1 | 0,84 / 1 / 1,19 | 16 / 24 / 39 | Mecânica |
 | airship_tyfon | 4 | 448 | 1 | 1 | 0,84 / 1 / 1,19 | 9 / 24 / 53 | Mecânica |
 | submarine_klaxon | 4 | 320 | 1 | 1 | 0,84 / 1 / 1,19 | 10 / 16 / 25 | Sequenciada |
-| jericho_siren (muda) | 3 | 192 | 1 | 0 | 1 | 24 / 20 / 40 | Sem receita |
-| ocean_liner_whistle (muda) | 3 | 192 | 1 | 0 | 1 | 10 / 20 / 20 | Sem receita |
-| british_whistle (muda) | 3 | 192 | 1 | 0 | 1 | 6 / 12 / 14 | Sem receita |
-
-As três últimas aguardam os áudios. Tier, alcance, nota e tempos são provisórios.
+| jericho_siren | 3 | 192 | 1 | 1 | 0,84 / 1 / 1,19 | 40 / 10 / 55 | Mecânica |
+| ocean_liner_whistle | 3 | 192 | 1 | 1 | 0,84 / 1 / 1,19 | 22 / 20 / 29 | Mecânica |
+| british_whistle | 3 | 192 | 1 | 1 | 0,84 / 1 / 1,19 | 16 / 12 / 13 | Mecânica |
 
 ## Distribuição, registros e recursos
 
@@ -96,11 +96,11 @@ As três últimas aguardam os áudios. Tier, alcance, nota e tempos são provis�
 |---|---|---|
 | DIST-01 | P0 · JAR | Abrir o JAR de produção. Conferir metadados expandidos, versão, dependências, extensão de enum e classes referenciadas. Excluir showcase, testes e cópias dos mods externos. |
 | DIST-02 | P0 · Mundo + Cliente | Iniciar cliente e dedicado em cada perfil. Entrar no mundo, recarregar dados e recursos, sair e reabrir. Sem falha de registro, classe opcional ausente ou classe exclusiva do cliente no dedicado. |
-| CAT-01 | P0 · Mundo | Conferir as 15 definições da tabela, bloco, item, entidade de bloco, aba criativa e suporte ao apito. As três mudas ficam fora do apito de trem. Nenhum bloco de prévia fica registrado. Os dois itens intermediários devem existir com IDs distintos. |
+| CAT-01 | P0 · Mundo | Conferir as 15 definições da tabela, bloco, item, entidade de bloco, aba criativa e suporte ao apito. Todas funcionam como apito de trem. Nenhum bloco de prévia fica registrado. Os dois itens intermediários devem existir com IDs distintos. |
 | CAT-02 | P1 · Lógica | Em registro isolado, tentar ID duplicado e registro após congelamento. Ambos falham sem substituir a definição anterior. Consulta desconhecida não inicia som. |
-| CAT-03 | P0 · JAR + Mundo | Validar os 12 caminhos de receita, ingredientes, padrões e saída. Fabricar um exemplar por tipo. Nas duas sequenciadas, acompanhar intermediário, operações, repetições e produto final. |
+| CAT-03 | P0 · JAR + Mundo | Validar os 15 caminhos de receita, um por buzina e sem desenho mecânico repetido, ingredientes, padrões e saída. Fabricar um exemplar por tipo. Nas duas sequenciadas, acompanhar intermediário, operações, repetições e produto final. |
 | CAT-04 | P1 · JAR | Resolver estados, modelos de bloco e item, pais, texturas, peças móveis e loot. Validar chaves EN/pt-BR de nomes, notas, legendas, atalhos e dicas, com parâmetros compatíveis. Conferir nas UVs laterais do atlas o tom mais claro do latão em uma peça visível de cada horn ajustada (Bulb, Classic, Bugle, Truck, as cinco bocas da Train, Steam, Tyfon e Submarine), o reflexo da Bugle já na campana, e o cobre mais escuro que o latão na cinta e na garganta das duas saídas da Tyfon. |
-| CAT-05 | P0 · JAR + Cliente | Conferir 35 eventos de áudio esperados, incluindo três variantes abafadas. Cruzar registro, sounds.json, legenda, caminho com capitalização exata e OGG decodificável. Reproduzir após recarga. |
+| CAT-05 | P0 · JAR + Cliente | Conferir 44 eventos de áudio esperados, incluindo três variantes abafadas. Cruzar registro, sounds.json, legenda, caminho com capitalização exata e OGG decodificável. Reproduzir após recarga. |
 | CAT-06 | P1 · Mundo | Reabrir o mundo de migração com notas extremas, água e energia salvas. Conferir os dois controladores grandes e ausência de itens perdidos ou substituídos. |
 
 ## Blocos, afinação e redstone
@@ -123,13 +123,13 @@ As três últimas aguardam os áudios. Tier, alcance, nota e tempos são provis�
 
 | ID | Prioridade · ambiente | Cenário e critério de aceite |
 |---|---|---|
-| SOM-01 | P0 · Lógica | Para cada uma das 45 combinações de buzina e nota, observar o tick anterior e o tick de cada transição. Toque único termina em repouso. Os demais passam por ataque, sustentação, cauda e repouso. Arredondar duração do clipe dividida pelo pitch. Sustentação mínima permanece fixa. |
+| SOM-01 | P0 · Lógica | Para cada uma das 51 combinações de buzina e nota, observar o tick anterior e o tick de cada transição. Toque único termina em repouso. Os demais passam por ataque, sustentação, cauda e repouso. Arredondar duração do clipe dividida pelo pitch. Sustentação mínima permanece fixa. |
 | SOM-02 | P0 · Lógica | Segurar além da duração mínima. Liberar durante ataque e durante sustentação. Conferir uma única cauda. Novo toque durante cauda reinicia o ataque sem perder ouvintes. |
 | SOM-03 | P1 · Lógica | Repetir clique durante ataque e sustentação curta. Ataque não reinicia, novo clique na sustentação renova o mínimo e entrada contínua assume o controle. |
 | SOM-04 | P0 · Lógica | Manter Bike e Bulb energizadas por três repetições. Conferir intervalos por pitch, interrupção das repetições ao soltar e término do último clipe. |
 | SOM-05 | P0 · Lógica | Ativar oito colossais próximas. A nona a 128 blocos é recusada e a 129 é aceita. Excluir a própria fonte e caudas da contagem. Conferir prévia, bypass e outra dimensão. |
 | SOM-06 | P0 · Mundo | Comparar mesma posição em duas dimensões. Remover fonte, matar entidade, parar servidor e reabrir. Limpar apenas a fonte afetada durante o jogo e todas no encerramento. |
-| SOM-07 | P0 · Lógica | Acionar cada buzina muda. As fases, a animação e as partículas seguem os tempos, sem evento de áudio, reação de entidades ou troca do apito de trem. Várias mudas não tiram o canal de uma buzina com som. |
+| SOM-07 | P0 · Lógica | Acionar uma buzina declarada muda (nenhuma do catálogo é, então o teste cria uma). As fases, a animação e as partículas seguem os tempos, sem evento de áudio, reação de entidades ou troca do apito de trem. Várias mudas não tiram o canal de uma buzina com som. |
 | CFG-01 | P1 · Lógica | Combinar alcance e volume globais, por tier e por ID. A substituição individual precede o multiplicador global. Testar ID curto, qualificado, valor inválido e recarga sem cache antigo. |
 | CFG-02 | P0 · Mundo | Desabilitar por tier e por ID. Conferir clique, prévia, redstone, tecla e bypass. Nenhum inicia áudio ou efeitos. Reabilitar e tentar novamente. |
 | FX-01 | P1 · Mundo | Em cada raio abaixo, posicionar alvos dentro, na borda e fora, inclusive na diagonal. Observar ação correspondente e ausência de reação fora da esfera. |
@@ -213,6 +213,7 @@ Antes de implementar, cruzar LOC-01 a LOC-04 com `LoconauticsCompatTest`, em des
 | CLI-05 | P1 · Cliente | Provocar falha de início do loop em ambiente isolado. Verificar nova tentativa após 20 ticks e encerramento após parada. Sair do mundo com vozes e caudas ativas deve silenciar ambas. |
 | CLI-06 | P0 · Cliente | Acima do limite, a voz não ocupa canal, segue as fases e volta sem começar clipe pelo meio. Soltar em silêncio não toca cauda. |
 | CLI-07 | P1 · Cliente | Duas fontes quase à mesma distância no limite não trocam de canal a cada tick. |
+| CLI-08 | P0 · Lógica + Revisão | Em buzina com `pulse`, soltar em instantes variados. O nível no cruzamento varia menos de 0,5 dB, tanto do início para o loop quanto do loop para a cauda. Sem o alinhamento, a mesma medida passa de 3 dB. No cliente real, escutar toques rápidos seguidos, inclusive em movimento. |
 | DOP-01 | P0 · Lógica | A 28 blocos/s, cerca de +1,47 semitom aproximando e −1,36 afastando. Movimento conjunto é neutro. Pitch final sempre entre 0,5 e 2. |
 | DOP-02 | P0 · Lógica | Passagem rente sem salto nem repique. Teleporte segura o fator por 2 ticks e depois relaxa. |
 | DOP-03 | P0 · Lógica | 100 vozes por 1000 ticks sem alocar memória. |
@@ -229,8 +230,9 @@ Antes de implementar, cruzar LOC-01 a LOC-04 com `LoconauticsCompatTest`, em des
 | VIS-04 | P1 · Cliente | Tremor só no tier 4. Com envelope cheio, força relativa 1, 0,25 e 0 a 0, 5 e 10 blocos. Múltiplas fontes usam o máximo. Desligar, zerar intensidade ou pausar elimina o efeito. |
 | VIS-05 | P1 · Lógica + Cliente | Scooter Horn mantém as duas fendas visíveis e o disco ligado à bobina durante o ataque. Comparar seleção com a malha em repouso e colisão em caixa única nas seis direções. Mirar no vão sob o disco deve alcançar o fundo. |
 | VIS-06 | P1 · Oficina | Verificar o atlas PNG embutido, os limites dos cubos antes das rotações de grupo, as seis faces com UVs válidos e a associação única de cada cubo a um grupo nas oito V1. Revisar a silhueta e os movimentos no comparador e nas fichas individuais. |
-| VIS-07 | P1 · Lógica + Cliente | A hélice da Jericho gira com folga até a borda do bloco e os postes da janela, sem salto nem recuo, e para em meia-volta inclusive após corte brusco. Mirar nos quadrantes vazios alcança o fundo nas seis direções. |
+| VIS-07 | P1 · Lógica + Cliente | A hélice da Jericho gira com folga até a borda do bloco e os postes da janela. Mirar nos quadrantes vazios alcança o fundo nas seis direções. O contorno é desenhado sobre as arestas da hélice parada, com a inclinação de 22,5°, e sem ela durante o giro. |
 | VIS-08 | P1 · Lógica + Cliente | Seleção dos dois apitos igual à malha, com os vãos entre campânulas livres. A alavanca não toca a base, não passa do batente e volta ao repouso. O vapor não esconde as campânulas. |
+| VIS-09 | P1 · Lógica + Cliente | A velocidade da hélice da Jericho segue o tom medido nos clipes de início e fim, com erro de até 3%. O pico é 256 RPM em todas as notas e estilos, e 256 × sinal / 15 no Expressivo. Ela para junto com o som, em meia-volta, sem recuar, saltar nem trocar os pixels do eixo, inclusive após corte brusco, toque rápido e novo toque. As pás saem da seleção só enquanto giram. No cliente real, mudar o sinal na alavanca analógica e, ao parar, olhar o eixo e o contorno. |
 | VIS-KLAXON | P1 · Lógica + Cliente | Classic Klaxon tem quatro pás de 6,5 px de diâmetro na janela de 2,5 px. Conferir folga em todo o giro, UVs e malha do item. Nas seis orientações, mirar na boca, no motor, no colar e na placa, liberar o vão sob o cone e preservar a colisão. Comparar o giro, a junta e o pulso durante o toque. |
 | VIS-DUAL | P1 · Lógica + Cliente | Dual Snail Horn mantém os dois braços no eixo durante o toque. Nas seis orientações, conferir malha do item e seleção em repouso, acertar os aros, fundos e suporte e liberar os vãos acima do relé e sob a aguda. Manter a colisão em caixa única. Comparar o encaixe por baixo e a alternância dos jatos no cliente. |
 | VIS-BUGLE | P1 · Lógica + Cliente | Coiled Brass Bugle deixa passar a mira lateral em Y 7, Z 9 e mantém selecionáveis as duas curvas, o comando e a boca. Acompanhar o giro e a volta da válvula pelo lado direito. |

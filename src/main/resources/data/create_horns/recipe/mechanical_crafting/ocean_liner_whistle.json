@@ -1,0 +1,32 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": true,
+  "category": "misc",
+  "key": {
+    "W": {
+      "item": "create:steam_whistle"
+    },
+    "F": {
+      "item": "create:fluid_pipe"
+    },
+    "P": {
+      "item": "create:precision_mechanism"
+    },
+    "B": {
+      "tag": "c:plates/brass"
+    },
+    "K": {
+      "item": "create:brass_casing"
+    }
+  },
+  "pattern": [
+    "WWW",
+    "FPF",
+    "BKB"
+  ],
+  "result": {
+    "count": 1,
+    "id": "create_horns:ocean_liner_whistle"
+  },
+  "show_notification": true
+}

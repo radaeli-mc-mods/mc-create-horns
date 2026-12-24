@@ -69,6 +69,7 @@ Events are named `create_horns:horn.<horn_id>.<part>`.
 | `loop_start_ms` | three_part | Where the attack ends and the steady sound begins. `start.ogg` is everything before it. |
 | `loop_end_ms` | three_part | End of the steady part. `end.ogg` is everything after it (release and tail). |
 | `attack_end_ms` | no | Where the audible attack finishes (at most `loop_start_ms`). Printed by the build to help tune the animation envelope. |
+| `start_overlap_ms` | no | How far `start.ogg` runs on into the loop, so that it lasts through the game's crossfade. For a horn with `pulse` in `HornDefinitions`, use a whole number of beats, at least 50 ms. |
 | `quality` | no | Vorbis VBR quality, `5` (default) or `4`. Use `4` only for light Tier 1 horns. |
 | `muffled_variant` | no | `true` also writes `<part>_muffled.ogg` (lowpass at about 800 Hz, -6 dB). Meant for `submarine_klaxon`. |
 | `crossfade_ms` | no | Length of the loop seam crossfade, default `40`. |

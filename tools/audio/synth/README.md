@@ -35,9 +35,26 @@ only the ones named) as A and B in random order, with a button to reveal which i
 tone change too. The synth is rendered at the new note (`note.mjs`): attack, loop and release keep their length, and
 the loudness of the harmonics follows the horn's own body.
 
+## Horns without a clean recording
+
+`jericho_siren`, `ocean_liner_whistle` and `british_whistle` were measured from real scenes with crowd, engines and echo,
+which `analyze` would copy into the horn. `drafts.mjs` holds their variants as numbers instead (measurements:
+`docs/sintese-novas-horns.md`). They are statistical profiles, kept out of `profiles/`, which is only for horns that have a recording to compare with.
+
+```
+node tools/audio/synth/drafts.mjs                # variants -> build/audio-synth/drafts/*.json and *.wav
+node tools/audio/synth/audition.mjs <recordings> [horn ...] # -> build/audio-synth/drafts/audition.html, a page to compare and choose (audition-<horn>.html when horns are named)
+```
+
+The page contains the recordings, so keep it local.
+
+All three are settled. Their `audio-src/<horn>/master.wav` is the `.wav` of the variant left in `drafts.mjs`: after a change, render it, copy it over and run `tools/audio/build_sounds.py`. `HornDefinitions.pulse`
+must match how often the whole sound repeats per second, and `JerichoSirenAnimator` repeats the siren's two glides, since its propeller
+turns as fast as it sounds. `horn-clips.mjs` makes the notes of `new_jericho_siren` from the draft.
+
 ## Hearing it in the game
 
-Every horn has a synthesized copy, `create_horns:new_<horn>`, that only `/give` hands out. It has one set of clips for
+Every horn but the two upright whistles has a synthesized copy, `create_horns:new_<horn>`, that only `/give` hands out. It has one set of clips for
 each note of two octaves, tuned to the scale. The clips (about 20 MB) are generated, not committed:
 
 ```
@@ -92,6 +109,7 @@ The recording used as reference is `audio-src/<horn>/reference.wav` when it exis
 | `limits` | Largest differences `compare` accepts. `loopEndDropDb` is a sudden drop where the loop meets the release, heard as a glitch. |
 | `voices[].cyclesPerLoop` | Pitch, as whole vibrations per loop: `Hz = cyclesPerLoop / loop seconds`. Whole numbers keep the loop seamless. |
 | `voices[].glide` | Pitch bend at the start: `[seconds, cents]`. Must end at 0 before the loop. |
+| `voices[].releaseGlide` | Optional. Pitch bend after the loop: `[seconds from loop end, cents]`, starting at `[0, 0]`. For horns that wind down. |
 | `voices[].jitterCents`, `jitterHz` | Size and speed of the small pitch drift. |
 | `voices[].amp`, `flutter` | Per harmonic: level in dBFS, and how much it shakes (0 = perfectly steady). |
 | `voices[].bands` | Harmonics `k` that share an envelope. `attack` is `[seconds from file start, dB]`, `release` is `[seconds from loop end, dB]`, `slowDb` is the breathing depth. |

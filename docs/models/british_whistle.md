@@ -1,6 +1,6 @@
 # British Twin Whistle (`british_whistle`) - Tier 3 - model rig
 
-A 6 px low bell and a 4 px high bell share one copper plate, 3 px apart, each with its own bowl and crown nut. No clips yet: the horn is silent.
+A 6 px low bell and a 4 px high bell share one copper plate, 3 px apart, each with its own bowl and crown nut.
 
 - Overall size: 14 x 8 x 16 px; bounds in rig space (1, 4, 0) -> (15, 12, 16) px.
 - Textures: `textures/block/british_whistle/atlas*.png` (32x32, Create-style palette: brass, copper, andesite, dark iron, chrome).

@@ -81,12 +81,13 @@ class TunableHornTest {
     }
 
     @Test
-    @DisplayName("Every horn has a new_ copy that only a command hands out")
+    @DisplayName("The first 12 horns and the Jericho Siren have a new_ copy that only a command hands out")
     void copiesStayOutOfTheCatalog() {
-        assertEquals(12, HornRegistry.all().size());
-        assertEquals(List.copyOf(HornRegistry.all()), HornRegistry.commandOnly().stream().map(HornDefinition::base).toList());
+        var copied = new ArrayList<>(List.copyOf(HornRegistry.all()).subList(0, 12));
+        copied.add(HornDefinitions.JERICHO_SIREN);
+        assertEquals(copied, HornRegistry.commandOnly().stream().map(HornDefinition::base).toList());
         var tab = ModItems.hornItems().stream().map(item -> item.getId().getPath()).toList();
-        assertEquals(12, tab.size());
+        assertEquals(HornRegistry.all().size(), tab.size());
         for (HornDefinition copy : HornRegistry.commandOnly()) {
             assertEquals("new_" + copy.base().name(), copy.name());
             assertSame(copy, HornRegistry.get(copy.id()));
@@ -233,6 +234,7 @@ class TunableHornTest {
             assertEquals(1, style.bend(1), 1e-6);
             assertEquals(style == BlastStyle.EXPRESSIVE, style.gain(0.2f) < 0.5f);
             assertEquals(style == BlastStyle.EXPRESSIVE, style.bend(0.2f) < 0.98f);
+            assertEquals(style == BlastStyle.EXPRESSIVE ? 0.2f : 1, style.power(0.2f));
         }
     }
 }
