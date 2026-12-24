@@ -1,0 +1,29 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": true,
+  "category": "misc",
+  "key": {
+    "W": {
+      "item": "create:steam_whistle"
+    },
+    "F": {
+      "item": "create:fluid_pipe"
+    },
+    "P": {
+      "item": "create:precision_mechanism"
+    },
+    "B": {
+      "tag": "c:plates/brass"
+    }
+  },
+  "pattern": [
+    "W W",
+    "FPF",
+    "BBB"
+  ],
+  "result": {
+    "count": 1,
+    "id": "create_horns:british_whistle"
+  },
+  "show_notification": true
+}

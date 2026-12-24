@@ -67,6 +67,8 @@ final class HornVoice implements HornSoundInstance.GainSource {
 
     private @Nullable Clip main;
     private final List<Clip> fading = new ArrayList<>();
+    /** Clip that the one being started has to line up with. */
+    private @Nullable Clip follows;
 
     private Vec3 pos;
     /** Per-tick velocity from the last server position update (moving sources), for extrapolation. */
@@ -175,7 +177,7 @@ final class HornVoice implements HornSoundInstance.GainSource {
 
     private boolean fadeOutMain() {
         if (main == null || !main.isActive()) return false;
-        main.fadeOut(CROSSFADE_TICKS);
+        main.fadeOut(CROSSFADE_TICKS, definition.pulse() > 0);
         fading.add(main);
         return true;
     }
@@ -271,18 +273,26 @@ final class HornVoice implements HornSoundInstance.GainSource {
     }
 
     private void enterSustain(long now) {
-        // Independent OpenAL channels are never sample-phase-locked across tick/executor jitter, so always use
-        // equal-power crossfade to avoid destructive phase dips (even on low-fundamental horns with strong H2/H3).
-        boolean crossfade = fadeOutMain();
-        startPhase(HornPhase.SUSTAIN, now);
-        main = playPhase(crossfade ? CROSSFADE_TICKS : 0);
+        crossfadeTo(HornPhase.SUSTAIN, now);
     }
 
     private void enterRelease(long now) {
-        boolean crossfade = fadeOutMain();
-        startPhase(HornPhase.RELEASE, now);
+        crossfadeTo(HornPhase.RELEASE, now);
         pendingRelease = false;
+    }
+
+    /**
+     * Independent OpenAL channels are never in phase across tick/executor jitter, so the fade is equal-power, which
+     * avoids destructive dips (even on low-fundamental horns with strong H2/H3). Horns with a pulse are lined up by
+     * {@link com.radaeli.create_horns.client.sound.PulseLock}, and two equal sounds need an equal-gain fade.
+     */
+    private void crossfadeTo(HornPhase next, long now) {
+        Clip previous = main;
+        boolean crossfade = fadeOutMain();
+        startPhase(next, now);
+        follows = crossfade && definition.pulse() > 0 ? previous : null;
         main = playPhase(crossfade ? CROSSFADE_TICKS : 0);
+        follows = null;
     }
 
     private int scaledTicks(int baseTicks) {
@@ -307,7 +317,11 @@ final class HornVoice implements HornSoundInstance.GainSource {
         }
 
         void fadeOut(int ticks) {
-            voices.forEach(v -> v.fadeOut(ticks));
+            fadeOut(ticks, false);
+        }
+
+        void fadeOut(int ticks, boolean linear) {
+            voices.forEach(v -> v.fadeOut(ticks, linear));
         }
 
         void stop() {
@@ -321,14 +335,21 @@ final class HornVoice implements HornSoundInstance.GainSource {
         String actualPart = muffled && definition.hasMuffledVariant() ? part + "_muffled" : part;
         List<HornSoundInstance> voices = new ArrayList<>();
         for (SoundEvent event : events(part, actualPart)) {
-            HornSoundInstance instance = new HornSoundInstance(event, category, this, pitch, looping, fadeInTicks);
+            HornSoundInstance instance = new HornSoundInstance(event, category, this, pitch, looping, fadeInTicks, follows != null);
+            if (follows != null) instance.follow(follows.voices().get(voices.size()), pulse(voices.size()));
             Minecraft.getInstance().getSoundManager().play(instance);
             voices.add(instance);
         }
         return voices.isEmpty() ? null : new Clip(voices);
     }
 
+    /** Beats per second of one voice of the clip; every note of a tunable horn has its own. */
+    private double pulse(int voice) {
+        return tuning == null ? definition.pulse() : definition.pulse() * HornTuning.pitch(tuning.notes()[voice]);
+    }
+
     private List<SoundEvent> events(String part, String actualPart) {
+        if (definition.silent()) return List.of();
         if (tuning != null) {
             return Arrays.stream(tuning.notes()).mapToObj(n -> ModSounds.synthesized(definition, n, actualPart)).toList();
         }
@@ -463,6 +484,7 @@ final class HornVoice implements HornSoundInstance.GainSource {
         state.setPhase(finished ? HornPhase.IDLE : phase, phaseStart);
         state.tickEnvelope(envelope(now));
         state.setNote(note, pitch);
+        state.setBlow((float) playedTicks * pitch / 20f, tuning == null ? 1f : tuning.style().power(pressure));
         state.setAudibleGain(audible ? gain : 0f);
     }
 

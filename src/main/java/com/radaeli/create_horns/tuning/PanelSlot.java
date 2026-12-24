@@ -4,6 +4,7 @@ import com.simibubi.create.foundation.blockEntity.behaviour.ValueBoxTransform;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -22,8 +23,8 @@ class PanelSlot extends ValueBoxTransform.Sided {
         this.direction = Direction.NORTH;
     }
 
-    private static AABB bounds(LevelAccessor level, BlockPos pos, BlockState state) {
-        var shape = state.getShape(level, pos);
+    private static AABB bounds(BlockPos pos, BlockState state) {
+        var shape = state.getShape(EmptyBlockGetter.INSTANCE, pos); // at rest, so that the panels stay put while it moves
         return shape.isEmpty() ? new AABB(0, 0, 0, 1, 1, 1) : shape.bounds();
     }
 
@@ -34,7 +35,7 @@ class PanelSlot extends ValueBoxTransform.Sided {
 
     @Override
     public Vec3 getLocalOffset(LevelAccessor level, BlockPos pos, BlockState state) {
-        AABB box = bounds(level, pos, state);
+        AABB box = bounds(pos, state);
         Direction.Axis axis = direction.getAxis();
         boolean far = direction.getAxisDirection() == Direction.AxisDirection.POSITIVE;
         Vec3 face = box.getCenter().with(axis, far ? box.max(axis) + 0.01 : box.min(axis) - 0.01);
@@ -47,7 +48,7 @@ class PanelSlot extends ValueBoxTransform.Sided {
     @Override
     public boolean testHit(LevelAccessor level, BlockPos pos, BlockState state, Vec3 localHit) {
         if (half == Half.WHOLE) return true;
-        Vec3 fromCenter = localHit.subtract(bounds(level, pos, state).getCenter());
+        Vec3 fromCenter = localHit.subtract(bounds(pos, state).getCenter());
         boolean up = fromCenter.dot(Vec3.atLowerCornerOf(upper().getNormal())) >= 0;
         return up == (half == Half.UPPER);
     }

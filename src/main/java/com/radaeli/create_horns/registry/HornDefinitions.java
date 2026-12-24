@@ -171,24 +171,25 @@ public final class HornDefinitions {
             .outline(HornOutlines.SUBMARINE_KLAXON)
             .build());
 
-    // --- Awaiting audio: final models, no clips. Tier, range, notes and timings are provisional. ---
+    // --- Tier 3, synthesized: see tools/audio/synth/drafts.mjs ---
 
     public static final HornDefinition JERICHO_SIREN = HornRegistry.register(HornDefinition.builder(id("jericho_siren"))
             .tier(HornTier.HEAVY)
             .maxDistance(192)
-            .timing(24, 20, 40)
-            .silent()
-            .notes(0, HornNote.of("mid", 1.0f))
+            .timing(40, 10, 55)
+            .pulse(82) // turns of the shaft per second
+            .notes(1, HornNote.of("low", 0.84f), HornNote.of("mid", 1.0f), HornNote.of("high", 1.19f))
             .shape(Shapes.or(Block.box(4, 4, 5, 12, 12, 16), Block.box(5.5, 5.5, 0, 10.5, 10.5, 5))) // drum + hub, blades pass
             .outline(HornOutlines.JERICHO_SIREN)
+            .movingOutline(HornOutlines.JERICHO_SIREN_SPINNING)
             .build());
 
     public static final HornDefinition OCEAN_LINER_WHISTLE = HornRegistry.register(HornDefinition.builder(id("ocean_liner_whistle"))
             .tier(HornTier.HEAVY)
             .maxDistance(192)
-            .timing(10, 20, 20)
-            .silent()
-            .notes(0, HornNote.of("mid", 1.0f))
+            .timing(22, 20, 29)
+            .pulse(66 / 7.0) // the three bells are 14, 17 and 20 times this
+            .notes(1, HornNote.of("low", 0.84f), HornNote.of("mid", 1.0f), HornNote.of("high", 1.19f))
             .shape(Shapes.or(Block.box(4, 4, 15, 12, 12, 16), Block.box(5, 5, 0, 11, 11, 15), // flange, low whistle
                     Block.box(0, 6.5, 3, 3, 9.5, 14), Block.box(13, 6.5, 5, 16, 9.5, 14), Block.box(3, 7, 12, 13, 9, 14)))
             .outline(HornOutlines.OCEAN_LINER_WHISTLE)
@@ -197,16 +198,16 @@ public final class HornDefinitions {
     public static final HornDefinition BRITISH_WHISTLE = HornRegistry.register(HornDefinition.builder(id("british_whistle"))
             .tier(HornTier.HEAVY)
             .maxDistance(192)
-            .timing(6, 12, 14)
-            .silent()
-            .notes(0, HornNote.of("mid", 1.0f))
+            .timing(16, 12, 13)
+            .pulse(455 / 3.0) // the two whistles are 5 and 6 times this
+            .notes(1, HornNote.of("low", 0.84f), HornNote.of("mid", 1.0f), HornNote.of("high", 1.19f))
             .shape(Shapes.or(Block.box(1, 4, 14, 15, 12, 16), Block.box(2, 5, 0, 8, 11, 14), Block.box(11, 6, 3, 15, 10, 14)))
             .outline(HornOutlines.BRITISH_WHISTLE)
             .build());
 
     /**
      * Command-only copies named {@code new_<id>}: same model and behaviour, but synthesized and tunable. The number is
-     * the pitch of the recording in Hz; the clips are tuned from it to the closest note of the scale. It is also read by
+     * the pitch of the recording (of the settled draft, for a horn without one) in Hz; the clips are tuned from it to the closest note of the scale. It is also read by
      * {@code tools/audio/synth/horn-clips.mjs}, which generates the clips.
      */
     public static final List<HornDefinition> SYNTHESIZED = List.of(
@@ -221,7 +222,8 @@ public final class HornDefinitions {
             synthesized(STEAM_CHIME_WHISTLE, 369.3),
             synthesized(SHIP_FOGHORN, 85.0),
             synthesized(AIRSHIP_TYFON, 129.4),
-            synthesized(SUBMARINE_KLAXON, 226.8));
+            synthesized(SUBMARINE_KLAXON, 226.8),
+            synthesized(JERICHO_SIREN, 410.0));
 
     private HornDefinitions() {}
 

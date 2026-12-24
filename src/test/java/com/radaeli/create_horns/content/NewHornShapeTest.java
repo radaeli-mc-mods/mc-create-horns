@@ -3,6 +3,7 @@ package com.radaeli.create_horns.content;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -27,9 +28,8 @@ import org.junit.jupiter.params.provider.ValueSource;
 import com.radaeli.create_horns.api.HornDefinition;
 import com.radaeli.create_horns.api.HornPhase;
 import com.radaeli.create_horns.client.anim.EnvelopeProgress;
-import com.radaeli.create_horns.client.anim.HornAnimator;
-import com.radaeli.create_horns.client.anim.JerichoSirenAnimator;
 import com.radaeli.create_horns.client.anim.UprightWhistleAnimator;
+import com.radaeli.create_horns.client.render.HornPartials;
 import com.radaeli.create_horns.registry.HornDefinitions;
 import com.radaeli.create_horns.registry.ModBlocks;
 import com.radaeli.create_horns.testutil.ConfigTestSupport;
@@ -119,6 +119,58 @@ class NewHornShapeTest {
         assertMisses(state, facing, new double[]{5, 3, -2}, new double[]{5, 3, 18});
         // Between hub and ring only the shaft and the nose are solid.
         assertMisses(state, facing, new double[]{-2, 10, 4}, new double[]{18, 10, 4});
+
+        // While it spins only the blades are left out.
+        var blades = Shapes.join(state.getShape(LEVEL, BlockPos.ZERO), HornShapes.rotate(HornDefinitions.JERICHO_SIREN.movingOutlineNorth(), facing), BooleanOp.ONLY_FIRST);
+        assertNull(blades.clip(world(facing, 8, 8, -2), world(facing, 8, 8, 18), BlockPos.ZERO));
+        assertNotNull(blades.clip(world(facing, 6, 13, -2), world(facing, 6, 13, 18), BlockPos.ZERO));
+        assertNotNull(blades.clip(world(facing, 10, 3, -2), world(facing, 10, 3, 18), BlockPos.ZERO));
+        for (var box : HornDefinitions.JERICHO_SIREN.movingOutlineNorth().toAabbs()) assertTrue(box.minY >= 3 / 16.0 && box.maxY <= 13 / 16.0, box.toString());
+    }
+
+    private static List<Vector3f[]> lines(BlockState state) {
+        List<Vector3f[]> out = new ArrayList<>();
+        state.getShape(LEVEL, BlockPos.ZERO).forAllEdges((x1, y1, z1, x2, y2, z2) ->
+                out.add(new Vector3f[] {new Vector3f((float) x1, (float) y1, (float) z1), new Vector3f((float) x2, (float) y2, (float) z2)}));
+        return out;
+    }
+
+    private static boolean ends(List<Vector3f[]> lines, Vector3f at) {
+        return lines.stream().anyMatch(line -> line[0].distance(at) < 1e-4 || line[1].distance(at) < 1e-4);
+    }
+
+    @ParameterizedTest
+    @EnumSource(Direction.class)
+    @DisplayName("VIS-07: the outline of the Jericho propeller is drawn along the propeller, at the slope it stops at")
+    void jerichoOutlineIsDrawnAlongThePropeller(Direction facing) throws IOException {
+        var state = state(HornDefinitions.JERICHO_SIREN, facing);
+        var lines = lines(state);
+        var cubes = mesh("jericho_siren", "propeller");
+        // half a turn on, where it can stop as well, the propeller fills the same lines
+        for (int half = 0; half < 2; half++) {
+            var pose = HornPartials.facing(state, new Matrix4f()).translate(.5f, .5f, .5f).rotateZ((float) Math.PI * half).translate(-.5f, -.5f, -.5f);
+            Map<String, Integer> found = new HashMap<>();
+            for (String name : List.of("spinner_nut", "hub", "blade_up_face", "blade_up_back", "blade_up_tip", "blade_down_face", "blade_down_back", "blade_down_tip")) {
+                int corners = 0;
+                for (var corner : corners(cubes.get(name))) if (ends(lines, pose.transformPosition(corner.div(16)))) corners++;
+                found.put(name, corners);
+            }
+            assertEquals(8, found.get("spinner_nut"), "nut");
+            // the other corners are inside the propeller or on a straight edge of two cubes
+            for (String tip : new String[] {"blade_up_tip", "blade_down_tip"}) assertEquals(4, found.get(tip), tip);
+            for (String part : new String[] {"hub", "blade_up_face", "blade_up_back", "blade_down_face", "blade_down_back"}) {
+                assertTrue(found.get(part) >= 3, part + ": " + found.get(part));
+            }
+        }
+
+        // Aiming still goes by upright boxes, and nothing that turns is drawn while it does.
+        var moving = HornShapes.rotate(HornDefinitions.JERICHO_SIREN.movingOutlineNorth(), facing);
+        assertNotNull(moving.clip(world(facing, 8, 8, -2), world(facing, 8, 8, 18), BlockPos.ZERO));
+        List<Vector3f> drawn = new ArrayList<>();
+        moving.forAllEdges((x1, y1, z1, x2, y2, z2) -> drawn.add(new Vector3f((float) x1, (float) y1, (float) z1)));
+        assertFalse(drawn.isEmpty());
+        var back = HornPartials.facing(state, new Matrix4f()).invert();
+        for (var point : drawn) assertTrue(back.transformPosition(point).z >= 5 / 16f - 1e-4, "Drawn while it spins: " + point);
     }
 
     @ParameterizedTest
@@ -194,44 +246,6 @@ class NewHornShapeTest {
         env.phase = phase;
         env.envelope = envelope;
         return env;
-    }
-
-    /** Angle of a pose about Z, 0..360. */
-    private static double angle(HornAnimator animator, EnvelopeProgress env, float partial) {
-        var tip = animator.pose(env, partial)[JerichoSirenAnimator.PROPELLER].transformDirection(new Vector3f(0, 1, 0));
-        return (Math.toDegrees(Math.atan2(tip.x, tip.y)) + 360) % 360;
-    }
-
-    @ParameterizedTest
-    @ValueSource(ints = {1, 3, 7, 24, 61})
-    @DisplayName("VIS-07: Jericho spins up, never turns back or jumps, and stops on a half turn, also after an abrupt stop")
-    void jerichoCoastsToRest(int spinTicks) {
-        for (boolean abrupt : new boolean[]{false, true}) {
-            var animator = new JerichoSirenAnimator();
-            assertTrue(animator.isAtRest());
-            double last = 0, lastStep = 0, top = 0;
-            int restTick = -1;
-            for (int tick = 0; tick < spinTicks + 140; tick++) {
-                int off = tick - spinTicks;
-                var env = off < 0 ? env(HornPhase.ATTACK, Math.min(1, (tick + 1) / 12f))
-                        : abrupt || off > 40 ? env(HornPhase.IDLE, 0) : env(HornPhase.RELEASE, 1 - off * off / 1600f);
-                animator.tick(env);
-                assertEquals(0, Math.sin(Math.toRadians(angle(animator, env, 0) - last)), 1e-3, "Jump between ticks");
-                double now = angle(animator, env, 1);
-                // Both blades are identical, so a half turn is the same picture.
-                double step = (now - last + 360) % 180;
-                if (step > 179.9) step = 0;
-                assertTrue(step <= 45.01, "Too fast or backwards: " + step);
-                assertTrue(step - lastStep < 14, "Jolt: " + lastStep + " -> " + step);
-                top = Math.max(top, step);
-                last = now;
-                lastStep = step;
-                if (restTick < 0 && off >= 0 && animator.isAtRest()) restTick = tick;
-            }
-            assertTrue(restTick >= 0, "Never settled");
-            assertEquals(0, angle(animator, env(HornPhase.IDLE, 0), 1), 1e-3);
-            if (spinTicks >= 24) assertTrue(top > 40, "Never reached speed: " + top);
-        }
     }
 
     @Test

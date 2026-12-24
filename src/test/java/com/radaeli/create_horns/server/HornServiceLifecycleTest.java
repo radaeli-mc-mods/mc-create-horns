@@ -64,7 +64,7 @@ class HornServiceLifecycleTest {
                 args.add(Arguments.of(def, i));
             }
         }
-        assertEquals(45, args.size(), "Expected 45 horn x note combinations");
+        assertEquals(51, args.size(), "Expected 51 horn x note combinations");
         return args.stream();
     }
 

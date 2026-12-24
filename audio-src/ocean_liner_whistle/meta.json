@@ -1,0 +1,18 @@
+{
+  "mode": "three_part",
+  "loop_start_ms": 1100,
+  "loop_end_ms": 4600,
+  "attack_end_ms": 900,
+  "start_overlap_ms": 106.061,
+  "crossfade_ms": 20,
+  "crossfade_curve": "equal_gain",
+  "quality": 5,
+  "muffled_variant": false,
+  "credits": {
+    "title": "Ocean liner steam whistle, three bells at 132, 160 and 189 Hz",
+    "author": "Create: Horns & Whistles (synthesized by tools/audio/synth/drafts.mjs)",
+    "source_url": "https://github.com/radaeli-mc-mods/mc-create-horns/blob/main/tools/audio/synth/README.md",
+    "license": "CC0-1.0",
+    "modifications": "additive synthesis: three bells opening one after the other, with steam noise; no recorded audio"
+  }
+}

@@ -23,6 +23,12 @@ public final class HornClientState {
     private float audibleGain;
     /** Redstone strength (0..15) at a tunable horn, its air pressure while it is held. */
     private int signal;
+    /** Position in the playing clip, in seconds of the recording: notes and Doppler change how fast it goes by. */
+    private float clipSeconds;
+    /** Air pressure (0..1) that an expressive blast sounds with; 1 for any other. Stays as it was when the horn is let go. */
+    private float pressure = 1f;
+    /** Whether the horn is drawn away from its rest pose. Renderers may run on other threads. */
+    private volatile boolean moving;
 
     public HornPhase phase() { return phase; }
     public long phaseStartTick() { return phaseStartTick; }
@@ -32,6 +38,9 @@ public final class HornClientState {
     public float pitch() { return pitch; }
     public float audibleGain() { return audibleGain; }
     public int signal() { return signal; }
+    public float clipSeconds() { return clipSeconds; }
+    public float pressure() { return pressure; }
+    public boolean moving() { return moving; }
 
     /** Envelope interpolated between the last two ticks. */
     public float envelope(float partialTick) {
@@ -70,6 +79,16 @@ public final class HornClientState {
         this.audibleGain = gain;
     }
 
+    public void setBlow(float clipSeconds, float pressure) {
+        this.clipSeconds = clipSeconds;
+        this.pressure = pressure;
+    }
+
+    /** Written by the animation, not by the sound manager. */
+    public void setMoving(boolean moving) {
+        this.moving = moving;
+    }
+
     /** Written by the block entity from its synced data, not by the sound manager. */
     public void setSignal(int signal) {
         this.signal = signal;
@@ -85,5 +104,7 @@ public final class HornClientState {
         this.pitch = other.pitch;
         this.audibleGain = other.audibleGain;
         this.signal = other.signal;
+        this.clipSeconds = other.clipSeconds;
+        this.pressure = other.pressure;
     }
 }

@@ -63,7 +63,9 @@ public final class HornAnimationCache {
             frameEnv.read(state, definition, gameTime, partialTick);
             Matrix4f[] pose = animator.pose(frameEnv, partialTick);
             for (int i = 0; i < dest.length && i < pose.length; i++) dest[i].set(pose[i]);
-            return animator.isAtRest();
+            boolean rest = animator.isAtRest();
+            if (state != null) state.setMoving(!rest);
+            return rest;
         }
 
         public HornAnimator animator() {

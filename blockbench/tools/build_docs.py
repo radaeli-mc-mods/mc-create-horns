@@ -291,22 +291,23 @@ INTENT = {
     'jericho_siren': dict(
         title='Jericho Siren (`jericho_siren`) - Tier 3', size='~8 x 14 x 16 px',
         summary='Two pitched blades with brass tips drive a copper impeller through one shaft. Four corner posts '
-                'leave the 3 px window behind the brass ring open on every side. No clips yet: the horn is silent.',
+                'leave the 3 px window behind the brass ring open on every side.',
         intent=[
-            ('Propeller spins up with the wind and coasts', '`propeller`: turns about Z up to 900 deg/s with the '
-             'envelope. On release it brakes into the next half turn. The rest slope of 22.5 deg is baked into the '
-             'geometry, so the animator starts at 0.'),
+            ('Propeller spins up with the wind and coasts', '`propeller`: turns about Z as fast as the siren sounds, up to 256 RPM, '
+             'and in Expressive in proportion to the redstone signal. It stops with the sound on a half turn and stays there: '
+             'the outline is that of the rest pose, the pixels of the hub are not. The rest slope of 22.5 deg is '
+             'baked into the geometry, so the animator starts at 0.'),
             ('Air thrown out of the side windows', 'fans of air alternate between `emitter_west` and `emitter_east`, '
              'growing with the spin.'),
         ],
         collision=[('collision', '(4, 4, 5) -> (12, 12, 16)', 'drum, the blades do not collide'),
                    ('collision', '(5.5, 5.5, 0) -> (10.5, 10.5, 5)', 'hub'),
-                   ('outline', 'rest pose', 'plate, neck, drum, ring, nose, hub and blades stepped along their slope')],
+                   ('outline', 'rest pose', 'plate, neck, drum, ring, nose, hub and blades stepped along their slope; without the blades while they turn. Drawn along the propeller itself, and without it while it turns')],
     ),
     'ocean_liner_whistle': dict(
         title='Ocean Liner Whistle (`ocean_liner_whistle`) - Tier 3', size='16 x 11 x 16 px',
         summary='Three brass bells of different heights stand on one dark manifold, each over its own bowl. The centre '
-                'bell is 6 px wide and the outer ones 3 px. No clips yet: the horn is silent.',
+                'bell is 6 px wide and the outer ones 3 px.',
         intent=[
             ('Valve lever pulled while steam flows', '`lever`: rotates to -20 deg about X with a slight tremor, then '
              'springs back against the closed stop. The bells never move.'),
@@ -322,7 +323,7 @@ INTENT = {
     'british_whistle': dict(
         title='British Twin Whistle (`british_whistle`) - Tier 3', size='14 x 8 x 16 px',
         summary='A 6 px low bell and a 4 px high bell share one copper plate, 3 px apart, each with its own bowl and '
-                'crown nut. No clips yet: the horn is silent.',
+                'crown nut.',
         intent=[
             ('Valve lever pulled while steam flows', '`lever`: rotates to +24 deg about X with a slight tremor, then '
              'springs back against the closed stop. The bells never move.'),

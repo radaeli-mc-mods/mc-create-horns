@@ -26,6 +26,7 @@
     "create_horns:new_steam_chime_whistle",
     "create_horns:new_ship_foghorn",
     "create_horns:new_airship_tyfon",
-    "create_horns:new_submarine_klaxon"
+    "create_horns:new_submarine_klaxon",
+    "create_horns:new_jericho_siren"
   ]
 }

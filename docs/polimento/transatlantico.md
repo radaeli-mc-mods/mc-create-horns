@@ -4,7 +4,7 @@
 
 ## Modelo final
 
-Bloco `create_horns:ocean_liner_whistle`, ainda sem som. [Contrato do rig](../models/ocean_liner_whistle.md) · [Prévia](../models/previews/ocean_liner_whistle.png)
+Bloco `create_horns:ocean_liner_whistle`, com som sintetizado. [Contrato do rig](../models/ocean_liner_whistle.md) · [Prévia](../models/previews/ocean_liner_whistle.png)
 
 - **Separação.** Centro de 6 × 6 e laterais de 3 × 3, em X 0–3 e 13–16. O vão projetado a 29° passou de −0,58 para 0,05. As laterais não têm chanfro, para não parecerem hastes. A 45° ainda há sobreposição de 1,06, resolvida pelas alturas.
 - **Peso.** Coletor escuro de 15 × 2 × 2 sobre caixa de cobre e flange de 8 × 8. Cada campânula tem concha própria.

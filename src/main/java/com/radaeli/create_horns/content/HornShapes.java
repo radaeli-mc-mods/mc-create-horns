@@ -31,10 +31,11 @@ public final class HornShapes {
                     Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.min(a[2], b[2]),
                     Math.max(a[0], b[0]), Math.max(a[1], b[1]), Math.max(a[2], b[2])));
         }
-        return result.optimize();
+        result = result.optimize();
+        return north instanceof DrawnShape drawn ? drawn.facing(result, facing) : result;
     }
 
-    private static double[] transform(double x, double y, double z, Direction facing) {
+    static double[] transform(double x, double y, double z, Direction facing) {
         return switch (facing) {
             case NORTH -> new double[] {x, y, z};
             case EAST -> new double[] {1 - z, y, x};

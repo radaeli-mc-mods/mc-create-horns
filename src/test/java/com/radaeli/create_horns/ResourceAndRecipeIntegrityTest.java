@@ -115,14 +115,19 @@ class ResourceAndRecipeIntegrityTest {
             Map.entry("diesel_train_horn", "mechanical_crafting"),
             Map.entry("steam_chime_whistle", "mechanical_crafting"),
             Map.entry("ship_foghorn", "mechanical_crafting"),
-            Map.entry("airship_tyfon", "mechanical_crafting")
+            Map.entry("airship_tyfon", "mechanical_crafting"),
+            Map.entry("jericho_siren", "mechanical_crafting"),
+            Map.entry("ocean_liner_whistle", "mechanical_crafting"),
+            Map.entry("british_whistle", "mechanical_crafting")
     );
 
     @Test
-    @DisplayName("CAT-03: All 12 horn recipes resolve valid items, tags, intermediates, and results")
+    @DisplayName("CAT-03: Every horn has a recipe that resolves valid items, tags, intermediates, and results")
     void cat03RecipesAndSequencedAssembly() throws IOException {
         RegistryAccess access = RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY);
+        assertEquals(HornRegistry.all().stream().map(HornDefinition::name).collect(java.util.stream.Collectors.toSet()), EXPECTED_RECIPES.keySet());
         try (JarFile jar = new JarFile(DistributionAndCatalogTest.modJarPath().toFile())) {
+            Set<String> layouts = new HashSet<>();
             for (var entry : EXPECTED_RECIPES.entrySet()) {
                 String horn = entry.getKey();
                 String folder = entry.getValue();
@@ -135,7 +140,10 @@ class ResourceAndRecipeIntegrityTest {
                     case "crafting" -> assertTrue(
                             type.equals("minecraft:crafting_shaped") || type.equals("minecraft:crafting_shapeless"),
                             path + " unexpected type " + type);
-                    case "mechanical_crafting" -> assertEquals("create:mechanical_crafting", type, path);
+                    case "mechanical_crafting" -> {
+                        assertEquals("create:mechanical_crafting", type, path);
+                        assertTrue(layouts.add(layout(json)), path + " repeats another horn's recipe");
+                    }
                     case "sequenced_assembly" -> assertEquals("create:sequenced_assembly", type, path);
                 }
 
@@ -166,6 +174,18 @@ class ResourceAndRecipeIntegrityTest {
                 }
             }
         }
+    }
+
+    /** The pattern with the ingredients written out, so that recipes can be compared whatever their key letters are. */
+    private static String layout(JsonObject recipe) {
+        var out = new StringBuilder();
+        for (JsonElement row : recipe.getAsJsonArray("pattern")) {
+            for (char c : row.getAsString().toCharArray()) {
+                out.append(c == ' ' ? "-" : recipe.getAsJsonObject("key").get(String.valueOf(c))).append(',');
+            }
+            out.append('/');
+        }
+        return out.toString();
     }
 
     @Test
@@ -254,7 +274,7 @@ class ResourceAndRecipeIntegrityTest {
     }
 
     @Test
-    @DisplayName("CAT-05: All 35 sound events, sounds.json entries, subtitles, exact-case paths, and decodable OGGs")
+    @DisplayName("CAT-05: All 44 sound events, sounds.json entries, subtitles, exact-case paths, and decodable OGGs")
     void cat05SoundEventsAndOggStreams() throws IOException {
         try (JarFile jar = new JarFile(DistributionAndCatalogTest.modJarPath().toFile())) {
             JsonObject soundsJson = readJson(jar, "assets/create_horns/sounds.json");
@@ -284,8 +304,8 @@ class ResourceAndRecipeIntegrityTest {
                     }
                 }
             }
-            assertEquals(35, totalEvents, "Expected 35 sound events (incl. 3 muffled)");
-            assertEquals(35, soundsJson.size(), "sounds.json should contain exact 35 events");
+            assertEquals(44, totalEvents, "Expected 44 sound events (incl. 3 muffled)");
+            assertEquals(44, soundsJson.size(), "sounds.json should contain exact 44 events");
         }
     }
 

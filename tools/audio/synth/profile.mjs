@@ -11,12 +11,13 @@ const PIPELINE_SEAM = 0.04; // build_sounds.py blends the 40 ms before the loop 
 export const horns = () => fs.readdirSync(DIR).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5)).sort();
 export const profilePath = (horn) => path.join(DIR, `${horn}.json`);
 
-/** Horn ids from the command line, or every profile. */
-export function hornsFromArgs() {
+/** Horn ids from the command line, or every profile and the `others`. */
+export function hornsFromArgs(others = []) {
+  const known = [...horns(), ...others];
   const args = process.argv.slice(2).filter((a) => !a.startsWith('--'));
-  const unknown = args.filter((a) => !horns().includes(a));
+  const unknown = args.filter((a) => !known.includes(a));
   if (unknown.length) throw new Error(`no profile for: ${unknown.join(', ')}`);
-  return args.length ? args : horns();
+  return args.length ? args : known;
 }
 
 export function validate(p) {
@@ -43,6 +44,7 @@ export function validate(p) {
     check(!v.cycles || (v.cycles.length === v.amp.length && v.cycles.every(Number.isInteger)), `${name}: cycles needs one whole number per partial`);
     check(!v.phase || v.phase.length === v.amp.length, `${name}: phase needs one value per partial`);
     check(rising(v.glide) && v.glide.at(-1)[1] === 0 && v.glide.at(-1)[0] <= loopStart, `${name}: glide must end at 0 before the loop`);
+    check(!v.releaseGlide || (rising(v.releaseGlide) && v.releaseGlide[0][0] === 0 && v.releaseGlide[0][1] === 0), `${name}: releaseGlide must start at [0, 0]`);
     let next = 1;
     for (const b of v.bands) {
       check(b.k[0] === next && b.k[1] >= b.k[0], `${name}: bands must be contiguous from harmonic 1`);

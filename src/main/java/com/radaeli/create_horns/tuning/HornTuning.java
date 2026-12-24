@@ -81,6 +81,11 @@ public record HornTuning(Mood mood, int note, BlastStyle style) {
         return notes;
     }
 
+    /** Pitch of a note against the recorded one. */
+    public static double pitch(int note) {
+        return Math.pow(2, (note - OCTAVE) / (double) OCTAVE);
+    }
+
     /** @param rootKey the horn's recorded note as a MIDI key ({@code HornDefinition#rootKey}) */
     public String noteName(int rootKey) {
         return NAMES[Math.floorMod(rootKey + note - OCTAVE, OCTAVE)];

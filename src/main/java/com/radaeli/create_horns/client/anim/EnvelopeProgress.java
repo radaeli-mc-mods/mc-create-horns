@@ -23,6 +23,10 @@ public final class EnvelopeProgress {
     public float envelope;
     /** 0..1 through the clip of the current phase (1 during the open-ended loop). */
     public float progress;
+    /** Position in the playing clip, in seconds of the recording. */
+    public float clipSeconds;
+    /** Air pressure 0..1 of an expressive blast; 1 for any other. */
+    public float pressure = 1f;
     /** Absolute animation time in seconds (game time + partial tick), the clock for jitter. */
     public float seconds;
 
@@ -34,12 +38,16 @@ public final class EnvelopeProgress {
             ticksInPhase = 0;
             envelope = 0;
             progress = 0;
+            clipSeconds = 0;
+            pressure = 1f;
             return this;
         }
         phase = state.phase();
         phaseStart = state.phaseStartTick();
         ticksInPhase = state.ticksInPhase(gameTime, partialTick);
         envelope = state.envelope(partialTick);
+        clipSeconds = state.clipSeconds();
+        pressure = state.pressure();
         int clip = clipTicks(def, phase);
         progress = clip <= 0 ? 1f : Mth.clamp(ticksInPhase / clip, 0f, 1f);
         return this;
@@ -65,6 +73,8 @@ public final class EnvelopeProgress {
         ticksInPhase = o.ticksInPhase;
         envelope = o.envelope;
         progress = o.progress;
+        clipSeconds = o.clipSeconds;
+        pressure = o.pressure;
         seconds = o.seconds;
     }
 }

@@ -25,13 +25,13 @@ export function shippedClips(horn) {
 
 /**
  * The same clips cut from a synthesized horn. Its loop needs no blending: it already repeats exactly.
- * The start runs on into the loop when the game still needs it for the crossfade.
+ * The start runs on into the loop when the game still needs it for the crossfade, or by `overlap` seconds.
  */
-export function synthClips(p) {
+export function synthClips(p, overlap = 0) {
   const {mix} = render(p);
   if (p.oneshot) return {oneshot: mix};
   const loopEnd = p.loopStartSample + p.loopSamples;
-  const startEnd = Math.max(p.loopStartSample, Math.round(startTicks(p.horn) * TICK * SR));
+  const startEnd = Math.max(p.loopStartSample, Math.round(startTicks(p.horn) * TICK * SR), p.loopStartSample + Math.round(overlap * SR));
   return {start: mix.slice(0, startEnd), loop: mix.slice(p.loopStartSample, loopEnd), end: mix.slice(loopEnd)};
 }
 

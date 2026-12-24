@@ -16,7 +16,7 @@ Fluxo ponta a ponta para produzir e integrar o SFX de qualquer `<horn_id>` do ca
 
 - **Pipeline de áudio:** [build_sounds.py](../../../tools/audio/build_sounds.py) e guia [audio-src/README.md](../../../audio-src/README.md) (Python 3.10+ e `ffmpeg`/`ffprobe` no PATH).
 - **Definições e timings:** [HornDefinitions.java](../../../src/main/java/com/radaeli/create_horns/registry/HornDefinitions.java).
-- **Reprodução e crossfade:** [HornVoice.java](../../../src/main/java/com/radaeli/create_horns/client/HornVoice.java) (`CROSSFADE_TICKS = 2`, handoff em `startTicks - CROSSFADE_TICKS`) e [HornSoundInstance.java](../../../src/main/java/com/radaeli/create_horns/client/sound/HornSoundInstance.java) (crossfade equal-power).
+- **Reprodução e crossfade:** [HornVoice.java](../../../src/main/java/com/radaeli/create_horns/client/HornVoice.java) (`CROSSFADE_TICKS = 3`, handoff em `startTicks - CROSSFADE_TICKS`) e [HornSoundInstance.java](../../../src/main/java/com/radaeli/create_horns/client/sound/HornSoundInstance.java) (crossfade equal-power).
 - **Script de análise da skill:** [analyze_takes.py](./scripts/analyze_takes.py).
 
 > **Nota Windows/Sandbox:** se `python` apontar para o alias da Microsoft Store (`WindowsApps\python.exe`), o sandbox pode falhar ao executá-lo; execute comandos `python` com bypass de sandbox quando necessário.
@@ -128,7 +128,7 @@ Com o take escolhido e as orientações de timbre do usuário:
      - `endTicks = round(end_dur_s * 20)` — alinha o encerramento do servidor e o envelope de animação com a cauda real de `end.ogg`.
    - **`oneshot`:** atualize `.oneshotTicks(round(oneshot_dur_s * 20))`.
 2. Se o usuário pediu ajuste nas notas/afinações da Wrench, ajuste `.notes(...)` em `HornDefinitions.java`.
-3. Compile e valide a suíte de regressão (catálogo, `sounds.json`, OGGs e ciclos de 45 combinações buzina × nota):
+3. Compile e valide a suíte de regressão (catálogo, `sounds.json`, OGGs e ciclos de 51 combinações buzina × nota):
    ```powershell
    $env:GRADLE_USER_HOME = "$PWD\.gradle-create_horns"
    .\gradlew test
@@ -149,3 +149,4 @@ Se o usuário enviar uma gravação in-game relatando blip/glitch em transiçõe
 1. `startTicks` / `endTicks` em `HornDefinitions.java` vs duração real de `start.ogg` / `end.ogg`.
 2. Margem de sustain no início de `end.ogg` (~100–150 ms antes da queda).
 3. Crossfade equal-power (`CROSSFADE_TICKS`) em `HornVoice.java` e `HornSoundInstance.java`.
+4. Em som quase puro, o buraco vem da fase entre os dois canais. Se o som inteiro se repete numa taxa única, declare `.pulse(...)` em `HornDefinitions.java` (ver `PulseLock.java`), com tom parado nos cruzamentos e `start_overlap_ms` de um número inteiro de pulsos.
