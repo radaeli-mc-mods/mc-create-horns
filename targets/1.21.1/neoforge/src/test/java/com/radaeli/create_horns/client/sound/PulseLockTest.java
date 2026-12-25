@@ -26,7 +26,6 @@ import com.mojang.blaze3d.audio.Channel;
 import net.minecraft.client.sounds.JOrbisAudioStream;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.client.event.sound.PlaySoundSourceEvent;
 
 import com.radaeli.create_horns.api.AudioMode;
 import com.radaeli.create_horns.api.HornDefinition;
@@ -156,11 +155,11 @@ class PulseLockTest {
             var end = clip();
             if (follows) end.follow(loop, PULSE);
             AL10.alSourcePlay(playing);
-            PulseLock.onPlay(new PlaySoundSourceEvent(null, loop, channel(playing)));
+            PulseLock.onPlay(loop, channel(playing));
             render(20001);
             int offset = AL10.alGetSourcei(playing, AL11.AL_SAMPLE_OFFSET);
             AL10.alSourcePlay(next);
-            PulseLock.onPlay(new PlaySoundSourceEvent(null, end, channel(next)));
+            PulseLock.onPlay(end, channel(next));
             int expected = follows ? PulseLock.offsetInPulse(offset, 4 * RATE, PERIOD) : 0;
             assertEquals(expected, AL10.alGetSourcei(next, AL11.AL_SAMPLE_OFFSET), 1);
             assertTrue(!follows || expected > 0);

@@ -23,9 +23,6 @@ import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.fml.common.asm.enumextension.EnumProxy;
-import net.neoforged.neoforge.client.IArmPoseTransformer;
-import net.neoforged.neoforge.client.event.RenderHandEvent;
 
 import com.radaeli.create_horns.api.HornPhase;
 import com.radaeli.create_horns.client.anim.BikeBellAnimator;
@@ -36,10 +33,6 @@ import com.radaeli.create_horns.server.BikeBellCycle;
 
 /** The carrying hand stays steady while the other hand follows the actual lever pivot. */
 public final class BikeBellPose {
-    public static final EnumProxy<HumanoidModel.ArmPose> HOLD = new EnumProxy<>(HumanoidModel.ArmPose.class,
-            false, (IArmPoseTransformer) BikeBellPose::poseArms);
-    public static final EnumProxy<HumanoidModel.ArmPose> POSE = new EnumProxy<>(HumanoidModel.ArmPose.class,
-            true, (IArmPoseTransformer) BikeBellPose::poseArms);
     private static final Map<LivingEntity, BikeBellPose> ACTIVE = new HashMap<>();
     private final BikeBellAnimator animator = new BikeBellAnimator();
     private final EnvelopeProgress frame = new EnvelopeProgress();
@@ -47,7 +40,7 @@ public final class BikeBellPose {
     private float lift, previousLift;
     private boolean lowering;
 
-    static boolean isBell(ItemStack stack) {
+    public static boolean isBell(ItemStack stack) {
         return stack.getItem() instanceof BikeBellItem;
     }
 
@@ -63,7 +56,7 @@ public final class BikeBellPose {
         }
     }
 
-    static void tick() {
+    public static void tick() {
         if (Minecraft.getInstance().isPaused()) return;
         ACTIVE.entrySet().removeIf(entry -> {
             var player = entry.getKey();
@@ -76,7 +69,7 @@ public final class BikeBellPose {
         });
     }
 
-    static void clear() {
+    public static void clear() {
         ACTIVE.clear();
     }
 
@@ -97,19 +90,20 @@ public final class BikeBellPose {
         return pose != null && pose.hand != hand && (!pose.lowering || pose.previousLift > 0);
     }
 
-    static HumanoidModel.ArmPose armPose(LivingEntity player, InteractionHand hand) {
+    static HornArmPoses.Pose armPose(LivingEntity player, InteractionHand hand) {
         // A two-handed main pose overrides the offhand pose in PlayerRenderer.
         // Claim both arms only for the duration of a gesture.
         var pose = ACTIVE.get(player);
-        if (pose == null || (pose.lowering && pose.previousLift == 0)) return HOLD.getValue();
-        return pose.hand == hand ? POSE.getValue() : HumanoidModel.ArmPose.EMPTY;
+        if (pose == null || (pose.lowering && pose.previousLift == 0)) return HornArmPoses.Pose.BELL_HOLD;
+        return pose.hand == hand ? HornArmPoses.Pose.BELL_PULL : HornArmPoses.Pose.FREE;
     }
 
-    static void onHand(RenderHandEvent event) {
-        if (operating(Minecraft.getInstance().player, event.getHand())) event.setCanceled(true);
+    /** In first person, whether the hand is busy with the lever and its item is not drawn. */
+    public static boolean hidesHand(InteractionHand hand) {
+        return operating(Minecraft.getInstance().player, hand);
     }
 
-    static void placeHand(PoseStack ms, LocalPlayer player, HumanoidArm arm, float equip) {
+    public static void placeHand(PoseStack ms, LocalPlayer player, HumanoidArm arm, float equip) {
         var pose = carrier(player, arm == HumanoidArm.RIGHT);
         float up = pose == null ? 0 : pose.raised();
         int side = arm == HumanoidArm.RIGHT ? 1 : -1;
@@ -117,8 +111,8 @@ public final class BikeBellPose {
                 -.74f - .19f * up);
     }
 
-    private static void poseArms(HumanoidModel<?> model, LivingEntity player, HumanoidArm arm) {
-        if (HornRenderSetup.renderingEntity() == null) return;
+    static void poseArms(HumanoidModel<?> model, LivingEntity player, HumanoidArm arm) {
+        if (RenderedEntity.get() == null) return;
         boolean right = arm == HumanoidArm.RIGHT;
         int side = right ? 1 : -1;
         var pose = carrier(player, right);

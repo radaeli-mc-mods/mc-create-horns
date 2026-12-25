@@ -12,7 +12,6 @@ import com.simibubi.create.foundation.gui.AllGuiTextures;
 import com.simibubi.create.foundation.gui.AllIcons;
 import com.simibubi.create.foundation.gui.widget.IconButton;
 
-import net.createmod.catnip.gui.AbstractSimiScreen;
 import net.createmod.catnip.gui.ScreenOpener;
 import net.createmod.catnip.gui.UIRenderHelper;
 import net.minecraft.client.gui.GuiGraphics;
@@ -20,11 +19,11 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 import com.radaeli.create_horns.api.AudioMode;
 import com.radaeli.create_horns.api.HornDefinition;
 import com.radaeli.create_horns.client.ClientHornManager;
+import com.radaeli.create_horns.client.platform.HornClientPlatform;
 import com.radaeli.create_horns.config.HornsClientConfig;
 import com.radaeli.create_horns.content.HornBlockEntity;
 import com.radaeli.create_horns.tuning.BlastStyle;
@@ -36,7 +35,7 @@ import com.radaeli.create_horns.tuning.HornTuning.Mood;
  * Tunes a horn on Create's value tracks: rows are moods, columns are notes, and the blast style is picked on the chips
  * below. Every choice is heard and saved at once; a drag is saved where it ends.
  */
-public final class TuningScreen extends AbstractSimiScreen {
+public final class TuningScreen extends HornScreenBase {
     private static final int MARGIN = 4;
     private static final int TITLE_HEIGHT = 11;
     private static final int FRAME = 3;
@@ -166,7 +165,7 @@ public final class TuningScreen extends AbstractSimiScreen {
         for (HornSetting.Part part : HornSetting.Part.values()) {
             ValueSettings settings = part.of(tuning);
             if (settings.equals(part.of(saved))) continue;
-            PacketDistributor.sendToServer(new ValueSettingsPacket(horn.controllerPos(), settings.row(), settings.value(),
+            HornClientPlatform.get().sendValueSettings(new ValueSettingsPacket(horn.controllerPos(), settings.row(), settings.value(),
                     null, null, Direction.UP, false, part.netId()));
         }
         saved = tuning;
@@ -202,8 +201,7 @@ public final class TuningScreen extends AbstractSimiScreen {
 
     /** One notch moves a note, or an octave with Shift, and takes the mouse along as Create's value screen does. */
     @Override
-    public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
-        double scroll = scrollY == 0 ? scrollX : scrollY; // some systems turn the wheel sideways while Shift is down
+    protected boolean scrolled(double x, double y, double scroll) {
         if (picking || scroll == 0 || !grid.contains(x, y)) return false;
         int note = tuning.note() + (int) Math.signum(scroll) * (hasShiftDown() ? HornTuning.OCTAVE : 1);
         HornTuning choice = tuning.with(tuning.mood().ordinal(), Mth.clamp(note, 0, HornTuning.MAX_NOTE));
@@ -234,7 +232,7 @@ public final class TuningScreen extends AbstractSimiScreen {
     // --- drawing ---
 
     @Override
-    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+    protected void renderWindowBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
         graphics.fillGradient(0, 0, width, height, 0x50101010, 0x50101010); // as dark as Create's value screen, so the horn stays in view
     }
 

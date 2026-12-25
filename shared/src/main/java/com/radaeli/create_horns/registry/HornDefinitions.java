@@ -228,7 +228,7 @@ public final class HornDefinitions {
     private HornDefinitions() {}
 
     private static ResourceLocation id(String path) {
-        return ResourceLocation.fromNamespaceAndPath(CreateHorns.MOD_ID, path);
+        return CreateHorns.id(path);
     }
 
     /** Forces class init so all built-in horns are in {@link HornRegistry} before registries fire. */

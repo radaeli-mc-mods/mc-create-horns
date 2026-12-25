@@ -6,7 +6,6 @@ import java.util.WeakHashMap;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 import com.radaeli.create_horns.api.HornDefinition;
 import com.radaeli.create_horns.api.HornSource;
@@ -15,6 +14,7 @@ import com.radaeli.create_horns.api.HornsApi;
 import com.radaeli.create_horns.config.HornsServerConfig;
 import com.radaeli.create_horns.content.HandheldHornItem;
 import com.radaeli.create_horns.network.BulbHonkPayload;
+import com.radaeli.create_horns.platform.HornPlatform;
 
 import static com.radaeli.create_horns.registry.HornDefinitions.BULB_HORN;
 import static net.minecraft.world.InteractionHand.MAIN_HAND;
@@ -104,7 +104,7 @@ public final class BulbHornCycle {
         HornDefinition horn = player.getItemInHand(hand).getItem() instanceof HandheldHornItem item ? item.hornDefinition() : BULB_HORN;
         boolean played = HornsApi.start(level, HornSource.handheld(player.getId(), hand), player.getEyePosition(),
                 horn.id(), horn.defaultNote(), HornTrigger.CLICK);
-        if (played) PacketDistributor.sendToPlayersTrackingEntityAndSelf(player,
+        if (played) HornPlatform.get().sendToTrackingAndSelf(player,
                 new BulbHonkPayload(player.getId(), hand, dual, interval));
         return played;
     }

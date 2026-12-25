@@ -27,6 +27,7 @@ tasks.withType(JavaCompile).configureEach {
 
 test {
     useJUnitPlatform()
+    inputs.dir('../shared/src/main/java') // read by SharedPurityTest
     testLogging {
         events 'failed', 'skipped'
         exceptionFormat 'full'

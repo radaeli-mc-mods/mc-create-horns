@@ -2,103 +2,97 @@ package com.radaeli.create_horns.testutil;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 
-import io.netty.buffer.Unpooled;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.CreativeModeTab;
 
-/**
- * Captures payloads sent via {@link PacketDistributor} during unit tests and provides a {@link FriendlyByteBuf}
- * round-trip helper to verify {@link StreamCodec} serialization and full buffer consumption.
- */
-public final class PacketCapture implements AutoCloseable {
-    public record SentPacket(@Nullable Object target, CustomPacketPayload payload, String method) {}
+import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsPacket;
 
-    private final List<SentPacket> packets = new ArrayList<>();
-    private final MockedStatic<PacketDistributor> distributor;
+import com.radaeli.create_horns.client.platform.HornClientPlatform;
+import com.radaeli.create_horns.network.HornPacket;
+import com.radaeli.create_horns.platform.HornPlatform;
 
-    public PacketCapture() {
-        this.distributor = Mockito.mockStatic(PacketDistributor.class, invocation -> {
-            String name = invocation.getMethod().getName();
-            Object[] args = invocation.getArguments();
-            if ("sendToPlayer".equals(name) || "sendToPlayersTrackingEntityAndSelf".equals(name)
-                    || "sendToPlayersTrackingEntity".equals(name)) {
-                Object target = args[0];
-                if (args[1] instanceof CustomPacketPayload p) packets.add(new SentPacket(target, p, name));
-                if (args.length > 2 && args[2] instanceof CustomPacketPayload[] extra) {
-                    for (CustomPacketPayload p : extra) packets.add(new SentPacket(target, p, name));
-                }
-            } else if ("sendToServer".equals(name)) {
-                if (args[0] instanceof CustomPacketPayload p) packets.add(new SentPacket(null, p, name));
-                if (args.length > 1 && args[1] instanceof CustomPacketPayload[] extra) {
-                    for (CustomPacketPayload p : extra) packets.add(new SentPacket(null, p, name));
-                }
-            }
-            return null;
-        });
+/** Takes the place of the loader while open, and keeps what would go over the network. */
+public final class PacketCapture implements AutoCloseable, HornPlatform, HornClientPlatform {
+    private enum Route { PLAYER, TRACKING_AND_SELF, SERVER }
+
+    /** @param packet a {@link HornPacket}, or Create's {@link ValueSettingsPacket} */
+    private record Sent(Route route, @Nullable Entity target, Object packet) {}
+
+    private final List<Sent> sent = new ArrayList<>();
+    private final HornPlatform platform = HornPlatform.install(this);
+    private final HornClientPlatform clientPlatform = HornClientPlatform.install(this);
+
+    @Override
+    public boolean isModLoaded(String modId) {
+        return platform.isModLoaded(modId);
     }
 
-    public List<SentPacket> all() {
-        return List.copyOf(packets);
+    @Override
+    public CreativeModeTab.Builder creativeTab() {
+        return platform.creativeTab();
     }
 
-    public List<CustomPacketPayload> sentTo(ServerPlayer player) {
-        return packets.stream()
-                .filter(p -> p.target() == player)
-                .map(SentPacket::payload)
-                .toList();
+    @Override
+    public void sendToPlayer(ServerPlayer player, HornPacket packet) {
+        sent.add(new Sent(Route.PLAYER, player, packet));
     }
 
-    public List<CustomPacketPayload> serverbound() {
-        return packets.stream()
-                .filter(p -> "sendToServer".equals(p.method()))
-                .map(SentPacket::payload)
-                .toList();
+    @Override
+    public void sendToTrackingAndSelf(Entity entity, HornPacket packet) {
+        sent.add(new Sent(Route.TRACKING_AND_SELF, entity, packet));
     }
 
-    public <T extends CustomPacketPayload> List<T> ofType(Class<T> type) {
-        return packets.stream()
-                .map(SentPacket::payload)
-                .filter(type::isInstance)
-                .map(type::cast)
-                .toList();
+    @Override
+    public void sendToServer(HornPacket packet) {
+        sent.add(new Sent(Route.SERVER, null, packet));
     }
 
-    public <T extends CustomPacketPayload> List<T> ofTypeFor(ServerPlayer player, Class<T> type) {
-        return packets.stream()
-                .filter(p -> p.target() == player)
-                .map(SentPacket::payload)
-                .filter(type::isInstance)
-                .map(type::cast)
-                .toList();
+    @Override
+    public void sendValueSettings(ValueSettingsPacket packet) {
+        sent.add(new Sent(Route.SERVER, null, packet));
+    }
+
+    private <T> List<T> list(Predicate<Sent> which, Class<T> type) {
+        return sent.stream().filter(which).map(Sent::packet).filter(type::isInstance).map(type::cast).toList();
+    }
+
+    public List<Object> all() {
+        return list(s -> true, Object.class);
+    }
+
+    public List<Object> sentTo(ServerPlayer player) {
+        return list(s -> s.target == player, Object.class);
+    }
+
+    public List<Object> serverbound() {
+        return list(s -> s.route == Route.SERVER, Object.class);
+    }
+
+    /** Sent to whoever sees the entity and to itself. */
+    public <T> List<T> trackingAndSelf(Entity entity, Class<T> type) {
+        return list(s -> s.route == Route.TRACKING_AND_SELF && s.target == entity, type);
+    }
+
+    public <T> List<T> ofType(Class<T> type) {
+        return list(s -> true, type);
+    }
+
+    public <T> List<T> ofTypeFor(ServerPlayer player, Class<T> type) {
+        return list(s -> s.target == player, type);
     }
 
     public void clear() {
-        packets.clear();
-    }
-
-    public static <P extends CustomPacketPayload> P roundTrip(P payload, StreamCodec<FriendlyByteBuf, P> codec) {
-        FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
-        try {
-            codec.encode(buf, payload);
-            P decoded = codec.decode(buf);
-            assertEquals(0, buf.readableBytes(), () -> "Unconsumed bytes after decoding " + payload.type().id());
-            return decoded;
-        } finally {
-            buf.release();
-        }
+        sent.clear();
     }
 
     @Override
     public void close() {
-        distributor.close();
+        HornPlatform.install(platform);
+        HornClientPlatform.install(clientPlatform);
     }
 }

@@ -7,7 +7,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.network.PacketDistributor;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -17,17 +16,19 @@ import com.radaeli.create_horns.api.HornSource;
 import com.radaeli.create_horns.api.HornTrigger;
 import com.radaeli.create_horns.api.HornsApi;
 import com.radaeli.create_horns.network.BikeBellGesturePayload;
+import com.radaeli.create_horns.testutil.PacketCapture;
 
 import static com.radaeli.create_horns.network.BikeBellGesturePayload.Stage.*;
 import static com.radaeli.create_horns.registry.HornDefinitions.BIKE_BELL;
 import static net.minecraft.world.InteractionHand.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.*;
 
 class BikeBellCycleTest {
     private ServerLevel level;
     private ServerPlayer player;
     private MockedStatic<HornsApi> audio;
-    private MockedStatic<PacketDistributor> packets;
+    private PacketCapture packets;
     private long tick;
 
     @BeforeEach
@@ -43,7 +44,7 @@ class BikeBellCycleTest {
         when(player.getItemInHand(OFF_HAND)).thenReturn(new ItemStack(Items.BELL));
         when(player.getUsedItemHand()).thenReturn(MAIN_HAND);
         audio = mockStatic(HornsApi.class);
-        packets = mockStatic(PacketDistributor.class);
+        packets = new PacketCapture();
     }
 
     @AfterEach
@@ -60,6 +61,12 @@ class BikeBellCycleTest {
         }
     }
 
+    /** The main hand did it exactly once, for everyone who sees the player. */
+    private void gestured(BikeBellGesturePayload.Stage stage) {
+        BikeBellGesturePayload gesture = new BikeBellGesturePayload(42, MAIN_HAND, stage);
+        assertEquals(1, packets.trackingAndSelf(player, BikeBellGesturePayload.class).stream().filter(gesture::equals).count());
+    }
+
     private void rings(int count) {
         audio.verify(() -> HornsApi.start(level, HornSource.handheld(42, MAIN_HAND), Vec3.ZERO,
                 BIKE_BELL.id(), BIKE_BELL.defaultNote(), HornTrigger.CLICK), times(count));
@@ -70,8 +77,7 @@ class BikeBellCycleTest {
     void tapFinishesAfterReachAndPull() {
         BikeBellCycle.press(level, player, MAIN_HAND);
         advanceTo(5);
-        packets.verify(() -> PacketDistributor.sendToPlayersTrackingEntityAndSelf(player,
-                new BikeBellGesturePayload(42, MAIN_HAND, PULL)));
+        gestured(PULL);
         audio.verifyNoInteractions();
         advanceTo(6);
         rings(1);
@@ -91,10 +97,8 @@ class BikeBellCycleTest {
         when(player.isUsingItem()).thenReturn(false);
         advanceTo(45);
         rings(3);
-        packets.verify(() -> PacketDistributor.sendToPlayersTrackingEntityAndSelf(player,
-                new BikeBellGesturePayload(42, MAIN_HAND, RAISE)));
-        packets.verify(() -> PacketDistributor.sendToPlayersTrackingEntityAndSelf(player,
-                new BikeBellGesturePayload(42, MAIN_HAND, LOWER)));
+        gestured(RAISE);
+        gestured(LOWER);
     }
 
     @Test

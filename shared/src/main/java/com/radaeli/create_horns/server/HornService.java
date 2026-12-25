@@ -15,10 +15,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.neoforge.event.server.ServerStoppedEvent;
-import net.neoforged.neoforge.event.tick.LevelTickEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 import com.radaeli.create_horns.api.AudioMode;
 import com.radaeli.create_horns.api.HornDefinition;
@@ -30,10 +26,12 @@ import com.radaeli.create_horns.api.HornTrigger;
 import com.radaeli.create_horns.api.PositionResolver;
 import com.radaeli.create_horns.api.PositionResolvers;
 import com.radaeli.create_horns.config.HornsServerConfig;
+import com.radaeli.create_horns.network.HornPacket;
 import com.radaeli.create_horns.network.HornPhasePayload;
 import com.radaeli.create_horns.network.HornPositionsPayload;
 import com.radaeli.create_horns.network.HornStartPayload;
 import com.radaeli.create_horns.network.HornStopPayload;
+import com.radaeli.create_horns.platform.HornPlatform;
 
 /**
  * Server half of the horn state machine and the active-horn registry (PRD §4.2, §4.3). Phase timing comes from
@@ -135,19 +133,15 @@ public final class HornService {
 
     // --- tick ---
 
-    @SubscribeEvent
-    public static void onLevelTick(LevelTickEvent.Post event) {
-        if (event.getLevel() instanceof ServerLevel level) tick(level);
-    }
-
-    @SubscribeEvent
-    public static void onServerStopped(ServerStoppedEvent event) {
+    /** The server stopped. */
+    static void clear() {
         ACTIVE.clear();
         BulbHornCycle.clear();
         BikeBellCycle.clear();
     }
 
-    private static void tick(ServerLevel level) {
+    /** After each tick of a level. */
+    static void tick(ServerLevel level) {
         BulbHornCycle.tick(level);
         BikeBellCycle.tick(level);
         Map<HornSource, ActiveHorn> horns = ACTIVE.get(level.dimension());
@@ -270,11 +264,11 @@ public final class HornService {
             boolean known = horn.listeners.contains(player.getUUID());
             if (inRange && (fresh || !known)) {
                 if (fresh || canJoinLate(horn, now)) {
-                    PacketDistributor.sendToPlayer(player, startPayload(horn, now, !fresh));
+                    HornPlatform.get().sendToPlayer(player, startPayload(horn, now, !fresh));
                     horn.listeners.add(player.getUUID());
                 }
             } else if (!inRange && known) {
-                PacketDistributor.sendToPlayer(player, new HornStopPayload(horn.source));
+                HornPlatform.get().sendToPlayer(player, new HornStopPayload(horn.source));
                 horn.listeners.remove(player.getUUID());
             }
         }
@@ -306,7 +300,7 @@ public final class HornService {
             if (player == null) return;
             for (int from = 0; from < updates.size(); from += HornPositionsPayload.MAX_UPDATES) {
                 int to = Math.min(updates.size(), from + HornPositionsPayload.MAX_UPDATES);
-                PacketDistributor.sendToPlayer(player, new HornPositionsPayload(List.copyOf(updates.subList(from, to))));
+                HornPlatform.get().sendToPlayer(player, new HornPositionsPayload(List.copyOf(updates.subList(from, to))));
             }
         });
     }
@@ -331,9 +325,9 @@ public final class HornService {
                 horn.elapsed(now), horn.maxDistance, horn.volume, sync);
     }
 
-    private static void sendToListeners(ServerLevel level, ActiveHorn horn, net.minecraft.network.protocol.common.custom.CustomPacketPayload payload) {
+    private static void sendToListeners(ServerLevel level, ActiveHorn horn, HornPacket packet) {
         for (UUID id : horn.listeners) {
-            if (level.getPlayerByUUID(id) instanceof ServerPlayer player) PacketDistributor.sendToPlayer(player, payload);
+            if (level.getPlayerByUUID(id) instanceof ServerPlayer player) HornPlatform.get().sendToPlayer(player, packet);
         }
     }
 }

@@ -4,7 +4,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -21,7 +20,7 @@ import com.radaeli.create_horns.server.BulbHornCycle;
  * Block item of a handheld horn ({@code bike_bell}, {@code bulb_horn}): right-click on a block places it,
  * right-click in the air rings it at the player, following them ({@link HornSource#entity}).
  */
-public class HandheldHornItem extends BlockItem implements HornDefinitionHolder {
+public class HandheldHornItem extends HornItemBase implements HornDefinitionHolder {
     private final HornDefinition definition;
 
     public HandheldHornItem(Block block, HornDefinition definition, Properties properties) {

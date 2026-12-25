@@ -226,8 +226,8 @@ class DistributionAndCatalogTest {
         assertNotNull(ModCreativeTabs.MAIN.get());
 
         // Distinct sequenced-assembly intermediate items
-        Item incTruck = ModItems.INCOMPLETE_TRUCK_AIRHORN.get();
-        Item incSub = ModItems.INCOMPLETE_SUBMARINE_KLAXON.get();
+        Item incTruck = BuiltInRegistries.ITEM.get(CreateHorns.id("incomplete_truck_airhorn"));
+        Item incSub = BuiltInRegistries.ITEM.get(CreateHorns.id("incomplete_submarine_klaxon"));
         assertNotNull(incTruck);
         assertNotNull(incSub);
         assertNotEquals(BuiltInRegistries.ITEM.getKey(incTruck), BuiltInRegistries.ITEM.getKey(incSub));

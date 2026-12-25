@@ -10,6 +10,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
+import com.radaeli.create_horns.CreateHorns;
 import com.radaeli.create_horns.tuning.BlastStyle;
 import com.radaeli.create_horns.tuning.HornTuning;
 
@@ -168,7 +169,7 @@ public final class HornDefinition implements ClipTimings {
 
     /** Sound event id for a clip part: {@code create_horns:horn.<id>.<part>} (PRD §6.1). */
     public ResourceLocation soundId(String part) {
-        return ResourceLocation.fromNamespaceAndPath(id.getNamespace(), "horn." + id.getPath() + "." + part);
+        return CreateHorns.id(id.getNamespace(), "horn." + id.getPath() + "." + part);
     }
 
     /** Sound event id for a clip part of a tunable horn at one of its notes: {@code create_horns:horn.<id>.<note>.<part>}. */

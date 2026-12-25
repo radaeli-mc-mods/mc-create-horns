@@ -8,11 +8,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 
@@ -27,39 +23,48 @@ import com.radaeli.create_horns.api.HornSource;
  * <p>On the wire, horns of the same vehicle share its identity and store positions as offsets, so decoding may
  * reorder updates.
  */
-public record HornPositionsPayload(List<Update> updates) implements CustomPacketPayload {
+public record HornPositionsPayload(List<Update> updates) implements HornPacket {
     /** Updates per packet; the server splits larger sets. */
     public static final int MAX_UPDATES = 256;
 
     /** @param velocity blocks per tick */
     public record Update(HornSource source, Vec3 pos, Vec3 velocity) {}
 
-    public static final Type<HornPositionsPayload> TYPE = new Type<>(CreateHorns.id("horn_positions"));
+    public static final ResourceLocation ID = CreateHorns.id("horn_positions");
 
     private record Vehicle(ResourceLocation kind, int entityId, Optional<UUID> container) {
-        static final StreamCodec<FriendlyByteBuf, Vehicle> STREAM_CODEC = StreamCodec.composite(
-                ResourceLocation.STREAM_CODEC, Vehicle::kind,
-                ByteBufCodecs.VAR_INT, Vehicle::entityId,
-                ByteBufCodecs.optional(UUIDUtil.STREAM_CODEC), Vehicle::container,
-                Vehicle::new);
+        Vehicle(FriendlyByteBuf buf) {
+            this(buf.readResourceLocation(), buf.readVarInt(), buf.readOptional(b -> b.readUUID()));
+        }
+
+        void write(FriendlyByteBuf buf) {
+            buf.writeResourceLocation(kind);
+            buf.writeVarInt(entityId);
+            buf.writeOptional(container, (b, uuid) -> b.writeUUID(uuid));
+        }
     }
 
-    public static final StreamCodec<FriendlyByteBuf, HornPositionsPayload> STREAM_CODEC =
-            StreamCodec.of(HornPositionsPayload::write, HornPositionsPayload::read);
+    @Override
+    public ResourceLocation id() {
+        return ID;
+    }
 
-    private static void write(FriendlyByteBuf buf, HornPositionsPayload payload) {
+    @Override
+    public void write(FriendlyByteBuf buf) {
         Map<Vehicle, List<Update>> vehicles = new LinkedHashMap<>();
-        for (Update update : payload.updates) {
+        for (Update update : updates) {
             HornSource source = update.source;
             vehicles.computeIfAbsent(new Vehicle(source.kind(), source.entityId(), source.container()), k -> new ArrayList<>()).add(update);
         }
         buf.writeVarInt(vehicles.size());
-        vehicles.forEach((vehicle, updates) -> {
-            Vehicle.STREAM_CODEC.encode(buf, vehicle);
-            Vec3 origin = updates.get(0).pos;
-            buf.writeVec3(origin);
-            buf.writeVarInt(updates.size());
-            for (Update update : updates) {
+        vehicles.forEach((vehicle, horns) -> {
+            vehicle.write(buf);
+            Vec3 origin = horns.get(0).pos;
+            buf.writeDouble(origin.x);
+            buf.writeDouble(origin.y);
+            buf.writeDouble(origin.z);
+            buf.writeVarInt(horns.size());
+            for (Update update : horns) {
                 buf.writeBlockPos(update.source.pos());
                 writeFloats(buf, update.pos.subtract(origin));
                 writeFloats(buf, update.velocity);
@@ -67,11 +72,11 @@ public record HornPositionsPayload(List<Update> updates) implements CustomPacket
         });
     }
 
-    private static HornPositionsPayload read(FriendlyByteBuf buf) {
+    public static HornPositionsPayload read(FriendlyByteBuf buf) {
         List<Update> updates = new ArrayList<>();
         for (int vehicles = buf.readVarInt(); vehicles > 0; vehicles--) {
-            Vehicle vehicle = Vehicle.STREAM_CODEC.decode(buf);
-            Vec3 origin = buf.readVec3();
+            Vehicle vehicle = new Vehicle(buf);
+            Vec3 origin = new Vec3(buf.readDouble(), buf.readDouble(), buf.readDouble());
             for (int horns = buf.readVarInt(); horns > 0; horns--) {
                 BlockPos pos = buf.readBlockPos();
                 updates.add(new Update(new HornSource(vehicle.kind, pos, vehicle.entityId, vehicle.container),
@@ -89,10 +94,5 @@ public record HornPositionsPayload(List<Update> updates) implements CustomPacket
 
     private static Vec3 readFloats(FriendlyByteBuf buf) {
         return new Vec3(buf.readFloat(), buf.readFloat(), buf.readFloat());
-    }
-
-    @Override
-    public Type<? extends CustomPacketPayload> type() {
-        return TYPE;
     }
 }

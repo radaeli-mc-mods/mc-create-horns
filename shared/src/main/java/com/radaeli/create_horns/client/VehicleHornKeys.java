@@ -10,13 +10,6 @@ import org.lwjgl.glfw.GLFW;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
-import net.neoforged.neoforge.client.settings.KeyConflictContext;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 import com.simibubi.create.content.contraptions.AbstractContraptionEntity;
 import com.simibubi.create.content.contraptions.actors.trainControls.ControlsHandler;
@@ -24,6 +17,7 @@ import com.simibubi.create.content.trains.entity.CarriageContraptionEntity;
 import com.simibubi.create.foundation.utility.ControlsUtil;
 
 import com.radaeli.create_horns.CreateHorns;
+import com.radaeli.create_horns.client.platform.HornClientPlatform;
 import com.radaeli.create_horns.compat.VehicleHornSessions;
 import com.radaeli.create_horns.compat.network.TrainWhistlePayload;
 import com.radaeli.create_horns.compat.network.VehicleHornPayload;
@@ -41,7 +35,7 @@ import com.radaeli.create_horns.compat.network.VehicleHornPayload;
 public final class VehicleHornKeys {
     public static final String CATEGORY = "key.categories." + CreateHorns.MOD_ID;
     public static final KeyMapping VEHICLE_HORN = new KeyMapping("key." + CreateHorns.MOD_ID + ".vehicle_horn",
-            KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_H, CATEGORY);
+            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_H, CATEGORY);
 
     private static boolean hornHeld;
     private static int hornCooldown;
@@ -50,27 +44,7 @@ public final class VehicleHornKeys {
 
     private VehicleHornKeys() {}
 
-    @EventBusSubscriber(modid = CreateHorns.MOD_ID, value = Dist.CLIENT)
-    public static final class Registration {
-        private Registration() {}
-
-        @SubscribeEvent
-        public static void onRegisterKeys(RegisterKeyMappingsEvent event) {
-            event.register(VEHICLE_HORN);
-        }
-    }
-
-    @EventBusSubscriber(modid = CreateHorns.MOD_ID, value = Dist.CLIENT)
-    public static final class Ticker {
-        private Ticker() {}
-
-        @SubscribeEvent
-        public static void onClientTick(ClientTickEvent.Post event) {
-            tick();
-        }
-    }
-
-    private static void tick() {
+    static void tick() {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
         if (player == null || mc.level == null || mc.getConnection() == null) {
@@ -89,12 +63,12 @@ public final class VehicleHornKeys {
         int contraptionId = controlled == null ? -1 : controlled.getId();
         if (down) {
             if (!hornHeld || --hornCooldown <= 0) {
-                PacketDistributor.sendToServer(new VehicleHornPayload(true, contraptionId));
+                HornClientPlatform.get().sendToServer(new VehicleHornPayload(true, contraptionId));
                 hornCooldown = VehicleHornSessions.KEEPALIVE_TICKS;
             }
             hornHeld = true;
         } else if (hornHeld) {
-            PacketDistributor.sendToServer(new VehicleHornPayload(false, contraptionId));
+            HornClientPlatform.get().sendToServer(new VehicleHornPayload(false, contraptionId));
             hornHeld = false;
         }
     }
@@ -105,12 +79,12 @@ public final class VehicleHornKeys {
         boolean pressed = train != null && ControlsUtil.isActuallyPressed(mc.options.keySprint);
         if (pressed) {
             if (whistleTrain == null || !whistleTrain.equals(train) || --whistleCooldown <= 0) {
-                PacketDistributor.sendToServer(new TrainWhistlePayload(train, true));
+                HornClientPlatform.get().sendToServer(new TrainWhistlePayload(train, true));
                 whistleCooldown = VehicleHornSessions.KEEPALIVE_TICKS;
             }
             whistleTrain = train;
         } else if (whistleTrain != null) {
-            PacketDistributor.sendToServer(new TrainWhistlePayload(whistleTrain, false));
+            HornClientPlatform.get().sendToServer(new TrainWhistlePayload(whistleTrain, false));
             whistleTrain = null;
         }
     }

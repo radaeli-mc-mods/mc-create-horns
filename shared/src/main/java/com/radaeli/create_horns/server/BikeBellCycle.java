@@ -7,7 +7,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 import com.radaeli.create_horns.api.HornDefinition;
 import com.radaeli.create_horns.api.HornSource;
@@ -17,6 +16,7 @@ import com.radaeli.create_horns.config.HornsServerConfig;
 import com.radaeli.create_horns.content.HornDefinitionHolder;
 import com.radaeli.create_horns.network.BikeBellGesturePayload;
 import com.radaeli.create_horns.network.BikeBellGesturePayload.Stage;
+import com.radaeli.create_horns.platform.HornPlatform;
 
 import static com.radaeli.create_horns.registry.HornDefinitions.BIKE_BELL;
 
@@ -92,6 +92,6 @@ public final class BikeBellCycle {
     }
 
     private void send(Player player, Stage stage) {
-        PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, new BikeBellGesturePayload(player.getId(), hand, stage));
+        HornPlatform.get().sendToTrackingAndSelf(player, new BikeBellGesturePayload(player.getId(), hand, stage));
     }
 }

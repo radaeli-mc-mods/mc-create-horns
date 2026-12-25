@@ -13,9 +13,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.neoforge.event.server.ServerStoppedEvent;
-import net.neoforged.neoforge.event.tick.LevelTickEvent;
 
 import com.simibubi.create.content.contraptions.AbstractContraptionEntity;
 import com.simibubi.create.content.trains.entity.CarriageContraptionEntity;
@@ -106,9 +103,7 @@ public final class TrainHornEvents {
         }
     }
 
-    @SubscribeEvent
-    public static void onLevelTick(LevelTickEvent.Post event) {
-        if (!(event.getLevel() instanceof ServerLevel level)) return;
+    public static void tick(ServerLevel level) {
         long now = level.getGameTime();
         List<PendingToot> pending = PENDING.get(level.dimension());
         if (pending != null && !pending.isEmpty()) {
@@ -124,8 +119,7 @@ public final class TrainHornEvents {
         if (now % 200 == 0) WATCHES.values().removeIf(w -> now - w.lastTick > 200 && w.lastTick != Long.MIN_VALUE);
     }
 
-    @SubscribeEvent
-    public static void onServerStopped(ServerStoppedEvent event) {
+    public static void clear() {
         WATCHES.clear();
         PENDING.clear();
     }

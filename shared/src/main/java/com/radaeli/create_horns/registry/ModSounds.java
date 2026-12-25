@@ -2,38 +2,34 @@ package com.radaeli.create_horns.registry;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.function.Supplier;
 
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
 
-import com.radaeli.create_horns.CreateHorns;
 import com.radaeli.create_horns.api.HornDefinition;
 import com.radaeli.create_horns.api.HornRegistry;
+import com.radaeli.create_horns.platform.HornRegistrar;
 
 /**
  * Sound events {@code create_horns:horn.<id>.<part>} for every definition (PRD §6.1); for a tunable horn they are its
  * middle note. The clips and {@code sounds.json} come from {@code tools/audio/synth}.
  */
 public final class ModSounds {
-    private static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT, CreateHorns.MOD_ID);
-    private static final Map<ResourceLocation, DeferredHolder<SoundEvent, SoundEvent>> BY_ID = new HashMap<>();
+    private static final Map<ResourceLocation, Supplier<SoundEvent>> BY_ID = new HashMap<>();
 
     private ModSounds() {}
 
-    public static void register(IEventBus modBus) {
+    public static void register(HornRegistrar registrar) {
         for (HornDefinition def : HornRegistry.all()) {
             for (String part : def.soundParts()) {
                 ResourceLocation id = def.soundId(part);
-                BY_ID.put(id, SOUNDS.register(id.getPath(), () -> SoundEvent.createVariableRangeEvent(id)));
+                BY_ID.put(id, registrar.register(Registries.SOUND_EVENT, id.getPath(), () -> SoundEvent.createVariableRangeEvent(id)));
             }
         }
-        SOUNDS.register(modBus);
     }
 
     /**
@@ -44,7 +40,7 @@ public final class ModSounds {
     }
 
     public static @Nullable SoundEvent get(HornDefinition def, String part) {
-        DeferredHolder<SoundEvent, SoundEvent> holder = BY_ID.get(def.soundId(part));
+        Supplier<SoundEvent> holder = BY_ID.get(def.soundId(part));
         return holder == null ? null : holder.get();
     }
 }

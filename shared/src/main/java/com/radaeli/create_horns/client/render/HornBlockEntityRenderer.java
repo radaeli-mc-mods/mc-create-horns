@@ -15,15 +15,13 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.neoforge.client.model.data.ModelData;
 
 import dev.engine_room.flywheel.api.visualization.VisualizationManager;
 
 import com.radaeli.create_horns.api.HornDefinition;
-import com.radaeli.create_horns.api.HornMultiblock;
+import com.radaeli.create_horns.client.McVersion;
 import com.radaeli.create_horns.client.anim.HornAnimationCache;
 import com.radaeli.create_horns.content.HornBlockEntity;
-import com.radaeli.create_horns.content.LargeHornBlock;
 
 /**
  * Fallback renderer for when Flywheel visualization is unavailable (Flywheel off, or a level that does not
@@ -57,22 +55,15 @@ public class HornBlockEntityRenderer implements BlockEntityRenderer<HornBlockEnt
             if (baked == null) continue;
             int partLight = entry != null && entry.isPartEmissive(i) ? LightTexture.FULL_BRIGHT : light;
             ms.pushPose();
-            ms.mulPose(facing);
-            ms.mulPose(model[i]);
-            renderer.renderModel(ms.last(), vc, state, baked, 1f, 1f, 1f, partLight, overlay, ModelData.EMPTY, RenderType.solid());
+            McVersion.mulPose(ms, facing);
+            McVersion.mulPose(ms, model[i]);
+            renderer.renderModel(ms.last(), vc, state, baked, 1f, 1f, 1f, partLight, overlay);
             ms.popPose();
         }
     }
 
-    @Override
+    /** Asked of the renderer on 1.21 and of the block entity before that, so there is nothing to override in 1.20.1. */
     public AABB getRenderBoundingBox(HornBlockEntity be) {
-        AABB box = new AABB(be.getBlockPos());
-        HornDefinition def = be.definition();
-        BlockState state = be.getBlockState();
-        if (def != null && def.multiblock() == HornMultiblock.TWO_BLOCK && state.hasProperty(LargeHornBlock.FACING)) {
-            // the back part draws the bell, which reaches through the front block
-            box = box.expandTowards(net.minecraft.world.phys.Vec3.atLowerCornerOf(state.getValue(LargeHornBlock.FACING).getNormal()));
-        }
-        return box.inflate(0.0625);
+        return be.getRenderBoundingBox();
     }
 }

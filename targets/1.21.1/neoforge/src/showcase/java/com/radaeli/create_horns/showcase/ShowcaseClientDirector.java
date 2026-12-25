@@ -232,7 +232,7 @@ public final class ShowcaseClientDirector {
     }
 
     /**
-     * Runs at HIGH priority (before CreateHornsClient's CameraShake at NORMAL) so Tier-4 camera shake
+     * Runs at HIGH priority (before HornRenderSetup's camera shake at NORMAL) so Tier-4 camera shake
      * layers cleanly on top of the locked cinematic orbit!
      */
     @SubscribeEvent(priority = EventPriority.HIGH)

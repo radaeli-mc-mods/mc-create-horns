@@ -19,7 +19,9 @@ import dev.ryanhcode.sable.sublevel.plot.PlotChunkHolder;
 import com.radaeli.create_horns.CreateHorns;
 import com.radaeli.create_horns.api.HornSource;
 import com.radaeli.create_horns.api.PositionResolvers;
+import com.radaeli.create_horns.compat.VehicleHornKeyHandler;
 import com.radaeli.create_horns.compat.VehicleHornSessions.Target;
+import com.radaeli.create_horns.compat.VehicleProvider;
 import com.radaeli.create_horns.content.HornBlockEntity;
 
 /**
@@ -38,20 +40,20 @@ public final class SableCompat {
         PositionResolvers.registerBlockSourceMapper((level, pos) ->
                 Sable.HELPER.isInPlotGrid(level, pos.getX() >> 4, pos.getZ() >> 4)
                         ? new HornSource(SABLE_BLOCK, pos.immutable(), -1, Optional.empty()) : null);
+        VehicleHornKeyHandler.register((player, payload) -> vehicle(player));
     }
 
-    /** Id of the sublevel whose seat the player sits on, or {@code null}. */
-    public static @Nullable UUID vehicleId(ServerPlayer player) {
+    /** The sublevel whose seat the player sits on. */
+    private static @Nullable SubLevel seat(ServerPlayer player) {
         if (player.getVehicle() == null) return null;
         SubLevel subLevel = Sable.HELPER.getVehicleSubLevel(player);
-        return subLevel == null || subLevel.isRemoved() ? null : subLevel.getUniqueId();
+        return subLevel == null || subLevel.isRemoved() ? null : subLevel;
     }
 
-    /** Every horn on the sublevel the player is seated on; {@code null} when not seated on a sublevel. */
-    public static @Nullable List<Target> vehicleHorns(ServerPlayer player) {
-        if (player.getVehicle() == null) return null;
-        SubLevel subLevel = Sable.HELPER.getVehicleSubLevel(player);
-        if (subLevel == null || subLevel.isRemoved()) return null;
+    /** The sublevel the player is seated on, with every horn in it. */
+    public static VehicleProvider.@Nullable Vehicle vehicle(ServerPlayer player) {
+        SubLevel subLevel = seat(player);
+        if (subLevel == null) return null;
         List<Target> targets = new ArrayList<>();
         for (PlotChunkHolder holder : subLevel.getPlot().getLoadedChunks()) {
             LevelChunk chunk = holder.getChunk();
@@ -63,6 +65,10 @@ public final class SableCompat {
                 }
             }
         }
-        return targets;
+        UUID id = subLevel.getUniqueId();
+        return new VehicleProvider.Vehicle(targets, p -> {
+            SubLevel current = seat(p);
+            return current != null && id.equals(current.getUniqueId());
+        });
     }
 }

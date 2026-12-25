@@ -468,21 +468,23 @@ Tudo na branch `feat/multiloader`, que parte de `feat/new-horn-models`, com um c
 
 Contratos na seção 5, trocas na seção 6.
 
-- [ ] **2.1** **Antes de mexer nos pacotes**, criar `PacketFormatTest`: codifica os nove com valores fixos e compara com bytes gravados no teste.
-- [ ] **2.2** `HornPacket`, `HornPackets`, `HornClientPackets`, `HornPlatform` e `HornClientPlatform`. Trocar os 12 usos de `PacketDistributor` em `HornService`, `BikeBellCycle`, `BulbHornCycle`, `BulbHornPose`, `TuningScreen` e `VehicleHornKeys`. `PacketCapture` passa a ser uma implementação da plataforma, sem mock estático.
-- [ ] **2.3** `HornRegistrar` nos cinco registros.
-- [ ] **2.4** Eventos: métodos neutros em `shared` e classes de eventos no NeoForge. `CompatSetup`, `HornNetwork`, `CreateHornsClient` e `HornRenderSetup` ficam só com a ligação.
-- [ ] **2.5** `HornConfigBuilder` e `HornConfigSpec`. `ConfigTestSupport` acompanha. O TOML gerado precisa sair igual ao atual.
-- [ ] **2.6** `HornBlockBase`, `HornBlockEntityBase`, `HornItemBase`, `HornScreenBase`, `McVersion` e as trocas comuns às duas versões, inclusive a tag `create_horns:wrenches`.
-- [ ] **2.7** `VehicleProvider` no lugar da chamada direta ao Sable.
-- [ ] **2.8** `HornArmPoses`, com `EnumProxy` só no NeoForge.
-- [ ] **2.9** Criar `SharedPurityTest`: `shared` e `common` não importam `net.neoforged`, `net.minecraftforge`, `net.fabricmc`, Sable nem Loconautics, e `common` não importa Minecraft.
+- [x] **2.1** **Antes de mexer nos pacotes**, criar `PacketFormatTest`: codifica os nove com valores fixos e compara com bytes gravados no teste.
+- [x] **2.2** `HornPacket`, `HornPackets`, `HornClientPackets`, `HornPlatform` e `HornClientPlatform`. Trocar os 12 usos de `PacketDistributor` em `HornService`, `BikeBellCycle`, `BulbHornCycle`, `BulbHornPose`, `TuningScreen` e `VehicleHornKeys`. `PacketCapture` passa a ser uma implementação da plataforma, sem mock estático.
+- [x] **2.3** `HornRegistrar` nos cinco registros.
+- [x] **2.4** Eventos: métodos neutros em `shared` e classes de eventos no NeoForge. `CompatSetup`, `HornNetwork`, `CreateHornsClient` e `HornRenderSetup` ficam só com a ligação.
+- [x] **2.5** `HornConfigBuilder` e `HornConfigSpec`. `ConfigTestSupport` acompanha. O TOML gerado precisa sair igual ao atual.
+- [x] **2.6** `HornBlockBase`, `HornBlockEntityBase`, `HornItemBase`, `HornScreenBase`, `McVersion` e as trocas comuns às duas versões, inclusive a tag `create_horns:wrenches`.
+- [x] **2.7** `VehicleProvider` no lugar da chamada direta ao Sable.
+- [x] **2.8** `HornArmPoses`, com `EnumProxy` só no NeoForge.
+- [x] **2.9** Criar `SharedPurityTest`: `shared` e `common` não importam `net.neoforged`, `net.minecraftforge`, `net.fabricmc`, Sable nem Loconautics, e `common` não importa Minecraft.
 
 **Aceite:**
 
 - os três perfis passam sem perder teste, e `PacketFormatTest` passa sem mudar os bytes gravados;
 - `verify-neoforge-1.21.1` passa;
 - no cliente, com `/showcase compare`: as 15 buzinas com e sem Flywheel, a tela de afinação, a dica da Wrench, a Bike Bell e a Bulb Horn nas duas mãos.
+
+**Resultado:** 364 testes em cada perfil, com 0, 7 e 9 ignorados, e nenhum teste perdido. Os bytes dos pacotes e os dois arquivos TOML são iguais aos gravados antes da mudança. Servidor dedicado e cliente iniciam em um mundo novo, e as capturas mostram blocos, itens nas duas mãos e jogador em terceira pessoa. Falta a revisão com `/showcase compare`: comparação sem Flywheel, tela de afinação e dica da Wrench.
 
 ### Fase 3: base da 1.20.1
 

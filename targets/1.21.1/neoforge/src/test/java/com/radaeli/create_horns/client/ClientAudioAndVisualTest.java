@@ -18,7 +18,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.FogType;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.client.event.ViewportEvent;
 import org.joml.Matrix4f;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -507,14 +506,12 @@ class ClientAudioAndVisualTest {
         assertEquals(1.0f, ClientTickBridge.shakeStrength(client.level().getGameTime()), 0.001f);
 
         // Config off or paused leaves camera angles untouched
-        ViewportEvent.ComputeCameraAngles evt = mock(ViewportEvent.ComputeCameraAngles.class);
+        assertNotEquals(CameraShake.Angles.NONE, ClientTickBridge.cameraShake());
         ConfigTestSupport.setClient("effects.cameraShake", false);
-        ClientTickBridge.applyCameraShake(evt);
-        verify(evt, never()).setYaw(anyFloat());
+        assertEquals(CameraShake.Angles.NONE, ClientTickBridge.cameraShake());
 
         ConfigTestSupport.setClient("effects.cameraShake", true);
         client.setPaused(true);
-        ClientTickBridge.applyCameraShake(evt);
-        verify(evt, never()).setYaw(anyFloat());
+        assertEquals(CameraShake.Angles.NONE, ClientTickBridge.cameraShake());
     }
 }

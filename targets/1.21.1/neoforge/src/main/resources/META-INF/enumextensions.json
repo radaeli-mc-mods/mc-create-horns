@@ -5,8 +5,8 @@
       "name": "CREATE_HORNS_BIKE_BELL_HOLD",
       "constructor": "(ZLnet/neoforged/neoforge/client/IArmPoseTransformer;)V",
       "parameters": {
-        "class": "com/radaeli/create_horns/client/render/BikeBellPose",
-        "field": "HOLD"
+        "class": "com/radaeli/create_horns/client/render/HornArmPoseParams",
+        "field": "BELL_HOLD"
       }
     },
     {
@@ -14,8 +14,8 @@
       "name": "CREATE_HORNS_BIKE_BELL",
       "constructor": "(ZLnet/neoforged/neoforge/client/IArmPoseTransformer;)V",
       "parameters": {
-        "class": "com/radaeli/create_horns/client/render/BikeBellPose",
-        "field": "POSE"
+        "class": "com/radaeli/create_horns/client/render/HornArmPoseParams",
+        "field": "BELL_PULL"
       }
     },
     {
@@ -23,8 +23,8 @@
       "name": "CREATE_HORNS_BULB_HONK",
       "constructor": "(ZLnet/neoforged/neoforge/client/IArmPoseTransformer;)V",
       "parameters": {
-        "class": "com/radaeli/create_horns/client/render/BulbHornPose",
-        "field": "POSE"
+        "class": "com/radaeli/create_horns/client/render/HornArmPoseParams",
+        "field": "BULB"
       }
     }
   ]

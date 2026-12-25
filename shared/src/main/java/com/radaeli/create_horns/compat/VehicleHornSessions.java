@@ -15,9 +15,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.neoforge.event.server.ServerStoppedEvent;
-import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 import com.radaeli.create_horns.api.HornSource;
 import com.radaeli.create_horns.content.HornBlockEntity;
@@ -116,10 +113,8 @@ public final class VehicleHornSessions {
         }
     }
 
-    @SubscribeEvent
-    public static void onServerTick(ServerTickEvent.Post event) {
+    public static void tick(MinecraftServer server) {
         if (SESSIONS.isEmpty()) return;
-        MinecraftServer server = event.getServer();
         Iterator<Map.Entry<Key, Session>> it = SESSIONS.entrySet().iterator();
         while (it.hasNext()) {
             Map.Entry<Key, Session> entry = it.next();
@@ -135,8 +130,7 @@ public final class VehicleHornSessions {
         }
     }
 
-    @SubscribeEvent
-    public static void onServerStopped(ServerStoppedEvent event) {
+    public static void clear() {
         SESSIONS.clear();
         VehicleHornHolds.clear();
     }

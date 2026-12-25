@@ -8,8 +8,9 @@ def wrapper = windows ? ['cmd.exe', '/d', '/c', '.\\gradlew.bat'] : ['sh', './gr
 
 def targets = [
         'neoforge-1.21.1': [minecraft: '1.21.1', loader: 'neoforge', java: 21, check: 'test',
-                            // name -> flags of the other test profiles
-                            profiles: [flight: ['-PnoLoconautics'], base: ['-PnoSable']]],
+                            // name -> flags of the other test profiles. Each has a project cache, to run side by side with the main one
+                            profiles: [flight: ['-PnoLoconautics', '--project-cache-dir=.gradle/flight'],
+                                       base: ['-PnoSable', '--project-cache-dir=.gradle/base']]],
 ]
 
 def previous = []
