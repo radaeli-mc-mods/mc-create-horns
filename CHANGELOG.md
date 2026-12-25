@@ -5,21 +5,20 @@ All notable changes to Create: Horns & Whistles are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this
 project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.3.0-beta.3] - 2026-12-25
 
 ### Added
 
 - **Minecraft 1.20.1 on Forge and Fabric** — All 15 horns, the tuning screen, train whistles and the vehicle key, for Create 6.0.8 on Forge and Create Fabric 6.0.8.1 (build 1744) on Fabric, or newer. **Sable**, **Create Aeronautics** and **Loconautics** stay on 1.21.1.
-- **Three new Heavy horns** — The **Jericho Siren** spins its propeller up into a rising wail and winds down when released, the **Ocean Liner Whistle** bellows through three bells, and the **British Twin Whistle** shrieks through two. All three are made with Mechanical Crafters.
-- **Tuning screen** — Right-clicking a placed horn with a Wrench now opens a screen instead of moving to the next note. Click, drag or scroll through 25 notes, alone or as one of 4 chords, and hear each choice as you make it. `advancedTuningPanel` in the client config shows musical names instead of the simple ones.
-- Pointing a Wrench at a placed horn shows its current tuning, and a Clipboard copies it to other horns.
-- **Blast styles** — Horns that can sustain now have three: **Short** toots once, **Normal** sounds for as long as it is powered or held, and **Expressive** follows the strength of the redstone signal.
+- **Three new Heavy horns** — The **Jericho Siren** spins its propeller up into a rising wail, the **Ocean Liner Whistle** bellows through three bells, and the **British Twin Whistle** shrieks through two. All three are made with Mechanical Crafters.
+- **Tuning screen** — Right-clicking a placed horn with a Wrench now opens a screen instead of moving to the next note, with 25 notes, 4 chords and a preview of each choice (`advancedTuningPanel` in the client config shows musical names). Pointing the Wrench at a horn shows its tuning, a Clipboard copies it, and horns in existing worlds move to the closest new note.
+- **Blast styles** — Horns that can sustain can be set to **Short** (one toot), **Normal** (sounds while powered or held) or **Expressive** (follows the redstone signal strength).
 
 ### Changed
 
-- **New sounds for every horn** — Each note now has its own sound instead of a sped-up or slowed-down recording, so low and high notes keep the horn's character and length.
-- **Horn loudness** — Light, Medium and Heavy horns are quieter, so the Colossal ones stand out.
-- Horns in existing worlds move to the closest note of the new scale.
+- **New sounds for every horn** — Each note now has its own sound, so low and high notes keep the horn's character and length, and Light, Medium and Heavy horns are quieter so the Colossal ones stand out.
+
+    > That's why the file size of the jar has increased.
 
 ## [0.3.0-beta.2] - 2026-12-22
 

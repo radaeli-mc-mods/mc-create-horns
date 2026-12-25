@@ -1,6 +1,6 @@
 # Matriz de regressão do Create Horns
 
-**Suíte automatizada implementada (mod 0.3.0-beta.2).** Três targets: NeoForge 1.21.1 com Create 6.0.10, Forge 1.20.1 com Create 6.0.8 e Fabric 1.20.1 com Create Fabric 6.0.8.1. Na 1.21.1, os cenários determinísticos rodam em JUnit 5 via `.\gradlew checkAll`; apenas as verificações perceptivas (`CLI-02` escuta, `VIS-02` captura in-game e `MAO-08` inspeção visual em primeira/terceira pessoa) permanecem como revisão manual complementar.
+**Suíte automatizada implementada (mod 0.3.0-beta.3).** Três targets: NeoForge 1.21.1 com Create 6.0.10, Forge 1.20.1 com Create 6.0.8 e Fabric 1.20.1 com Create Fabric 6.0.8.1. Na 1.21.1, os cenários determinísticos rodam em JUnit 5 via `.\gradlew checkAll`; apenas as verificações perceptivas (`CLI-02` escuta, `VIS-02` captura in-game e `MAO-08` inspeção visual em primeira/terceira pessoa) permanecem como revisão manual complementar.
 
 ## Execução automatizada e perfis
 
