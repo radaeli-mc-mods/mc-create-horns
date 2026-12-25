@@ -1,0 +1,107 @@
+// The recipes, loot tables and tags live once, in the format of 1.21.1, in targets/1.21.1/neoforge.
+// This writes them in the format of 1.20.1 with the tags of the loader that applies it.
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+
+abstract class PrepareSharedResources extends DefaultTask {
+    private static final Map FOLDERS = [recipe: 'recipes', loot_table: 'loot_tables', 'tags/block': 'tags/blocks', 'tags/item': 'tags/items']
+
+    @InputDirectory
+    @PathSensitive(PathSensitivity.RELATIVE)
+    abstract DirectoryProperty getSource()
+
+    @Input
+    abstract MapProperty<String, String> getTags()
+
+    @OutputDirectory
+    abstract DirectoryProperty getOutput()
+
+    @Inject
+    abstract FileSystemOperations getFiles()
+
+    @TaskAction
+    void prepare() {
+        def from = source.get().asFile
+        def to = output.get().asFile
+        files.delete { delete to }
+        from.eachFileRecurse(groovy.io.FileType.FILES) { file ->
+            def path = from.toPath().relativize(file.toPath()).toString().replace('\\', '/')
+            def (namespace, rest) = path.split('/', 2)
+            def folder = FOLDERS.keySet().find { rest.startsWith("${it}/") }
+            if (folder == null || !path.endsWith('.json')) throw new GradleException("No rule for data/${path}")
+            def json = new JsonSlurper().parse(file, 'UTF-8')
+            def target = new File(to, "data/${namespace}/${FOLDERS[folder]}${rest.substring(folder.length())}")
+            target.parentFile.mkdirs()
+            target.setText(JsonOutput.prettyPrint(JsonOutput.toJson(folder == 'recipe' ? convertRecipe(json, path) : retag(json, path))) + '\n', 'UTF-8')
+        }
+    }
+
+    protected Map convertRecipe(Map recipe, String path) {
+        Map converted = retag(recipe, path)
+        [accept_mirrored: 'acceptMirrored', transitional_item: 'transitionalItem'].each { now, before ->
+            if (converted.containsKey(now)) converted[before] = converted.remove(now)
+        }
+        if (converted.result) converted.result = stack(converted.result)
+        if (converted.transitionalItem) converted.transitionalItem = stack(converted.transitionalItem)
+        if (converted.results) converted.results = converted.results.collect { stack(it) }
+        converted.sequence?.each { step -> step.results = step.results.collect { stack(it) } }
+        return converted
+    }
+
+    protected static Map stack(Map value) {
+        if (!value.containsKey('id')) throw new GradleException("Not an item: ${value}")
+        def converted = [item: value.id]
+        value.each { key, child -> if (key != 'id') converted[key] = child }
+        return converted
+    }
+
+    /** Every c: tag, wherever it is. One without a rule stops the build: a recipe with an unknown tag cannot be made. */
+    protected Object retag(Object value, String path) {
+        if (value instanceof Map) return value.collectEntries { key, child -> [key, retag(child, path)] }
+        if (value instanceof List) return value.collect { retag(it, path) }
+        if (!(value instanceof String) || !(value ==~ /#?c:.*/)) return value
+        def hash = value.startsWith('#') ? '#' : ''
+        def tag = tags.get()[value.substring(hash.length())]
+        if (tag == null) throw new GradleException("No rule for the tag ${value} of data/${path}")
+        return hash + tag
+    }
+}
+
+def metals = ['brass', 'copper', 'iron', 'zinc']
+def rules = [
+        forge : metals.collectEntries { [("c:plates/$it".toString())        : "forge:plates/$it".toString(),
+                                         ("c:nuggets/$it".toString())       : "forge:nuggets/$it".toString(),
+                                         ("c:ingots/$it".toString())        : "forge:ingots/$it".toString(),
+                                         ("c:storage_blocks/$it".toString()): "forge:storage_blocks/$it".toString()] }
+                + ['c:tools/wrench': 'forge:tools/wrench'],
+        fabric: metals.collectEntries { [("c:plates/$it".toString())        : "c:${it}_plates".toString(),
+                                         ("c:nuggets/$it".toString())       : "c:${it}_nuggets".toString(),
+                                         ("c:ingots/$it".toString())        : "c:${it}_ingots".toString(),
+                                         ("c:storage_blocks/$it".toString()): "c:${it}_blocks".toString()] }
+                + ['c:tools/wrench': 'c:wrenches']
+][loaderId]
+
+def canonical = new File(repoDir, 'targets/1.21.1/neoforge/src/main/resources/data')
+def prepare = tasks.register('prepareSharedResources', PrepareSharedResources) {
+    description = 'Writes the recipes, loot tables and tags in the format of this version and loader'
+    source = canonical
+    tags = rules
+    output = layout.buildDirectory.dir('generated/shared-resources')
+}
+sourceSets.main.resources.srcDir prepare
+
+dependencies {
+    testImplementation platform('org.junit:junit-bom:5.10.2')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    testImplementation 'com.google.code.gson:gson:2.10'
+}
+sourceSets.test.java.srcDir rootProject.file('src/test/java')
+tasks.named('test') {
+    useJUnitPlatform()
+    dependsOn prepare
+    inputs.dir(canonical).withPathSensitivity(PathSensitivity.RELATIVE)
+    systemProperty 'create_horns.canonicalData', canonical.path
+    systemProperty 'create_horns.data', prepare.get().output.get().dir('data').asFile.path
+    systemProperty 'create_horns.loader', loaderId
+}

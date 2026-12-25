@@ -1,0 +1,11 @@
+accessWidener	v2	named
+# PulseLock lines up the clips of a horn on their OpenAL channels
+accessible	field	com/mojang/blaze3d/audio/Channel	source	I
+# DrawnShape wraps the boxes of another shape
+accessible	field	net/minecraft/world/phys/shapes/VoxelShape	shape	Lnet/minecraft/world/phys/shapes/DiscreteVoxelShape;
+accessible	method	net/minecraft/world/phys/shapes/VoxelShape	<init>	(Lnet/minecraft/world/phys/shapes/DiscreteVoxelShape;)V
+accessible	method	net/minecraft/world/phys/shapes/VoxelShape	getCoords	(Lnet/minecraft/core/Direction$Axis;)Lit/unimi/dsi/fastutil/doubles/DoubleList;
+# ClipPreload reads clips ahead of time
+accessible	field	net/minecraft/client/sounds/SoundManager	soundEngine	Lnet/minecraft/client/sounds/SoundEngine;
+accessible	field	net/minecraft/client/sounds/SoundEngine	soundBuffers	Lnet/minecraft/client/sounds/SoundBufferLibrary;
+accessible	field	net/minecraft/client/sounds/SoundEngine	loaded	Z

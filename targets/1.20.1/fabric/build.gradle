@@ -1,0 +1,127 @@
+import groovy.json.JsonSlurper
+import java.security.MessageDigest
+import java.util.zip.ZipFile
+
+plugins {
+    id 'java-library'
+    id 'fabric-loom' version '1.9.2'
+}
+
+// Loom remaps external mods after stripping their nested jars. Put the exact libraries shipped by Create on the
+// development classpath as separate inputs. Not an artifact transform: Gradle renames the folder of one right after
+// writing it, and on Windows that fails while the antivirus reads the new files.
+void collectNested(ZipFile zip, Map selected, int depth) {
+    def metadata = zip.getInputStream(zip.getEntry('fabric.mod.json')).withCloseable { new JsonSlurper().parse(it) }
+    metadata.jars?.each { nested ->
+        def entry = zip.getEntry(nested.file)
+        if (entry == null) throw new GradleException("Missing Create dependency: ${nested.file}")
+        def name = entry.name.tokenize('/').last()
+        // Loom and Fabric API supply these. Forge Config API Port shades NightConfig.
+        if (name ==~ /(?:core-3\.6\.|toml-3\.6\.|mixinextras-fabric-|fabric-data-generation-api-v1-).*/) return
+        byte[] bytes = zip.getInputStream(entry).withCloseable { it.bytes }
+        def temporary = File.createTempFile('create-nested-', '.jar')
+        try {
+            temporary.bytes = bytes
+            new ZipFile(temporary).withCloseable { child ->
+                def mod = child.getInputStream(child.getEntry('fabric.mod.json')).withCloseable { new JsonSlurper().parse(it) }
+                def current = selected[mod.id]
+                // Within this pinned distribution, favor direct dependencies, then
+                // the newer of the Porting Lib versions nested by Ponder and Create.
+                if (current == null || depth < current.depth || (depth == current.depth && mod.version > current.version)) {
+                    selected[mod.id] = [name: name, bytes: bytes, version: mod.version, depth: depth]
+                }
+                collectNested(child, selected, depth + 1)
+            }
+        } finally {
+            temporary.delete()
+        }
+    }
+}
+
+List<File> nestedJars(File create, String version) {
+    def folder = rootProject.file(".gradle/create-nested/${version}")
+    def index = new File(folder, 'index.txt') // written last: without it the folder is not complete
+    if (!index.isFile()) {
+        def selected = [:]
+        new ZipFile(create).withCloseable { collectNested(it, selected, 0) }
+        folder.mkdirs()
+        selected.values().each { new File(folder, it.name).bytes = it.bytes }
+        index.text = selected.values()*.name.sort().join('\n')
+    }
+    return index.readLines().collect { new File(folder, it) }
+}
+
+ext.metadataProperties = [fabric_loader_version: fabric_loader_version, fabric_api_version: fabric_api_version,
+                          create_version: create_fabric_version]
+apply from: rootProject.file('../../gradle/target-conventions.gradle')
+apply from: rootProject.file('gradle/shared-resources.gradle')
+apply from: rootProject.file('gradle/game-tests.gradle')
+
+repositories {
+    mavenCentral()
+    exclusiveContent {
+        forRepository { maven { url = 'https://api.modrinth.com/maven' } }
+        filter { includeGroup 'maven.modrinth' }
+    }
+}
+
+// No splitEnvironmentSourceSets: the shared sources have client and server classes in one folder.
+loom {
+    accessWidenerPath = file("src/main/resources/${mod_id}.accesswidener")
+    mixin.defaultRefmapName = "${mod_id}.refmap.json"
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+        }
+        "${mod_id}_gametest" {
+            sourceSet sourceSets.gameTest
+        }
+    }
+    runs {
+        client { runDir '../../../runs/1.20.1/fabric-client' }
+        server { runDir '../../../runs/1.20.1/fabric-server'; programArg '--nogui' }
+        gameTestServer {
+            server()
+            source sourceSets.gameTest
+            runDir "../../../runs/${minecraft_version}/fabric-gametest"
+            vmArg '-Dfabric-api.gametest'
+            vmArg "-Dfabric-api.gametest.report-file=${gameTestReport.path}"
+            programArg '--nogui'
+        }
+    }
+}
+
+def createArtifact = "maven.modrinth:Xbc0uyRg:${create_fabric_modrinth}"
+
+configurations {
+    createDistribution { canBeConsumed = false; transitive = false }
+}
+
+dependencies {
+    compileOnly 'org.jetbrains:annotations:24.1.0'
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+    createDistribution createArtifact
+    modImplementation(createArtifact) { transitive = false }
+    modImplementation files(nestedJars(configurations.createDistribution.singleFile, create_fabric_modrinth))
+}
+
+def verifyCreate = tasks.register('verifyCreate') {
+    description = 'Checks that Create is the file this target was made for'
+    def distribution = configurations.createDistribution
+    def expected = create_fabric_sha256
+    inputs.files distribution
+    doLast {
+        def jar = distribution.singleFile
+        def actual = MessageDigest.getInstance('SHA-256').digest(jar.bytes).encodeHex().toString()
+        if (actual != expected) throw new GradleException("Unexpected SHA-256 for ${jar.name}: ${actual}")
+    }
+}
+tasks.withType(JavaCompile).configureEach { dependsOn verifyCreate }
+
+jar {
+    // the JAR for the game is the one Loom remaps
+    archiveClassifier = 'dev'
+}

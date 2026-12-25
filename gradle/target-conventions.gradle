@@ -21,6 +21,8 @@ java {
 // Code and assets common to every target go straight into its JAR.
 sourceSets.main {
     java.srcDirs new File(repo, 'common/src/main/java'), new File(repo, 'shared/src/main/java')
+    // what every loader of this version of the game has in common
+    java.srcDirs rootProject.file('src/main/java')
     resources.srcDir new File(repo, 'shared/src/main/resources')
 }
 

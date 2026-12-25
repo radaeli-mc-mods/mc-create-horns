@@ -31,6 +31,7 @@ A CI em `.github/workflows/ci.yml` executa em toda PR os perfis `base` e `flight
 | `NET-11` | `PacketFormatTest` | Bytes gravados dos 9 pacotes (`shared/src/test`), registro e tratadores completos |
 | `CFG-03` | `config/ConfigFileTest` | Os dois arquivos TOML iguais aos gravados em `shared/src/test/resources` |
 | `MULTI-01` | `common`: `SharedPurityTest` | `shared` e `common` sem loader, mod opcional ou classe de uma só versão do Minecraft |
+| `MULTI-02` | 1.20.1: `SharedResourcesTest` e GameTest `CatalogScenarios` | As 15 receitas, loot tables e tags convertidas para cada loader, sem tag vazia |
 | `VIS-05` | `content/ScooterBeepPreviewBlockTest` | Grade, seleção e colisão da prévia da Scooter Horn |
 | `VIS-06` | `prototype/WorkshopModelTest` | Integridade dos oito protótipos V1 da oficina, externos ao catálogo |
 | `VIS-07`, `VIS-08` | `content/NewHornShapeTest` | Jericho Siren, Ocean Liner Whistle e British Twin Whistle: seleção, colisão, folgas e retorno ao repouso |
@@ -210,6 +211,7 @@ Antes de implementar, cruzar LOC-01 a LOC-04 com `LoconauticsCompatTest`, em des
 | NET-10 | P1 · Lógica | 300 fontes móveis geram no máximo 2 pacotes de posição por ouvinte a cada 4 ticks, com inícios defasados. |
 | NET-11 | P0 · Lógica | Comparar os bytes de cada pacote com os gravados na versão 3 do protocolo. Todo pacote registrado tem amostra, e todo pacote para o cliente tem tratador. |
 | MULTI-01 | P0 · Lógica | Procurar em `shared` e `common` nomes de loader, de mod que só existe em um target ou de classe de uma só versão. Nada pode aparecer. |
+| MULTI-02 | P0 · Mundo | Na 1.20.1, em cada loader, montar cada receita com os ingredientes que ela pede. Todas dão a sua buzina, e nenhuma pede uma tag vazia. |
 
 ## Áudio, animação e estabilidade
 

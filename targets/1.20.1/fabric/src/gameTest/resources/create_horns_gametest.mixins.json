@@ -1,0 +1,8 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.radaeli.create_horns.gametest.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": ["GameTestRegistryMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

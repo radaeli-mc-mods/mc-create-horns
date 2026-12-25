@@ -488,16 +488,20 @@ Contratos na seção 5, trocas na seção 6.
 
 ### Fase 3: base da 1.20.1
 
-- [ ] **3.1** Builds de Forge e Fabric com um mod vazio. Os dois precisam **iniciar com o Create** em `runGameTestServer` e `runClient`, já que até hoje a combinação só foi compilada. No Forge, tentar primeiro o artefato `slim`. O Create registra os próprios GameTests, então rodar só os nossos: `forge.enabledGameTestNamespaces` no Forge e o `GameTestRegistryMixin` do `copycat-replace` no Fabric.
-- [ ] **3.2** As classes da coluna 1.20.1 da seção 6, o access transformer e o access widener. Depois disso, `common` e `shared` compilam nos dois loaders.
-- [ ] **3.3** `prepareSharedResources`, com um teste que converte as 15 receitas e compara campos e tags por loader.
-- [ ] **3.4** Entrada, `HornPlatform` e `HornRegistrar` dos dois loaders.
-- [ ] **3.5** Protótipos dos três pontos de risco do Fabric (seção 7):
+- [x] **3.1** Builds de Forge e Fabric com um mod vazio. Os dois precisam **iniciar com o Create** em `runGameTestServer` e `runClient`, já que até hoje a combinação só foi compilada. No Forge, tentar primeiro o artefato `slim`. O Create registra os próprios GameTests, então rodar só os nossos: `forge.enabledGameTestNamespaces` no Forge e o `GameTestRegistryMixin` do `copycat-replace` no Fabric.
+- [x] **3.2** As classes da coluna 1.20.1 da seção 6, o access transformer e o access widener. Depois disso, `common` e `shared` compilam nos dois loaders.
+- [x] **3.3** `prepareSharedResources`, com um teste que converte as 15 receitas e compara campos e tags por loader.
+- [x] **3.4** Entrada, `HornPlatform` e `HornRegistrar` dos dois loaders.
+- [x] **3.5** Protótipos dos três pontos de risco do Fabric (seção 7):
   - `PulseLock`: registrar no log o deslocamento do novo canal ao soltar uma buzina com `pulse` e ouvir o cruzamento;
   - braços: Bike Bell e Bulb Horn em cada mão, em terceira pessoa e vistas por outro jogador;
   - primeira pessoa: erguer a sineta e apertar a Bulb sem a descida da mão.
 
 **Aceite:** cliente e servidor dedicado iniciam nos dois loaders com as 15 buzinas registradas e as receitas carregadas sem erro no log. Os três protótipos funcionam. **Se um deles falhar, a fase para aqui**, e o Forge segue sozinho enquanto se busca outra saída.
+
+**Resultado:** cliente e servidor dedicado iniciam com o Create nos dois loaders, com as 15 buzinas e as receitas sem erro no log. Cinco GameTests por loader cobrem registro, receitas, loot, tags e pacotes. Os três protótipos funcionam no Fabric: o canal novo do `PulseLock` já toca quando é alinhado e fica na posição pedida, nos dois sentidos da troca; as poses aparecem em cada mão; a mão não desce ao apertar a Bulb. Falta ouvir o cruzamento e ver as poses em outro jogador, na revisão da Fase 5.
+
+O transform de artefato do `copycat-replace` foi trocado por uma extração em `.gradle/create-nested`: no Windows, o Gradle renomeava a pasta enquanto o antivírus lia os arquivos novos, e o build falhava quase sempre.
 
 ### Fase 4: Forge 1.20.1
 
