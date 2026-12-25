@@ -2,39 +2,34 @@ package com.radaeli.create_horns.registry;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.function.Supplier;
 
 import org.jetbrains.annotations.Nullable;
 
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.registries.DeferredBlock;
-import net.neoforged.neoforge.registries.DeferredRegister;
 
-import com.radaeli.create_horns.CreateHorns;
 import com.radaeli.create_horns.api.HornDefinition;
 import com.radaeli.create_horns.api.HornMultiblock;
 import com.radaeli.create_horns.api.HornRegistry;
 import com.radaeli.create_horns.content.HornBlock;
 import com.radaeli.create_horns.content.LargeHornBlock;
+import com.radaeli.create_horns.platform.HornRegistrar;
 
 public final class ModBlocks {
-    private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(CreateHorns.MOD_ID);
-    private static final Map<ResourceLocation, DeferredBlock<? extends Block>> BY_HORN = new LinkedHashMap<>();
+    private static final Map<ResourceLocation, Supplier<? extends Block>> BY_HORN = new LinkedHashMap<>();
 
     private ModBlocks() {}
 
-    public static void register(IEventBus modBus) {
-        HornRegistry.all().forEach(ModBlocks::register);
-        BLOCKS.register(modBus);
-    }
-
-    private static void register(HornDefinition def) {
-        BY_HORN.put(def.id(), BLOCKS.register(def.name(), () -> create(def)));
+    public static void register(HornRegistrar registrar) {
+        for (HornDefinition def : HornRegistry.all()) {
+            BY_HORN.put(def.id(), registrar.register(Registries.BLOCK, def.name(), () -> create(def)));
+        }
     }
 
     private static BlockBehaviour.Properties properties(HornDefinition def) {
@@ -59,16 +54,16 @@ public final class ModBlocks {
         return new HornBlock(def, props);
     }
 
-    public static Map<ResourceLocation, DeferredBlock<? extends Block>> all() {
+    public static Map<ResourceLocation, Supplier<? extends Block>> all() {
         return BY_HORN;
     }
 
     public static @Nullable Block get(HornDefinition def) {
-        DeferredBlock<? extends Block> holder = BY_HORN.get(def.id());
+        Supplier<? extends Block> holder = BY_HORN.get(def.id());
         return holder == null ? null : holder.get();
     }
 
     public static Block[] blocks() {
-        return BY_HORN.values().stream().map(DeferredBlock::get).toArray(Block[]::new);
+        return BY_HORN.values().stream().map(Supplier::get).toArray(Block[]::new);
     }
 }

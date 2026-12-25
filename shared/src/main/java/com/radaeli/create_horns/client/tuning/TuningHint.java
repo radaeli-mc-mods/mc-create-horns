@@ -8,23 +8,16 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.phys.BlockHitResult;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
 
-import com.radaeli.create_horns.CreateHorns;
 import com.radaeli.create_horns.api.HornDefinition;
 import com.radaeli.create_horns.content.HornBlock;
 import com.radaeli.create_horns.content.HornBlockEntity;
 
 /** Tells whoever points a Wrench at a horn how it is tuned, where Create shows the tips of its value panels. */
-@EventBusSubscriber(modid = CreateHorns.MOD_ID, value = Dist.CLIENT)
-final class TuningHint {
+public final class TuningHint {
     private TuningHint() {}
 
-    @SubscribeEvent
-    public static void onTick(ClientTickEvent.Post event) {
+    public static void tick() {
         List<MutableComponent> hint = hint(Minecraft.getInstance());
         if (!hint.isEmpty()) CreateClient.VALUE_SETTINGS_HANDLER.showHoverTip(hint);
     }

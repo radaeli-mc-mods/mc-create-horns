@@ -4,9 +4,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.function.Supplier;
 
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.neoforge.common.ModConfigSpec;
 
 import com.radaeli.create_horns.api.HornDefinition;
 import com.radaeli.create_horns.api.HornTier;
@@ -16,21 +16,21 @@ import com.radaeli.create_horns.api.HornTier;
  * range, per-id overrides, world-effect radii (§4.6), antispam (§4.7) and disabled tiers/ids.
  */
 public final class HornsServerConfig {
-    public static final ModConfigSpec SPEC;
+    public static final HornConfigSpec SPEC;
 
-    public static final ModConfigSpec.DoubleValue RANGE_MULTIPLIER;
-    public static final ModConfigSpec.DoubleValue VOLUME_MULTIPLIER;
+    public static final Supplier<Double> RANGE_MULTIPLIER;
+    public static final Supplier<Double> VOLUME_MULTIPLIER;
     private static final Tier[] TIERS = new Tier[4];
-    public static final ModConfigSpec.ConfigValue<List<? extends String>> HORN_OVERRIDES;
+    public static final Supplier<List<? extends String>> HORN_OVERRIDES;
 
-    public static final ModConfigSpec.BooleanValue WAKE_PLAYERS;
-    public static final ModConfigSpec.IntValue EFFECT_RETRIGGER_TICKS;
+    public static final Supplier<Boolean> WAKE_PLAYERS;
+    public static final Supplier<Integer> EFFECT_RETRIGGER_TICKS;
 
-    public static final ModConfigSpec.IntValue CLICK_COOLDOWN_TICKS;
-    public static final ModConfigSpec.IntValue TIER4_MAX_CONCURRENT;
-    public static final ModConfigSpec.IntValue TIER4_CONCURRENT_RADIUS;
-    public static final ModConfigSpec.ConfigValue<List<? extends Integer>> DISABLED_TIERS;
-    public static final ModConfigSpec.ConfigValue<List<? extends String>> DISABLED_HORNS;
+    public static final Supplier<Integer> CLICK_COOLDOWN_TICKS;
+    public static final Supplier<Integer> TIER4_MAX_CONCURRENT;
+    public static final Supplier<Integer> TIER4_CONCURRENT_RADIUS;
+    public static final Supplier<List<? extends Integer>> DISABLED_TIERS;
+    public static final Supplier<List<? extends String>> DISABLED_HORNS;
 
     // Default radii per tier: look, flee, wake villagers, wake players (PRD §4.6)
     private static final int[][] DEFAULT_EFFECTS = {
@@ -41,7 +41,7 @@ public final class HornsServerConfig {
     };
 
     static {
-        ModConfigSpec.Builder b = new ModConfigSpec.Builder();
+        HornConfigBuilder b = new HornConfigBuilder();
 
         b.comment("Global sound scaling.").push("sound");
         RANGE_MULTIPLIER = b.comment("Multiplies every horn's maxDistance.").defineInRange("rangeMultiplier", 1.0, 0.0, 8.0);
@@ -51,14 +51,14 @@ public final class HornsServerConfig {
         for (HornTier tier : HornTier.values()) {
             int[] fx = DEFAULT_EFFECTS[tier.level() - 1];
             b.comment("Tier " + tier.level() + " (" + tier.name().toLowerCase(Locale.ROOT) + ") horns.").push("tier" + tier.level());
-            ModConfigSpec.DoubleValue volume = b.comment("Volume multiplier for this tier.").defineInRange("volume", 1.0, 0.0, 4.0);
-            ModConfigSpec.DoubleValue maxDistance = b.comment("maxDistance multiplier for this tier (each horn has its own base range).")
+            Supplier<Double> volume = b.comment("Volume multiplier for this tier.").defineInRange("volume", 1.0, 0.0, 4.0);
+            Supplier<Double> maxDistance = b.comment("maxDistance multiplier for this tier (each horn has its own base range).")
                     .defineInRange("maxDistance", 1.0, 0.0, 8.0);
             b.comment("World-effect radii in blocks; 0 disables.").push("effects");
-            ModConfigSpec.IntValue look = b.defineInRange("animalsLook", fx[0], 0, 256);
-            ModConfigSpec.IntValue flee = b.defineInRange("animalsFlee", fx[1], 0, 256);
-            ModConfigSpec.IntValue villagers = b.defineInRange("wakeVillagers", fx[2], 0, 256);
-            ModConfigSpec.IntValue players = b.defineInRange("wakePlayers", fx[3], 0, 256);
+            Supplier<Integer> look = b.defineInRange("animalsLook", fx[0], 0, 256);
+            Supplier<Integer> flee = b.defineInRange("animalsFlee", fx[1], 0, 256);
+            Supplier<Integer> villagers = b.defineInRange("wakeVillagers", fx[2], 0, 256);
+            Supplier<Integer> players = b.defineInRange("wakePlayers", fx[3], 0, 256);
             b.pop();
             b.pop();
             TIERS[tier.level() - 1] = new Tier(volume, maxDistance, look, flee, villagers, players);
@@ -93,9 +93,9 @@ public final class HornsServerConfig {
 
     private HornsServerConfig() {}
 
-    public record Tier(ModConfigSpec.DoubleValue volume, ModConfigSpec.DoubleValue maxDistance,
-                       ModConfigSpec.IntValue animalsLook, ModConfigSpec.IntValue animalsFlee,
-                       ModConfigSpec.IntValue wakeVillagers, ModConfigSpec.IntValue wakePlayers) {}
+    public record Tier(Supplier<Double> volume, Supplier<Double> maxDistance,
+                       Supplier<Integer> animalsLook, Supplier<Integer> animalsFlee,
+                       Supplier<Integer> wakeVillagers, Supplier<Integer> wakePlayers) {}
 
     public static Tier tier(HornTier tier) {
         return TIERS[tier.level() - 1];

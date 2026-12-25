@@ -288,7 +288,7 @@ class HornServiceLifecycleTest {
         assertEquals(HornPhase.IDLE, HornsApi.phase(world.level(), entitySrc));
 
         // ServerStopped clears all dimensions
-        HornService.onServerStopped(null);
+        HornServerHooks.stopped();
         assertEquals(HornPhase.IDLE, HornsApi.phase(nether.level(), blockSrc));
     }
 }

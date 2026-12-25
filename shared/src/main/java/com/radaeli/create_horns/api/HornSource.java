@@ -4,12 +4,11 @@ import java.util.Optional;
 import java.util.UUID;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
+
+import com.radaeli.create_horns.CreateHorns;
 
 /**
  * Identity of something that sounds a horn. A source is the key of the active-horn registry on both sides and
@@ -20,16 +19,20 @@ import net.minecraft.world.InteractionHand;
  * {@code entityId} and {@code pos} (local block position).
  */
 public record HornSource(ResourceLocation kind, BlockPos pos, int entityId, Optional<UUID> container) {
-    public static final ResourceLocation BLOCK = ResourceLocation.fromNamespaceAndPath("create_horns", "block");
-    public static final ResourceLocation ENTITY = ResourceLocation.fromNamespaceAndPath("create_horns", "entity");
-    public static final ResourceLocation FIXED = ResourceLocation.fromNamespaceAndPath("create_horns", "fixed");
+    public static final ResourceLocation BLOCK = CreateHorns.id("block");
+    public static final ResourceLocation ENTITY = CreateHorns.id("entity");
+    public static final ResourceLocation FIXED = CreateHorns.id("fixed");
 
-    public static final StreamCodec<FriendlyByteBuf, HornSource> STREAM_CODEC = StreamCodec.composite(
-            ResourceLocation.STREAM_CODEC, HornSource::kind,
-            BlockPos.STREAM_CODEC, HornSource::pos,
-            ByteBufCodecs.VAR_INT, HornSource::entityId,
-            ByteBufCodecs.optional(UUIDUtil.STREAM_CODEC), HornSource::container,
-            HornSource::new);
+    public static HornSource read(FriendlyByteBuf buf) {
+        return new HornSource(buf.readResourceLocation(), buf.readBlockPos(), buf.readVarInt(), buf.readOptional(b -> b.readUUID()));
+    }
+
+    public void write(FriendlyByteBuf buf) {
+        buf.writeResourceLocation(kind);
+        buf.writeBlockPos(pos);
+        buf.writeVarInt(entityId);
+        buf.writeOptional(container, (b, uuid) -> b.writeUUID(uuid));
+    }
 
     /** A horn block placed in the level. */
     public static HornSource block(BlockPos pos) {

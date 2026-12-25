@@ -2,7 +2,8 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.144'
 }
 
-// The profile is chosen with -PnoLoconautics or -PnoSable. Each one builds in its own folder, so they can run side by side.
+// The profile is chosen with -PnoLoconautics or -PnoSable. Each one builds in its own folder, and runs side by side
+// with the others when it also has its own --project-cache-dir.
 if (project.hasProperty('noSable')) layout.buildDirectory = file('build/profiles/base')
 else if (project.hasProperty('noLoconautics')) layout.buildDirectory = file('build/profiles/flight')
 
@@ -18,6 +19,10 @@ repositories {
 
 // Dev-run-only mods: on the run classpath, never on the compile/published classpath nor bundled in our JAR.
 sourceSets {
+    test {
+        java.srcDir new File(repoDir, 'shared/src/test/java')
+        resources.srcDir new File(repoDir, 'shared/src/test/resources')
+    }
     showcase {
         compileClasspath += sourceSets.main.output
         runtimeClasspath += sourceSets.main.output

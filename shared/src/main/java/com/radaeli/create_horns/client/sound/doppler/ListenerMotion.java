@@ -6,6 +6,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.entity.Entity;
 
+import com.radaeli.create_horns.client.McVersion;
 import com.radaeli.create_horns.config.HornsClientConfig;
 
 /**
@@ -34,7 +35,7 @@ public final class ListenerMotion {
             reset();
             return;
         }
-        ticksPerSecond = level.tickRateManager().tickrate();
+        ticksPerSecond = McVersion.tickRate(level);
         if (current != entity) {
             entity = current;
             motion.seed(current.xo, current.yo, current.zo);

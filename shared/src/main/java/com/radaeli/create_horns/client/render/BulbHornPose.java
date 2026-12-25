@@ -21,17 +21,15 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.fml.common.asm.enumextension.EnumProxy;
-import net.neoforged.neoforge.client.IArmPoseTransformer;
-import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 import com.radaeli.create_horns.api.HornPhase;
 import com.radaeli.create_horns.client.anim.BulbHornAnimator;
 import com.radaeli.create_horns.client.anim.EnvelopeProgress;
 import com.radaeli.create_horns.client.anim.SpringDamper;
+import com.radaeli.create_horns.client.platform.HornClientPlatform;
 import com.radaeli.create_horns.content.HandheldHornItem;
 import com.radaeli.create_horns.network.BulbHonkPayload;
 import com.radaeli.create_horns.network.BulbReleasePayload;
@@ -39,9 +37,6 @@ import com.radaeli.create_horns.registry.HornDefinitions;
 
 /** One gesture per player, advanced even when their hand is outside the camera frustum. */
 public final class BulbHornPose {
-    public static final EnumProxy<HumanoidModel.ArmPose> POSE = new EnumProxy<>(HumanoidModel.ArmPose.class,
-            false, (IArmPoseTransformer) BulbHornPose::poseArm);
-
     private static final Map<LivingEntity, BulbHornPose> ACTIVE = new HashMap<>();
     private static final float RAISE_DEGREES = 58;
     private static final int TAP_TICKS = 4;
@@ -73,14 +68,16 @@ public final class BulbHornPose {
         return hand == InteractionHand.MAIN_HAND ? main : off;
     }
 
-    static void onUse(PlayerInteractEvent.RightClickItem event) {
-        if (!(event.getEntity() instanceof LocalPlayer player) || !holding(player, event.getHand())) return;
-        equipHand = localHand = event.getHand();
+    /** An item is used in the air. */
+    public static void onUse(Player user, InteractionHand hand) {
+        if (!(user instanceof LocalPlayer player) || !holding(player, hand)) return;
+        equipHand = localHand = hand;
         equipTicks = EQUIP_TICKS;
         inputTicks = HOLD_GAP_TICKS;
     }
 
-    static boolean suppressEquip(LocalPlayer player, HumanoidArm arm, ItemStack stack) {
+    /** Whether the hand keeps still instead of dipping, as it does when an item is used. */
+    public static boolean suppressEquip(LocalPlayer player, HumanoidArm arm, ItemStack stack) {
         InteractionHand hand = arm == player.getMainArm() ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
         return equipTicks > 0 && equipHand == hand && holding(player, hand) && player.getItemInHand(hand) == stack;
     }
@@ -97,14 +94,14 @@ public final class BulbHornPose {
         pose.lift.tune(32, 0.72f).target(1);
     }
 
-    static void tick() {
+    public static void tick() {
         Minecraft mc = Minecraft.getInstance();
         if (mc.isPaused()) return;
         if (equipTicks > 0) equipTicks--;
         if (localHand != null) {
             boolean cancelled = mc.player == null || mc.screen != null || !holding(mc.player, localHand);
             if (cancelled || inputTicks == 0) {
-                if (mc.getConnection() != null) PacketDistributor.sendToServer(BulbReleasePayload.INSTANCE);
+                if (mc.getConnection() != null) HornClientPlatform.get().sendToServer(BulbReleasePayload.INSTANCE);
                 localHand = null;
                 inputTicks = 0;
             }
@@ -130,7 +127,7 @@ public final class BulbHornPose {
         if (inputTicks > 0 && !mc.options.keyUse.isDown()) inputTicks--;
     }
 
-    static void clear() {
+    public static void clear() {
         ACTIVE.clear();
         localHand = null;
         equipTicks = 0;
@@ -147,7 +144,7 @@ public final class BulbHornPose {
         return pose != null && (pose.dual || pose.hand == hand) && holding(entity, hand);
     }
 
-    private static void poseArm(HumanoidModel<?> model, LivingEntity entity, HumanoidArm arm) {
+    static void poseArm(HumanoidModel<?> model, LivingEntity entity, HumanoidArm arm) {
         BulbHornPose pose = ACTIVE.get(entity);
         if (pose == null) return;
         float up = pose.lift.value(AnimationTickHolder.getPartialTicks());

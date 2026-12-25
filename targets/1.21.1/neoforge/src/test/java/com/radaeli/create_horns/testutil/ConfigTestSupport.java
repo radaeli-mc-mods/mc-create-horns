@@ -4,8 +4,8 @@ import java.util.function.Consumer;
 
 import com.electronwill.nightconfig.core.CommentedConfig;
 import net.neoforged.fml.config.IConfigSpec;
-import net.neoforged.neoforge.common.ModConfigSpec;
 
+import com.radaeli.create_horns.config.HornConfigSpec;
 import com.radaeli.create_horns.config.HornsClientConfig;
 import com.radaeli.create_horns.config.HornsServerConfig;
 
@@ -39,7 +39,7 @@ public final class ConfigTestSupport {
     public static void reloadServer(Consumer<CommentedConfig> mutator) {
         CommentedConfig next = serverConfig == null ? CommentedConfig.inMemory() : CommentedConfig.copy(serverConfig);
         mutator.accept(next);
-        HornsServerConfig.SPEC.correct(next);
+        HornsServerConfig.SPEC.spec().correct(next);
         serverConfig = next;
         accept(HornsServerConfig.SPEC, serverConfig);
     }
@@ -47,7 +47,7 @@ public final class ConfigTestSupport {
     public static void reloadClient(Consumer<CommentedConfig> mutator) {
         CommentedConfig next = clientConfig == null ? CommentedConfig.inMemory() : CommentedConfig.copy(clientConfig);
         mutator.accept(next);
-        HornsClientConfig.SPEC.correct(next);
+        HornsClientConfig.SPEC.spec().correct(next);
         clientConfig = next;
         accept(HornsClientConfig.SPEC, clientConfig);
     }
@@ -56,20 +56,20 @@ public final class ConfigTestSupport {
         loadDefaults();
     }
 
-    private static CommentedConfig applyDefaults(ModConfigSpec spec) {
+    private static CommentedConfig applyDefaults(HornConfigSpec spec) {
         CommentedConfig cfg = CommentedConfig.inMemory();
-        spec.correct(cfg);
+        spec.spec().correct(cfg);
         accept(spec, cfg);
         return cfg;
     }
 
-    private static void accept(ModConfigSpec spec, CommentedConfig cfg) {
+    private static void accept(HornConfigSpec spec, CommentedConfig cfg) {
         try {
             Class<?> cls = Class.forName("net.neoforged.fml.config.LoadedConfig");
             var ctor = cls.getDeclaredConstructor(CommentedConfig.class, java.nio.file.Path.class,
                     net.neoforged.fml.config.ModConfig.class);
             ctor.setAccessible(true);
-            spec.acceptConfig((IConfigSpec.ILoadedConfig) ctor.newInstance(cfg, null, null));
+            spec.spec().acceptConfig((IConfigSpec.ILoadedConfig) ctor.newInstance(cfg, null, null));
         } catch (ReflectiveOperationException e) {
             throw new RuntimeException(e);
         }

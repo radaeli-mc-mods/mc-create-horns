@@ -28,17 +28,15 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.fml.ModList;
-import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 import com.radaeli.create_horns.compat.VehicleHornHolds;
-import com.radaeli.create_horns.compat.VehicleHornSessions;
-import com.radaeli.create_horns.compat.create.TrainHornEvents;
 import com.radaeli.create_horns.compat.loconautics.LoconauticsCompat;
 import com.radaeli.create_horns.content.HornBlock;
 import com.radaeli.create_horns.content.HornBlockEntity;
 import com.radaeli.create_horns.content.HornPart;
 import com.radaeli.create_horns.content.LargeHornBlock;
+import com.radaeli.create_horns.server.HornServerHooks;
 import com.radaeli.create_horns.server.HornService;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -170,9 +168,8 @@ public final class TestWorldHarness {
 
     public void tickServer() {
         time++;
-        HornService.onLevelTick(new LevelTickEvent.Post(() -> true, level));
-        TrainHornEvents.onLevelTick(new LevelTickEvent.Post(() -> true, level));
-        VehicleHornSessions.onServerTick(new ServerTickEvent.Post(() -> true, server));
+        HornServerHooks.tick(level);
+        HornServerHooks.tick(server);
         if (ModList.get().isLoaded("loconautics")) LoconauticsCompat.onTick(new ServerTickEvent.Post(() -> true, server));
     }
 
@@ -288,9 +285,7 @@ public final class TestWorldHarness {
     }
 
     public static void resetGlobalState() {
-        HornService.onServerStopped(null);
-        VehicleHornSessions.onServerStopped(null);
-        TrainHornEvents.onServerStopped(null);
+        HornServerHooks.stopped();
         VehicleHornHolds.clear();
         if (ModList.get().isLoaded("loconautics")) LoconauticsCompat.onStopped(null);
     }

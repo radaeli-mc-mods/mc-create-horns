@@ -2,7 +2,7 @@ package com.radaeli.create_horns.client.render;
 
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
-import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickItem;
+import net.minecraft.world.entity.player.Player;
 
 /** Package bridge exposing package-private {@link BulbHornPose} lifecycle hooks to tests. */
 public final class ClientRenderBridge {
@@ -20,7 +20,7 @@ public final class ClientRenderBridge {
         return BulbHornPose.active(entity, hand);
     }
 
-    public static void onRightClickItem(RightClickItem event) {
-        BulbHornPose.onUse(event);
+    public static void onRightClickItem(Player player, InteractionHand hand) {
+        BulbHornPose.onUse(player, hand);
     }
 }

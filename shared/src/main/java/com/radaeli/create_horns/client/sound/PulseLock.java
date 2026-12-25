@@ -3,7 +3,10 @@ package com.radaeli.create_horns.client.sound;
 import org.lwjgl.openal.AL10;
 import org.lwjgl.openal.AL11;
 
-import net.neoforged.neoforge.client.event.sound.PlaySoundSourceEvent;
+import com.mojang.blaze3d.audio.Channel;
+
+import net.minecraft.client.resources.sounds.SoundInstance;
+
 
 /**
  * Starts a clip at the same point of the horn's pulse as the clip it replaces. Two channels start whenever the sound
@@ -15,10 +18,10 @@ public final class PulseLock {
 
     private PulseLock() {}
 
-    /** Fired on the sound thread, right after the clip's channel was told to play. */
-    public static void onPlay(PlaySoundSourceEvent event) {
-        if (!(event.getSound() instanceof HornSoundInstance sound)) return;
-        int channel = event.getChannel().source;
+    /** Called on the sound thread, right after the clip's channel was told to play. */
+    public static void onPlay(SoundInstance played, Channel source) {
+        if (!(played instanceof HornSoundInstance sound)) return;
+        int channel = source.source;
         sound.setChannel(channel);
         HornSoundInstance previous = sound.follows();
         if (previous != null && previous.channel() != 0) align(previous.channel(), channel, sound.pulse());

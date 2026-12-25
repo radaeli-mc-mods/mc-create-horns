@@ -8,9 +8,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -30,7 +28,6 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
-import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -46,29 +43,22 @@ import com.radaeli.create_horns.api.HornsApi;
  * player clicked; the front (mouth) is one block further along {@code facing}, i.e. away from the player.
  * Breaking either part breaks both and drops one item (the back part's loot table).
  */
-public class LargeHornBlock extends Block implements EntityBlock, IWrenchable, HornDefinitionHolder, IProxyHoveringInformation {
+public class LargeHornBlock extends HornBlockBase implements EntityBlock, IWrenchable, IProxyHoveringInformation {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final EnumProperty<HornPart> PART = EnumProperty.create("part", HornPart.class);
 
-    private final HornDefinition definition;
     private final Map<Direction, VoxelShape> backShapes;
     private final Map<Direction, VoxelShape> frontShapes;
     private final Map<Direction, VoxelShape> backOutlines;
     private final Map<Direction, VoxelShape> frontOutlines;
 
     public LargeHornBlock(HornDefinition definition, Properties properties) {
-        super(properties);
-        this.definition = definition;
+        super(definition, properties);
         this.backShapes = HornShapes.allDirections(definition.shapeNorth());
         this.frontShapes = HornShapes.allDirections(definition.frontShapeNorth());
         this.backOutlines = HornShapes.allDirections(definition.outlineNorth());
         this.frontOutlines = HornShapes.allDirections(definition.frontOutlineNorth());
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(PART, HornPart.BACK));
-    }
-
-    @Override
-    public HornDefinition hornDefinition() {
-        return definition;
     }
 
     public static BlockPos backPos(BlockPos pos, BlockState state) {
@@ -107,7 +97,7 @@ public class LargeHornBlock extends Block implements EntityBlock, IWrenchable, H
     }
 
     @Override
-    protected BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor level,
+    public BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor level,
                                      BlockPos pos, BlockPos neighborPos) {
         Direction facing = state.getValue(FACING);
         Direction towardsPartner = partnerDirection(state);
@@ -120,7 +110,7 @@ public class LargeHornBlock extends Block implements EntityBlock, IWrenchable, H
     }
 
     @Override
-    public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+    protected void beforeDestroyed(Level level, BlockPos pos, BlockState state, Player player) {
         if (!level.isClientSide && state.getValue(PART) == HornPart.FRONT) {
             // The item drops from the back part: break it as if the player did (no drop in creative).
             BlockPos back = backPos(pos, state);
@@ -134,47 +124,33 @@ public class LargeHornBlock extends Block implements EntityBlock, IWrenchable, H
                 }
             }
         }
-        return super.playerWillDestroy(level, pos, state, player);
     }
 
     @Override
-    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return (state.getValue(PART) == HornPart.BACK ? backOutlines : frontOutlines).get(state.getValue(FACING));
     }
 
     @Override
-    protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+    public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return (state.getValue(PART) == HornPart.BACK ? backShapes : frontShapes).get(state.getValue(FACING));
     }
 
     @Override
-    protected BlockState rotate(BlockState state, Rotation rotation) {
+    public BlockState rotate(BlockState state, Rotation rotation) {
         return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
     }
 
     @Override
-    protected BlockState mirror(BlockState state, Mirror mirror) {
+    public BlockState mirror(BlockState state, Mirror mirror) {
         return state.rotate(mirror.getRotation(state.getValue(FACING)));
-    }
-
-    @Override
-    protected boolean isPathfindable(BlockState state, PathComputationType type) {
-        return false;
     }
 
     // --- interaction ---
 
     @Override
-    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
-                                              InteractionHand hand, BlockHitResult hit) {
-        if (stack.is(HornBlock.WRENCHES)) return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
-        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-    }
-
-    @Override
-    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (!level.isClientSide && level.getBlockEntity(backPos(pos, state)) instanceof HornBlockEntity be) be.click(player);
-        return InteractionResult.sidedSuccess(level.isClientSide);
+    protected void press(BlockState state, Level level, BlockPos pos, Player player) {
+        if (level.getBlockEntity(backPos(pos, state)) instanceof HornBlockEntity be) be.click(player);
     }
 
     @Override
@@ -206,20 +182,20 @@ public class LargeHornBlock extends Block implements EntityBlock, IWrenchable, H
     // --- redstone: either part powers the horn ---
 
     @Override
-    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock, BlockPos neighborPos,
+    public void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock, BlockPos neighborPos,
                                    boolean movedByPiston) {
         super.neighborChanged(state, level, pos, neighborBlock, neighborPos, movedByPiston);
         if (!level.isClientSide) updateRedstone(state, level, pos);
     }
 
     @Override
-    protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+    public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
         super.onPlace(state, level, pos, oldState, movedByPiston);
         if (!level.isClientSide && !oldState.is(this)) level.scheduleTick(pos, this, 1);
     }
 
     @Override
-    protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+    public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         updateRedstone(state, level, pos);
     }
 
@@ -232,7 +208,7 @@ public class LargeHornBlock extends Block implements EntityBlock, IWrenchable, H
     }
 
     @Override
-    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
         if (!state.is(newState.getBlock()) && state.getValue(PART) == HornPart.BACK && level instanceof ServerLevel server) {
             HornsApi.stop(server, com.radaeli.create_horns.api.PositionResolvers.blockSource(level, pos));
         }

@@ -12,6 +12,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -28,6 +29,9 @@ import com.simibubi.create.content.trains.entity.Train;
 import com.radaeli.create_horns.CreateHorns;
 import com.radaeli.create_horns.api.HornDefinition;
 import com.radaeli.create_horns.api.HornSource;
+import com.radaeli.create_horns.compat.VehicleHornSessions.Target;
+import com.radaeli.create_horns.compat.VehicleProvider;
+import com.radaeli.create_horns.compat.network.VehicleHornPayload;
 import com.radaeli.create_horns.content.HornDefinitionHolder;
 import com.radaeli.create_horns.content.HornPart;
 import com.radaeli.create_horns.content.LargeHornBlock;
@@ -57,6 +61,20 @@ public final class ContraptionHorns {
         public Vec3 worldPos() {
             return entity.toGlobalVector(Vec3.atCenterOf(localPos), 1f);
         }
+    }
+
+    /** The train or contraption whose controls the player is using. */
+    public static @Nullable VehicleProvider.Vehicle controlledVehicle(ServerPlayer player, VehicleHornPayload payload) {
+        int id = payload.contraptionId();
+        ServerLevel level = player.serverLevel();
+        if (id < 0 || !(level.getEntity(id) instanceof AbstractContraptionEntity entity)
+                || !TrainHornEvents.isControlling(player, entity)) return null;
+        List<Target> targets = new ArrayList<>();
+        for (MountedHorn horn : vehicleHorns(level, entity)) {
+            targets.add(new Target(horn.source(), horn.worldPos(), horn.definition().id(), horn.note()));
+        }
+        return new VehicleProvider.Vehicle(targets,
+                p -> p.level().getEntity(id) instanceof AbstractContraptionEntity e && TrainHornEvents.isControlling(p, e));
     }
 
     public static @Nullable HornDefinition definition(BlockState state) {

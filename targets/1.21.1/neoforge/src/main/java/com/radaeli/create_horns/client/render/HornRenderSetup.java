@@ -5,6 +5,7 @@ import java.util.Map;
 import org.jetbrains.annotations.Nullable;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsPacket;
 
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.player.LocalPlayer;
@@ -12,7 +13,6 @@ import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
@@ -21,58 +21,93 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
+import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.event.RenderHandEvent;
 import net.neoforged.neoforge.client.event.RenderLivingEvent;
+import net.neoforged.neoforge.client.event.ViewportEvent;
+import net.neoforged.neoforge.client.event.sound.PlaySoundSourceEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
+import net.neoforged.neoforge.client.settings.KeyConflictContext;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.level.LevelEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 import dev.engine_room.flywheel.lib.visualization.SimpleBlockEntityVisualizer;
 
 import com.simibubi.create.foundation.item.render.CustomRenderedItemModel;
 
 import com.radaeli.create_horns.CreateHorns;
-import com.radaeli.create_horns.content.HornBlockEntity;
-import com.radaeli.create_horns.client.anim.HornAnimationCache;
+import com.radaeli.create_horns.client.CameraShake;
+import com.radaeli.create_horns.client.HornClientHooks;
+import com.radaeli.create_horns.client.VehicleHornKeys;
+import com.radaeli.create_horns.client.platform.HornClientPlatform;
+import com.radaeli.create_horns.client.sound.PulseLock;
 import com.radaeli.create_horns.client.tuning.TuningScreen;
+import com.radaeli.create_horns.content.HornBlockEntity;
+import com.radaeli.create_horns.network.HornNetwork;
+import com.radaeli.create_horns.network.HornPacket;
 import com.radaeli.create_horns.registry.ModBlockEntities;
 
 /**
- * Client-only entry point of the render module: partial models, the Flywheel visualizer (+ renderer fallback)
- * for the horn block entity, and the handheld item renderer.
+ * Client entry point: events, partial models, the Flywheel visualizer (+ renderer fallback) for the horn block entity,
+ * and the handheld item renderer.
  */
 @Mod(value = CreateHorns.MOD_ID, dist = Dist.CLIENT)
 public final class HornRenderSetup {
-    /** Entity whose model is being rendered, so third-person held items know who holds them. */
-    private static final ThreadLocal<Entity> RENDERING_ENTITY = new ThreadLocal<>();
+    private static final class ClientPlatform implements HornClientPlatform {
+        @Override
+        public void sendToServer(HornPacket packet) {
+            PacketDistributor.sendToServer(HornNetwork.payload(packet));
+        }
+
+        @Override
+        public void sendValueSettings(ValueSettingsPacket packet) {
+            PacketDistributor.sendToServer(packet);
+        }
+    }
 
     public HornRenderSetup(IEventBus modBus) {
+        HornClientPlatform.install(new ClientPlatform());
         HornBlockEntity.setTuningScreen(TuningScreen::open);
         HornPartials.init(); // before model loading, so Flywheel registers the partials
         modBus.addListener(HornRenderSetup::clientSetup);
         modBus.addListener(HornRenderSetup::registerRenderers);
         modBus.addListener(HornRenderSetup::registerItemExtensions);
         modBus.addListener(HornRenderSetup::wrapItemModels);
-        NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> BulbHornPose.tick());
-        NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> BikeBellPose.tick());
-        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderHandEvent.class, BikeBellPose::onHand);
-        NeoForge.EVENT_BUS.addListener(PlayerInteractEvent.RightClickItem.class, BulbHornPose::onUse);
-        NeoForge.EVENT_BUS.addListener(RenderLivingEvent.Pre.class, e -> RENDERING_ENTITY.set(e.getEntity()));
-        NeoForge.EVENT_BUS.addListener(RenderLivingEvent.Post.class, e -> RENDERING_ENTITY.remove());
-        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.level.LevelEvent.Unload.class, e -> {
-            if (e.getLevel().isClientSide()) {
-                HornAnimationCache.clear();
-                BulbHornPose.clear();
-                BikeBellPose.clear();
-            }
+        modBus.addListener(HornRenderSetup::registerKeys);
+
+        IEventBus bus = NeoForge.EVENT_BUS;
+        bus.addListener(ClientTickEvent.Post.class, e -> HornClientHooks.tick());
+        bus.addListener(ClientPlayerNetworkEvent.LoggingOut.class, e -> HornClientHooks.disconnect());
+        bus.addListener(LevelEvent.Unload.class, e -> {
+            if (e.getLevel().isClientSide()) HornClientHooks.levelUnloaded();
         });
+        bus.addListener(ViewportEvent.ComputeCameraAngles.class, HornRenderSetup::shakeCamera);
+        bus.addListener(PlaySoundSourceEvent.class, e -> PulseLock.onPlay(e.getSound(), e.getChannel())); // on the sound thread
+        bus.addListener(RenderHandEvent.class, e -> {
+            if (BikeBellPose.hidesHand(e.getHand())) e.setCanceled(true);
+        });
+        bus.addListener(PlayerInteractEvent.RightClickItem.class, e -> BulbHornPose.onUse(e.getEntity(), e.getHand()));
+        bus.addListener(RenderLivingEvent.Pre.class, e -> RenderedEntity.begin(e.getEntity()));
+        bus.addListener(RenderLivingEvent.Post.class, e -> RenderedEntity.end());
     }
 
-    static @Nullable Entity renderingEntity() {
-        return RENDERING_ENTITY.get();
+    private static void shakeCamera(ViewportEvent.ComputeCameraAngles event) {
+        CameraShake.Angles shake = CameraShake.angles(event.getPartialTick());
+        event.setYaw(event.getYaw() + shake.yaw());
+        event.setPitch(event.getPitch() + shake.pitch());
+        event.setRoll(event.getRoll() + shake.roll());
+    }
+
+    private static void registerKeys(RegisterKeyMappingsEvent event) {
+        VehicleHornKeys.VEHICLE_HORN.setKeyConflictContext(KeyConflictContext.IN_GAME);
+        event.register(VehicleHornKeys.VEHICLE_HORN);
     }
 
     private static void clientSetup(FMLClientSetupEvent event) {
@@ -102,9 +137,9 @@ public final class HornRenderSetup {
             }
 
             @Override
-            public HumanoidModel.ArmPose getArmPose(LivingEntity entity, InteractionHand hand, ItemStack stack) {
-                if (BikeBellPose.isBell(stack)) return BikeBellPose.armPose(entity, hand);
-                return BulbHornPose.active(entity, hand) ? BulbHornPose.POSE.getValue() : null;
+            public HumanoidModel.@Nullable ArmPose getArmPose(LivingEntity entity, InteractionHand hand, ItemStack stack) {
+                HornArmPoses.Pose pose = HornArmPoses.of(entity, hand, stack);
+                return pose == null ? null : HornArmPoseParams.get(pose);
             }
 
             @Override

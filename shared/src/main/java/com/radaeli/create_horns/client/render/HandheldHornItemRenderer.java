@@ -21,6 +21,7 @@ import com.radaeli.create_horns.api.HornClientState;
 import com.radaeli.create_horns.api.HornDefinition;
 import com.radaeli.create_horns.api.HornSource;
 import com.radaeli.create_horns.client.ClientHornManager;
+import com.radaeli.create_horns.client.McVersion;
 import com.radaeli.create_horns.client.anim.HornAnimationCache;
 import com.radaeli.create_horns.content.HornDefinitionHolder;
 import com.radaeli.create_horns.registry.HornDefinitions;
@@ -66,7 +67,7 @@ public class HandheldHornItemRenderer extends CustomRenderedItemModelRenderer {
             ms.pushPose();
             // PartialItemModelRenderer works around the item centre; the part matrices are in block space
             ms.translate(-0.5f, -0.5f, -0.5f);
-            ms.mulPose(model[i]);
+            McVersion.mulPose(ms, model[i]);
             ms.translate(0.5f, 0.5f, 0.5f);
             renderer.renderSolid(part, light);
             ms.popPose();
@@ -76,7 +77,7 @@ public class HandheldHornItemRenderer extends CustomRenderedItemModelRenderer {
     private static @Nullable Entity holder(ItemDisplayContext context) {
         if (context.firstPerson()) return Minecraft.getInstance().getCameraEntity();
         if (context == ItemDisplayContext.THIRD_PERSON_LEFT_HAND || context == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND) {
-            return HornRenderSetup.renderingEntity();
+            return RenderedEntity.get();
         }
         return null;
     }

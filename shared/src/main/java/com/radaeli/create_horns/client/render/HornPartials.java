@@ -55,7 +55,7 @@ public final class HornPartials {
     }
 
     private static ResourceLocation model(ResourceLocation id, String part) {
-        return ResourceLocation.fromNamespaceAndPath(id.getNamespace(), "block/" + id.getPath() + "/" + part);
+        return CreateHorns.id(id.getNamespace(), "block/" + id.getPath() + "/" + part);
     }
 
     public static @Nullable Set get(BlockState state) {

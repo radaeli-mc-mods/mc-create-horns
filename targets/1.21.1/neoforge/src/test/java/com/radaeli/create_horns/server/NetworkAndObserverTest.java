@@ -28,6 +28,7 @@ import com.radaeli.create_horns.api.PositionResolvers;
 import com.radaeli.create_horns.client.ClientHornManager;
 import com.radaeli.create_horns.compat.network.TrainWhistlePayload;
 import com.radaeli.create_horns.compat.network.VehicleHornPayload;
+import com.radaeli.create_horns.network.BikeBellGesturePayload;
 import com.radaeli.create_horns.network.BulbHonkPayload;
 import com.radaeli.create_horns.network.BulbReleasePayload;
 import com.radaeli.create_horns.network.HornPhasePayload;
@@ -39,6 +40,7 @@ import com.radaeli.create_horns.registry.HornDefinitions;
 import com.radaeli.create_horns.testutil.ClientTestHarness;
 import com.radaeli.create_horns.testutil.ConfigTestSupport;
 import com.radaeli.create_horns.testutil.PacketCapture;
+import com.radaeli.create_horns.testutil.PacketSamples;
 import com.radaeli.create_horns.testutil.TestWorldHarness;
 import com.radaeli.create_horns.tuning.HornTuning;
 
@@ -66,19 +68,17 @@ class NetworkAndObserverTest {
     }
 
     @Test
-    @DisplayName("NET-01: All 8 payloads round-trip through STREAM_CODEC with negative coords, optional UUID, and full buffer consumption")
+    @DisplayName("NET-01: Every payload round-trips with negative coords, optional UUID, and full buffer consumption")
     void net01PayloadRoundTrip() {
         HornSource withUuid = HornSource.of(CreateHorns.id("test"), new BlockPos(-12, -64, 300), 42, UUID.randomUUID());
         HornSource noUuid = HornSource.of(HornSource.BLOCK, new BlockPos(-5, 70, -99), -1, null);
 
         HornStartPayload start = new HornStartPayload(withUuid, HornDefinitions.SHIP_FOGHORN.id(),
                 new Vec3(-12.5, -64.25, 300.75), 2, 1.19f, HornPhase.SUSTAIN, 14, 384f, 0.95f, true);
-        assertEquals(start, PacketCapture.roundTrip(start, HornStartPayload.STREAM_CODEC));
-        assertEquals(HornStartPayload.TYPE, start.type());
+        assertEquals(start, PacketSamples.roundTrip(start));
 
         HornPhasePayload phase = new HornPhasePayload(noUuid, HornPhase.RELEASE);
-        assertEquals(phase, PacketCapture.roundTrip(phase, HornPhasePayload.STREAM_CODEC));
-        assertEquals(HornPhasePayload.TYPE, phase.type());
+        assertEquals(phase, PacketSamples.roundTrip(phase));
 
         // Two horns of one vehicle and one of another, in one packet
         HornSource sameVehicle = new HornSource(withUuid.kind(), new BlockPos(3, 2, -7), withUuid.entityId(), withUuid.container());
@@ -86,34 +86,31 @@ class NetworkAndObserverTest {
                 new Update(withUuid, new Vec3(-10.25, 64.5, 1.25), new Vec3(0.35f, -0.125f, 0.75f)),
                 new Update(noUuid, new Vec3(30_000_000.5, 70, -99), Vec3.ZERO),
                 new Update(sameVehicle, new Vec3(4.75, 65.5, 1.25), new Vec3(-1, 0, 0))));
-        HornPositionsPayload posDecoded = PacketCapture.roundTrip(pos, HornPositionsPayload.STREAM_CODEC);
+        HornPositionsPayload posDecoded = PacketSamples.roundTrip(pos);
         assertEquals(3, posDecoded.updates().size());
         for (Update expected : pos.updates()) {
             Update actual = posDecoded.updates().stream().filter(u -> u.source().equals(expected.source())).findFirst().orElseThrow();
             assertEquals(0, expected.pos().distanceTo(actual.pos()), 1e-5);
             assertEquals(0, expected.velocity().distanceTo(actual.velocity()), 1e-5);
         }
-        assertEquals(HornPositionsPayload.TYPE, pos.type());
 
         HornStopPayload stop = new HornStopPayload(noUuid);
-        assertEquals(stop, PacketCapture.roundTrip(stop, HornStopPayload.STREAM_CODEC));
-        assertEquals(HornStopPayload.TYPE, stop.type());
+        assertEquals(stop, PacketSamples.roundTrip(stop));
 
         BulbHonkPayload honk = new BulbHonkPayload(7, InteractionHand.OFF_HAND, true, 6);
-        assertEquals(honk, PacketCapture.roundTrip(honk, BulbHonkPayload.STREAM_CODEC));
-        assertEquals(BulbHonkPayload.TYPE, honk.type());
+        assertEquals(honk, PacketSamples.roundTrip(honk));
 
         BulbReleasePayload rel = BulbReleasePayload.INSTANCE;
-        assertEquals(rel, PacketCapture.roundTrip(rel, BulbReleasePayload.STREAM_CODEC));
-        assertEquals(BulbReleasePayload.TYPE, rel.type());
+        assertEquals(rel, PacketSamples.roundTrip(rel));
 
         VehicleHornPayload veh = new VehicleHornPayload(true, -1);
-        assertEquals(veh, PacketCapture.roundTrip(veh, VehicleHornPayload.STREAM_CODEC));
-        assertEquals(VehicleHornPayload.TYPE, veh.type());
+        assertEquals(veh, PacketSamples.roundTrip(veh));
+
+        BikeBellGesturePayload gesture = new BikeBellGesturePayload(7, InteractionHand.OFF_HAND, BikeBellGesturePayload.Stage.PULL);
+        assertEquals(gesture, PacketSamples.roundTrip(gesture));
 
         TrainWhistlePayload whistle = new TrainWhistlePayload(UUID.randomUUID(), false);
-        assertEquals(whistle, PacketCapture.roundTrip(whistle, TrainWhistlePayload.STREAM_CODEC));
-        assertEquals(TrainWhistlePayload.TYPE, whistle.type());
+        assertEquals(whistle, PacketSamples.roundTrip(whistle));
     }
 
     @Test

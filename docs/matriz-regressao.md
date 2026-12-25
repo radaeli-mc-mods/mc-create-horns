@@ -27,7 +27,10 @@ A CI em `.github/workflows/ci.yml` executa em toda PR os perfis `base` e `flight
 | `VEI-01`..`VEI-08`, `TRE-01`..`TRE-03` | `compat/VehicleAndTrainCompatTest` | Contraptions, trens Create, apito manual e chegada |
 | `SAB-01`..`SAB-03` | `compat/SableCompatTest` | Subníveis Sable/Aeronautics (ignorado no perfil Base via assumption) |
 | `LOC-01`..`LOC-04` | `LoconauticsCompatTest` | Mixins, consist, caldeira e chegada Loconautics (ignorado sem o mod) |
-| `NET-01`..`NET-06` | `server/NetworkAndObserverTest` | Codecs de 8 pacotes, chaves `HornSource`, late-join e posição móvel |
+| `NET-01`..`NET-06` | `server/NetworkAndObserverTest` | Ida e volta dos 9 pacotes, chaves `HornSource`, late-join e posição móvel |
+| `NET-11` | `PacketFormatTest` | Bytes gravados dos 9 pacotes (`shared/src/test`), registro e tratadores completos |
+| `CFG-03` | `config/ConfigFileTest` | Os dois arquivos TOML iguais aos gravados em `shared/src/test/resources` |
+| `MULTI-01` | `common`: `SharedPurityTest` | `shared` e `common` sem loader, mod opcional ou classe de uma só versão do Minecraft |
 | `VIS-05` | `content/ScooterBeepPreviewBlockTest` | Grade, seleção e colisão da prévia da Scooter Horn |
 | `VIS-06` | `prototype/WorkshopModelTest` | Integridade dos oito protótipos V1 da oficina, externos ao catálogo |
 | `VIS-07`, `VIS-08` | `content/NewHornShapeTest` | Jericho Siren, Ocean Liner Whistle e British Twin Whistle: seleção, colisão, folgas e retorno ao repouso |
@@ -136,6 +139,7 @@ Valores extraídos de `HornDefinitions`. Comparar com uma referência revisada a
 | SOM-07 | P0 · Lógica | Acionar uma buzina declarada muda (nenhuma do catálogo é, então o teste cria uma). As fases, a animação e as partículas seguem os tempos, sem evento de áudio, reação de entidades ou troca do apito de trem. Várias mudas não tiram o canal de uma buzina com som. |
 | CFG-01 | P1 · Lógica | Combinar alcance e volume globais, por tier e por ID. A substituição individual precede o multiplicador global. Testar ID curto, qualificado, valor inválido e recarga sem cache antigo. |
 | CFG-02 | P0 · Mundo | Desabilitar por tier e por ID. Conferir clique, prévia, redstone, tecla e bypass. Nenhum inicia áudio ou efeitos. Reabilitar e tentar novamente. |
+| CFG-03 | P1 · Lógica | Gerar os arquivos de configuração de cliente e servidor. Caminhos, comentários, faixas e padrões iguais aos gravados, para que ninguém perca ajustes ao atualizar. |
 | FX-01 | P1 · Mundo | Em cada raio abaixo, posicionar alvos dentro, na borda e fora, inclusive na diagonal. Observar ação correspondente e ausência de reação fora da esfera. |
 | FX-02 | P1 · Mundo | Comparar animal livre, domesticado, sentado, na guia e com passageiro. Domesticados e sentados são ignorados. Guia ou passageiro impedem fuga. Usar terreno com rota de fuga viável. |
 | FX-03 | P1 · Mundo | Comparar prévia, clique e sustentação por 59, 60 e 61 ticks. Prévia não afeta entidades. Validar repetição sob energia, opção de acordar jogadores desligada e substituição de raio por ID. |
@@ -194,7 +198,7 @@ Antes de implementar, cruzar LOC-01 a LOC-04 com `LoconauticsCompatTest`, em des
 
 | ID | Prioridade · ambiente | Cenário e critério de aceite |
 |---|---|---|
-| NET-01 | P0 · Lógica | Codificar e decodificar HornStart, HornPhase, HornPosition, HornStop, BulbHonk, BulbRelease, VehicleHorn e TrainWhistle. Conferir IDs, sentido, campos e consumo completo do buffer. Usar coordenadas negativas, UUID opcional e velocidade fracionária com tolerância de float. |
+| NET-01 | P0 · Lógica | Codificar e decodificar HornStart, HornPhase, HornPosition, HornStop, BulbHonk, BulbRelease, BikeBellGesture, VehicleHorn e TrainWhistle. Conferir IDs, sentido, campos e consumo completo do buffer. Usar coordenadas negativas, UUID opcional e velocidade fracionária com tolerância de float. |
 | NET-02 | P0 · Lógica | Comparar bloco, entidade, fonte fixa, mãos e dois veículos de mesma posição local. As mãos usam chaves diferentes, mas resolvem a mesma posição do jogador. Alterar posição mutável original não altera chave registrada. |
 | NET-03 | P0 · MP | Scooter no tick 0, ouvinte a 49 blocos. Entrar a 48 no tick 8, sair a 49 no 12. Esperar sincronização em sustentação com 2 ticks decorridos e uma parada. Entre 32 e 48 há rastreamento com ganho zero. |
 | NET-04 | P0 · MP | Entrar durante ataque, sustentação, cauda e toque único. Ataque tardio entra no loop, cauda não inicia voz e toque único só admite entrada até 6 ticks decorridos. Alinhar início à verificação periódica de 4 ticks. |
@@ -204,6 +208,8 @@ Antes de implementar, cruzar LOC-01 a LOC-04 com `LoconauticsCompatTest`, em des
 | NET-08 | P0 · MP | Fonte fora do alcance do cliente anda e para. O som para no mesmo lugar. Sem novas atualizações, a extrapolação termina em 10 ticks. |
 | NET-09 | P1 · Lógica | Fonte muito lenta informa a velocidade real, medida entre amostras consecutivas. |
 | NET-10 | P1 · Lógica | 300 fontes móveis geram no máximo 2 pacotes de posição por ouvinte a cada 4 ticks, com inícios defasados. |
+| NET-11 | P0 · Lógica | Comparar os bytes de cada pacote com os gravados na versão 3 do protocolo. Todo pacote registrado tem amostra, e todo pacote para o cliente tem tratador. |
+| MULTI-01 | P0 · Lógica | Procurar em `shared` e `common` nomes de loader, de mod que só existe em um target ou de classe de uma só versão. Nada pode aparecer. |
 
 ## Áudio, animação e estabilidade
 

@@ -6,7 +6,6 @@ import java.util.function.Consumer;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -14,16 +13,17 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
-import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import com.simibubi.create.foundation.utility.CreateLang;
 
 import com.radaeli.create_horns.api.AudioMode;
 import com.radaeli.create_horns.api.HornClientState;
 import com.radaeli.create_horns.api.HornDefinition;
+import com.radaeli.create_horns.api.HornMultiblock;
 import com.radaeli.create_horns.api.HornNote;
 import com.radaeli.create_horns.api.HornSource;
 import com.radaeli.create_horns.api.HornStateHolder;
@@ -43,7 +43,7 @@ import com.radaeli.create_horns.tuning.HornTuning;
  * {@link HornClientState} on the client. For two-block horns the {@code back} part is the controller; the
  * {@code front} part delegates to it.
  */
-public class HornBlockEntity extends SmartBlockEntity implements HornStateHolder, IHaveGoggleInformation {
+public class HornBlockEntity extends HornBlockEntityBase implements HornStateHolder, IHaveGoggleInformation {
     /** Input shorter than this is a pulse: the short cycle plays to its natural end (PRD §4.1). */
     public static final int PULSE_THRESHOLD_TICKS = 5;
 
@@ -263,11 +263,32 @@ public class HornBlockEntity extends SmartBlockEntity implements HornStateHolder
         if (level != null) level.sendBlockUpdated(getBlockPos(), getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
     }
 
+    // --- drawing ---
+
+    @Override
+    protected AABB createRenderBoundingBox() {
+        AABB box = new AABB(getBlockPos());
+        HornDefinition def = definition();
+        BlockState state = getBlockState();
+        if (def != null && def.multiblock() == HornMultiblock.TWO_BLOCK && state.hasProperty(LargeHornBlock.FACING)) {
+            // the back part draws the bell, which reaches through the front block
+            box = box.expandTowards(Vec3.atLowerCornerOf(state.getValue(LargeHornBlock.FACING).getNormal()));
+        }
+        return box.inflate(0.0625);
+    }
+
+    /** Create keeps the box, which turns with the horn. */
+    @Override
+    @SuppressWarnings("deprecation")
+    public void setBlockState(BlockState state) {
+        super.setBlockState(state);
+        invalidateRenderBoundingBox();
+    }
+
     // --- persistence / sync ---
 
     @Override
-    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
+    protected void save(CompoundTag tag, boolean clientPacket) {
         HornDefinition def = definition();
         if (note >= 0 && def != null) def.saveNote(tag, note);
         if (signal > 0) tag.putInt("Signal", signal);
@@ -275,8 +296,7 @@ public class HornBlockEntity extends SmartBlockEntity implements HornStateHolder
     }
 
     @Override
-    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
+    protected void load(CompoundTag tag, boolean clientPacket) {
         HornDefinition def = definition();
         note = def == null ? -1 : def.savedNote(tag);
         powered = tag.getBoolean("Powered");

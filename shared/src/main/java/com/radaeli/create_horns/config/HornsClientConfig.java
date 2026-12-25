@@ -1,23 +1,23 @@
 package com.radaeli.create_horns.config;
 
-import net.neoforged.neoforge.common.ModConfigSpec;
+import java.util.function.Supplier;
 
 /** {@code config/create_horns-client.toml} (PRD §5, §4.8). */
 public final class HornsClientConfig {
-    public static final ModConfigSpec SPEC;
+    public static final HornConfigSpec SPEC;
 
-    public static final ModConfigSpec.DoubleValue MASTER_VOLUME;
-    public static final ModConfigSpec.DoubleValue GAIN_HARD_CAP;
-    public static final ModConfigSpec.IntValue MAX_INSTANCES;
-    public static final ModConfigSpec.BooleanValue DOPPLER_ENABLED;
-    public static final ModConfigSpec.DoubleValue DOPPLER_STRENGTH;
-    public static final ModConfigSpec.BooleanValue CAMERA_SHAKE;
-    public static final ModConfigSpec.DoubleValue CAMERA_SHAKE_INTENSITY;
-    public static final ModConfigSpec.DoubleValue PARTICLE_DENSITY;
-    public static final ModConfigSpec.BooleanValue ADVANCED_TUNING;
+    public static final Supplier<Double> MASTER_VOLUME;
+    public static final Supplier<Double> GAIN_HARD_CAP;
+    public static final Supplier<Integer> MAX_INSTANCES;
+    public static final Supplier<Boolean> DOPPLER_ENABLED;
+    public static final Supplier<Double> DOPPLER_STRENGTH;
+    public static final Supplier<Boolean> CAMERA_SHAKE;
+    public static final Supplier<Double> CAMERA_SHAKE_INTENSITY;
+    public static final Supplier<Double> PARTICLE_DENSITY;
+    public static final Supplier<Boolean> ADVANCED_TUNING;
 
     static {
-        ModConfigSpec.Builder b = new ModConfigSpec.Builder();
+        HornConfigBuilder b = new HornConfigBuilder();
         b.push("sound");
         MASTER_VOLUME = b.comment("Master volume for all horns (on top of the Blocks/Players sound sliders).")
                 .defineInRange("masterVolume", 1.0, 0.0, 2.0);
@@ -54,7 +54,7 @@ public final class HornsClientConfig {
         return SPEC.isLoaded() && ADVANCED_TUNING.get();
     }
 
-    public static double get(ModConfigSpec.DoubleValue value, double fallback) {
+    public static double get(Supplier<Double> value, double fallback) {
         return SPEC.isLoaded() ? value.get() : fallback;
     }
 }
