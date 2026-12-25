@@ -86,9 +86,12 @@ Client options live in `config/create_horns-client.toml` and server options in `
 
 <p align="center" style="background-color: #f7f1e8; text-align: center; padding-top: 6px;"><img src="https://raw.githubusercontent.com/radaeli-mc-mods/mc-create-horns/main/docs/gallery/section-titles/requirements.png" alt="REQUIREMENTS" width="340"></p>
 
-- **Minecraft 1.21.1:** NeoForge (`21.1.236+`) and **Create** (`6.0.10+`)
-- **Minecraft 1.20.1, Forge:** Forge (`47.4.10+`) and **Create** (`6.0.8+`)
-- **Minecraft 1.20.1, Fabric:** Fabric Loader (`0.17.2+`), **Fabric API** (`0.92.6+`) and **Create Fabric** (`6.0.8.1` build `1744+`)
+| Minecraft | Mod loader | Required | Trains & contraptions | Sable & Create Aeronautics | Loconautics |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `1.21.1` | NeoForge `21.1.236+` | **Create** `6.0.10+` | Yes | Yes | Yes |
+| `1.20.1` | Forge `47.4.10+` | **Create** `6.0.8+` | Yes | No | No |
+| `1.20.1` | Fabric Loader `0.17.2+` | **Create Fabric** `6.0.8.1` (build `1744+`) and **Fabric API** `0.92.6+` | Yes | No | No |
+
 - **Optional, on 1.21.1:** **Sable** (`2.0.5+`, `<2.1.0`) and **Create Aeronautics** (`1.3+`) for airship/sublevel vehicle support
 - **Environment:** Required on both **client and server**.
 

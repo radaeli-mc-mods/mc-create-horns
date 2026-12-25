@@ -1,6 +1,6 @@
 # Matriz de regressão do Create Horns
 
-**Suíte automatizada implementada (mod 0.3.0-beta.2 em Minecraft 1.21.1, NeoForge 21.1.236, Java 21 e Create 6.0.10).** Os cenários determinísticos rodam em JUnit 5 via `.\gradlew checkAll`; apenas as verificações perceptivas (`CLI-02` escuta, `VIS-02` captura in-game e `MAO-08` inspeção visual em primeira/terceira pessoa) permanecem como revisão manual complementar.
+**Suíte automatizada implementada (mod 0.3.0-beta.2).** Três targets: NeoForge 1.21.1 com Create 6.0.10, Forge 1.20.1 com Create 6.0.8 e Fabric 1.20.1 com Create Fabric 6.0.8.1. Na 1.21.1, os cenários determinísticos rodam em JUnit 5 via `.\gradlew checkAll`; apenas as verificações perceptivas (`CLI-02` escuta, `VIS-02` captura in-game e `MAO-08` inspeção visual em primeira/terceira pessoa) permanecem como revisão manual complementar.
 
 ## Execução automatizada e perfis
 
@@ -9,10 +9,11 @@ $env:GRADLE_USER_HOME = "$PWD\.gradle-create_horns"
 .\gradlew :common:check check-neoforge-1.21.1  # Ferrovia (Create + Sable + Aeronautics + Loconautics)
 .\gradlew check-neoforge-1.21.1-flight         # Voo (Create + Sable + Aeronautics)
 .\gradlew check-neoforge-1.21.1-base           # Base (somente Create)
-.\gradlew buildAll                             # Artefato de produção completo
+.\gradlew check-forge-1.20.1 check-fabric-1.20.1 # GameTests da 1.20.1
+.\gradlew buildAll                             # Os três JARs, testados e inspecionados
 ```
 
-A CI em `.github/workflows/ci.yml` executa em toda PR os perfis `base` e `flight`. O Ferrovia roda no workflow compartilhado `mc-ci`, por `verify-neoforge-1.21.1`, que também inspeciona o JAR com `tools/verify-jar.mjs`. `node --test tools/verify-jar.test.mjs` estraga cópias do JAR e confere que o inspetor recusa cada uma.
+A CI em `.github/workflows/ci.yml` executa em toda PR os perfis `base` e `flight`. O Ferrovia e os dois targets da 1.20.1 rodam no workflow compartilhado `mc-ci`, por `verify-<target>`, que também inspeciona o JAR com `tools/verify-jar.mjs`. `node --test tools/verify-jar.test.mjs` estraga cópias do JAR e confere que o inspetor recusa cada uma.
 
 | Família / IDs | Classe de teste | Observação |
 |---|---|---|
@@ -57,12 +58,22 @@ A CI em `.github/workflows/ci.yml` executa em toda PR os perfis `base` e `flight
 
 ## Como usar
 
+As três últimas colunas de cada tabela dizem como o cenário está coberto em cada target:
+
+- **T**: teste automático naquele target (JUnit, GameTest ou `verify-jar`).
+- **C**: o código é o mesmo arquivo de `common` ou `shared` que a 1.21.1 testa. Na 1.20.1 ele compila, mas não tem teste próprio.
+- **R**: conferido no jogo, com capturas do cliente.
+- **P**: falta conferir à mão naquele target.
+- **—**: não se aplica.
+
+**Falta conferir na 1.20.1, nos dois loaders:** ouvir ataque, loop e cauda nas notas extremas, o crossfade, o Doppler e o abafado do Submarine; arrastar, rolar, copiar e colar na tela de afinação; um jogador canhoto; e um trem com vários vagões.
+
 Cada ID descreve uma família de testes. Registrar por execução o ID, perfil, buzina, nota, entrada, tick, resultado esperado e observado. Para falhas de sincronização, guardar também a sequência de pacotes por jogador e a fase de cada fonte. Usar um mundo descartável por cenário de persistência.
 
 - **P0** protege inicialização, perda de estado, duplicação, sons presos e interações básicas. Implementar primeiro.
 - **P1** cobre regras específicas, combinações e compatibilidade. Executar antes de uma versão pública.
 - **P2** cobre qualidade perceptiva, estabilidade prolongada e situações raras.
-- **JAR** inspeciona o artefato distribuído. **Lógica** usa relógio controlado e eventos observáveis. **Mundo** exige registros e mundo NeoForge. **Cliente** exige o cliente real. **MP** usa servidor dedicado com dois clientes independentes. **Revisão** exige escuta ou inspeção visual até haver referência aprovada.
+- **JAR** inspeciona o artefato distribuído. **Lógica** usa relógio controlado e eventos observáveis. **Mundo** exige registros e um mundo do loader. **Cliente** exige o cliente real. **MP** usa servidor dedicado com dois clientes independentes. **Revisão** exige escuta ou inspeção visual até haver referência aprovada.
 
 `.\gradlew :common:dopplerBenchmark` mede o tempo do cálculo do Doppler por tick. Só relata: tempo de relógio varia demais para reprovar um build.
 
@@ -99,52 +110,52 @@ Valores extraídos de `HornDefinitions`. Comparar com uma referência revisada a
 
 ## Distribuição, registros e recursos
 
-| ID | Prioridade · ambiente | Cenário e critério de aceite |
-|---|---|---|
-| DIST-01 | P0 · JAR | Abrir o JAR de produção. Conferir metadados expandidos, versão, dependências, extensão de enum e classes referenciadas. Excluir showcase, testes e cópias dos mods externos. |
-| DIST-02 | P0 · Mundo + Cliente | Iniciar cliente e dedicado em cada perfil. Entrar no mundo, recarregar dados e recursos, sair e reabrir. Sem falha de registro, classe opcional ausente ou classe exclusiva do cliente no dedicado. |
-| CAT-01 | P0 · Mundo | Conferir as 15 definições da tabela, bloco, item, entidade de bloco, aba criativa e suporte ao apito. Todas funcionam como apito de trem. Nenhum bloco de prévia fica registrado. Os dois itens intermediários devem existir com IDs distintos. |
-| CAT-02 | P1 · Lógica | Em registro isolado, tentar ID duplicado e registro após congelamento. Ambos falham sem substituir a definição anterior. Consulta desconhecida não inicia som. |
-| CAT-03 | P0 · JAR + Mundo | Validar os 15 caminhos de receita, um por buzina e sem desenho mecânico repetido, ingredientes, padrões e saída. Fabricar um exemplar por tipo. Nas duas sequenciadas, acompanhar intermediário, operações, repetições e produto final. |
-| CAT-04 | P1 · JAR | Resolver estados, modelos de bloco e item, pais, texturas, peças móveis e loot. Validar chaves EN/pt-BR de nomes, notas, legendas, atalhos e dicas, com parâmetros compatíveis. Conferir nas UVs laterais do atlas o tom mais claro do latão em uma peça visível de cada horn ajustada (Bulb, Classic, Bugle, Truck, as cinco bocas da Train, Steam, Tyfon e Submarine), o reflexo da Bugle já na campana, e o cobre mais escuro que o latão na cinta e na garganta das duas saídas da Tyfon. |
-| CAT-05 | P0 · JAR + Cliente | Para cada uma das 15 buzinas, conferir os clipes das 25 notas, incluindo as variantes abafadas do Submarine. Cruzar sounds.json, legenda, caminho com capitalização exata e OGG decodificável. Os 44 eventos registrados sem nota tocam a nota do meio. Não sobra clipe sem uso nem recurso `new_` no JAR. |
-| CAT-06 | P1 · Mundo | Reabrir um mundo de antes da afinação, com `Note` de 0 a 4, água e energia salvas. Cada nota antiga vira a mais próxima da escala, em nota única e estilo Normal. Conferir os dois controladores grandes e ausência de itens perdidos ou substituídos. |
+| ID | Prioridade · ambiente | Cenário e critério de aceite | 1.21.1 | Forge 1.20.1 | Fabric 1.20.1 |
+|---|---|---|---|---|---|
+| DIST-01 | P0 · JAR | Abrir o JAR de produção. Conferir metadados expandidos, versão, dependências, extensão de enum e classes referenciadas. Excluir showcase, testes e cópias dos mods externos. | T | T | T |
+| DIST-02 | P0 · Mundo + Cliente | Iniciar cliente e dedicado em cada perfil. Entrar no mundo, recarregar dados e recursos, sair e reabrir. Sem falha de registro, classe opcional ausente ou classe exclusiva do cliente no dedicado. | T | R | R |
+| CAT-01 | P0 · Mundo | Conferir as 15 definições da tabela, bloco, item, entidade de bloco, aba criativa e suporte ao apito. Todas funcionam como apito de trem. Nenhum bloco de prévia fica registrado. Os dois itens intermediários devem existir com IDs distintos. | T | T | T |
+| CAT-02 | P1 · Lógica | Em registro isolado, tentar ID duplicado e registro após congelamento. Ambos falham sem substituir a definição anterior. Consulta desconhecida não inicia som. | T | C | C |
+| CAT-03 | P0 · JAR + Mundo | Validar os 15 caminhos de receita, um por buzina e sem desenho mecânico repetido, ingredientes, padrões e saída. Fabricar um exemplar por tipo. Nas duas sequenciadas, acompanhar intermediário, operações, repetições e produto final. | T | T | T |
+| CAT-04 | P1 · JAR | Resolver estados, modelos de bloco e item, pais, texturas, peças móveis e loot. Validar chaves EN/pt-BR de nomes, notas, legendas, atalhos e dicas, com parâmetros compatíveis. Conferir nas UVs laterais do atlas o tom mais claro do latão em uma peça visível de cada horn ajustada (Bulb, Classic, Bugle, Truck, as cinco bocas da Train, Steam, Tyfon e Submarine), o reflexo da Bugle já na campana, e o cobre mais escuro que o latão na cinta e na garganta das duas saídas da Tyfon. | T | T | T |
+| CAT-05 | P0 · JAR + Cliente | Para cada uma das 15 buzinas, conferir os clipes das 25 notas, incluindo as variantes abafadas do Submarine. Cruzar sounds.json, legenda, caminho com capitalização exata e OGG decodificável. Os 44 eventos registrados sem nota tocam a nota do meio. Não sobra clipe sem uso nem recurso `new_` no JAR. | T | T | T |
+| CAT-06 | P1 · Mundo | Reabrir um mundo de antes da afinação, com `Note` de 0 a 4, água e energia salvas. Cada nota antiga vira a mais próxima da escala, em nota única e estilo Normal. Conferir os dois controladores grandes e ausência de itens perdidos ou substituídos. | T | T | T |
 
 ## Blocos, afinação e redstone
 
-| ID | Prioridade · ambiente | Cenário e critério de aceite |
-|---|---|---|
-| BL-01 | P0 · Mundo | Colocar cada modelo simples nas seis faces, seco e na água. Conferir boca, colisão, seleção, estado do fluido e remoção. |
-| BL-02 | P0 · Mundo | Colocar Ship e Airship nas quatro direções horizontais. Frente obstruída, fora do limite ou sem espaço deve impedir colocação parcial e consumo indevido. |
-| BL-03 | P0 · Mundo | Acionar, afinar e energizar por cada metade. Ambas apontam ao mesmo controlador. Quebrar qualquer metade no survival remove o par e devolve um item. No criativo, nenhum drop. |
-| BL-04 | P0 · Mundo | Bloco recém-colocado no tick 100. Clicar de mão vazia, interromper o som, repetir após 3 e 4 ticks. Esperar início, bloqueio e novo início. Repetir com item comum, cooldown zero e segundo bloco independente. Ver risco R1. |
-| BL-05 | P0 · Mundo | Em buzina sem afinação (só por addon), usar Wrench até completar a volta. Conferir nota padrão, avanço modular, prévia sem efeitos e texto dos óculos. Shift + Wrench desmonta sem tocar prévia. |
-| BL-06 | P1 · Mundo | Em buzina sem afinação, usar a Wrench durante toque curto e durante som sustentado. O curto é substituído pela prévia. O sustentado permanece ativo e a próxima ativação usa a nota salva. |
-| BL-07 | P0 · Mundo | Aplicar sinal por 1, 4, 5 e 6 ticks no Scooter. Abaixo de 5 completa o ciclo curto. A partir de 5, soltar durante ataque leva à cauda sem sustentação mínima. Repetir atualizações idênticas sem reiniciar. |
-| BL-08 | P0 · Mundo | Alimentar ambas as metades e desligar uma por vez. Só a retirada do último sinal libera o som. Verificar quebra durante sustentação e ausência de fonte órfã. |
-| BL-09 | P0 · Mundo | Salvar, descarregar e recarregar com e sem energia. Conferir Tuning e Powered, retomada única no controlador e silêncio após desligar. Afinação ausente ou desconhecida usa a padrão. |
-| BL-10 | P1 · MP | Afinar por um cliente e observar óculos e nota no segundo após entrada tardia e recarga de chunk. O segundo jogador deve ouvir o mesmo pitch na próxima ativação. |
-| AFI-01 | P0 · Lógica + Cliente | Nas 15 buzinas, a escolha de nota, acorde e estilo (sem estilo nas de toque único) persiste ao salvar, sincroniza e acompanha contraptions. Todo toque dura o mesmo em qualquer nota. Curto toca uma vez por sinal, Normal segura e Expressivo segue a força do sinal. Usar `/showcase tuning`, com as 15 e uma Analog Lever em cada. |
-| AFI-02 | P0 · Cliente | Mirar uma buzina com a Wrench mostra a afinação e "Clique para editar", sem nada desenhado sobre o modelo. Um clique em qualquer face ou metade abre a tela, sem tocar a buzina. Clicar ou arrastar nas tracks toca cada nota e salva a última. A roda move uma nota, ou uma oitava com Shift, e leva o cursor do mouse junto. O chip do estilo ativo fica verde. Bike Bell e Bulb Horn não têm chips. ✓, Esc e a tecla do inventário fecham. Quebrar a buzina fecha a tela. Conferir em inglês e português, com a maior escala de interface que a janela aceita. |
-| AFI-03 | P1 · Mundo | Copiar com o Clipboard a afinação de uma buzina para outra. O estilo só vai para as que têm estilo. |
+| ID | Prioridade · ambiente | Cenário e critério de aceite | 1.21.1 | Forge 1.20.1 | Fabric 1.20.1 |
+|---|---|---|---|---|---|
+| BL-01 | P0 · Mundo | Colocar cada modelo simples nas seis faces, seco e na água. Conferir boca, colisão, seleção, estado do fluido e remoção. | T | T | T |
+| BL-02 | P0 · Mundo | Colocar Ship e Airship nas quatro direções horizontais. Frente obstruída, fora do limite ou sem espaço deve impedir colocação parcial e consumo indevido. | T | T | T |
+| BL-03 | P0 · Mundo | Acionar, afinar e energizar por cada metade. Ambas apontam ao mesmo controlador. Quebrar qualquer metade no survival remove o par e devolve um item. No criativo, nenhum drop. | T | T | T |
+| BL-04 | P0 · Mundo | Bloco recém-colocado no tick 100. Clicar de mão vazia, interromper o som, repetir após 3 e 4 ticks. Esperar início, bloqueio e novo início. Repetir com item comum, cooldown zero e segundo bloco independente. Ver risco R1. | T | T | T |
+| BL-05 | P0 · Mundo | Em buzina sem afinação (só por addon), usar Wrench até completar a volta. Conferir nota padrão, avanço modular, prévia sem efeitos e texto dos óculos. Shift + Wrench desmonta sem tocar prévia. | T | C | C |
+| BL-06 | P1 · Mundo | Em buzina sem afinação, usar a Wrench durante toque curto e durante som sustentado. O curto é substituído pela prévia. O sustentado permanece ativo e a próxima ativação usa a nota salva. | T | C | C |
+| BL-07 | P0 · Mundo | Aplicar sinal por 1, 4, 5 e 6 ticks no Scooter. Abaixo de 5 completa o ciclo curto. A partir de 5, soltar durante ataque leva à cauda sem sustentação mínima. Repetir atualizações idênticas sem reiniciar. | T | T | T |
+| BL-08 | P0 · Mundo | Alimentar ambas as metades e desligar uma por vez. Só a retirada do último sinal libera o som. Verificar quebra durante sustentação e ausência de fonte órfã. | T | T | T |
+| BL-09 | P0 · Mundo | Salvar, descarregar e recarregar com e sem energia. Conferir Tuning e Powered, retomada única no controlador e silêncio após desligar. Afinação ausente ou desconhecida usa a padrão. | T | T | T |
+| BL-10 | P1 · MP | Afinar por um cliente e observar óculos e nota no segundo após entrada tardia e recarga de chunk. O segundo jogador deve ouvir o mesmo pitch na próxima ativação. | T | C | C |
+| AFI-01 | P0 · Lógica + Cliente | Nas 15 buzinas, a escolha de nota, acorde e estilo (sem estilo nas de toque único) persiste ao salvar, sincroniza e acompanha contraptions. Todo toque dura o mesmo em qualquer nota. Curto toca uma vez por sinal, Normal segura e Expressivo segue a força do sinal. Usar `/showcase tuning`, com as 15 e uma Analog Lever em cada. | T | T | T |
+| AFI-02 | P0 · Cliente | Mirar uma buzina com a Wrench mostra a afinação e "Clique para editar", sem nada desenhado sobre o modelo. Um clique em qualquer face ou metade abre a tela, sem tocar a buzina. Clicar ou arrastar nas tracks toca cada nota e salva a última. A roda move uma nota, ou uma oitava com Shift, e leva o cursor do mouse junto. O chip do estilo ativo fica verde. Bike Bell e Bulb Horn não têm chips. ✓, Esc e a tecla do inventário fecham. Quebrar a buzina fecha a tela. Conferir em inglês e português, com a maior escala de interface que a janela aceita. | T | C R | C R |
+| AFI-03 | P1 · Mundo | Copiar com o Clipboard a afinação de uma buzina para outra. O estilo só vai para as que têm estilo. | T | T | T |
 
 ## Ciclo do servidor e efeitos
 
-| ID | Prioridade · ambiente | Cenário e critério de aceite |
-|---|---|---|
-| SOM-01 | P0 · Lógica | Para as 15 buzinas na nota mais grave, na do meio e na mais aguda, e para buzinas sem afinação em cada nota, observar o tick anterior e o tick de cada transição. Toque único termina em repouso. Os demais passam por ataque, sustentação, cauda e repouso. A nota não muda a duração; sem afinação, arredondar duração do clipe dividida pelo pitch. Sustentação mínima permanece fixa. |
-| SOM-02 | P0 · Lógica | Segurar além da duração mínima. Liberar durante ataque e durante sustentação. Conferir uma única cauda. Novo toque durante cauda reinicia o ataque sem perder ouvintes. |
-| SOM-03 | P1 · Lógica | Repetir clique durante ataque e sustentação curta. Ataque não reinicia, novo clique na sustentação renova o mínimo e entrada contínua assume o controle. |
-| SOM-04 | P0 · Lógica | Manter Bike e Bulb energizadas por três repetições. Conferir intervalos por pitch, interrupção das repetições ao soltar e término do último clipe. |
-| SOM-05 | P0 · Lógica | Ativar oito colossais próximas. A nona a 128 blocos é recusada e a 129 é aceita. Excluir a própria fonte e caudas da contagem. Conferir prévia, bypass e outra dimensão. |
-| SOM-06 | P0 · Mundo | Comparar mesma posição em duas dimensões. Remover fonte, matar entidade, parar servidor e reabrir. Limpar apenas a fonte afetada durante o jogo e todas no encerramento. |
-| SOM-07 | P0 · Lógica | Acionar uma buzina declarada muda (nenhuma do catálogo é, então o teste cria uma). As fases, a animação e as partículas seguem os tempos, sem evento de áudio, reação de entidades ou troca do apito de trem. Várias mudas não tiram o canal de uma buzina com som. |
-| CFG-01 | P1 · Lógica | Combinar alcance e volume globais, por tier e por ID. A substituição individual precede o multiplicador global. Testar ID curto, qualificado, valor inválido e recarga sem cache antigo. |
-| CFG-02 | P0 · Mundo | Desabilitar por tier e por ID. Conferir clique, prévia, redstone, tecla e bypass. Nenhum inicia áudio ou efeitos. Reabilitar e tentar novamente. |
-| CFG-03 | P1 · Lógica | Gerar os arquivos de configuração de cliente e servidor. Caminhos, comentários, faixas e padrões iguais aos gravados, para que ninguém perca ajustes ao atualizar. |
-| FX-01 | P1 · Mundo | Em cada raio abaixo, posicionar alvos dentro, na borda e fora, inclusive na diagonal. Observar ação correspondente e ausência de reação fora da esfera. |
-| FX-02 | P1 · Mundo | Comparar animal livre, domesticado, sentado, na guia e com passageiro. Domesticados e sentados são ignorados. Guia ou passageiro impedem fuga. Usar terreno com rota de fuga viável. |
-| FX-03 | P1 · Mundo | Comparar prévia, clique e sustentação por 59, 60 e 61 ticks. Prévia não afeta entidades. Validar repetição sob energia, opção de acordar jogadores desligada e substituição de raio por ID. |
+| ID | Prioridade · ambiente | Cenário e critério de aceite | 1.21.1 | Forge 1.20.1 | Fabric 1.20.1 |
+|---|---|---|---|---|---|
+| SOM-01 | P0 · Lógica | Para as 15 buzinas na nota mais grave, na do meio e na mais aguda, e para buzinas sem afinação em cada nota, observar o tick anterior e o tick de cada transição. Toque único termina em repouso. Os demais passam por ataque, sustentação, cauda e repouso. A nota não muda a duração; sem afinação, arredondar duração do clipe dividida pelo pitch. Sustentação mínima permanece fixa. | T | T | T |
+| SOM-02 | P0 · Lógica | Segurar além da duração mínima. Liberar durante ataque e durante sustentação. Conferir uma única cauda. Novo toque durante cauda reinicia o ataque sem perder ouvintes. | T | T | T |
+| SOM-03 | P1 · Lógica | Repetir clique durante ataque e sustentação curta. Ataque não reinicia, novo clique na sustentação renova o mínimo e entrada contínua assume o controle. | T | T | T |
+| SOM-04 | P0 · Lógica | Manter Bike e Bulb energizadas por três repetições. Conferir intervalos por pitch, interrupção das repetições ao soltar e término do último clipe. | T | T | T |
+| SOM-05 | P0 · Lógica | Ativar oito colossais próximas. A nona a 128 blocos é recusada e a 129 é aceita. Excluir a própria fonte e caudas da contagem. Conferir prévia, bypass e outra dimensão. | T | T | T |
+| SOM-06 | P0 · Mundo | Comparar mesma posição em duas dimensões. Remover fonte, matar entidade, parar servidor e reabrir. Limpar apenas a fonte afetada durante o jogo e todas no encerramento. | T | T | T |
+| SOM-07 | P0 · Lógica | Acionar uma buzina declarada muda (nenhuma do catálogo é, então o teste cria uma). As fases, a animação e as partículas seguem os tempos, sem evento de áudio, reação de entidades ou troca do apito de trem. Várias mudas não tiram o canal de uma buzina com som. | T | C | C |
+| CFG-01 | P1 · Lógica | Combinar alcance e volume globais, por tier e por ID. A substituição individual precede o multiplicador global. Testar ID curto, qualificado, valor inválido e recarga sem cache antigo. | T | T | T |
+| CFG-02 | P0 · Mundo | Desabilitar por tier e por ID. Conferir clique, prévia, redstone, tecla e bypass. Nenhum inicia áudio ou efeitos. Reabilitar e tentar novamente. | T | T | T |
+| CFG-03 | P1 · Lógica | Gerar os arquivos de configuração de cliente e servidor. Caminhos, comentários, faixas e padrões iguais aos gravados, para que ninguém perca ajustes ao atualizar. | T | C | C |
+| FX-01 | P1 · Mundo | Em cada raio abaixo, posicionar alvos dentro, na borda e fora, inclusive na diagonal. Observar ação correspondente e ausência de reação fora da esfera. | T | T | T |
+| FX-02 | P1 · Mundo | Comparar animal livre, domesticado, sentado, na guia e com passageiro. Domesticados e sentados são ignorados. Guia ou passageiro impedem fuga. Usar terreno com rota de fuga viável. | T | T | T |
+| FX-03 | P1 · Mundo | Comparar prévia, clique e sustentação por 59, 60 e 61 ticks. Prévia não afeta entidades. Validar repetição sob energia, opção de acordar jogadores desligada e substituição de raio por ID. | T | T | T |
 
 | Tier | Olhar | Fugir | Acordar aldeão | Acordar jogador |
 |---|---:|---:|---:|---:|
@@ -155,113 +166,113 @@ Valores extraídos de `HornDefinitions`. Comparar com uma referência revisada a
 
 ## Itens de mão e Bulb Horn
 
-| ID | Prioridade · ambiente | Cenário e critério de aceite |
-|---|---|---|
-| MAO-01 | P0 · Mundo | Bike e Bulb no ar tocam sem consumir o item. Contra superfície válida colocam o bloco. Repetir andando e montado. O som acompanha o jogador. |
-| MAO-02 | P1 · Mundo | Segurar o uso da Bike Bell repete o toque no intervalo do ciclo. Soltar interrompe a repetição. Recusa por configuração não consome cooldown. Testar mão secundária e troca de item. |
-| MAO-03 | P0 · Lógica | Bulb em uma mão, pressionar em 0 e renovar a cada 4 ticks. Esperar batidas em 0, 12 e 24. Soltar interrompe a próxima repetição. Repetir só na secundária. |
-| MAO-04 | P0 · MP | Duas Bulb, toque no tick 0 e soltura no 1. Principal em 0 e secundária em 6, sem terceiro toque. Com uso contínuo, principal em 0/12/24 e secundária em 6/18/30. Verificar áudio, mão, pose e intervalo em ambos os clientes. |
-| MAO-05 | P0 · Lógica | Repetir com cooldown 10 e 16. Dupla usa intervalo máximo entre 6 e cooldown, ciclo de dois intervalos. Individual usa máximo entre 12 e cooldown. Cliques próximos não aceleram o relógio. |
-| MAO-06 | P0 · MP | Retirar a secundária antes da segunda batida, trocar a principal, morrer, virar espectador ou parar de renovar por mais de 6 ticks. Não criar batida de uma mão ausente nem manter repetição presa. |
-| MAO-07 | P0 · MP | Recusar a primeira batida por configuração. Não enviar pose nem agendar segunda batida. Reabilitar e testar primeiro toque válido. Dois jogadores não compartilham relógio. |
-| MAO-08 | P1 · Cliente + Revisão | Canhoto e destro, primeira e terceira pessoa, andando e parado. Em uso contínuo ou cliques próximos, braço permanece erguido, cada aperto completa e a mão volta ao repouso após parar. Verificar também no observador. |
+| ID | Prioridade · ambiente | Cenário e critério de aceite | 1.21.1 | Forge 1.20.1 | Fabric 1.20.1 |
+|---|---|---|---|---|---|
+| MAO-01 | P0 · Mundo | Bike e Bulb no ar tocam sem consumir o item. Contra superfície válida colocam o bloco. Repetir andando e montado. O som acompanha o jogador. | T | T | T |
+| MAO-02 | P1 · Mundo | Segurar o uso da Bike Bell repete o toque no intervalo do ciclo. Soltar interrompe a repetição. Recusa por configuração não consome cooldown. Testar mão secundária e troca de item. | T | T | T |
+| MAO-03 | P0 · Lógica | Bulb em uma mão, pressionar em 0 e renovar a cada 4 ticks. Esperar batidas em 0, 12 e 24. Soltar interrompe a próxima repetição. Repetir só na secundária. | T | T | T |
+| MAO-04 | P0 · MP | Duas Bulb, toque no tick 0 e soltura no 1. Principal em 0 e secundária em 6, sem terceiro toque. Com uso contínuo, principal em 0/12/24 e secundária em 6/18/30. Verificar áudio, mão, pose e intervalo em ambos os clientes. | T | T | T |
+| MAO-05 | P0 · Lógica | Repetir com cooldown 10 e 16. Dupla usa intervalo máximo entre 6 e cooldown, ciclo de dois intervalos. Individual usa máximo entre 12 e cooldown. Cliques próximos não aceleram o relógio. | T | T | T |
+| MAO-06 | P0 · MP | Retirar a secundária antes da segunda batida, trocar a principal, morrer, virar espectador ou parar de renovar por mais de 6 ticks. Não criar batida de uma mão ausente nem manter repetição presa. | T | T | T |
+| MAO-07 | P0 · MP | Recusar a primeira batida por configuração. Não enviar pose nem agendar segunda batida. Reabilitar e testar primeiro toque válido. Dois jogadores não compartilham relógio. | T | T | T |
+| MAO-08 | P1 · Cliente + Revisão | Canhoto e destro, primeira e terceira pessoa, andando e parado. Em uso contínuo ou cliques próximos, braço permanece erguido, cada aperto completa e a mão volta ao repouso após parar. Verificar também no observador. | T | R P | R P |
 
 ## Veículos e trens
 
-| ID | Prioridade · ambiente | Cenário e critério de aceite |
-|---|---|---|
-| VEI-01 | P0 · MP | Controlador usa H em contraption e trem com vários vagões. Cada controlador de buzina toca uma vez. Outro veículo fica silencioso. Conferir tecla remapeada e liberação ao perder controle. |
-| VEI-02 | P0 · MP | Tentar iniciar com entidade inexistente, veículo alheio, passageiro sem controle e controlador a 127 e 128 blocos da entidade Create. Só controle válido abaixo de 128 autoriza essa via. |
-| VEI-03 | P0 · Lógica | Renovar a cada 5 ticks, duplicar pressionamento e perder soltura. Aos 20 ticks desde a última renovação ainda há sessão, aos 21 expira. Revalidar ocupação a cada 10. Desconexão e troca de dimensão encerram a sessão. |
-| VEI-04 | P0 · Mundo | Combinar H, apito, redstone e dois jogadores autorizados. Permutar ordem de soltura, incluindo redstone primeiro. Cada fonte inicia uma vez e sustenta até o último responsável sair. No estilo Curto, segurar a tecla toca uma vez só. |
-| VEI-05 | P0 · Mundo | Em movimento, alternar alavanca, contato, bloco e tocha de redstone adjacentes. Conferir direção de saída e ambas as metades. Fonte que depende de rede indisponível não deve travar a estrutura. |
-| VEI-06 | P1 · Mundo | Montar uma buzina afinada, clicar e usar Wrench em movimento, desmontar e montar novamente. Persistir a nota no controlador, sem fonte duplicada. Shift + Wrench não altera afinação em movimento. |
-| VEI-07 | P0 · MP | Girar, mover, desmontar e remover veículo durante sustentação. Comparar posição mundial com a boca do modelo, som e partículas. Ausência temporária de rastreamento no cliente não deve deslocar o som para a origem do mundo. |
-| VEI-08 | P1 · Mundo + Cliente | Tocar em contraption e trem com ouvinte embarcado e fora. Embarcado em qualquer vagão do mesmo trem ouve a nota pura. Outro trem não conta como o mesmo veículo. |
-| TRE-01 | P0 · MP | Sprint nos Train Controls aciona apenas buzinas elegíveis do trem dirigido. Rejeitar UUID inválido ou de outro trem. Repetir com apito Create instalado e H simultâneo. |
-| TRE-02 | P0 · Mundo | Iniciar navegação a 99, 100 e 101 blocos. Observar a flag de anúncio do Create e passagem por 60. Só uma transição armada para desarmada perto do destino gera fila. Testar cancelamento distante e múltiplos vagões observando o mesmo evento. |
-| TRE-03 | P1 · Mundo | Usar trem reto com buzinas separadas por 3 blocos. Conferir disparos defasados em 6 ticks e ordem invertida na marcha a ré. Repetir viagem e parar servidor com fila pendente. |
-| SAB-01 | P0 · MP | Sentar em subnível com duas buzinas e outro veículo ao lado. H alcança apenas controladores carregados do veículo ocupado. Sair do assento, trocar de veículo ou remover subnível libera a sessão. |
-| SAB-02 | P0 · Mundo + Cliente | Transladar e rotacionar subnível. Resolver posição, orientação e efeitos no mundo, mantendo a identidade da fonte do início à parada. Comparar com bloco comum fora do plot. |
-| SAB-03 | P1 · Mundo + Cliente | Projetar a posição anterior do subnível e reconhecer quem está sentado ou em pé nele, sem Doppler para essa pessoa. |
+| ID | Prioridade · ambiente | Cenário e critério de aceite | 1.21.1 | Forge 1.20.1 | Fabric 1.20.1 |
+|---|---|---|---|---|---|
+| VEI-01 | P0 · MP | Controlador usa H em contraption e trem com vários vagões. Cada controlador de buzina toca uma vez. Outro veículo fica silencioso. Conferir tecla remapeada e liberação ao perder controle. | T | T | T |
+| VEI-02 | P0 · MP | Tentar iniciar com entidade inexistente, veículo alheio, passageiro sem controle e controlador a 127 e 128 blocos da entidade Create. Só controle válido abaixo de 128 autoriza essa via. | T | T | T |
+| VEI-03 | P0 · Lógica | Renovar a cada 5 ticks, duplicar pressionamento e perder soltura. Aos 20 ticks desde a última renovação ainda há sessão, aos 21 expira. Revalidar ocupação a cada 10. Desconexão e troca de dimensão encerram a sessão. | T | T | T |
+| VEI-04 | P0 · Mundo | Combinar H, apito, redstone e dois jogadores autorizados. Permutar ordem de soltura, incluindo redstone primeiro. Cada fonte inicia uma vez e sustenta até o último responsável sair. No estilo Curto, segurar a tecla toca uma vez só. | T | T | T |
+| VEI-05 | P0 · Mundo | Em movimento, alternar alavanca, contato, bloco e tocha de redstone adjacentes. Conferir direção de saída e ambas as metades. Fonte que depende de rede indisponível não deve travar a estrutura. | T | T | T |
+| VEI-06 | P1 · Mundo | Montar uma buzina afinada, clicar e usar Wrench em movimento, desmontar e montar novamente. Persistir a nota no controlador, sem fonte duplicada. Shift + Wrench não altera afinação em movimento. | T | T | T |
+| VEI-07 | P0 · MP | Girar, mover, desmontar e remover veículo durante sustentação. Comparar posição mundial com a boca do modelo, som e partículas. Ausência temporária de rastreamento no cliente não deve deslocar o som para a origem do mundo. | T | T | T |
+| VEI-08 | P1 · Mundo + Cliente | Tocar em contraption e trem com ouvinte embarcado e fora. Embarcado em qualquer vagão do mesmo trem ouve a nota pura. Outro trem não conta como o mesmo veículo. | T | C | C |
+| TRE-01 | P0 · MP | Sprint nos Train Controls aciona apenas buzinas elegíveis do trem dirigido. Rejeitar UUID inválido ou de outro trem. Repetir com apito Create instalado e H simultâneo. | T | T | T |
+| TRE-02 | P0 · Mundo | Iniciar navegação a 99, 100 e 101 blocos. Observar a flag de anúncio do Create e passagem por 60. Só uma transição armada para desarmada perto do destino gera fila. Testar cancelamento distante e múltiplos vagões observando o mesmo evento. | T | T | T |
+| TRE-03 | P1 · Mundo | Usar trem reto com buzinas separadas por 3 blocos. Conferir disparos defasados em 6 ticks e ordem invertida na marcha a ré. Repetir viagem e parar servidor com fila pendente. | T | T | T |
+| SAB-01 | P0 · MP | Sentar em subnível com duas buzinas e outro veículo ao lado. H alcança apenas controladores carregados do veículo ocupado. Sair do assento, trocar de veículo ou remover subnível libera a sessão. | T | — | — |
+| SAB-02 | P0 · Mundo + Cliente | Transladar e rotacionar subnível. Resolver posição, orientação e efeitos no mundo, mantendo a identidade da fonte do início à parada. Comparar com bloco comum fora do plot. | T | — | — |
+| SAB-03 | P1 · Mundo + Cliente | Projetar a posição anterior do subnível e reconhecer quem está sentado ou em pé nele, sem Doppler para essa pessoa. | T | — | — |
 
 ### Loconautics em desenvolvimento
 
 Antes de implementar, cruzar LOC-01 a LOC-04 com `LoconauticsCompatTest`, em desenvolvimento paralelo. O arquivo já contempla aplicação de Mixins, renovação e soltura, expiração com outro controle ativo e chegada. Reaproveitar essas verificações e identificar o que ainda precisa de mundo ou multiplayer.
 
-| ID | Prioridade · ambiente | Cenário e critério provisório |
-|---|---|---|
-| LOC-01 | P0 · Mundo | Sem Loconautics, carregar sem erro de Mixin. Com ele, preservar apito Create escolhido. Sem apito nativo, selecionar buzina elegível mais próxima em coordenadas mundiais da composição conectada. |
-| LOC-02 | P0 · MP | Acionar o controle em composição com veículos conectados e um desacoplado. Incluir cada controlador conectado uma vez, sem duplicar a origem. Soltar, desacoplar, remover e perder renovação sem som preso. |
-| LOC-03 | P1 · Mundo | Colocar buzinas energizadas e desligadas junto à caldeira e à fornalha. Somente as energizadas entram no conjunto, sem duplicação por múltiplas faces. Soltar controle preserva redstone ativa. |
-| LOC-04 | P1 · Mundo | Chegada com modelo duplo, fonte já sustentada e bloco descarregado. Tocar uma vez pelo controlador disponível, sem reiniciar som mantido ou carregar região à força. |
+| ID | Prioridade · ambiente | Cenário e critério provisório | 1.21.1 | Forge 1.20.1 | Fabric 1.20.1 |
+|---|---|---|---|---|---|
+| LOC-01 | P0 · Mundo | Sem Loconautics, carregar sem erro de Mixin. Com ele, preservar apito Create escolhido. Sem apito nativo, selecionar buzina elegível mais próxima em coordenadas mundiais da composição conectada. | T | — | — |
+| LOC-02 | P0 · MP | Acionar o controle em composição com veículos conectados e um desacoplado. Incluir cada controlador conectado uma vez, sem duplicar a origem. Soltar, desacoplar, remover e perder renovação sem som preso. | T | — | — |
+| LOC-03 | P1 · Mundo | Colocar buzinas energizadas e desligadas junto à caldeira e à fornalha. Somente as energizadas entram no conjunto, sem duplicação por múltiplas faces. Soltar controle preserva redstone ativa. | T | — | — |
+| LOC-04 | P1 · Mundo | Chegada com modelo duplo, fonte já sustentada e bloco descarregado. Tocar uma vez pelo controlador disponível, sem reiniciar som mantido ou carregar região à força. | T | — | — |
 
 ## Rede e observadores
 
-| ID | Prioridade · ambiente | Cenário e critério de aceite |
-|---|---|---|
-| NET-01 | P0 · Lógica | Codificar e decodificar HornStart, HornPhase, HornPosition, HornStop, BulbHonk, BulbRelease, BikeBellGesture, VehicleHorn e TrainWhistle. Conferir IDs, sentido, campos e consumo completo do buffer. Usar coordenadas negativas, UUID opcional e velocidade fracionária com tolerância de float. |
-| NET-02 | P0 · Lógica | Comparar bloco, entidade, fonte fixa, mãos e dois veículos de mesma posição local. As mãos usam chaves diferentes, mas resolvem a mesma posição do jogador. Alterar posição mutável original não altera chave registrada. |
-| NET-03 | P0 · MP | Scooter no tick 0, ouvinte a 49 blocos. Entrar a 48 no tick 8, sair a 49 no 12. Esperar sincronização em sustentação com 2 ticks decorridos e uma parada. Entre 32 e 48 há rastreamento com ganho zero. |
-| NET-04 | P0 · MP | Entrar durante ataque, sustentação, cauda e toque único. Ataque tardio entra no loop, cauda não inicia voz e toque único só admite entrada até 6 ticks decorridos. Alinhar início à verificação periódica de 4 ticks. |
-| NET-05 | P1 · MP | Fonte móvel sem rastreamento local. Deslocar 4 blocos em 4 ticks e validar velocidade de 1 bloco/tick. Verificar deslocamentos abaixo de 0,05, extrapolação e retorno à resolução local. |
-| NET-06 | P0 · MP | Um ouvinte sai, troca de dimensão e reconecta durante loop. O outro ouvinte continua normalmente. Ao reentrar, receber apenas a fase atual e limpar vozes antigas. |
-| NET-07 | P1 · Cliente | Receber fase, posição ou parada sem início conhecido, parada duplicada e novo início sobre a mesma fonte. Não criar voz fantasma nem deixar duas sustentações simultâneas. |
-| NET-08 | P0 · MP | Fonte fora do alcance do cliente anda e para. O som para no mesmo lugar. Sem novas atualizações, a extrapolação termina em 10 ticks. |
-| NET-09 | P1 · Lógica | Fonte muito lenta informa a velocidade real, medida entre amostras consecutivas. |
-| NET-10 | P1 · Lógica | 300 fontes móveis geram no máximo 2 pacotes de posição por ouvinte a cada 4 ticks, com inícios defasados. |
-| NET-11 | P0 · Lógica | Comparar os bytes de cada pacote com os gravados na versão 3 do protocolo. Todo pacote registrado tem amostra, e todo pacote para o cliente tem tratador. |
-| MULTI-01 | P0 · Lógica | Procurar em `shared` e `common` nomes de loader, de mod que só existe em um target ou de classe de uma só versão. Nada pode aparecer. |
-| MULTI-02 | P0 · Mundo | Na 1.20.1, em cada loader, montar cada receita com os ingredientes que ela pede. Todas dão a sua buzina, e nenhuma pede uma tag vazia. |
+| ID | Prioridade · ambiente | Cenário e critério de aceite | 1.21.1 | Forge 1.20.1 | Fabric 1.20.1 |
+|---|---|---|---|---|---|
+| NET-01 | P0 · Lógica | Codificar e decodificar HornStart, HornPhase, HornPosition, HornStop, BulbHonk, BulbRelease, BikeBellGesture, VehicleHorn e TrainWhistle. Conferir IDs, sentido, campos e consumo completo do buffer. Usar coordenadas negativas, UUID opcional e velocidade fracionária com tolerância de float. | T | T | T |
+| NET-02 | P0 · Lógica | Comparar bloco, entidade, fonte fixa, mãos e dois veículos de mesma posição local. As mãos usam chaves diferentes, mas resolvem a mesma posição do jogador. Alterar posição mutável original não altera chave registrada. | T | T | T |
+| NET-03 | P0 · MP | Scooter no tick 0, ouvinte a 49 blocos. Entrar a 48 no tick 8, sair a 49 no 12. Esperar sincronização em sustentação com 2 ticks decorridos e uma parada. Entre 32 e 48 há rastreamento com ganho zero. | T | T | T |
+| NET-04 | P0 · MP | Entrar durante ataque, sustentação, cauda e toque único. Ataque tardio entra no loop, cauda não inicia voz e toque único só admite entrada até 6 ticks decorridos. Alinhar início à verificação periódica de 4 ticks. | T | T | T |
+| NET-05 | P1 · MP | Fonte móvel sem rastreamento local. Deslocar 4 blocos em 4 ticks e validar velocidade de 1 bloco/tick. Verificar deslocamentos abaixo de 0,05, extrapolação e retorno à resolução local. | T | C | C |
+| NET-06 | P0 · MP | Um ouvinte sai, troca de dimensão e reconecta durante loop. O outro ouvinte continua normalmente. Ao reentrar, receber apenas a fase atual e limpar vozes antigas. | T | T | T |
+| NET-07 | P1 · Cliente | Receber fase, posição ou parada sem início conhecido, parada duplicada e novo início sobre a mesma fonte. Não criar voz fantasma nem deixar duas sustentações simultâneas. | T | C | C |
+| NET-08 | P0 · MP | Fonte fora do alcance do cliente anda e para. O som para no mesmo lugar. Sem novas atualizações, a extrapolação termina em 10 ticks. | T | T | T |
+| NET-09 | P1 · Lógica | Fonte muito lenta informa a velocidade real, medida entre amostras consecutivas. | T | C | C |
+| NET-10 | P1 · Lógica | 300 fontes móveis geram no máximo 2 pacotes de posição por ouvinte a cada 4 ticks, com inícios defasados. | T | C | C |
+| NET-11 | P0 · Lógica | Comparar os bytes de cada pacote com os gravados na versão 3 do protocolo. Todo pacote registrado tem amostra, e todo pacote para o cliente tem tratador. | T | T | T |
+| MULTI-01 | P0 · Lógica | Procurar em `shared` e `common` nomes de loader, de mod que só existe em um target ou de classe de uma só versão. Nada pode aparecer. | T | T | T |
+| MULTI-02 | P0 · Mundo | Na 1.20.1, em cada loader, montar cada receita com os ingredientes que ela pede. Todas dão a sua buzina, e nenhuma pede uma tag vazia. | — | T | T |
 
 ## Áudio, animação e estabilidade
 
-| ID | Prioridade · ambiente | Cenário e critério de aceite |
-|---|---|---|
-| CLI-01 | P0 · Lógica | Por alcance, medir ganho em 0, 1, ponto intermediário, limite e além. Até 1, ganho integral antes do teto. Depois, queda monotônica até zero. Conferir alcance mínimo, volume mestre zero e teto padrão de 0,85. |
-| CLI-01b | P0 · Lógica | Medir ganho de 0,5 a 16 blocos. Colossais em volume integral até 8 blocos e pelo menos 35% acima de qualquer outro tier. Reduzir `gainHardCap` ainda reduz as colossais; as demais mantêm o teto de 0,85. |
-| CLI-02 | P0 · Cliente + Revisão | Escutar ataque, loop prolongado, cauda e novo ataque nas notas extremas. Conferir transição de 3 ticks sem estalo, buraco ou clipe preso. Em portáteis, a cauda anterior pode terminar sem cortar o novo toque. |
-| CLI-03 | P1 · Cliente | Cruzar bloco seco ou alagado com câmera seca ou submersa. Somente fonte alagada e câmera seca usam variante abafada no Submarine ou ganho ×0,45 nos demais simples. Comparar entrada e saída da água durante loop. Ver R2. |
-| CLI-04 | P1 · Cliente | Criar 23, 24 e 25 fontes sustentadas com distâncias distintas. As 24 mais próximas permanecem audíveis. Mover a câmera e reduzir quantidade para conferir recuperação. Repetir com limite 1. |
-| CLI-05 | P1 · Cliente | Provocar falha de início do loop em ambiente isolado. Verificar nova tentativa após 20 ticks e encerramento após parada. Sair do mundo com vozes e caudas ativas deve silenciar ambas. |
-| CLI-06 | P0 · Cliente | Acima do limite, a voz não ocupa canal, segue as fases e volta sem começar clipe pelo meio. Soltar em silêncio não toca cauda. |
-| CLI-07 | P1 · Cliente | Duas fontes quase à mesma distância no limite não trocam de canal a cada tick. |
-| CLI-08 | P0 · Lógica + Revisão | Em buzina com `pulse`, soltar em instantes variados. O nível no cruzamento varia menos de 0,5 dB, tanto do início para o loop quanto do loop para a cauda. Sem o alinhamento, a mesma medida passa de 3 dB. No cliente real, escutar toques rápidos seguidos, inclusive em movimento. |
-| CLI-09 | P0 · Lógica + Revisão | Ao começar o ataque, os clipes de loop e cauda de cada voz já são lidos. Com os ticks 8% atrasados, a Jericho não perde mais de 2 dB entre início e loop, e em toda buzina o clipe de início dura pelo menos 0,3 s além da troca. No cliente real, escutar o primeiro toque de cada nota depois de abrir o jogo. |
-| DOP-01 | P0 · Lógica | A 28 blocos/s, cerca de +1,47 semitom aproximando e −1,36 afastando. Movimento conjunto é neutro. Pitch final sempre entre 0,5 e 2. |
-| DOP-02 | P0 · Lógica | Passagem rente sem salto nem repique. Teleporte segura o fator por 2 ticks e depois relaxa. |
-| DOP-03 | P0 · Lógica | 100 vozes por 1000 ticks sem alocar memória. |
-| DOP-04, DOP-05 | P0 · Cliente + Revisão | Nas 15 buzinas, mover a fonte e depois o ouvinte. Pitch certo desde o primeiro instante e volta à nota ao parar. |
-| DOP-06 | P0 · Cliente | Passageiro e movimento em formação ouvem a nota pura, mesmo com a câmera interpolada por frame. |
-| DOP-07, DOP-08 | P0 · Cliente | Teleporte, troca de câmera, veículo recriado e troca entre posição local e do servidor não geram pico. |
-| DOP-09 | P1 · Cliente | Pausa congela o fator, `/tick rate` o escala e a config muda sem salto. |
-| DOP-10 | P1 · Cliente | Transições seguem o áudio tocado, sem buraco com pitch alto nem corte com pitch baixo. |
-| DOP-11, DOP-12 | P0 · MP | Os mesmos pacotes soam mais agudos à frente, mais graves atrás e normais a bordo. Portátil muda para os outros, nunca para quem segura. |
-| DOP-13 | P0 · Cliente | Sem buzina tocando, nenhuma leitura de câmera, ouvinte ou fonte. |
-| VIS-01 | P1 · Lógica | Instanciar animador de cada ID. Conferir peças, hierarquia, matrizes finitas, reação à fase, reinício na mesma fase e retorno ao repouso. Interpolar em 0, 0,5 e 1. |
-| VIS-02 | P1 · Cliente + Revisão | Capturar os 15 modelos em inventário, bloco, estrutura móvel e, quando aplicável, na mão. Comparar Flywheel e renderização alternativa. Conferir pivôs, partes emissivas, encaixe das metades, orientação e ausência de peças duplicadas. |
-| VIS-03 | P1 · Cliente | Conferir partículas na boca durante rotação, movimento, água e redução de densidade até zero. Verificar recarga de recursos e retorno de região descarregada sem animação congelada. |
-| VIS-04 | P1 · Cliente | Tremor só no tier 4. Com envelope cheio, força relativa 1, 0,25 e 0 a 0, 5 e 10 blocos. Múltiplas fontes usam o máximo. Desligar, zerar intensidade ou pausar elimina o efeito. |
-| VIS-05 | P1 · Lógica + Cliente | Scooter Horn mantém as duas fendas visíveis e o disco ligado à bobina durante o ataque. Comparar seleção com a malha em repouso e colisão em caixa única nas seis direções. Mirar no vão sob o disco deve alcançar o fundo. |
-| VIS-06 | P1 · Oficina | Verificar o atlas PNG embutido, os limites dos cubos antes das rotações de grupo, as seis faces com UVs válidos e a associação única de cada cubo a um grupo nas oito V1. Revisar a silhueta e os movimentos no comparador e nas fichas individuais. |
-| VIS-07 | P1 · Lógica + Cliente | A hélice da Jericho gira com folga até a borda do bloco e os postes da janela. Mirar nos quadrantes vazios alcança o fundo nas seis direções. O contorno é desenhado sobre as arestas da hélice parada, com a inclinação de 22,5°, e sem ela durante o giro. |
-| VIS-08 | P1 · Lógica + Cliente | Seleção dos dois apitos igual à malha, com os vãos entre campânulas livres. A alavanca não toca a base, não passa do batente e volta ao repouso. O vapor não esconde as campânulas. |
-| VIS-09 | P1 · Lógica + Cliente | A velocidade da hélice da Jericho segue o tom medido nos clipes de início e fim, com erro de até 3%. O pico é 256 RPM em todas as notas e estilos, e 256 × sinal / 15 no Expressivo. Ela para junto com o som, em meia-volta, sem recuar, saltar nem trocar os pixels do eixo, inclusive após corte brusco, toque rápido e novo toque. As pás saem da seleção só enquanto giram. No cliente real, mudar o sinal na alavanca analógica e, ao parar, olhar o eixo e o contorno. |
-| VIS-KLAXON | P1 · Lógica + Cliente | Classic Klaxon tem quatro pás de 6,5 px de diâmetro na janela de 2,5 px. Conferir folga em todo o giro, UVs e malha do item. Nas seis orientações, mirar na boca, no motor, no colar e na placa, liberar o vão sob o cone e preservar a colisão. Comparar o giro, a junta e o pulso durante o toque. |
-| VIS-DUAL | P1 · Lógica + Cliente | Dual Snail Horn mantém os dois braços no eixo durante o toque. Nas seis orientações, conferir malha do item e seleção em repouso, acertar os aros, fundos e suporte e liberar os vãos acima do relé e sob a aguda. Manter a colisão em caixa única. Comparar o encaixe por baixo e a alternância dos jatos no cliente. |
-| VIS-BUGLE | P1 · Lógica + Cliente | Coiled Brass Bugle deixa passar a mira lateral em Y 7, Z 9 e mantém selecionáveis as duas curvas, o comando e a boca. Acompanhar o giro e a volta da válvula pelo lado direito. |
-| VIS-TRUCK | P1 · Lógica + Cliente | Dual Truck Air Horn responde nas tampas em Z 0 e 3 e no distribuidor em Z 12. Mirar entre tubos por cima. Conferir as dobradiças e a ligação das raízes durante a abertura defasada e o retorno. |
-| VIS-DIESEL | P1 · Lógica + Cliente | 5-Chime Train Horn preserva três saídas à frente e duas atrás. Conferir a profundidade do coletor entre os tubos, o vão superior e o apoio no recuo. |
-| VIS-STEAM | P1 · Lógica + Cliente | Multi-Tone Steam Whistle mantém os tubos ligados à cuba durante a elevação. Mirar nas três tampas e no punho. Verificar a alavanca e o alívio sob o vapor. |
-| VIS-TYFON | P1 · Lógica + Cliente | Airship Tyfon mantém os dois ressonadores assentados e o intervalo central aberto até o tanque. Conferir dianteira e traseira nas quatro direções, a junta no recuo, o manômetro e a descarga. |
-| VIS-SUB | P1 · Lógica + Cliente | Submarine Klaxon abre as venezianas sem atravessar a grade. Conferir o apoio da tampa nos quatro postes, a visibilidade da lâmpada girando e o vazio lateral acima da carcaça. |
-| VIS-BELL | P1 · Lógica + Cliente | Bike Bell mantém a seleção igual à malha em repouso nas seis orientações e a colisão em caixa única. Segurar o uso ergue as duas mãos e repete a puxada. |
-| VIS-SHIP | P1 · Lógica + Cliente | Cargo Ship Foghorn tem contorno próprio em cada metade nas quatro direções. Mirar no aro, na base e na ponta do pistão na frente e na cinta, no cilindro e no escape atrás. Manter a colisão. |
-| VIS-COMPARE | P1 · Lógica + Cliente | Executar `/showcase compare` duas vezes. Conferir as 15 horns em cada fileira, na ordem do catálogo. Parede voltada ao sul e bancada para cima, com Ship e Airship horizontais sobre as duas prateleiras. |
-| VIS-TANK | P1 · Lógica + Cliente | Executar `/showcase water_tank` e conferir as seis faces de vidro e o interior preenchido. Remover um vidro e um bloco de água e executar novamente para restaurar o tanque. |
-| EST-01 | P2 · MP | Repetir 100 ciclos de montar, tocar, abandonar e desmontar. Após as caudas, conferir ausência de fontes, sessões, sons, poses e filas pendentes. Comparar memória e tempo por tick com o início. |
-| EST-02 | P2 · MP + Revisão | Repetir Bulb dupla e veículo sob latência, variação de TPS e perda de foco. Registrar tempos em ticks e tempo real. Detectar batidas duplicadas, braço preso e divergência persistente entre clientes. |
-| EST-03 | P0 · Lógica + Cliente + MP | 100 buzinas no mesmo tick, em 1 e em 10 veículos, com vários ouvintes: até 48 canais, um pacote de posição por ouvinte a cada 4 ticks e nada restante no fim. No cliente real, capturar spark em idle, com 1 e com 100, movendo a buzina e movendo o jogador, com o efeito ligado e desligado. |
+| ID | Prioridade · ambiente | Cenário e critério de aceite | 1.21.1 | Forge 1.20.1 | Fabric 1.20.1 |
+|---|---|---|---|---|---|
+| CLI-01 | P0 · Lógica | Por alcance, medir ganho em 0, 1, ponto intermediário, limite e além. Até 1, ganho integral antes do teto. Depois, queda monotônica até zero. Conferir alcance mínimo, volume mestre zero e teto padrão de 0,85. | T | C | C |
+| CLI-01b | P0 · Lógica | Medir ganho de 0,5 a 16 blocos. Colossais em volume integral até 8 blocos e pelo menos 35% acima de qualquer outro tier. Reduzir `gainHardCap` ainda reduz as colossais; as demais mantêm o teto de 0,85. | T | C | C |
+| CLI-02 | P0 · Cliente + Revisão | Escutar ataque, loop prolongado, cauda e novo ataque nas notas extremas. Conferir transição de 3 ticks sem estalo, buraco ou clipe preso. Em portáteis, a cauda anterior pode terminar sem cortar o novo toque. | T | C P | C P |
+| CLI-03 | P1 · Cliente | Cruzar bloco seco ou alagado com câmera seca ou submersa. Somente fonte alagada e câmera seca usam variante abafada no Submarine ou ganho ×0,45 nos demais simples. Comparar entrada e saída da água durante loop. Ver R2. | T | C | C |
+| CLI-04 | P1 · Cliente | Criar 23, 24 e 25 fontes sustentadas com distâncias distintas. As 24 mais próximas permanecem audíveis. Mover a câmera e reduzir quantidade para conferir recuperação. Repetir com limite 1. | T | C | C |
+| CLI-05 | P1 · Cliente | Provocar falha de início do loop em ambiente isolado. Verificar nova tentativa após 20 ticks e encerramento após parada. Sair do mundo com vozes e caudas ativas deve silenciar ambas. | T | C | C |
+| CLI-06 | P0 · Cliente | Acima do limite, a voz não ocupa canal, segue as fases e volta sem começar clipe pelo meio. Soltar em silêncio não toca cauda. | T | C | C |
+| CLI-07 | P1 · Cliente | Duas fontes quase à mesma distância no limite não trocam de canal a cada tick. | T | C | C |
+| CLI-08 | P0 · Lógica + Revisão | Em buzina com `pulse`, soltar em instantes variados. O nível no cruzamento varia menos de 0,5 dB, tanto do início para o loop quanto do loop para a cauda. Sem o alinhamento, a mesma medida passa de 3 dB. No cliente real, escutar toques rápidos seguidos, inclusive em movimento. | T | C P | C P |
+| CLI-09 | P0 · Lógica + Revisão | Ao começar o ataque, os clipes de loop e cauda de cada voz já são lidos. Com os ticks 8% atrasados, a Jericho não perde mais de 2 dB entre início e loop, e em toda buzina o clipe de início dura pelo menos 0,3 s além da troca. No cliente real, escutar o primeiro toque de cada nota depois de abrir o jogo. | T | C P | C P |
+| DOP-01 | P0 · Lógica | A 28 blocos/s, cerca de +1,47 semitom aproximando e −1,36 afastando. Movimento conjunto é neutro. Pitch final sempre entre 0,5 e 2. | T | C | C |
+| DOP-02 | P0 · Lógica | Passagem rente sem salto nem repique. Teleporte segura o fator por 2 ticks e depois relaxa. | T | C | C |
+| DOP-03 | P0 · Lógica | 100 vozes por 1000 ticks sem alocar memória. | T | C | C |
+| DOP-04, DOP-05 | P0 · Cliente + Revisão | Nas 15 buzinas, mover a fonte e depois o ouvinte. Pitch certo desde o primeiro instante e volta à nota ao parar. | T | C P | C P |
+| DOP-06 | P0 · Cliente | Passageiro e movimento em formação ouvem a nota pura, mesmo com a câmera interpolada por frame. | T | C | C |
+| DOP-07, DOP-08 | P0 · Cliente | Teleporte, troca de câmera, veículo recriado e troca entre posição local e do servidor não geram pico. | T | C | C |
+| DOP-09 | P1 · Cliente | Pausa congela o fator, `/tick rate` o escala e a config muda sem salto. | T | C | C |
+| DOP-10 | P1 · Cliente | Transições seguem o áudio tocado, sem buraco com pitch alto nem corte com pitch baixo. | T | C | C |
+| DOP-11, DOP-12 | P0 · MP | Os mesmos pacotes soam mais agudos à frente, mais graves atrás e normais a bordo. Portátil muda para os outros, nunca para quem segura. | T | C | C |
+| DOP-13 | P0 · Cliente | Sem buzina tocando, nenhuma leitura de câmera, ouvinte ou fonte. | T | C | C |
+| VIS-01 | P1 · Lógica | Instanciar animador de cada ID. Conferir peças, hierarquia, matrizes finitas, reação à fase, reinício na mesma fase e retorno ao repouso. Interpolar em 0, 0,5 e 1. | T | C | C |
+| VIS-02 | P1 · Cliente + Revisão | Capturar os 15 modelos em inventário, bloco, estrutura móvel e, quando aplicável, na mão. Comparar Flywheel e renderização alternativa. Conferir pivôs, partes emissivas, encaixe das metades, orientação e ausência de peças duplicadas. | T | R | R |
+| VIS-03 | P1 · Cliente | Conferir partículas na boca durante rotação, movimento, água e redução de densidade até zero. Verificar recarga de recursos e retorno de região descarregada sem animação congelada. | T | R | R |
+| VIS-04 | P1 · Cliente | Tremor só no tier 4. Com envelope cheio, força relativa 1, 0,25 e 0 a 0, 5 e 10 blocos. Múltiplas fontes usam o máximo. Desligar, zerar intensidade ou pausar elimina o efeito. | T | C | C |
+| VIS-05 | P1 · Lógica + Cliente | Scooter Horn mantém as duas fendas visíveis e o disco ligado à bobina durante o ataque. Comparar seleção com a malha em repouso e colisão em caixa única nas seis direções. Mirar no vão sob o disco deve alcançar o fundo. | T | C | C |
+| VIS-06 | P1 · Oficina | Verificar o atlas PNG embutido, os limites dos cubos antes das rotações de grupo, as seis faces com UVs válidos e a associação única de cada cubo a um grupo nas oito V1. Revisar a silhueta e os movimentos no comparador e nas fichas individuais. | T | — | — |
+| VIS-07 | P1 · Lógica + Cliente | A hélice da Jericho gira com folga até a borda do bloco e os postes da janela. Mirar nos quadrantes vazios alcança o fundo nas seis direções. O contorno é desenhado sobre as arestas da hélice parada, com a inclinação de 22,5°, e sem ela durante o giro. | T | C | C |
+| VIS-08 | P1 · Lógica + Cliente | Seleção dos dois apitos igual à malha, com os vãos entre campânulas livres. A alavanca não toca a base, não passa do batente e volta ao repouso. O vapor não esconde as campânulas. | T | C | C |
+| VIS-09 | P1 · Lógica + Cliente | A velocidade da hélice da Jericho segue o tom medido nos clipes de início e fim, com erro de até 3%. O pico é 256 RPM em todas as notas e estilos, e 256 × sinal / 15 no Expressivo. Ela para junto com o som, em meia-volta, sem recuar, saltar nem trocar os pixels do eixo, inclusive após corte brusco, toque rápido e novo toque. As pás saem da seleção só enquanto giram. No cliente real, mudar o sinal na alavanca analógica e, ao parar, olhar o eixo e o contorno. | T | C | C |
+| VIS-KLAXON | P1 · Lógica + Cliente | Classic Klaxon tem quatro pás de 6,5 px de diâmetro na janela de 2,5 px. Conferir folga em todo o giro, UVs e malha do item. Nas seis orientações, mirar na boca, no motor, no colar e na placa, liberar o vão sob o cone e preservar a colisão. Comparar o giro, a junta e o pulso durante o toque. | T | C | C |
+| VIS-DUAL | P1 · Lógica + Cliente | Dual Snail Horn mantém os dois braços no eixo durante o toque. Nas seis orientações, conferir malha do item e seleção em repouso, acertar os aros, fundos e suporte e liberar os vãos acima do relé e sob a aguda. Manter a colisão em caixa única. Comparar o encaixe por baixo e a alternância dos jatos no cliente. | T | C | C |
+| VIS-BUGLE | P1 · Lógica + Cliente | Coiled Brass Bugle deixa passar a mira lateral em Y 7, Z 9 e mantém selecionáveis as duas curvas, o comando e a boca. Acompanhar o giro e a volta da válvula pelo lado direito. | T | C | C |
+| VIS-TRUCK | P1 · Lógica + Cliente | Dual Truck Air Horn responde nas tampas em Z 0 e 3 e no distribuidor em Z 12. Mirar entre tubos por cima. Conferir as dobradiças e a ligação das raízes durante a abertura defasada e o retorno. | T | C | C |
+| VIS-DIESEL | P1 · Lógica + Cliente | 5-Chime Train Horn preserva três saídas à frente e duas atrás. Conferir a profundidade do coletor entre os tubos, o vão superior e o apoio no recuo. | T | C | C |
+| VIS-STEAM | P1 · Lógica + Cliente | Multi-Tone Steam Whistle mantém os tubos ligados à cuba durante a elevação. Mirar nas três tampas e no punho. Verificar a alavanca e o alívio sob o vapor. | T | C | C |
+| VIS-TYFON | P1 · Lógica + Cliente | Airship Tyfon mantém os dois ressonadores assentados e o intervalo central aberto até o tanque. Conferir dianteira e traseira nas quatro direções, a junta no recuo, o manômetro e a descarga. | T | C | C |
+| VIS-SUB | P1 · Lógica + Cliente | Submarine Klaxon abre as venezianas sem atravessar a grade. Conferir o apoio da tampa nos quatro postes, a visibilidade da lâmpada girando e o vazio lateral acima da carcaça. | T | C | C |
+| VIS-BELL | P1 · Lógica + Cliente | Bike Bell mantém a seleção igual à malha em repouso nas seis orientações e a colisão em caixa única. Segurar o uso ergue as duas mãos e repete a puxada. | T | C | C |
+| VIS-SHIP | P1 · Lógica + Cliente | Cargo Ship Foghorn tem contorno próprio em cada metade nas quatro direções. Mirar no aro, na base e na ponta do pistão na frente e na cinta, no cilindro e no escape atrás. Manter a colisão. | T | C | C |
+| VIS-COMPARE | P1 · Lógica + Cliente | Executar `/showcase compare` duas vezes. Conferir as 15 horns em cada fileira, na ordem do catálogo. Parede voltada ao sul e bancada para cima, com Ship e Airship horizontais sobre as duas prateleiras. | T | — | — |
+| VIS-TANK | P1 · Lógica + Cliente | Executar `/showcase water_tank` e conferir as seis faces de vidro e o interior preenchido. Remover um vidro e um bloco de água e executar novamente para restaurar o tanque. | T | — | — |
+| EST-01 | P2 · MP | Repetir 100 ciclos de montar, tocar, abandonar e desmontar. Após as caudas, conferir ausência de fontes, sessões, sons, poses e filas pendentes. Comparar memória e tempo por tick com o início. | T | C | C |
+| EST-02 | P2 · MP + Revisão | Repetir Bulb dupla e veículo sob latência, variação de TPS e perda de foco. Registrar tempos em ticks e tempo real. Detectar batidas duplicadas, braço preso e divergência persistente entre clientes. | T | C | C |
+| EST-03 | P0 · Lógica + Cliente + MP | 100 buzinas no mesmo tick, em 1 e em 10 veículos, com vários ouvintes: até 48 canais, um pacote de posição por ouvinte a cada 4 ticks e nada restante no fim. No cliente real, capturar spark em idle, com 1 e com 100, movendo a buzina e movendo o jogador, com o efeito ligado e desligado. | T | C | C |
 
 ## Riscos e decisões resolvidas
 

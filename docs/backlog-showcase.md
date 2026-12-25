@@ -41,6 +41,6 @@ Fonte: [comentários do vídeo](../comments-71wm8rYBcTk.jsonl). Os números são
 
 ## Versões e distribuição
 
-- **Aberto — Forge 1.20.1.** Há plano de migração em `docs/multiloader-plan.md`; a configuração atual continua NeoForge 1.21.1. Linhas 12, 52 e 69.
+- **Implementado, ainda não publicado — Forge 1.20.1.** O mod compila e passa nos testes em Forge e Fabric 1.20.1. Linhas 12, 52 e 69.
 - **Aberto — Minecraft Bedrock.** Pedido de porte específico para Bedrock, sem implementação encontrada. Linha 119.
 - **Resolvido — Disponibilidade no Modrinth.** O autor confirmou a publicação no próprio fio e publicou o link. Linhas 131, 135 e 157. A disponibilidade externa não foi revalidada nesta revisão.
