@@ -246,6 +246,18 @@ class TunableHornTest {
     }
 
     @Test
+    @DisplayName("AFI-01: With no signal, Expressive climbs once from nothing to full in 30 ticks and lets go there")
+    void expressiveClimbsOnce() {
+        assertEquals(30, BlastStyle.EXPRESSIVE.tapTicks(HornDefinitions.BRASS_BUGLE));
+        assertEquals(0, BlastStyle.EXPRESSIVE.freePressure(0));
+        for (int age = 1; age <= 30; age++) {
+            assertTrue(BlastStyle.EXPRESSIVE.freePressure(age) > BlastStyle.EXPRESSIVE.freePressure(age - 1), "tick " + age);
+        }
+        for (int age : new int[]{30, 31, 100}) assertEquals(1, BlastStyle.EXPRESSIVE.freePressure(age));
+        assertEquals(1, BlastStyle.NORMAL.freePressure(0));
+    }
+
+    @Test
     @DisplayName("Pressure changes volume and pitch only in Expressive")
     void pressure() {
         for (BlastStyle style : BlastStyle.values()) {

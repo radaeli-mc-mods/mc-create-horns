@@ -16,25 +16,26 @@ public enum BlastStyle {
     EXPRESSIVE;
 
     private static final int TOOT_TICKS = 4;
-    private static final int SWELL_TICKS = 50;
+    private static final int RAMP_TICKS = 30;
     private static final float MIN_GAIN = 0.2f;
     /** How flat the lightest pressure plays, in semitones. */
     private static final double MAX_BEND = 2;
 
     /** How long a click holds the horn, from the start of the attack. */
     public int tapTicks(HornDefinition horn) {
-        int usual = horn.startTicks() + horn.minSustainTicks();
         return switch (this) {
             case SHORT -> TOOT_TICKS;
-            case NORMAL -> usual;
-            case EXPRESSIVE -> Math.max(SWELL_TICKS, usual);
+            case NORMAL -> horn.startTicks() + horn.minSustainTicks();
+            case EXPRESSIVE -> RAMP_TICKS;
         };
     }
 
-    /** Pressure, 0 to 1, of a blast with no signal to follow: Expressive demonstrates itself with two swells. */
-    public float freePressure(int age, int tapTicks) {
-        if (this != EXPRESSIVE || age > tapTicks + TOOT_TICKS) return 1;
-        return (float) (0.55 - 0.45 * Math.cos(4 * Math.PI * Mth.clamp(age / (double) tapTicks, 0, 1)));
+    /**
+     * Pressure, 0 to 1, of a blast with no signal to follow: Expressive demonstrates itself by climbing from nothing to
+     * full, where a click lets go of it.
+     */
+    public float freePressure(int age) {
+        return this == EXPRESSIVE ? Mth.clamp(age / (float) RAMP_TICKS, 0, 1) : 1;
     }
 
     /** Share of its full strength, 0 to 1, that the horn blows with at a pressure from 0 to 1. */

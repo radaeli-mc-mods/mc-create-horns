@@ -388,7 +388,7 @@ final class HornVoice implements HornSoundInstance.GainSource {
     private float targetPressure(long now) {
         if (tuning == null) return 1;
         return signal > 0 ? signal / 15f
-                : tuning.style().freePressure((int) (now - started), tuning.style().tapTicks(definition));
+                : tuning.style().freePressure((int) (now - started));
     }
 
     // --- gain / position ---
