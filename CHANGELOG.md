@@ -9,7 +9,7 @@ project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
-- **Minecraft 1.20.1 on Forge** — All 15 horns, the tuning screen, train whistles and the vehicle key, for Create 6.0.8 or newer. **Sable**, **Create Aeronautics** and **Loconautics** stay on 1.21.1.
+- **Minecraft 1.20.1 on Forge and Fabric** — All 15 horns, the tuning screen, train whistles and the vehicle key, for Create 6.0.8 on Forge and Create Fabric 6.0.8.1 (build 1744) on Fabric, or newer. **Sable**, **Create Aeronautics** and **Loconautics** stay on 1.21.1.
 - **Three new Heavy horns** — The **Jericho Siren** spins its propeller up into a rising wail and winds down when released, the **Ocean Liner Whistle** bellows through three bells, and the **British Twin Whistle** shrieks through two. All three are made with Mechanical Crafters.
 - **Tuning screen** — Right-clicking a placed horn with a Wrench now opens a screen instead of moving to the next note. Click, drag or scroll through 25 notes, alone or as one of 4 chords, and hear each choice as you make it. `advancedTuningPanel` in the client config shows musical names instead of the simple ones.
 - Pointing a Wrench at a placed horn shows its current tuning, and a Clipboard copies it to other horns.
