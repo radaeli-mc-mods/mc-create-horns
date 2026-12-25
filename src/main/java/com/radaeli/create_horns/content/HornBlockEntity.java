@@ -1,7 +1,7 @@
 package com.radaeli.create_horns.content;
 
 import java.util.List;
-import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -9,6 +9,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Block;
@@ -34,9 +35,8 @@ import com.radaeli.create_horns.config.HornsClientConfig;
 import com.radaeli.create_horns.config.HornsServerConfig;
 import com.radaeli.create_horns.registry.ModBlockEntities;
 import com.radaeli.create_horns.tuning.BlastStyle;
+import com.radaeli.create_horns.tuning.HornSetting;
 import com.radaeli.create_horns.tuning.HornTuning;
-import com.radaeli.create_horns.tuning.StylePanel;
-import com.radaeli.create_horns.tuning.TuningPanel;
 
 /**
  * Block entity of every horn block. Stores the selected note and redstone state on the server and holds the
@@ -47,8 +47,8 @@ public class HornBlockEntity extends SmartBlockEntity implements HornStateHolder
     /** Input shorter than this is a pulse: the short cycle plays to its natural end (PRD §4.1). */
     public static final int PULSE_THRESHOLD_TICKS = 5;
 
-    /** Sounds a tuning on the client; does nothing on a dedicated server. */
-    private static BiConsumer<HornBlockEntity, HornTuning> previewPlayer = (horn, tuning) -> {};
+    /** Set by the client. */
+    private static Consumer<HornBlockEntity> tuningScreen = horn -> {};
 
     private final HornClientState clientState = new HornClientState();
     private int note = -1;
@@ -62,13 +62,13 @@ public class HornBlockEntity extends SmartBlockEntity implements HornStateHolder
         super(ModBlockEntities.HORN.get(), pos, state);
     }
 
-    /** Tunable horns get their panels on every part. Called by the super constructor. */
+    /** Tunable horns get their settings on every part. Called by the super constructor. */
     @Override
     public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
         HornDefinition def = definition();
         if (def == null || !def.isTunable()) return;
-        behaviours.add(new TuningPanel(this, def));
-        if (def.audioMode() != AudioMode.ONESHOT) behaviours.add(new StylePanel(this));
+        behaviours.add(new HornSetting(this, HornSetting.Part.NOTE));
+        if (def.audioMode() != AudioMode.ONESHOT) behaviours.add(new HornSetting(this, HornSetting.Part.STYLE));
     }
 
     public @Nullable HornDefinition definition() {
@@ -118,15 +118,19 @@ public class HornBlockEntity extends SmartBlockEntity implements HornStateHolder
         return played;
     }
 
-    /** Wrench (not sneaking): interrupt any preview/tap cycle, advance to the next note, then preview it. */
-    public void cycleNote(@Nullable Player player) {
+    /** Wrench (not sneaking), on both sides: opens the tuning screen, or selects the next note of a horn without tuning. */
+    public void useWrench() {
+        HornDefinition def = definition();
+        if (def == null || level == null) return;
+        if (!def.isTunable()) cycleNote();
+        else if (level.isClientSide) tuningScreen.accept(this);
+    }
+
+    /** Interrupts any preview/tap cycle, advances to the next note, then previews it. */
+    private void cycleNote() {
         if (!(level instanceof ServerLevel server)) return;
         HornDefinition def = definition();
         if (def == null) return;
-        if (def.isTunable()) { // tuned on its panels, so the Wrench only sounds it
-            click(player);
-            return;
-        }
         HornSource source = source();
         boolean held = HornsApi.isHeld(server, source);
         if (!held && HornsApi.isActive(server, source)) HornsApi.stop(server, source);
@@ -160,19 +164,8 @@ public class HornBlockEntity extends SmartBlockEntity implements HornStateHolder
         return true;
     }
 
-    /** Client side: only the player using the panel hears it. */
-    public void preview(HornTuning tuning) {
-        HornBlockEntity ctrl = controller();
-        if (ctrl != null && level != null && level.isClientSide) previewPlayer.accept(ctrl, tuning);
-    }
-
-    public static void setPreviewPlayer(BiConsumer<HornBlockEntity, HornTuning> player) {
-        previewPlayer = player;
-    }
-
-    public void clickController(Player player) {
-        HornBlockEntity ctrl = controller();
-        if (ctrl != null) ctrl.click(player);
+    public static void setTuningScreen(Consumer<HornBlockEntity> screen) {
+        tuningScreen = screen;
     }
 
     private void startHeld(ServerLevel server) {
@@ -191,15 +184,19 @@ public class HornBlockEntity extends SmartBlockEntity implements HornStateHolder
         return Math.max(1, strength);
     }
 
-    private void addTuningTooltip(List<Component> tooltip, HornDefinition def) {
+    /** Mood and note, named as the client config says. */
+    public MutableComponent tuningText(HornDefinition def) {
         boolean advanced = HornsClientConfig.advancedTuning();
         HornTuning tuning = tuning();
-        CreateLang.builder().add(Component.translatable("create_horns.goggles.tuning",
-                Component.translatable(tuning.mood().translationKey(advanced)),
-                advanced ? tuning.scientificName(def.rootKey()) : tuning.noteName(def.rootKey()), tuning.steps())).forGoggles(tooltip);
+        return Component.translatable("create_horns.goggles.tuning", Component.translatable(tuning.mood().translationKey(advanced)),
+                advanced ? tuning.scientificName(def.rootKey()) : tuning.noteName(def.rootKey()), tuning.steps());
+    }
+
+    private void addTuningTooltip(List<Component> tooltip, HornDefinition def) {
+        CreateLang.builder().add(tuningText(def)).forGoggles(tooltip);
         if (def.audioMode() == AudioMode.ONESHOT) return;
         CreateLang.builder().add(Component.translatable("create_horns.goggles.style",
-                Component.translatable(tuning.style().getTranslationKey()))).forGoggles(tooltip);
+                Component.translatable(tuning().style().translationKey()))).forGoggles(tooltip);
     }
 
     @Override

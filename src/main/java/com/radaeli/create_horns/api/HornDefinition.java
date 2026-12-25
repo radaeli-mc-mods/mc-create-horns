@@ -239,7 +239,7 @@ public final class HornDefinition {
          */
         public Builder silent() { this.silent = true; return noTrainWhistle(); }
         /**
-         * Makes the horn tunable: it gets the tuning panels, and needs a clip for each note of two octaves, named
+         * Makes the horn tunable: it gets the tuning screen, and needs a clip for each note of two octaves, named
          * {@code horn.<id>.<note>.<part>}. Its {@link #notes} then only translate the notes in older saves.
          *
          * @param hz pitch of its middle note, which is rounded to the scale

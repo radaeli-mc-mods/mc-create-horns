@@ -98,7 +98,7 @@ Níveis em dB, relativos à fundamental do grave, medidos acompanhando a queda l
 3. **Conferência.** Feita nas sete variantes com um script avulso: harmônicos a 0,1 dB das tabelas, tom a menos de 1 cent, subida e descida conforme o perfil e emenda exata. Falta trazer essa conferência para o repositório com os perfis finais. `compare.mjs` não serve, porque mediria também o ruído da cena.
 4. **Escuta.** Uma página por horn com o trecho da referência e as variantes no mesmo volume: Jericó limpa e com ronco, Transatlântico com 2 e 3 sinos, Britânico com 1 e 2. **Você escolhe antes de qualquer integração.**
 5. **Integração.** Render em `audio-src/<id>/master.wav`, `meta.json` com `equal_gain` e os pontos de loop do perfil, `build_sounds.py`, novos timings e remoção de `.silent()`. Isso libera também o apito de trem. Conferir se a hélice da Jericó acompanha a subida de 2 s.
-6. **Notas.** Como nas outras 12: um conjunto de clipes por nota, feito do rascunho por `horn-clips.mjs`, com os painéis de afinação.
+6. **Notas.** Como nas outras 12: um conjunto de clipes por nota, feito do rascunho por `horn-clips.mjs`, com a tela de afinação.
 7. **Fechamento.** Legendas, receitas, `SILENT` em `DistributionAndCatalogTest`, `SilentHornTest`, testes novos, `matriz-regressao.md`, `matriz-audio.md`, créditos, changelog e `mod-docs`. Testes nos perfis Ferrovia, Voo e Base.
 
 Ordem sugerida: Britânico (não precisa da etapa 1), Transatlântico, Jericó.

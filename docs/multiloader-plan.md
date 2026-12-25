@@ -30,7 +30,7 @@ A migração mantém as versões fixadas hoje (Sable 2.0.5, Aeronautics 1.3.2). 
 Entram nos três targets:
 
 - as 15 buzinas do catálogo e as cópias `new_` de comando;
-- blocos de uma e duas partes, notas, Wrench, óculos e painel de afinação;
+- blocos de uma e duas partes, notas, Wrench, óculos e tela de afinação;
 - redstone, contraptions, trens do Create, apito de condução, chegada automática e tecla H;
 - Bike Bell e Bulb Horn na mão, em primeira e terceira pessoa;
 - animações com Flywheel e sem ele, partículas e tremor de câmera;
@@ -120,7 +120,7 @@ Dos arquivos sem Minecraft, só `DopplerModel` precisa mudar, porque `Math.clamp
 | `HornBlock`, `LargeHornBlock` | `useItemOn` e `useWithoutItem` | `use` | classe base por versão chama a mesma lógica |
 | Métodos de bloco | `protected` | `public` | declarar `public`, que compila nas duas |
 | `playerWillDestroy` | devolve `BlockState` | `void` | classe base por versão |
-| `SmartBlockEntity` e painéis | `read/write` com `HolderLookup.Provider` | sem o parâmetro | classe base por versão |
+| `SmartBlockEntity` e ajustes de afinação | `read/write` com `HolderLookup.Provider` | sem o parâmetro | classe base por versão |
 | Rede | `CustomPacketPayload` e `StreamCodec` | `FriendlyByteBuf` | ver seção 5 |
 | `writeVec3` e `readVec3` | existem | não existem | gravar três `double` |
 | `PoseStack.mulPose(Matrix4f)` | atualiza posição e normais | `mulPoseMatrix` só muda a posição | helper `HornMatrices.mul`, ver abaixo |
@@ -170,8 +170,8 @@ As classes do Create e do Flywheel que o mod importa existem no 6.0.8 Forge e no
 | Transformação em primeira pessoa | `IClientItemExtensions` | igual, via `initializeClient` | mixin em `ItemInHandRenderer` |
 | Pose dos braços | extensão de enum | `ArmPose.create` | mixin em `HumanoidModel` |
 | Modelo do item na mão | `ModifyBakingResult` | igual | `ModelLoadingPlugin` e `BuiltinItemRendererRegistry` |
-| Rolagem no painel de afinação | `MouseScrolled.Pre` | igual | `ScreenMouseEvents.allowMouseScroll` |
-| Silenciar o clique do Create no painel | `PlaySoundEvent` | igual | `PlaySoundCallback` (Porting Lib) |
+| Tela de afinação | `mouseScrolled` com dois eixos | um eixo | um eixo |
+| Dica de afinação ao mirar | `ClientTickEvent.Post` | `TickEvent` com `Phase.END` | `ClientTickEvents.END_CLIENT_TICK` |
 | `PulseLock` | `PlaySoundSourceEvent` | igual | mixin em `SoundEngine`, logo após o canal tocar |
 | Campo `Channel.source` | access transformer | access transformer com nome SRG | access widener |
 

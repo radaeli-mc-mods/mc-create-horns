@@ -303,7 +303,7 @@ class BlockAndPersistenceTest {
         // Short tap then wrench -> preview of new note
         be.click(player);
         packets.clear();
-        be.cycleNote(player);
+        be.useWrench();
         assertEquals(2, be.noteIndex());
         List<HornStartPayload> starts = packets.ofType(HornStartPayload.class);
         assertEquals(1, starts.size());
@@ -316,7 +316,7 @@ class BlockAndPersistenceTest {
         assertEquals(HornPhase.SUSTAIN, HornsApi.phase(world.level(), source));
         packets.clear();
 
-        be.cycleNote(player);
+        be.useWrench();
         assertEquals(0, be.noteIndex());
         assertEquals(HornPhase.SUSTAIN, HornsApi.phase(world.level(), source));
         assertTrue(packets.ofType(HornStartPayload.class).isEmpty());

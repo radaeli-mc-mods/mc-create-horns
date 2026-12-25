@@ -180,9 +180,7 @@ public class LargeHornBlock extends Block implements EntityBlock, IWrenchable, H
     @Override
     public InteractionResult onWrenched(BlockState state, UseOnContext context) {
         Level level = context.getLevel();
-        if (!level.isClientSide && level.getBlockEntity(backPos(context.getClickedPos(), state)) instanceof HornBlockEntity be) {
-            be.cycleNote(context.getPlayer());
-        }
+        if (level.getBlockEntity(backPos(context.getClickedPos(), state)) instanceof HornBlockEntity be) be.useWrench();
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 

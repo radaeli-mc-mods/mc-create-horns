@@ -76,7 +76,7 @@ public final class ClientHornManager {
         }
     }
 
-    /** Sounds a tuning for this player only. Replaces the last one, so dragging across the panel does not pile notes up. */
+    /** Sounds a tuning for this player only. Replaces the last one, so dragging across the tuning screen does not pile notes up. */
     public static void preview(HornBlockEntity horn, HornTuning tuning) {
         ClientLevel level = Minecraft.getInstance().level;
         HornDefinition def = horn.definition();

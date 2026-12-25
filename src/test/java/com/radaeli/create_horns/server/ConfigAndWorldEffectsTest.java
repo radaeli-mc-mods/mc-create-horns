@@ -134,7 +134,7 @@ class ConfigAndWorldEffectsTest {
         ConfigTestSupport.setServer("antispam.disabledHorns", List.of("klaxon_horn", "create_horns:brass_bugle"));
 
         assertFalse(be.click(player));
-        be.cycleNote(player); // no preview
+        be.useWrench(); // no preview
         be.updateRedstone(true);
         bell.use(world.level(), player, InteractionHand.MAIN_HAND);
         VehicleHornKeyHandler.handle(player, new VehicleHornPayload(true, -1));
