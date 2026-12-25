@@ -2,33 +2,24 @@ package com.radaeli.create_horns.tuning;
 
 import java.util.Locale;
 
-import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.INamedIconOptions;
-import com.simibubi.create.foundation.gui.AllIcons;
-
 import net.minecraft.util.Mth;
 
 import com.radaeli.create_horns.api.HornDefinition;
 
 /** How a tunable horn answers a click or a signal. Saved by order. */
-public enum BlastStyle implements INamedIconOptions {
+public enum BlastStyle {
     /** One toot per click or rising signal. */
-    SHORT(AllIcons.I_PRIORITY_LOW),
+    SHORT,
     /** Full blast for as long as the signal lasts. */
-    NORMAL(AllIcons.I_PRIORITY_HIGH),
+    NORMAL,
     /** Quilling: like {@link #NORMAL}, but the signal strength is the air pressure. */
-    EXPRESSIVE(AllIcons.I_PRIORITY_VERY_HIGH);
+    EXPRESSIVE;
 
     private static final int TOOT_TICKS = 4;
     private static final int SWELL_TICKS = 50;
     private static final float MIN_GAIN = 0.2f;
     /** How flat the lightest pressure plays, in semitones. */
     private static final double MAX_BEND = 2;
-
-    private final AllIcons icon;
-
-    BlastStyle(AllIcons icon) {
-        this.icon = icon;
-    }
 
     /** How long a click holds the horn, from the start of the attack. */
     public int tapTicks(HornDefinition horn) {
@@ -65,13 +56,7 @@ public enum BlastStyle implements INamedIconOptions {
         return id >= 0 && id < values().length ? values()[id] : NORMAL;
     }
 
-    @Override
-    public AllIcons getIcon() {
-        return icon;
-    }
-
-    @Override
-    public String getTranslationKey() {
+    public String translationKey() {
         return "create_horns.style." + name().toLowerCase(Locale.ROOT);
     }
 }

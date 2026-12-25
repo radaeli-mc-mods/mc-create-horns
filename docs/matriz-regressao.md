@@ -45,7 +45,9 @@ A CI em `.github/workflows/ci.yml` executa os três perfis (`base` com `-PnoSabl
 | `NET-07`, `CLI-01`..`CLI-05`, `VIS-01`..`VIS-04` | `client/ClientAudioAndVisualTest` | Áudio, abafamento, culling, animadores, partículas e shake (+ revisão `CLI-02`/`VIS-02`) |
 | `CLI-08`, `CLI-09` | `client/sound/PulseLockTest`, `client/ClientAudioAndVisualTest` | Clipes alinhados no pulso, medidos na mixagem real do OpenAL (dispositivo loopback); clipe seguinte lido antes da hora e sem buraco quando os ticks atrasam |
 | `EST-01`, `EST-02` | `StabilityAndStressTest` | 100 ciclos sem vazamento e estabilidade sob jitter/perda de soltura |
-| `AFI-01` | `tuning/TunableHornTest`, `studio/TuningSiteTest` | Afinação das 15 buzinas: painéis nas duas metades, valor salvo e sincronizado, duração por estilo, redstone, Wrench e pressão; bancada `/showcase tuning` |
+| `AFI-01` | `tuning/TunableHornTest`, `studio/TuningSiteTest` | Afinação das 15 buzinas: ajustes nas duas metades, valor salvo e sincronizado, duração por estilo, redstone e pressão; bancada `/showcase tuning` |
+| `AFI-02` | `client/tuning/TuningScreenTest` | Tela de afinação: alvo de cada nota, arraste, chips de estilo, roda do mouse, pacotes enviados, fechamento, abertura com a Wrench nas duas metades e dica ao mirar |
+| `AFI-03` | `tuning/TunableHornTest` | Wrench sem efeito no servidor, cópia pelo Clipboard e valores fora do limite |
 | `PRO-01`..`PRO-10` | `prototype/TuningBellTest` | Sinos de teste da afinação (`src/showcase`, fora do JAR): notas, acordes, painéis, persistência, toque, traduções, redstone, pressão e clipes sintetizados |
 
 ## Como usar
@@ -117,7 +119,9 @@ Valores extraídos de `HornDefinitions`. Comparar com uma referência revisada a
 | BL-08 | P0 · Mundo | Alimentar ambas as metades e desligar uma por vez. Só a retirada do último sinal libera o som. Verificar quebra durante sustentação e ausência de fonte órfã. |
 | BL-09 | P0 · Mundo | Salvar, descarregar e recarregar com e sem energia. Conferir Tuning e Powered, retomada única no controlador e silêncio após desligar. Afinação ausente ou desconhecida usa a padrão. |
 | BL-10 | P1 · MP | Afinar por um cliente e observar óculos e nota no segundo após entrada tardia e recarga de chunk. O segundo jogador deve ouvir o mesmo pitch na próxima ativação. |
-| AFI-01 | P0 · Lógica + Cliente | Nas 15 buzinas, segurar o botão direito com a Wrench abre os painéis de nota/acorde e de estilo (sem estilo nas de toque único), com prévia do som. Um clique com a Wrench só toca. A escolha persiste ao salvar, sincroniza e acompanha contraptions. Todo toque dura o mesmo em qualquer nota. Curto toca uma vez por sinal, Normal segura e Expressivo segue a força do sinal. Usar `/showcase tuning`, com as 15 e uma Analog Lever em cada. |
+| AFI-01 | P0 · Lógica + Cliente | Nas 15 buzinas, a escolha de nota, acorde e estilo (sem estilo nas de toque único) persiste ao salvar, sincroniza e acompanha contraptions. Todo toque dura o mesmo em qualquer nota. Curto toca uma vez por sinal, Normal segura e Expressivo segue a força do sinal. Usar `/showcase tuning`, com as 15 e uma Analog Lever em cada. |
+| AFI-02 | P0 · Cliente | Mirar uma buzina com a Wrench mostra a afinação e "Clique para editar", sem nada desenhado sobre o modelo. Um clique em qualquer face ou metade abre a tela, sem tocar a buzina. Clicar ou arrastar nas tracks toca cada nota e salva a última. A roda move uma nota, ou uma oitava com Shift, e leva o cursor do mouse junto. O chip do estilo ativo fica verde. Bike Bell e Bulb Horn não têm chips. ✓, Esc e a tecla do inventário fecham. Quebrar a buzina fecha a tela. Conferir em inglês e português, com a maior escala de interface que a janela aceita. |
+| AFI-03 | P1 · Mundo | Copiar com o Clipboard a afinação de uma buzina para outra. O estilo só vai para as que têm estilo. |
 
 ## Ciclo do servidor e efeitos
 

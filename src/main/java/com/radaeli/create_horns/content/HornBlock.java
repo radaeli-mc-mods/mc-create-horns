@@ -46,7 +46,7 @@ import com.radaeli.create_horns.api.HornsApi;
 
 /**
  * Tier 1–3 horn: one block, 6-way {@code facing} (the mouth points out of the face it was placed on) and
- * {@code waterlogged}. Right-click sounds it, the Wrench cycles notes, sneak-Wrench keeps Create's dismantle.
+ * {@code waterlogged}. Right-click sounds it, the Wrench tunes it, sneak-Wrench keeps Create's dismantle.
  * Rendered as the baked {@code block/<id>/block} model; moving parts are drawn by the render module.
  */
 public class HornBlock extends Block implements EntityBlock, SimpleWaterloggedBlock, IWrenchable, HornDefinitionHolder {
@@ -146,9 +146,9 @@ public class HornBlock extends Block implements EntityBlock, SimpleWaterloggedBl
     @Override
     public InteractionResult onWrenched(BlockState state, UseOnContext context) {
         Level level = context.getLevel();
-        if (!level.isClientSide && level.getBlockEntity(context.getClickedPos()) instanceof HornBlockEntity be) {
+        if (level.getBlockEntity(context.getClickedPos()) instanceof HornBlockEntity be) {
             HornBlockEntity controller = be.controller();
-            if (controller != null) controller.cycleNote(context.getPlayer());
+            if (controller != null) controller.useWrench();
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }

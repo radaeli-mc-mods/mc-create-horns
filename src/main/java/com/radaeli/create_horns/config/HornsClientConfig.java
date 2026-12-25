@@ -36,7 +36,7 @@ public final class HornsClientConfig {
         PARTICLE_DENSITY = b.comment("Multiplier for horn particles (0 disables).").defineInRange("particleDensity", 1.0, 0.0, 4.0);
         b.pop();
         b.push("interface");
-        ADVANCED_TUNING = b.comment("Show musical names in the tuning panel (Major, C#5) instead of the simple ones (Happy, C#).")
+        ADVANCED_TUNING = b.comment("Show musical names in the tuning screen (Major, C#5) instead of the simple ones (Happy, C#).")
                 .define("advancedTuningPanel", false);
         b.pop();
         SPEC = b.build();

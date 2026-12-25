@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.UUID;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
@@ -15,6 +16,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsBehaviour.ValueSettings;
 
 import com.radaeli.create_horns.api.AudioMode;
 import com.radaeli.create_horns.api.HornDefinition;
@@ -35,11 +37,12 @@ import com.radaeli.create_horns.testutil.ConfigTestSupport;
 import com.radaeli.create_horns.testutil.HornSwap;
 import com.radaeli.create_horns.testutil.PacketCapture;
 import com.radaeli.create_horns.testutil.TestWorldHarness;
+import com.radaeli.create_horns.tuning.HornSetting.Part;
 import com.radaeli.create_horns.tuning.HornTuning.Mood;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Tuning of the horns: values, panels and server timing. */
+/** Tuning of the horns: values, settings and server timing. */
 class TunableHornTest {
     private static final BlockPos POS = new BlockPos(2, 64, 2);
     private static final HornSource SOURCE = HornSource.block(POS);
@@ -78,8 +81,8 @@ class TunableHornTest {
     }
 
     @Test
-    @DisplayName("AFI-01: All 15 horns have the tuning panels on every part, and the blast style unless they sound once")
-    void everyHornShowsThePanels() {
+    @DisplayName("AFI-01: All 15 horns can be tuned on every part, and have a blast style unless they sound once")
+    void everyHornHasTheSettings() {
         assertEquals(15, HornRegistry.all().size());
         for (HornDefinition def : HornRegistry.all()) {
             assertTrue(def.isTunable(), def.name());
@@ -91,13 +94,16 @@ class TunableHornTest {
                 parts.add((HornBlockEntity) world.level().getBlockEntity(front));
             }
             for (HornBlockEntity part : parts) {
-                assertNotNull(BlockEntityBehaviour.get(part, TuningPanel.TYPE), def.name());
-                assertEquals(def.audioMode() != AudioMode.ONESHOT, BlockEntityBehaviour.get(part, StylePanel.TYPE) != null, def.name());
-                // every setting of the panels reaches the horn
+                HornSetting note = BlockEntityBehaviour.get(part, Part.NOTE.type());
+                HornSetting blast = BlockEntityBehaviour.get(part, Part.STYLE.type());
+                assertFalse(note.isActive(), "Create would draw a panel on the horn and take the click");
+                assertEquals(def.audioMode() != AudioMode.ONESHOT, blast != null, def.name());
                 for (Mood mood : Mood.values()) for (BlastStyle style : BlastStyle.values()) {
                     HornTuning tuning = new HornTuning(mood, 5, style);
-                    part.setTuning(tuning);
-                    assertEquals(tuning, be.tuning(), def.name());
+                    note.setValueSettings(player, Part.NOTE.of(tuning), false);
+                    if (blast != null) blast.setValueSettings(player, Part.STYLE.of(tuning), false);
+                    assertEquals(blast == null ? tuning.with(BlastStyle.NORMAL) : tuning, be.tuning(), def.name());
+                    assertEquals(Part.NOTE.of(tuning), note.getValueSettings());
                 }
             }
             HornsApi.stop(world.level(), SOURCE);
@@ -192,12 +198,51 @@ class TunableHornTest {
     }
 
     @Test
-    @DisplayName("The Wrench sounds a horn without changing its tuning")
+    @DisplayName("AFI-03: The server leaves a horn alone when it is clicked with the Wrench")
     void wrenchKeepsTheTuning() {
         HornBlockEntity be = place(HornDefinitions.KLAXON_HORN);
-        be.cycleNote(player);
+        be.useWrench();
         assertEquals(HornTuning.DEFAULT, be.tuning());
-        assertTrue(HornsApi.isActive(world.level(), SOURCE));
+        assertFalse(HornsApi.isActive(world.level(), SOURCE));
+    }
+
+    @Test
+    @DisplayName("AFI-03: The Clipboard copies a tuning, and the blast style only between horns that have one")
+    void clipboard() {
+        HornTuning tuning = new HornTuning(Mood.DARK, 20, BlastStyle.EXPRESSIVE);
+        CompoundTag copied = new CompoundTag();
+        HornBlockEntity from = place(HornDefinitions.DIESEL_TRAIN_HORN);
+        from.setTuning(tuning);
+        for (BlockEntityBehaviour behaviour : from.getAllBehaviours()) {
+            HornSetting setting = (HornSetting) behaviour;
+            CompoundTag tag = new CompoundTag();
+            assertTrue(setting.writeToClipboard(RegistryAccess.EMPTY, tag, Direction.UP));
+            copied.put(setting.getClipboardKey(), tag);
+        }
+        assertEquals(2, copied.size());
+
+        for (HornDefinition def : List.of(HornDefinitions.KLAXON_HORN, HornDefinitions.BIKE_BELL)) {
+            HornBlockEntity to = place(def);
+            for (BlockEntityBehaviour behaviour : to.getAllBehaviours()) {
+                HornSetting setting = (HornSetting) behaviour;
+                assertTrue(setting.readFromClipboard(RegistryAccess.EMPTY, copied.getCompound(setting.getClipboardKey()), player, Direction.UP, false));
+            }
+            assertEquals(def.audioMode() == AudioMode.ONESHOT ? tuning.with(BlastStyle.NORMAL) : tuning, to.tuning(), def.name());
+        }
+    }
+
+    @Test
+    @DisplayName("AFI-03: Settings out of range are clamped")
+    void settingsOutOfRange() {
+        HornBlockEntity be = place(HornDefinitions.KLAXON_HORN);
+        HornSetting note = BlockEntityBehaviour.get(be, Part.NOTE.type());
+        HornSetting blast = BlockEntityBehaviour.get(be, Part.STYLE.type());
+        note.setValueSettings(player, new ValueSettings(99, 9999), false);
+        blast.setValueSettings(player, new ValueSettings(0, 99), false);
+        assertEquals(new HornTuning(Mood.TRAIN, HornTuning.MAX_NOTE, BlastStyle.NORMAL), be.tuning());
+        note.setValueSettings(player, new ValueSettings(-1, -1), false);
+        blast.setValueSettings(player, new ValueSettings(5, -1), false);
+        assertEquals(new HornTuning(Mood.SINGLE, 0, BlastStyle.NORMAL), be.tuning());
     }
 
     @Test

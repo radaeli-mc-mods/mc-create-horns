@@ -56,7 +56,7 @@ Every horn works on static blocks, **Create** trains and contraptions, including
 
 1. **Place or hold a horn:** Mount any horn onto a block face. **Bike Bell** and **Bulb Horn** can also be used straight from your hand with **Right-Click**.
 2. **Sound it:** **Right-Click** a placed horn for a short blast, or power it with **Redstone**—a short pulse plays a clean blast, while a continuous signal sustains the horn until power drops.
-3. **Tune it:** Point a **Wrench** at a horn and hold **Right-Click** to choose any of **25 notes**, alone or as a chord. Horns that sustain also have a **blast style**: **Short** toots once, **Normal** sounds for as long as the signal lasts, and **Expressive** follows the signal strength. You hear each setting as you pick it, and the horn keeps it, even on trains and airships. Use **Sneak + Wrench** to pick it up.
+3. **Tune it:** **Right-Click** a horn with a **Wrench** to open its tuning screen and choose any of **25 notes**, alone or as a chord. Horns that sustain also have a **blast style**: **Short** toots once, **Normal** sounds for as long as the signal lasts, and **Expressive** follows the signal strength. You hear each setting as you pick it, and the horn keeps it, even on trains and airships. A **Clipboard** copies the tuning from one horn to another. Use **Sneak + Wrench** to pick it up.
 4. **Honk from the seat:** Hold **`H`** (**Vehicle Horn**) while seated on a vehicle to blast all mounted horns, or use the **Sprint** key at **Train Controls** to sound all train horns like Create's Steam Whistle.
 
 > **Heads up:** **Cargo Ship Foghorn** and **Airship Tyfon** require **2 horizontal blocks** of space—breaking either half breaks the whole horn. All 15 horns respond to Create's train whistle key and arrival announcements, **`H`**, hand clicks, and redstone.
@@ -72,7 +72,7 @@ Client options live in `config/create_horns-client.toml` and server options in `
 | `masterVolume` / `gainHardCap` | Client | `1.0` / `0.85` | Overall horn volume and max close-range loudness |
 | `maxInstances` | Client | `24` | Max simultaneous horns audible (farthest cut first) |
 | `dopplerEnabled` / `dopplerStrength` | Client | `true` / `1.0` | Horns sound higher while approaching and lower while moving away; strength goes from `0` to `2` |
-| `advancedTuningPanel` | Client | `false` | Musical names in the tuning panel (`Major`, `C#5`) instead of the simple ones (`Happy`, `C#`) |
+| `advancedTuningPanel` | Client | `false` | Musical names in the tuning screen (`Major`, `C#5`) instead of the simple ones (`Happy`, `C#`) |
 | `cameraShake` / `cameraShakeIntensity` | Client | `true` / `1.0` | Gentle screen shake within 10 blocks of Tier 4 horns |
 | `particleDensity` | Client | `1.0` | Multiplier for horn particles (`0` disables) |
 | `rangeMultiplier` / `volumeMultiplier` | Server | `1.0` / `1.0` | Global multipliers applied on top of per-tier and per-horn values |

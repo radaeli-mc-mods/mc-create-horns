@@ -70,7 +70,7 @@ public final class TuningSite {
             level.setBlock(pos, Blocks.OAK_PLANKS.defaultBlockState(), Block.UPDATE_CLIENTS);
         }
         StudioBuilder.placeHornBlock(level, horn.id(), support.above(), large ? facing : Direction.UP);
-        Direction right = facing.getCounterClockWise(); // seen from the aisle; in front it would hide the tuning panel
+        Direction right = facing.getCounterClockWise(); // seen from the aisle
         level.setBlock(support.relative(right), AllBlocks.ANALOG_LEVER.getDefaultState()
                 .setValue(BlockStateProperties.ATTACH_FACE, AttachFace.WALL)
                 .setValue(BlockStateProperties.HORIZONTAL_FACING, right), Block.UPDATE_ALL);
