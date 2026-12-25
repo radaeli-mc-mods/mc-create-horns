@@ -46,6 +46,24 @@
       "dependencies": [
         "create(required)"
       ]
+    },
+    {
+      "id": "fabric-1.20.1",
+      "task": "verify-fabric-1.20.1",
+      "files": [
+        "targets/1.20.1/fabric/build/libs/horns-and-whistles-*+1.20.1-fabric.jar"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "gameVersions": [
+        "1.20.1"
+      ],
+      "java": 17,
+      "dependencies": [
+        "create-fabric(required)",
+        "fabric-api(required)"
+      ]
     }
   ]
 }

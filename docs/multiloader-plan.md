@@ -521,13 +521,15 @@ No `runClient` do Forge com Flywheel ligado, nenhuma contraption aparece, nem as
 
 ### Fase 5: Fabric 1.20.1
 
-- [ ] **5.1** Rede e servidor, com os mesmos GameTests do Forge. `BL-09` é o teste mais importante aqui: `HornBlockEntity.onLoad` depende de um gancho da Porting Lib.
-- [ ] **5.2** Contraptions, trens, apito e tecla H.
-- [ ] **5.3** Cliente, a partir dos protótipos da 3.5.
+- [x] **5.1** Rede e servidor, com os mesmos GameTests do Forge. `BL-09` é o teste mais importante aqui: `HornBlockEntity.onLoad` depende de um gancho da Porting Lib.
+- [x] **5.2** Contraptions, trens, apito e tecla H.
+- [x] **5.3** Cliente, a partir dos protótipos da 3.5.
 - [ ] **5.4** Revisão manual do target com o JAR final em uma instância limpa.
-- [ ] **5.5** Incluir `fabric-1.20.1` no `mod-pipeline.json`, com changelog, README e página.
+- [x] **5.5** Incluir `fabric-1.20.1` no `mod-pipeline.json`, com changelog, README e página.
 
 **Aceite:** os mesmos cenários de GameTest do Forge e `verify-fabric-1.20.1` passam. A matriz P0 está fechada.
+
+**Resultado:** os mesmos 36 GameTests do Forge passam, inclusive a buzina energizada que recarrega com o seu chunk. O JAR final rodou com o Fabric Loader 0.17.2 e os JARs publicados do Create e da Fabric API, em um mundo e com dois clientes em um servidor dedicado, com o mesmo resultado do Forge. Com e sem Flywheel, as capturas são iguais às da 1.21.1. A tarefa 5.4 fica aberta pelos mesmos itens da 4.4.
 
 ### Fase 6: fechamento
 
