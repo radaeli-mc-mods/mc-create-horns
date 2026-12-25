@@ -505,13 +505,19 @@ O transform de artefato do `copycat-replace` foi trocado por uma extração em `
 
 ### Fase 4: Forge 1.20.1
 
-- [ ] **4.1** Rede, serviço, blocos, redstone, NBT e efeitos, com os GameTests `BL`, `SOM`, `CFG`, `FX`, `AFI-01`, `NET-01` e `NET-02`. Incluir a buzina energizada que recarrega (`BL-09`).
-- [ ] **4.2** Contraptions, trens, apito e tecla H, com `VEI-03` a `VEI-05`, `TRE-01` e `TRE-02`.
-- [ ] **4.3** Cliente: Flywheel, renderer alternativo, itens na mão, partículas, tremor, som, Doppler, tela e dica.
+- [x] **4.1** Rede, serviço, blocos, redstone, NBT e efeitos, com os GameTests `BL`, `SOM`, `CFG`, `FX`, `AFI-01`, `NET-01` e `NET-02`. Incluir a buzina energizada que recarrega (`BL-09`).
+- [x] **4.2** Contraptions, trens, apito e tecla H, com `VEI-03` a `VEI-05`, `TRE-01` e `TRE-02`.
+- [x] **4.3** Cliente: Flywheel, renderer alternativo, itens na mão, partículas, tremor, som, Doppler, tela e dica.
 - [ ] **4.4** Revisão manual do target (seção 11) com o JAR final em uma instância limpa.
-- [ ] **4.5** Incluir `forge-1.20.1` no `mod-pipeline.json`, com changelog, README e página.
+- [x] **4.5** Incluir `forge-1.20.1` no `mod-pipeline.json`, com changelog, README e página.
 
 **Aceite:** `verify-forge-1.20.1` passa, a matriz P0 está fechada e o JAR roda fora do ambiente de desenvolvimento. Pode ser lançado.
+
+**Resultado:** 36 GameTests, em um mundo real, com jogadores que entram por uma conexão em memória e recebem os bytes do loader. Há uma contraption em um rolamento e um trem montado em uma estação. O JAR final rodou fora do ambiente de desenvolvimento, com o Forge 47.4.26 e o Create 6.0.8 publicado. As capturas mostram as buzinas paradas e tocando, partículas, contraption, dica da Wrench e tela de afinação iguais às da 1.21.1, e uma nota escolhida na tela fica gravada. Com dois clientes em um servidor dedicado, a Bike Bell e a Bulb Horn aparecem em primeira pessoa e no outro jogador.
+
+A tarefa 4.4 fica aberta pelo que depende de ouvido ou de mão: som nas notas extremas, crossfade, Doppler e abafado do Submarine; arrastar, rolar, chips e copiar na tela; e um trem com vários vagões.
+
+No `runClient` do Forge com Flywheel ligado, nenhuma contraption aparece, nem as que não têm buzina. Com os JARs publicados elas aparecem, então isso é do ambiente de desenvolvimento. Para ver contraptions nele, usar `/flywheel backend flywheel:off`.
 
 ### Fase 5: Fabric 1.20.1
 
