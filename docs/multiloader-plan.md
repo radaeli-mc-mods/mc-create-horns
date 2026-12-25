@@ -1,321 +1,329 @@
-# Plano de Migração Multiloader — Create: Horns n' Whistles (Forge 1.20.1 + NeoForge 1.21.1)
+# Plano multiloader: Create: Horns n' Whistles
 
-## 1. Resumo Executivo e Escopo
+Revisado em 2026-12-23. Substitui a versão que cobria só Forge 1.20.1.
 
-Este documento define o plano técnico de migração do **Create: Horns n' Whistles** (`create_horns`, pacote base `com.radaeli.create_horns`) de um projeto único **NeoForge 1.21.1** para uma arquitetura **multiloader** com suporte a **Forge 1.20.1** e **NeoForge 1.21.1**, replicando a estratégia adotada no projeto irmão **Sophisticated Backpacks - Digital Storages Expansion** (`sophisticated-backpack-is-addon`).
+## 1. Escopo
 
-### Targets e Ferramentas
+Um repositório, uma versão do mod e três JARs. Todos têm as mesmas buzinas, mecânicas, sons e animações.
 
-| Módulo / Target | Minecraft | Loader | Plugin Gradle | Java | Gradle | Dependências Principais |
-| --- | --- | --- | --- | --- | --- | --- |
-| `common` | — (sem MC) | — | `java-library` | 17 | `8.11.1` | Apenas `org.joml:joml:1.10.5` (`compileOnly` / `testImplementation`) e JUnit 5 |
-| `targets/1.21.1/neoforge` | `1.21.1` | NeoForge `21.1.236` | `net.neoforged.moddev` `2.0.144` | 21 | `8.11.1` | Create `6.0.10` (obrigatório); Sable / Create Aeronautics `1.3.2` e Loconautics `0.1.4BETA` (opcionais) |
-| `targets/1.20.1/forge` | `1.20.1` | Forge `47.4.10` | `net.neoforged.moddev.legacyforge` `2.0.144` | 17 | `8.11.1` | Create `6.0.8` (obrigatório — última versão 6.0.x para 1.20.1; `6.0.9`/`6.0.10` não existem para 1.20.1). **Sem** Aeronautics, Sable ou Loconautics |
+| Target | Loader | Java | Create | Integrações opcionais |
+| --- | --- | ---: | --- | --- |
+| `neoforge-1.21.1` | NeoForge 21.1.236 | 21 | 6.0.10 | Sable, Aeronautics, Loconautics |
+| `forge-1.20.1` | Forge 47.4.10 | 17 | 6.0.8 | nenhuma existe para esta versão |
+| `fabric-1.20.1` | Fabric Loader 0.17.2, Fabric API 0.92.6 | 17 | Create Fabric 6.0.8.1 (build 1744) | nenhuma existe para esta versão |
 
----
+**Fabric 1.21.1 fica fora.** O Create Fabric não tem versão para 1.21.1, e o Create Fly começa na 1.21.8. A estrutura aceita `targets/1.21.1/fabric` se isso mudar. O Sable já publica para Fabric 1.21.1, mas sem o Create ele não serve ao mod.
 
-## 2. Estratégia Multiloader Adotada (Referência: Sophisticated Backpacks Digital Storages Expansion)
+Disponibilidade consultada na API do Modrinth em 2026-12-23:
 
-A arquitetura segue o mesmo modelo de `sophisticated-backpack-is-addon`, evitando subprojetos acoplados por Jar-in-Jar interno e mantendo builds isolados por versão de Minecraft coordenados pela raiz:
+| Mod | 1.20.1 Forge | 1.20.1 Fabric | 1.21.1 NeoForge | 1.21.1 Fabric |
+| --- | --- | --- | --- | --- |
+| Create | 6.0.8 | 6.0.8.1 | 6.0.10 | não |
+| Sable | não | não | 2.0.7 | 2.0.7 |
+| Create Aeronautics | não | não | 1.3.3 | não |
+| Loconautics | não | não | 0.1.4BETA | não |
 
-1. **Raiz orquestradora (`settings.gradle` + `build.gradle` + `gradle.properties`)**
-   - `settings.gradle` na raiz inclui apenas `:common`.
-   - `build.gradle` na raiz aplica `java-base` e registra tasks `Exec` (`check-forge-1.20.1`, `build-forge-1.20.1`, `verify-forge-1.20.1`, `check-neoforge-1.21.1`, `build-neoforge-1.21.1`, `verify-neoforge-1.21.1`, além de `checkAll` e `buildAll`).
-   - Cada task `Exec` executa o Gradle Wrapper (`gradlew.bat` no Windows, `./gradlew` em Unix) dentro de `targets/<minecraft>/`, injetando `JAVA_HOME` resolvido via `javaToolchains.launcherFor` (JDK 17 para `1.20.1`, JDK 21 para `1.21.1`) e propagando `-Pmod_version=${mod_version}`.
-   - A identidade canônica (`mod_id`, `mod_name`, `mod_version`, `mod_group_id`, `mod_license`, `mod_authors`, `mod_description`, `java_version_common=17`) fica centralizada em `gradle.properties` da raiz e é carregada pelos `targets/<mc>/build.gradle`.
+A migração mantém as versões fixadas hoje (Sable 2.0.5, Aeronautics 1.3.2). Atualizar dependências é outra mudança.
 
-2. **Módulo `common` em Java 17 sem Minecraft**
-   - Compilado e testado de forma independente via `:common:check` (JUnit 5), sem qualquer dependência de classes do Minecraft, NeoForge, Forge ou Create.
-   - Os arquivos-fonte de `common/src/main/java` são incorporados diretamente ao `sourceSets.main.java` de cada target (`sourceSets.main.java.srcDir('../../../common/src/main/java')`), eliminando complexidade de Jar-in-Jar e garantindo compatibilidade binária Java 17 em ambos os loaders.
+### O que é paridade
 
-3. **Assets compartilhados em `shared/src/main/resources`**
-   - Fonte única de verdade para `assets/create_horns/`: `blockstates/`, `models/`, `textures/`, `sounds/horns/**/*.ogg`, `sounds.json`, `lang/en_us.json` e `lang/pt_br.json`.
-   - No `targets/1.21.1/neoforge`, `shared/src/main/resources` é adicionado diretamente via `sourceSets.main.resources.srcDir('../../../shared/src/main/resources')`.
-   - No `targets/1.20.1/forge`, a task `prepareSharedForgeResources` (`Sync`) copia os assets de `shared/src/main/resources` para um diretório gerado em `build/generated/sharedResources`.
+Entram nos três targets:
 
-4. **Data canônica em 1.21.1 + transformação automatizada para 1.20.1**
-   - `data/` (receitas, loot tables, block tags) permanece canônica em `targets/1.21.1/neoforge/src/main/resources/data`.
-   - Não há duplicação manual de JSONs de dados: no target Forge `1.20.1`, `prepareSharedForgeResources` copia `data/` de `../../1.21.1/neoforge/src/main/resources`, renomeia os diretórios plurais e converte os schemas JSON em tempo de build.
+- as 15 buzinas do catálogo e as cópias `new_` de comando;
+- blocos de uma e duas partes, notas, Wrench, óculos e painel de afinação;
+- redstone, contraptions, trens do Create, apito de condução, chegada automática e tecla H;
+- Bike Bell e Bulb Horn na mão, em primeira e terceira pessoa;
+- animações com Flywheel e sem ele, partículas e tremor de câmera;
+- Doppler, crossfade, `PulseLock`, limite de vozes e rolloff;
+- efeitos em entidades, configurações, receitas, loot e traduções.
 
-5. **Verificação em camadas**
-   - **Recursos 1.20.1 (`verifyForgeResources`)**: garante estrutura plural (`recipes/`, `loot_tables/`, `tags/blocks/`), ausência de resquícios 1.21 (`recipe/`, `c:*`, `result.id`), `pack_format == 15` e presença de `create_horns.client.mixins.json`.
-   - **JAR reobfuscado Forge (`gradle/verify-forge-production-jar.gradle`)**: inspeciona o output de `reobfJar` (nunca `devlibs`), validando `MixinConfigs` no `MANIFEST.MF`, `refmap` no JSON de Mixin, mapeamento SRG do `BikeBellHandLayerMixin` e ausência de classes/configs de `loconautics`/`sable`, incluindo testes negativos com fixtures corrompidas (`testForgeProductionJarVerification`).
-   - **Verificador cross-target (`tools/verify-jar.mjs`)**: valida ambos os JARs finais (bytecode target `<= 61` para Java 17 / `<= 65` para Java 21, metadados sem `${...}`, assets de todas as 12 buzinas, exclusão de testes/showcase/dependências e ausência de integrações de 1.21.1 no artefato 1.20.1).
+Só o NeoForge 1.21.1 tem veículos do Sable/Aeronautics e trens do Loconautics. O harness `showcase` também fica só nele, porque é ferramenta de gravação e não vai no JAR.
 
----
+Uma diferença vem do próprio jogo: a 1.20.1 não tem `/tick rate`. Nela, a parte de `DOP-09` que varia a taxa de ticks não se aplica, e o Doppler usa 20 ticks por segundo.
 
-## 3. Estrutura de Diretórios Alvo e Impacto em Ferramentas
+## 2. Padrões reaproveitados do workspace
 
-### Árvore Proposta
+| Padrão | Origem |
+| --- | --- |
+| `common` + `shared` + `targets/<mc>/<loader>`, um wrapper por versão, tasks `check-*`, `build-*`, `verify-*`, `checkAll`, `buildAll` | `sophisticated-backpack-is-addon` |
+| Dados canônicos na 1.21.1, convertidos no build da 1.20.1 | `sophisticated-backpack-is-addon` |
+| Verificação do JAR reobfuscado, com fixtures quebradas de propósito | `sophisticated-backpack-is-addon` |
+| Dois loaders na mesma versão, com `targets/1.20.1/src` comum aos dois | `amor-advanced-stands-shift-swap`, `vertical-trapdoors`, `hotbar-locker` |
+| Fontes com Minecraft em `shared/src/main/java`, recompiladas em cada target | `amor-advanced-stands-shift-swap` |
+| Interface de plataforma pequena, implementada por loader (`StandPlatform`) | `amor-advanced-stands-shift-swap` |
+| Cenários de GameTest escritos uma vez para Forge e Fabric | `amor-advanced-stands-shift-swap`, `copycat-replace` |
+| Create Fabric 6.0.8.1 com Loom, bibliotecas aninhadas e SHA-256 | `copycat-replace/fabric1201` |
+| Config única para Forge e Fabric via Forge Config API Port | `copycat-replace/shared1201` |
+| Matriz em `.github/mod-pipeline.json` e workflows do `mc-ci` | todos |
+
+O Sophisticated Digital é a base. Ele tem um loader por versão, então a camada `targets/1.20.1/src` vem dos outros três projetos.
+
+## 3. Estrutura
 
 ```text
 create-horns/
-├── build.gradle                              # Orquestrador raiz (checkAll, buildAll, verify-*)
-├── settings.gradle                           # include 'common'
-├── gradle.properties                         # Identidade canônica do mod + java_version_common=17
-├── gradlew / gradlew.bat
-├── gradle/
-│   ├── wrapper/gradle-wrapper.properties     # Gradle 8.11.1
-│   └── verify-forge-production-jar.gradle    # Verificador de reobfJar + testes negativos
-├── common/
-│   ├── build.gradle                          # java-library (Java 17, JOML compileOnly, JUnit 5)
-│   └── src/
-│       ├── main/java/com/radaeli/create_horns/...
-│       └── test/java/com/radaeli/create_horns/...
+├── build.gradle                    orquestrador: checkAll, buildAll, verify-*
+├── settings.gradle                 include 'common'
+├── gradle.properties               identidade e mod_version únicas
+├── common/                         Java 17 + JOML, sem Minecraft, com JUnit
 ├── shared/
-│   └── src/main/resources/
-│       └── assets/create_horns/              # Blockstates, models, textures, sounds, lang
+│   ├── src/main/java/              Minecraft + Create, igual nas duas versões
+│   ├── src/main/resources/assets/  modelos, texturas, sons, traduções
+│   └── src/test/                   utilitários e cenários reaproveitáveis
 ├── targets/
 │   ├── 1.21.1/
-│   │   ├── build.gradle
-│   │   ├── settings.gradle                   # include 'neoforge'
-│   │   ├── gradle.properties                 # minecraft_version=1.21.1, neoforge_version=21.1.236, create...
+│   │   ├── gradlew, settings.gradle, gradle.properties
 │   │   └── neoforge/
-│   │       ├── build.gradle                  # net.neoforged.moddev 2.0.144
-│   │       └── src/
-│   │           ├── main/java/                # Código NeoForge + Create + Sable + Loconautics
-│   │           ├── main/resources/           # META-INF/neoforge.mods.toml, enumextensions.json, mixins, pack.mcmeta, data/
-│   │           ├── showcase/                 # Harness dev-only de gravação (fora do JAR e fora do 1.20.1)
-│   │           └── test/java/                # Testes JUnit NeoForge (incl. LoconauticsCompatTest)
+│   │       ├── src/main/java/      NeoForge, Sable, Loconautics
+│   │       ├── src/main/resources/ metadados e data/ canônico
+│   │       ├── src/showcase/
+│   │       └── src/test/           suíte JUnit atual
 │   └── 1.20.1/
-│       ├── build.gradle
-│       ├── settings.gradle                   # include 'forge'
-│       ├── gradle.properties                 # minecraft_version=1.20.1, forge_version=47.4.10, create_maven_version=...
-│       └── forge/
-│           ├── build.gradle                  # net.neoforged.moddev.legacyforge 2.0.144 + prepareSharedForgeResources
-│           └── src/
-│               ├── main/java/                # Código Forge 1.20.1 + Create 6.0.8 (sem Sable/Aeronautics/Loconautics)
-│               ├── main/resources/           # META-INF/mods.toml, create_horns.client.mixins.json, pack.mcmeta (format 15)
-│               └── test/java/                # Testes JUnit Forge
-├── runs/
-│   ├── 1.21.1/{client,server}
-│   └── 1.20.1/{forge-client,forge-server}
-└── tools/
-    ├── verify-jar.mjs                        # Verificação final dos JARs de 1.20.1 e 1.21.1
-    ├── audio/build_sounds.py
-    └── media-kit/manifests/media-kit.json
+│       ├── gradlew, settings.gradle, gradle.properties
+│       ├── src/main/java/          código 1.20.1 comum a Forge e Fabric
+│       ├── src/gameTest/           cenários comuns a Forge e Fabric
+│       ├── forge/
+│       └── fabric/
+├── generated/synth-horns/          continua fora do Git
+├── runs/<mc>/<loader>-<perfil>/
+└── tools/verify-jar.mjs
 ```
 
-### Impacto em Ferramentas e Scripts do Repositório
+Cada classe tem uma só origem por target. `shared` não é um módulo compilado: cada target inclui a pasta como fonte.
 
-Os scripts de build de áudio, modelos e media-kit atualmente apontam para `src/main/resources` na raiz. Ao mover os assets para `shared/src/main/resources`, atualizar:
+### Regra para escolher a pasta
 
-1. `tools/audio/build_sounds.py` (linha 110):
-   - De `ASSETS = ROOT / "src" / "main" / "resources" / "assets" / MOD_ID`
-   - Para `ASSETS = ROOT / "shared" / "src" / "main" / "resources" / "assets" / MOD_ID`
-2. `blockbench/tools/horn_kit.py` (linha 27):
-   - De `ASSETS = PROJECT / 'src/main/resources/assets/create_horns'`
-   - Para `ASSETS = PROJECT / 'shared/src/main/resources/assets/create_horns'`
-3. `tools/media-kit/manifests/media-kit.json` (linha 6):
-   - De `"dir": "../../../src/main/resources"`
-   - Para `"dir": "../../../shared/src/main/resources"`
+1. Não importa Minecraft: `common`.
+2. Compila igual em 1.20.1 e 1.21.1: `shared`.
+3. Muda com a versão do Minecraft: `targets/<mc>/src` na 1.20.1, ou `neoforge/src` na 1.21.1.
+4. Usa API do loader: `targets/<mc>/<loader>`.
 
-### Destino de `src/showcase/`
+## 4. O que quebra na 1.20.1
 
-O source set `showcase` (`CreateHornsShowcaseMod` e classes de direção/cenas de vídeo) é um harness exclusivo de desenvolvimento. Ele deve ser movido para `targets/1.21.1/neoforge/src/showcase`, permanecendo fora de `common/`, fora de `targets/1.20.1/forge/` e fora de qualquer JAR publicado.
+Medição de 2026-12-23. O código atual foi compilado com `--release 17` contra Minecraft 1.20.1 (mapeamento Mojang) e Create Fabric 6.0.8.1, sem Sable e Loconautics.
 
----
+| Grupo | Arquivos | Linhas | Destino |
+| --- | ---: | ---: | --- |
+| Sem Minecraft | 29 | 2.061 | `common` |
+| Com Minecraft/Create, sem erro | 29 | 3.473 | `shared` |
+| Com algum erro | 48 | 4.717 | separar API de lógica |
 
-## 4. Separação de Código: `common/` vs `targets/`
+Mais da metade do código não precisa de cópia por versão. O plano anterior duplicava quase tudo que importava Minecraft. A medição só prova que compila: um tipo ausente pode esconder outros erros no mesmo arquivo, e comportamento se confirma com teste.
 
-Com base na auditoria dos arquivos em `src/main/java/com/radaeli/create_horns/`:
+Dos arquivos sem Minecraft, só `DopplerModel` precisa mudar, porque `Math.clamp` é do Java 21. `HornClientState`, `EnvelopeProgress`, `HornRolloff` e `HornAnimators` passam para `common` se trocarem `Mth` por funções próprias.
 
-### A. Vai para `common/src/main/java` (Java 17 puro, sem Minecraft, apenas JOML)
+### Ajustes que deixam a lógica em `shared`
 
-| Pacote / Classe | Adaptação Necessária |
-| --- | --- |
-| `api/AudioMode.java`, `HornMultiblock.java`, `HornNote.java`, `HornPhase.java`, `HornTier.java`, `HornTrigger.java`, `HornStateHolder.java` | Já são Java puro; mover sem alterações funcionais. |
-| `api/HornClientState.java` | Substituir `net.minecraft.util.Mth.lerp` e `Mth.clamp` por helpers matemáticos locais. |
-| `client/anim/HornAnimator.java`, `SpringDamper.java`, `HarmonicJitter.java`, `HornAnimationCache.java` (se desacoplado) e os **12 animadores** (`AirshipTyfonAnimator`, `BikeBellAnimator`, `BrassBugleAnimator`, `BulbHornAnimator`, `CarDualHornAnimator`, `DieselTrainHornAnimator`, `KlaxonAnimator`, `ScooterBeepAnimator`, `ShipFoghornAnimator`, `SteamChimeWhistleAnimator`, `SubmarineKlaxonAnimator`, `TruckAirhornAnimator`) | Já são Java puro (usam apenas JOML `Matrix4f` e `HornPhase`). `HornAnimationCache` depende de `HornClientState`, `HornDefinition` e `HornAnimators`; caso `HornDefinition` fique no target, extrair uma interface mínima `HornTimingSpec` (ou manter `HornAnimationCache` nos targets). |
-| `client/anim/EnvelopeProgress.java` | Desacoplar de `net.minecraft.util.Mth.clamp` e `HornDefinition`, recebendo `clipTicks` via interface leve ou parâmetro `int` (ex.: `HornClipDurations`). |
-| `client/sound/HornRolloff.java` | Substituir `Mth.clamp` por `Math.max(0f, Math.min(1f, ...))`. |
-| Lógica pura extraída de `HornVoice`/`ActiveHorn` (`HornEnvelopeMath`) e de `HornsServerConfig` (`HornOverrideParser`) | Extrair cálculos de envelope, escala de ticks por pitch, tabela de raios padrão (`DEFAULT_EFFECTS`) e parsing de overrides string (`<id> key=value,...`) para classes puras testáveis em `common`. |
-| `common/src/test/java` | Testes unitários rápidos (sem Minecraft) cobrindo `HornRolloff`, `HornEnvelopeMath`, `SpringDamper`, os 12 `HornAnimator`s e `HornOverrideParser`. |
-
-### B. Permanece em cada Target (`targets/1.21.1/neoforge` e `targets/1.20.1/forge`)
-
-- **Shared-by-API (duplicado/adaptado por loader)**:
-  - `CreateHorns` (`ResourceLocation` factory difere entre 1.20.1 e 1.21.1)
-  - Entrypoints e event handlers: `CreateHornsMod`, `CreateHornsClient`, `HornRenderSetup`
-  - `api/` dependente de MC: `HornDefinition`, `HornRegistry`, `HornsApi`, `HornSource`, `PositionResolver`, `PositionResolvers`
-  - `registry/*`: `HornDefinitions`, `ModBlocks`, `ModItems`, `ModBlockEntities`, `ModSounds`, `ModCreativeTabs`
-  - `content/*` e `content/contraption/*`: `HornBlock`, `LargeHornBlock`, `HornBlockEntity`, `HandheldHornItem`, `HornShapes`, `HornPart`, `HornDefinitionHolder`, `HornMovementBehaviour`, `HornMovingInteraction`, `ContraptionRedstone` (e eventuais preview blocks/items se mantidos)
-  - `server/*`: `HornService`, `ActiveHorn`, `BikeBellCycle`, `BulbHornCycle`, `HornWorldEffects`
-  - `client/*` (exceto `anim/*` puros e `HornRolloff`): `ClientHornManager`, `HornVoice`, `HornSoundInstance`, `VehicleHornKeys`, `CameraShake`, `client/render/*`, `client/mixin/BikeBellHandLayerMixin`
-  - `network/*`: todos os payloads (`HornStartPayload`, `HornPhasePayload`, `HornStopPayload`, `HornPositionsPayload`, `BikeBellGesturePayload`, `BulbHonkPayload`, `BulbReleasePayload`, `VehicleHornPayload`, `TrainWhistlePayload`) e `HornNetwork`
-  - `config/*`: `HornsClientConfig`, `HornsServerConfig`
-  - `compat/`: `CompatSetup`, `VehicleHornHolds`, `VehicleHornSessions`, `VehicleHornKeyHandler`, e `compat/create/*` (`CreateCompat`, `ContraptionHorns`, `ContraptionHornResolver`, `TrainHornEvents`)
-
-### C. Exclusivo de `targets/1.21.1/neoforge`
-
-- `compat/sable/*` (`SableCompat`, `SableHornResolver`)
-- `compat/loconautics/*` (`LoconauticsCompat` e os mixins `TrainHornMixin`, `ArrivalChimeMixin`, `BoilerWhistlesMixin`)
-- `src/main/resources/create_horns.loconautics.mixins.json`
-- `src/main/resources/META-INF/enumextensions.json`
-- `src/showcase/`
-- `src/test/java/com/radaeli/create_horns/LoconauticsCompatTest.java`
-
----
-
-## 5. Escopo de Integrações por Target
-
-| Integração / Recurso | NeoForge 1.21.1 | Forge 1.20.1 | Observações |
+| Área | 1.21.1 | 1.20.1 | Solução |
 | --- | --- | --- | --- |
-| **Create** | Obrigatório (`6.0.10`) | Obrigatório (`6.0.8`) | Paridade completa: 12 buzinas, multibloco 2 blocos, redstone (pulso/hold), wrench (ciclar notas/desmontar), goggles (`IHaveGoggleInformation` / `IProxyHoveringInformation`), contraptions, redstone em contraption, trens (sprint-whistle + arrival automático + tecla `H`), Flywheel 1.0 + fallback BER, partículas Create, mechanical crafting e sequenced assembly. |
-| **Create Aeronautics / Sable** | Opcional (`sable`, `aeronautics_bundled`) | **Não disponível** | Não há release de Create Aeronautics / Sable para Forge 1.20.1. Omitido completamente do código, `build.gradle`, `mods.toml` e verificadores do target 1.20.1. |
-| **Loconautics** | Opcional (`loconautics`) | **Não disponível** | Depende de Sable / 1.21.1. Omitido completamente do código, mixins (`create_horns.loconautics.mixins.json`), `build.gradle` e `mods.toml` do target 1.20.1. |
+| `ResourceLocation` | `fromNamespaceAndPath` | construtor | um único ponto por versão |
+| `HornBlock`, `LargeHornBlock` | `useItemOn` e `useWithoutItem` | `use` | classe base por versão chama a mesma lógica |
+| Métodos de bloco | `protected` | `public` | declarar `public`, que compila nas duas |
+| `playerWillDestroy` | devolve `BlockState` | `void` | classe base por versão |
+| `SmartBlockEntity` e painéis | `read/write` com `HolderLookup.Provider` | sem o parâmetro | classe base por versão |
+| Rede | `CustomPacketPayload` e `StreamCodec` | `FriendlyByteBuf` | ver seção 5 |
+| `writeVec3` e `readVec3` | existem | não existem | gravar três `double` |
+| `PoseStack.mulPose(Matrix4f)` | atualiza posição e normais | `mulPoseMatrix` só muda a posição | helper `HornMatrices.mul`, ver abaixo |
+| Limite de renderização | no renderer | no block entity | `createRenderBoundingBox()` do Create, que existe nos três JARs |
+| `tickRateManager` | existe | não existe | 20 na 1.20.1 |
+| Aba criativa | `builder()` | muda por loader | registro por loader |
+| Duração de uso do item | dois argumentos | um | classe base por versão |
 
-> [!NOTE]
-> Na documentação para jogadores (`README.md`, CurseForge/Modrinth e `mod-docs`), explicitar que o suporte a **Create Aeronautics / Sable** e **Loconautics** é exclusivo de **1.21.1+**, enquanto todas as funcionalidades core e de **trens/contraptions do Create** têm paridade na **1.20.1**.
+**Normais das peças animadas.** Na 1.20.1, `mulPoseMatrix` não atualiza as normais, o que foi confirmado no bytecode. Trocar uma chamada pela outra compila, mas ilumina errado as peças que giram na mão e no renderer sem Flywheel. O helper multiplica também a matriz de normais.
 
----
+### API do Create
 
-## 6. Mapa Detalhado de Adaptações Técnicas (NeoForge 1.21.1 → Forge 1.20.1)
+As classes do Create e do Flywheel que o mod importa existem no 6.0.8 Forge e no 6.0.8.1 Fabric. As diferenças que afetam o código:
 
-| Área | NeoForge 1.21.1 (Atual) | Forge 1.20.1 (Target) |
+- `read/write` sem `HolderLookup.Provider`;
+- `CustomRenderedItemModelRenderer`: no Fabric implementa `DynamicItemRenderer`, da Fabric API;
+- `CustomRenderedItemModel`: no Fabric estende `ForwardingBakedModel`;
+- `ControlsUtil.getControls()` devolve `Vector` em vez de `List`.
+
+## 5. Contratos entre `shared` e os loaders
+
+**`HornPlatform`** cobre o que o servidor precisa: mod carregado, envio a um jogador e envio a quem rastreia uma entidade. O envio ao servidor fica numa interface de cliente separada, para o servidor dedicado nunca carregar classes de cliente.
+
+**Pacotes.** Os nove viram records neutros com `write(FriendlyByteBuf)` e `read(FriendlyByteBuf)`. A lógica de recebimento é a mesma. Só o transporte muda:
+
+- NeoForge: envelope `CustomPacketPayload`;
+- Forge: `SimpleChannel`;
+- Fabric: `ServerPlayNetworking` e `ClientPlayNetworking`.
+
+**Veículos opcionais.** `VehicleHornKeyHandler` chama `SableCompat` diretamente. Ele passa a consultar uma lista de `VehicleProvider`: Create sempre se registra, e o Sable só no target NeoForge e com o mod instalado. O Loconautics já se conecta por eventos e mixins próprios.
+
+**Poses.** `BikeBellPose` e `BulbHornPose` misturam a pose com `EnumProxy`, `RenderHandEvent` e `PlayerInteractEvent`. A pose e o estado ficam em `shared`, e cada loader só chama os métodos.
+
+**Configuração.** A tabela de raios e o leitor de overrides vão para `common`. A especificação tem duas versões: `ModConfigSpec` na 1.21.1 e `ForgeConfigSpec` na 1.20.1, comum a Forge e Fabric. Chaves e valores padrão não mudam.
+
+## 6. Hooks por loader
+
+| Função | NeoForge 1.21.1 | Forge 1.20.1 | Fabric 1.20.1 |
+| --- | --- | --- | --- |
+| Entrada | `@Mod` | `@Mod`, com cliente isolado | `ModInitializer` e `ClientModInitializer` |
+| Registro | `DeferredRegister` | `DeferredRegister` | `Registry.register`, na mesma ordem |
+| Ticks e fim do servidor | eventos `Post` | `TickEvent` com `Phase.END` | eventos de ciclo de vida da Fabric API |
+| Tecla H | `RegisterKeyMappingsEvent` | igual | `KeyBindingHelper`, sem contexto de conflito |
+| Tremor de câmera | `ComputeCameraAngles` | igual | `CameraSetupCallback` (Porting Lib) |
+| Esconder a mão livre | `RenderHandEvent` | igual | `RenderHandCallback` (Porting Lib) |
+| Quem segura o item em terceira pessoa | `RenderLivingEvent` | igual | `LivingEntityRenderEvents` (Porting Lib) |
+| Transformação em primeira pessoa | `IClientItemExtensions` | igual, via `initializeClient` | mixin em `ItemInHandRenderer` |
+| Pose dos braços | extensão de enum | `ArmPose.create` | mixin em `HumanoidModel` |
+| Modelo do item na mão | `ModifyBakingResult` | igual | `ModelLoadingPlugin` e `BuiltinItemRendererRegistry` |
+| Rolagem no painel de afinação | `MouseScrolled.Pre` | igual | `ScreenMouseEvents.allowMouseScroll` |
+| Silenciar o clique do Create no painel | `PlaySoundEvent` | igual | `PlaySoundCallback` (Porting Lib) |
+| `PulseLock` | `PlaySoundSourceEvent` | igual | mixin em `SoundEngine`, logo após o canal tocar |
+| Campo `Channel.source` | access transformer | access transformer com nome SRG | access widener |
+
+A Porting Lib já vem dentro do Create Fabric. Não vira dependência nova para o jogador.
+
+**Pontos de maior risco no Fabric:** `PulseLock`, pose dos braços e transformação em primeira pessoa. Nenhum tem evento equivalente. O `PulseLock` precisa rodar na thread de som, depois que o clipe começou, então um gancho no fim de `SoundEngine.play` pode chegar cedo demais.
+
+## 7. Recursos e dados
+
+`assets/` é único. `data/` continua canônico em `targets/1.21.1/neoforge/src/main/resources`. A task `prepareSharedResources` da 1.20.1 gera uma cópia por loader:
+
+| Regra | Forge 1.20.1 | Fabric 1.20.1 |
 | --- | --- | --- |
-| **Entrypoint & Event Bus** | `@Mod(MOD_ID)` recebe `(IEventBus modBus, ModContainer container)`; `@Mod(value = MOD_ID, dist = Dist.CLIENT)` em `HornRenderSetup`; `@EventBusSubscriber` com `NeoForge.EVENT_BUS`. | `@Mod(MOD_ID)` sem parâmetros; `FMLJavaModLoadingContext.get().getModEventBus()`; `DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> ...)` para registro client; `MinecraftForge.EVENT_BUS`; `ModList` de `net.minecraftforge.fml.ModList`. |
-| **Tick Events** | `ClientTickEvent.Post`, `ServerTickEvent.Post`, `LevelTickEvent.Post` | `TickEvent.ClientTickEvent`, `TickEvent.ServerTickEvent`, `TickEvent.LevelTickEvent` filtrando `event.phase == TickEvent.Phase.END`. |
-| **Registries** | `DeferredRegister.Blocks`, `DeferredRegister.Items`, `DeferredBlock`, `DeferredItem`, `DeferredHolder`. | `DeferredRegister.create(ForgeRegistries.BLOCKS / ITEMS / SOUND_EVENTS / BLOCK_ENTITY_TYPES, MOD_ID)` e `Registries.CREATIVE_MODE_TAB`, com `RegistryObject<T>`. |
-| **ResourceLocation** | `ResourceLocation.fromNamespaceAndPath(MOD_ID, path)` | `new ResourceLocation(MOD_ID, path)` (em `CreateHorns.id(path)`, `HornDefinition#soundId` e `HornBlock.WRENCHES`). |
-| **Blocos (`HornBlock`, `LargeHornBlock`)** | `useItemOn(...)` + `useWithoutItem(...)`; `stack.is(c:tools/wrench)`; `isPathfindable(state, type)`; `playerWillDestroy` retorna `BlockState`. | `Block#use(state, level, pos, player, hand, hit)` retornando `InteractionResult.PASS` quando `stack.is(WRENCHES)` para deixar `IWrenchable#onWrenched` atuar; tag `forge:tools/wrench` (validar compatibilidade com `AllTags.AllItemTags.WRENCH` no Create 6.0.8); `isPathfindable(state, level, pos, type)`; `playerWillDestroy` retorna `void`. |
-| **BlockEntity (`HornBlockEntity`)** | `saveAdditional(tag, registries)`, `loadAdditional(tag, registries)`, `getUpdateTag(registries)`; `getRenderBoundingBox` em `HornBlockEntityRenderer`. | `saveAdditional(tag)`, `load(tag)`, `getUpdateTag()` (sem `HolderLookup.Provider`). **Mover `getRenderBoundingBox()` para `HornBlockEntity` (`IForgeBlockEntity`)** — essencial para buzinas de 2 blocos no fallback BER em 1.20.1. |
-| **Itens Handheld** | `getUseDuration(stack, entity)` (2 args); `RegisterClientExtensionsEvent` em `HornRenderSetup`. | `getUseDuration(stack)` (1 arg); `Item#initializeClient(Consumer<IClientItemExtensions>)` nos itens handheld (isolando o retorno client para evitar classloading em servidor dedicado). |
-| **Preview Blocks** *(se mantidos)* | `getCloneItemStack(state, target, LevelReader, pos, player)` | `getCloneItemStack(state, target, BlockGetter, pos, player)` |
-| **Networking** | `CustomPacketPayload` + `StreamCodec` + `RegisterPayloadHandlersEvent` + `PacketDistributor.sendToPlayer` / `sendToPlayersTrackingEntityAndSelf`. | `SimpleChannel` (`NetworkRegistry.newSimpleChannel`, protocolo `"1"`) registrando os 9 pacotes com `encode`/`decode`/`handle` (`ctx.enqueueWork(...)`, `ctx.setPacketHandled(true)`, checagem `ctx.getSender() != null` em C2S). Envios via `PacketDistributor.PLAYER.with(...)`, `PacketDistributor.TRACKING_ENTITY_AND_SELF.with(...)` e `CHANNEL.sendToServer(...)`. `HornSource` ganha `write(FriendlyByteBuf)` / `read(FriendlyByteBuf)`. |
-| **Configuração** | `net.neoforged.neoforge.common.ModConfigSpec`; `container.registerConfig(...)`. | `net.minecraftforge.common.ForgeConfigSpec`; `ModLoadingContext.get().registerConfig(...)`; `defineListAllowEmpty(List.of(name), () -> List.of(), validator)` (3 argumentos). |
-| **Client Rendering & `ArmPose`** | `META-INF/enumextensions.json` + `EnumProxy<HumanoidModel.ArmPose>`; `ModelResourceLocation.inventory(id)`. | `HumanoidModel.ArmPose.create("CREATE_HORNS_...", twoHanded, (IArmPoseTransformer) ...)` usando `net.minecraftforge.client.IArmPoseTransformer` (sem `enumextensions.json`). `new ModelResourceLocation(id, "inventory")`. |
-| **Mixin (`BikeBellHandLayerMixin`)** | `create_horns.client.mixins.json` com `JAVA_21`, sem refmap explícito. | `create_horns.client.mixins.json` com `"compatibilityLevel": "JAVA_17"` e `"refmap": "create_horns.refmap.json"`; `annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'`; `MixinConfigs` no `MANIFEST.MF`. (Não requer MixinExtras no `jarJar` enquanto usar apenas `@Inject` padrão.) |
-| **Create 6.0.8 + Flywheel 1.0 + Catnip** | `net.neoforged.moddev` com Create `6.0.10`. | `net.neoforged.moddev.legacyforge` (`2.0.144`) com `modImplementation "com.simibubi.create:create-1.20.1:6.0.8-..."` (repos `maven.createmod.net`, `maven.ithundxr.dev`, `maven.tterrag.com`). Flywheel 1.0 e Catnip já vêm embutidos no Create 6.0.8 (extrair `META-INF/jarjar/*.jar` se necessário para `compileOnly`, igual ao `build.gradle` atual). |
+| Pastas | `recipes`, `loot_tables`, `tags/blocks` | igual |
+| Resultado de receita | `id` vira `item` | igual |
+| Montagem mecânica | `accept_mirrored` vira `acceptMirrored` | igual |
+| Montagem sequencial | `transitional_item` vira `transitionalItem`, e `id` vira `item` | igual |
+| `c:plates/{iron,brass,copper}` | `forge:plates/*` | `c:{iron,brass,copper}_plates` |
+| `c:nuggets/{iron,copper}` | `forge:nuggets/*` | `c:{iron,copper}_nuggets` |
+| `c:ingots/zinc` | `forge:ingots/zinc` | `c:zinc_ingots` |
+| `c:storage_blocks/{iron,brass}` | `forge:storage_blocks/*` | `c:{iron,brass}_blocks` |
+| Wrench no código (`c:tools/wrench`) | `forge:tools/wrench` | `c:wrenches` |
 
-> [!WARNING]
-> **Gate pré-codificação (Create 6.0.8):** Antes de portar o código compat/render, inspecionar o JAR resolvido do Create `6.0.8` via `jar tf` e `javap` para confirmar assinaturas exatas de `MovementBehaviour.REGISTRY`, `MovingInteractionBehaviour.REGISTRY`, `BlockMovementChecks`, `IHaveGoggleInformation`, `IProxyHoveringInformation`, `CreateLang`, `CustomRenderedItemModelRenderer`, `PartialItemModelRenderer`, `SimpleBlockEntityVisualizer`, `PartialModel`, `AnimationTickHolder`, `SteamJetParticleData`, `AirParticleData` e `Contraption#getBlockEntityClientSide`.
+Nomes e campos conferidos nos JARs do Create e da Porting Lib. As tags `forge:nuggets/iron` e `forge:storage_blocks/iron` são do próprio Forge. O build falha se sobrar uma tag sem regra.
 
----
+Os sons sintetizados continuam gerados em `generated/synth-horns`. Todos os targets incluem a pasta quando ela existe.
 
-## 7. Pipeline de Recursos (`shared/` + `prepareSharedForgeResources`)
+### Arquivos com caminho fixo para atualizar
 
-### Classificação dos Recursos
+- `tools/audio/build_sounds.py`
+- `tools/audio/synth/{press,blind-test,horn-clips}.mjs`
+- `tools/media-kit/manifests/media-kit.json` (o `provenance.json` é regenerado)
+- `blockbench/tools/horn_kit.py`
+- `.agents/skills/create-horn-sfx`, `.agents/skills/create-horn-visuals`, `.agents/rules/testing-and-regression.md`
+- `.vscode/tasks.json`, `AGENTS.md`
 
-- **Compartilhados em `shared/src/main/resources/`**:
-  - `assets/create_horns/blockstates/*.json`
-  - `assets/create_horns/models/**`
-  - `assets/create_horns/textures/**`
-  - `assets/create_horns/sounds/**` e `assets/create_horns/sounds.json`
-  - `assets/create_horns/lang/{en_us,pt_br}.json`
-- **Canônicos em `targets/1.21.1/neoforge/src/main/resources/`**:
-  - `META-INF/neoforge.mods.toml`, `META-INF/enumextensions.json`, `pack.mcmeta` (`pack_format: 34`)
-  - `create_horns.client.mixins.json`, `create_horns.loconautics.mixins.json`
-  - `data/create_horns/recipe/**`, `data/create_horns/loot_table/**`, `data/minecraft/tags/block/mineable/pickaxe.json`
-- **Exclusivos de `targets/1.20.1/forge/src/main/resources/`**:
-  - `META-INF/mods.toml` (Create `>=6.0.8` obrigatório; **sem** `sable`, `aeronautics_bundled` ou `loconautics`)
-  - `pack.mcmeta` (`pack_format: 15`)
-  - `create_horns.client.mixins.json` (`JAVA_17` + `"refmap": "create_horns.refmap.json"`)
+`HornDefinitions.java` é lido por scripts de áudio, então mudar de pasta quebra a geração se eles não mudarem junto.
 
-### Regras da Task `prepareSharedForgeResources` (Forge 1.20.1)
+## 8. Build
 
-Seguindo exatamente o padrão de `targets/1.20.1/forge/build.gradle` do Sophisticated:
+- **1.21.1:** ModDevGradle 2.0.144, como hoje, com os perfis `-PnoSable` e `-PnoLoconautics`.
+- **Forge 1.20.1:** `net.neoforged.moddev.legacyforge` 2.0.144, como no Sophisticated Digital. Refmap, `MixinConfigs` no manifesto e JAR reobfuscado são obrigatórios.
+- **Fabric 1.20.1:** Loom 1.9.2, com o transformador `NestedFabricMods` do `copycat-replace`.
+- **Gradle 8.11.1** em todos. JDK 17 para 1.20.1 e JDK 21 para 1.21.1.
+- **Create na CI:** `libs/*.jar` não vai para o Git. O build baixa a versão fixada do Modrinth (Forge `8amzvn9x`, Fabric `HAqwA6X1`) e confere o SHA-256.
 
-1. Copiar `../../../shared/src/main/resources` e `../../1.21.1/neoforge/src/main/resources` (excluindo `META-INF/neoforge.mods.toml`, `META-INF/enumextensions.json`, `pack.mcmeta`, `create_horns.client.mixins.json` e `create_horns.loconautics.mixins.json`).
-2. **Renomear caminhos**:
-   - `/recipe/` → `/recipes/`
-   - `/loot_table/` → `/loot_tables/`
-   - `/tags/block/` → `/tags/blocks/`
-   - `/tags/item/` → `/tags/items/`
-3. **Transformar receitas em `data/**/recipes/**/*.json` no `doLast`**:
-   - `result.id` → `result.item` (receitas vanilla e `create:mechanical_crafting`).
-   - `accept_mirrored` → `acceptMirrored` em `create:mechanical_crafting` (confirmar nome do campo no serializer do Create 6.0.8).
-   - `transitional_item` → `transitionalItem` (trocando `id` por `item`) e `results[].id` / `sequence[].results[].id` → `item` em `create:sequenced_assembly`.
-   - Tags comuns `c:*` → `forge:*` (`c:plates/iron`, `c:plates/brass`, `c:plates/copper`, `c:nuggets/iron`, `c:nuggets/copper`, `c:ingots/zinc`, `c:storage_blocks/brass`, `c:storage_blocks/iron`) — validar no JAR do Create 6.0.8 quais tags `forge:*` são padrão na 1.20.1.
+**Combinação testada.** Nenhum projeto do workspace usava `legacyforge` com Create ou no mesmo build que o Loom. Um projeto temporário com os dois, no Gradle 8.11.1 e JDK 17, compilou o mesmo `SmartBlockEntity` contra o Create de cada loader e gerou os JARs remapeados. Nada foi executado no jogo. O teste deixou duas regras:
 
----
+- No Forge, o Create precisa vir por coordenada Maven. O `legacyforge` recusa JAR solto em `modImplementation`. Ponder 1.0.91, Flywheel 1.0.5 e Registrate MC1.20-1.3.3 entram como `modCompileOnly`.
+- No Fabric, sem o `NestedFabricMods` a compilação falha, porque o Loom descarta as bibliotecas aninhadas do Create.
 
-## 8. Build, Verificação de Artefatos e CI/Release
+**Nome dos JARs:** `horns-and-whistles-<versão>+<mc>-<loader>.jar`. Mantém o nome já publicado e usa o sufixo do Sophisticated Digital.
 
-### Tasks na Raiz
+**Dependências declaradas:** `create` no Forge; `create`, `fabric-api` e `forgeconfigapiport` no Fabric. O JAR 1.20.1 não cita Sable, Aeronautics nem Loconautics, nem como opcionais.
 
-- `./gradlew.bat :common:check` — compila `common` em Java 17 e roda testes JUnit puros.
-- `./gradlew.bat check-neoforge-1.21.1` / `check-forge-1.20.1` / `checkAll`
-- `./gradlew.bat build-neoforge-1.21.1` / `build-forge-1.20.1` / `buildAll`
-- `./gradlew.bat verify-neoforge-1.21.1` / `verify-forge-1.20.1`
+### Verificação dos JARs
 
-### Gates de Empacotamento
+`tools/verify-jar.mjs` roda nos três e confere:
 
-1. **`verifyForgeResources`** (em `targets/1.20.1/forge/build.gradle`):
-   - Garante presença de todas as 12 receitas em `data/create_horns/recipes/`, loot tables em `loot_tables/`, tag `mineable/pickaxe.json` em `tags/blocks/`, `pack_format == 15`, `create_horns.client.mixins.json`, e falha se existir qualquer pasta `recipe/`, `loot_table/`, tag `c:*` ou campo `result.id`.
-2. **`gradle/verify-forge-production-jar.gradle`**:
-   - Inspeciona exclusivamente `tasks.named('reobfJar')`.
-   - Valida `MixinConfigs: create_horns.client.mixins.json` no `MANIFEST.MF`, presença de `create_horns.refmap.json`, entrada SRG de `BikeBellHandLayerMixin` (`renderArmWithItem`) no refmap e ausência de `loconautics`/`sable`.
-   - Executa `testForgeProductionJarVerification` com fixtures negativas (sem manifest, sem refmap, SRG errado) para provar que o verificador rejeita artefatos quebrados.
-3. **`tools/verify-jar.mjs`**:
-   - Executado via `verify-forge-1.20.1` e `verify-neoforge-1.21.1`.
-   - Verifica bytecode (`<= 61` para Java 17; `<= 65` para Java 21), ausência de `${...}` em `mods.toml`/`neoforge.mods.toml`, ausência de classes de teste/showcase/dependências (`com/simibubi/`, `dev/engine_room/`, `dev/ryanhcode/`, `com/lycoris/`), presença de assets/sons/lang das 12 buzinas e ausência de `sable`/`loconautics` no artefato Forge 1.20.1.
+- versão, dependências e metadados expandidos;
+- bytecode até Java 17 ou Java 21;
+- as 15 buzinas, com sons, modelos, texturas, traduções, loot e as 12 receitas;
+- mixins, refmap, access transformer ou access widener;
+- ausência de testes, showcase, classes de outros mods e, na 1.20.1, das integrações da 1.21.1.
 
-### CI e Pipeline (`.github/mod-pipeline.json` e `.github/workflows/ci.yml`)
+## 9. Testes
 
-- Atualizar `.github/mod-pipeline.json` para declarar `"java": [17, 21]`, `"checks": [":common:check", ":check-forge-1.20.1", ":check-neoforge-1.21.1"]` e os dois targets (`forge-1.20.1` com dependência `create(required)` e `neoforge-1.21.1` com `create(required)`).
-- Manter `.github/workflows/ci.yml` integrado ao workflow compartilhado `radaeli-mc-mods/mc-ci/.github/workflows/mod-ci.yml@main` (garantindo que os logs e relatórios de ambos os targets sejam publicados).
+| Camada | Onde roda | Cobre |
+| --- | --- | --- |
+| JUnit em `common` | uma vez, Java 17 | animadores, Doppler, envelope, rolloff, overrides |
+| JUnit da 1.21.1 | NeoForge, três perfis | a suíte atual, sem perder nenhum teste |
+| GameTest em `targets/1.20.1/src/gameTest` | Forge e Fabric | blocos, redstone, NBT, rede, contraptions, trens, receitas |
+| Verificação de JAR | três artefatos | empacotamento |
+| Manual | três clientes e um servidor dedicado por target | som, imagem e poses |
 
----
+O harness JUnit atual depende do `unitTest` do NeoForge. Por isso a 1.20.1 usa GameTest, como os outros projetos.
 
-## 9. Plano Faseado de Execução e Critérios de Aceite
+A [matriz de regressão](matriz-regressao.md) ganha uma coluna por target. Cada linha P0 precisa de teste automático ou de revisão manual registrada nos três. `SAB-*` e `LOC-*` ficam como "não se aplica" na 1.20.1.
 
-### Fase 0 — Sincronização e Auditoria Inicial
-- Concluir/integrar o trabalho visual atual na worktree e decidir o destino dos blocos preview `new_*`.
-- Confirmar JDK 17 e JDK 21 instalados localmente e resolver o JAR do Create `6.0.8` para 1.20.1 via `jar tf` / `javap`.
-- **Aceite:** Worktree limpa; assinaturas de Create `6.0.8` validadas.
+## 10. Fases
 
-### Fase 1 — Extração de `common/`, `shared/` e Reorganização de `targets/1.21.1/neoforge/`
-- Criar `common/` (Java 17) e mover enums/contratos puros, animadores e matemática pura extraída, com testes JUnit em `common/src/test/java`.
-- Mover assets para `shared/src/main/resources/` e atualizar `build_sounds.py`, `horn_kit.py` e `media-kit.json`.
-- Mover o código NeoForge 1.21.1 (incluindo `sable`, `loconautics`, `showcase` e `data/`) para `targets/1.21.1/neoforge/`.
-- **Aceite:** `:common:check` e `:check-neoforge-1.21.1` passam sem regressões; scripts de áudio/media-kit apontam para `shared/`.
+Cada fase termina com os targets existentes passando.
 
-### Fase 2 — Scaffold de `targets/1.20.1/forge/` e Pipeline de Recursos
-- Criar `targets/1.20.1/{build.gradle,settings.gradle,gradle.properties}` e `targets/1.20.1/forge/build.gradle` com `net.neoforged.moddev.legacyforge` `2.0.144` e Create `6.0.8`.
-- Criar `META-INF/mods.toml`, `pack.mcmeta` (`15`), `create_horns.client.mixins.json` (`JAVA_17` + refmap) e implementar `prepareSharedForgeResources` + `verifyForgeResources`.
-- **Aceite:** `processResources` e `verifyForgeResources` passam no target `1.20.1`.
+### Fase 0: ponto de partida
 
-### Fase 3 — Porte Java para Forge 1.20.1
-- Portar entrypoints, registries, blocos/BE/itens, `SimpleChannel`, configs, `ArmPose.create(...)`, `initializeClient(...)`, `BikeBellHandLayerMixin` e `compat/create/*` (sem `sable` e sem `loconautics`).
-- Portar/adicionar testes JUnit equivalentes (ex.: `BikeBellCycleTest`) em `targets/1.20.1/forge/src/test/java`.
-- **Aceite:** `:forge:check` e `:forge:reobfJar` compilam e passam sem erros.
+- Fechar e integrar o trabalho aberto em `feat/new-horn-models`. A fase 1 move quase todos os arquivos, e mudanças paralelas gerariam conflito em massa.
+- Rodar os três perfis e guardar a contagem de testes e a lista de conteúdo do JAR.
 
-### Fase 4 — Gates de Empacotamento, Orquestração na Raiz e CI
-- Configurar `build.gradle` e `settings.gradle` da raiz (`checkAll`, `buildAll`, `verify-*`).
-- Adicionar `gradle/verify-forge-production-jar.gradle` e `tools/verify-jar.mjs`.
-- Atualizar `.github/mod-pipeline.json` e validar o CI.
-- **Aceite:** `.\gradlew.bat buildAll` passa de ponta a ponta validando `common`, `forge-1.20.1` e `neoforge-1.21.1`.
+**Aceite:** árvore limpa, referência registrada.
 
-### Fase 5 — Validação In-Game e Sincronização de Documentação
-- Executar validação manual no cliente e servidor dedicado Forge `1.20.1` usando o roteiro de `docs/matriz-regressao.md`:
-  - Todas as 12 buzinas (sons `oneshot` e `start/loop/end`, partículas Create/vanilla, animações Flywheel e fallback sem Flywheel).
-  - Multibloco 2 blocos (`ship_foghorn`, `airship_tyfon`: colocação, quebra em survival/creative, sneak-wrench, bounding box / frustum culling).
-  - Handheld (`bike_bell`, `bulb_horn` em 1ª e 3ª pessoa com `ArmPose` e `BikeBellHandLayerMixin`).
-  - Redstone (pulso `< 5 ticks` vs hold contínuo, persistência ao recarregar chunk).
-  - Wrench (ciclar notas + Goggles `IHaveGoggleInformation` / `IProxyHoveringInformation`).
-  - Contraptions e Trens Create (redstone em contraption, clique, sprint-whistle, arrival automático e tecla `H`).
-  - Receitas (crafting, mechanical crafting e sequenced assembly no JEI/Crafter/Deployer).
-  - Efeitos de mundo (animais, villagers, jogadores, camera shake, waterlogged).
-- Atualizar `README.md`, `CHANGELOG.md`, `docs/` e sincronizar com `mod-docs`.
-- **Aceite:** Checklist manual aprovado em cliente e servidor dedicado Forge 1.20.1.
+### Fase 1: reorganização, só 1.21.1
 
----
+- Criar `common`, `shared` e `targets/1.21.1/neoforge`, movendo com `git mv`.
+- Atualizar scripts, skills e tarefas do VS Code.
+- Criar o orquestrador e ajustar o `mod-pipeline.json` e a matriz de perfis do `ci.yml`.
 
-## 10. Riscos, Armadilhas e Decisões em Aberto
+**Aceite:** mesma contagem de testes nos três perfis e JAR com o mesmo conteúdo da fase 0, exceto o nome.
 
-### Principais Riscos e Armadilhas Técnicas
+### Fase 2: separar API de lógica, só 1.21.1
 
-1. **Create `6.0.8` vs `6.0.10`**: `6.0.9`/`6.0.10` não existem para `1.20.1`; diferenças pontuais de assinatura entre Create `6.0.8` e `6.0.10` precisam ser auditadas via `javap` antes da Fase 3.
-2. **Tags `c:*` vs `forge:*` nas receitas 1.20.1**: receitas 1.21.1 usam `c:plates/*`, `c:nuggets/*`, `c:ingots/zinc`, `c:storage_blocks/*`; qualquer tag `c:*` não convertida quebra receitas no Forge 1.20.1.
-3. **`getRenderBoundingBox` no Forge 1.20.1**: em `1.21.1` fica em `HornBlockEntityRenderer`, mas em `1.20.1` pertence a `IForgeBlockEntity` (`HornBlockEntity`); esquecer isso causa corte visual nas buzinas de 2 blocos no fallback sem Flywheel.
-4. **Refmap do Mixin no `reobfJar`**: sem `"refmap": "create_horns.refmap.json"` e `annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'`, `BikeBellHandLayerMixin` funciona em dev e quebra em produção SRG.
-5. **Classloading client em servidor dedicado**: `Item#initializeClient` e `DistExecutor` devem isolar qualquer referência a `Minecraft`, `HumanoidModel`, `PoseStack` ou `IClientItemExtensions`.
-6. **Bloqueio de `ResourceLocation.fromNamespaceAndPath` e `HolderLookup.Provider`**: APIs exclusivas de `1.21+` que causam erro imediato de compilação em `1.20.1`.
-7. **Campos de receitas Create (`acceptMirrored`, `transitionalItem`)**: validar exatamente a grafia esperada pelo Create `6.0.8` em `1.20.1` durante a Fase 0.
-8. **Scripts Python/Node de assets**: `build_sounds.py`, `horn_kit.py` e `media-kit.json` falharão silenciosamente ou escreverão no caminho antigo se não forem atualizados junto com a criação de `shared/`.
+- Aplicar os contratos da seção 5 e os ajustes da seção 4.
+- Repetir a compilação de teste contra a 1.20.1 em `shared`.
 
-### Decisões em Aberto para Confirmar Antes da Fase 1
+**Aceite:** suíte 1.21.1 passando, formato dos pacotes preservado e `shared` sem erros na 1.20.1.
 
-1. **`archivesName` dos artefatos finais**: manter `horns-and-whistles-<versao>+<mc>-<loader>.jar` (seguindo `build.gradle` atual `horns-and-whistles-neoforge`) ou padronizar como `create_horns-<versao>+<mc>-<loader>.jar` (igual ao `sophisticated-backpack-is-addon`)?
-2. **Escopo de testes automatizados no Forge 1.20.1**: adotar apenas JUnit + `verifyForgeProductionJar` + `verify-jar.mjs`, ou incluir também `gameTestServer` no Forge 1.20.1 como no `sophisticated-backpack-is-addon`?
+### Fase 3: base da 1.20.1
+
+- Criar os builds Forge e Fabric, a conversão de recursos e as classes base da versão.
+- Fazer protótipos dos três pontos de risco do Fabric antes de portar o resto.
+
+**Aceite:** os dois loaders iniciam cliente e servidor com blocos registrados, e os três protótipos funcionam.
+
+### Fase 4: Forge 1.20.1
+
+- Portar servidor, rede e conteúdo; depois contraptions e trens; por último cliente, animações e áudio.
+
+**Aceite:** GameTests e `verify-forge-1.20.1` passando. Pode ser lançado sem esperar o Fabric.
+
+### Fase 5: Fabric 1.20.1
+
+- Portar os mesmos blocos de trabalho, reutilizando `targets/1.20.1/src`.
+
+**Aceite:** os mesmos cenários de GameTest do Forge e `verify-fabric-1.20.1` passando.
+
+### Fase 6: validação e documentação
+
+- Revisão manual por target, com e sem Flywheel: animação e iluminação das 15 buzinas, poses na mão, crossfade, Doppler e tremor.
+- Multiplayer com servidor dedicado em cada target.
+- README, changelog, página do projeto e `mod-docs` com a tabela de compatibilidade.
+
+**Aceite:** linhas P0 da matriz fechadas nos três targets.
+
+## 11. Riscos
+
+| Risco | Como tratar |
+| --- | --- |
+| Hooks sem evento no Fabric | protótipo na fase 3, antes do porte |
+| Iluminação errada nas peças animadas da 1.20.1 | helper de matriz e comparação visual lado a lado |
+| Mixin que funciona em desenvolvimento e falha no JAR final | verificador com fixtures quebradas e teste do JAR em instância limpa |
+| Classe de cliente carregada no servidor dedicado | manter o teste ASM `DIST-02` e iniciar servidor em cada target |
+| Create Fabric parado na build 1744 | fixar a versão exata, como o `copycat-replace` |
+| Mundo levado da 1.20.1 para a 1.21.1 | manter IDs, propriedades de bloco e chaves NBT iguais; a migração em si não é garantida |
+
+## 12. Decisões
+
+Adotadas neste plano:
+
+1. Fabric só na 1.20.1.
+2. GameTest na 1.20.1, em vez de refazer o harness JUnit.
+3. Nome `horns-and-whistles-<versão>+<mc>-<loader>.jar`.
+4. Forge antes do Fabric. É a versão mais pedida nos comentários e cria a base 1.20.1 que o Fabric reaproveita.
+
+Em aberto:
+
+- Lançar o Forge 1.20.1 assim que ficar pronto ou esperar o Fabric. O `mc-ci` permite publicar um target por vez.
