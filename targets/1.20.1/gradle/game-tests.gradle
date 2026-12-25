@@ -1,0 +1,34 @@
+// GameTests in a mod of their own, which never goes in the JAR. The scenarios are the same for every loader.
+import groovy.xml.XmlSlurper
+
+sourceSets {
+    gameTest {
+        java.srcDirs rootProject.file('src/gameTest/java'), new File(repoDir, 'shared/src/test/java')
+        resources.srcDir rootProject.file('src/gameTest/resources')
+        compileClasspath += main.output + main.compileClasspath
+        runtimeClasspath += main.output + main.runtimeClasspath
+    }
+}
+
+ext.gameTestReport = layout.buildDirectory.file('test-results/gameTest/TEST-gameTest.xml').get().asFile
+ext.gameTestDir = new File(repoDir, "runs/${minecraft_version}/${loaderId}-gametest")
+
+tasks.matching { it.name == 'runGameTestServer' }.configureEach {
+    description = 'Runs the GameTests of the mod with Create in a real server'
+    timeout = java.time.Duration.ofMinutes(8)
+    def report = gameTestReport, folder = gameTestDir, prefix = "${mod_id}."
+    doFirst {
+        report.parentFile.mkdirs()
+        if (report.exists() && !report.delete()) throw new GradleException("Could not clear ${report}")
+        folder.mkdirs()
+        ['world', 'gametestworld'].each { new File(folder, it).deleteDir() }
+    }
+    doLast {
+        if (!report.isFile()) throw new GradleException("The GameTests did not write ${report}")
+        def cases = new XmlSlurper().parse(report).depthFirst().findAll { it.name() == 'testcase' && it.@name.text().startsWith(prefix) }
+        def failed = cases.findAll { it.failure.size() || it.error.size() }
+        if (!cases || failed) throw new GradleException("${failed.size()} of ${cases.size()} GameTests failed: ${failed*.@name}")
+        logger.lifecycle("${cases.size()} GameTests passed (${loaderId})")
+    }
+}
+tasks.named('check') { dependsOn 'runGameTestServer' }

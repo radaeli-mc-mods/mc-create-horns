@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "create_horns_gametest",
+  "version": "0",
+  "name": "Create: Horns n' Whistles GameTests",
+  "environment": "*",
+  "entrypoints": { "fabric-gametest": ["com.radaeli.create_horns.gametest.HornGameTests"] },
+  "mixins": ["create_horns_gametest.mixins.json"],
+  "depends": { "create_horns": "*" }
+}

@@ -11,6 +11,9 @@ def targets = [
                             // name -> flags of the other test profiles. Each has a project cache, to run side by side with the main one
                             profiles: [flight: ['-PnoLoconautics', '--project-cache-dir=.gradle/flight'],
                                        base: ['-PnoSable', '--project-cache-dir=.gradle/base']]],
+        // check: the unit tests and the GameTests, in a server with Create
+        'forge-1.20.1'   : [minecraft: '1.20.1', loader: 'forge', java: 17, check: 'check', flags: ['--project-cache-dir=.gradle/forge']],
+        'fabric-1.20.1'  : [minecraft: '1.20.1', loader: 'fabric', java: 17, check: 'check', flags: ['--project-cache-dir=.gradle/fabric']],
 ]
 
 def previous = []
@@ -36,13 +39,13 @@ def checks = []
 def builds = []
 def verifies = []
 targets.each { id, target ->
-    def check = run("check-${id}", 'verification', "Tests ${id}", target, [":${target.loader}:${target.check}"])
+    def check = run("check-${id}", 'verification', "Tests ${id}", target, [":${target.loader}:${target.check}"] + (target.flags ?: []))
     checks << check
     target.profiles.each { profile, flags ->
         checks << run("check-${id}-${profile}", 'verification', "Tests ${id} in the ${profile} profile", target,
                 [":${target.loader}:${target.check}"] + flags)
     }
-    def build = run("build-${id}", 'build', "Builds the production JAR of ${id}", target, [":${target.loader}:assemble"])
+    def build = run("build-${id}", 'build', "Builds the production JAR of ${id}", target, [":${target.loader}:assemble"] + (target.flags ?: []))
     builds << build
     def verify = tasks.register("verify-${id}", Exec) {
         group = 'verification'
