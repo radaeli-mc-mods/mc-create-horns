@@ -17,6 +17,10 @@ public final class HornGameTests {
     public static List<TestFunction> all() {
         HornGameTests suite = new HornGameTests();
         CatalogScenarios.register(suite);
+        BlockScenarios.register(suite);
+        SoundScenarios.register(suite);
+        VehicleScenarios.register(suite);
+        WorldScenarios.register(suite);
         return suite.tests;
     }
 

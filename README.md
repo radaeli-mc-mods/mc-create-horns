@@ -8,7 +8,7 @@
 
 Builds with trains, trucks, ships, and airships deserve more than a generic note block. **Create: Horns & Whistles** adds **15 mechanical horns** across 4 tiers—from a pocket-sized **Bike Bell** to a 2-block **Cargo Ship Foghorn**—each with its own 3D model, moving parts, pitch tuning, and realistic long-range audio.
 
-Every horn works on static blocks, **Create** trains and contraptions, including **Loconautics**, and **Create Aeronautics** vehicles. Larger horns carry for hundreds of blocks, wake nearby villagers and players, startle animals, and even rumble your camera when you stand too close.
+Every horn works on static blocks, **Create** trains and contraptions, and, on Minecraft 1.21.1, **Loconautics** trains and **Create Aeronautics** vehicles. Larger horns carry for hundreds of blocks, wake nearby villagers and players, startle animals, and even rumble your camera when you stand too close.
 
 ---
 
@@ -86,10 +86,9 @@ Client options live in `config/create_horns-client.toml` and server options in `
 
 <p align="center" style="background-color: #f7f1e8; text-align: center; padding-top: 6px;"><img src="https://raw.githubusercontent.com/radaeli-mc-mods/mc-create-horns/main/docs/gallery/section-titles/requirements.png" alt="REQUIREMENTS" width="340"></p>
 
-- **Minecraft:** `1.21.1`
-- **Mod Loader:** NeoForge (`21.1.236+`)
-- **Required:** **Create** (`6.0.10+`)
-- **Optional:** **Sable** (`2.0.5+`, `<2.1.0`) and **Create Aeronautics** (`1.3+`) for airship/sublevel vehicle support
+- **Minecraft 1.21.1:** NeoForge (`21.1.236+`) and **Create** (`6.0.10+`)
+- **Minecraft 1.20.1:** Forge (`47.4.10+`) and **Create** (`6.0.8+`)
+- **Optional, on 1.21.1:** **Sable** (`2.0.5+`, `<2.1.0`) and **Create Aeronautics** (`1.3+`) for airship/sublevel vehicle support
 - **Environment:** Required on both **client and server**.
 
 ---
@@ -98,7 +97,7 @@ Client options live in `config/create_horns-client.toml` and server options in `
 
 Open an issue on [GitHub Issues](https://github.com/radaeli-mc-mods/mc-create-horns/issues) and include:
 
-- Your **Minecraft**, **NeoForge**, and **Create** versions (plus whether **Sable** or **Create Aeronautics** is installed)
+- Your **Minecraft**, **mod loader**, and **Create** versions (plus whether **Sable** or **Create Aeronautics** is installed)
 - Which horn you were using and how it was triggered (hand, redstone, train, or vehicle key)
 - Your `latest.log` if the game crashed or a sound failed to play
 

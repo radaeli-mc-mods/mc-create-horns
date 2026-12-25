@@ -29,6 +29,23 @@
       "dependencies": [
         "create(required)"
       ]
+    },
+    {
+      "id": "forge-1.20.1",
+      "task": "verify-forge-1.20.1",
+      "files": [
+        "targets/1.20.1/forge/build/libs/horns-and-whistles-*+1.20.1-forge.jar"
+      ],
+      "loaders": [
+        "forge"
+      ],
+      "gameVersions": [
+        "1.20.1"
+      ],
+      "java": 17,
+      "dependencies": [
+        "create(required)"
+      ]
     }
   ]
 }

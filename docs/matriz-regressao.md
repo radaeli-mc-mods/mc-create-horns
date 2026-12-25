@@ -32,6 +32,7 @@ A CI em `.github/workflows/ci.yml` executa em toda PR os perfis `base` e `flight
 | `CFG-03` | `config/ConfigFileTest` | Os dois arquivos TOML iguais aos gravados em `shared/src/test/resources` |
 | `MULTI-01` | `common`: `SharedPurityTest` | `shared` e `common` sem loader, mod opcional ou classe de uma só versão do Minecraft |
 | `MULTI-02` | 1.20.1: `SharedResourcesTest` e GameTest `CatalogScenarios` | As 15 receitas, loot tables e tags convertidas para cada loader, sem tag vazia |
+| `BL`, `SOM`, `CFG`, `FX`, `AFI`, `NET`, `MAO`, `VEI` e `TRE` na 1.20.1 | GameTests `BlockScenarios`, `SoundScenarios`, `WorldScenarios` e `VehicleScenarios` | Os mesmos 36 cenários no Forge e no Fabric, em um servidor real. Cada nome começa pelos IDs que cobre |
 | `VIS-05` | `content/ScooterBeepPreviewBlockTest` | Grade, seleção e colisão da prévia da Scooter Horn |
 | `VIS-06` | `prototype/WorkshopModelTest` | Integridade dos oito protótipos V1 da oficina, externos ao catálogo |
 | `VIS-07`, `VIS-08` | `content/NewHornShapeTest` | Jericho Siren, Ocean Liner Whistle e British Twin Whistle: seleção, colisão, folgas e retorno ao repouso |
