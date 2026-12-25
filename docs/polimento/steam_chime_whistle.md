@@ -30,7 +30,7 @@ Revisão do original em `495ba6d`, mod 0.3.0-beta.1, Minecraft 1.21.1, NeoForge 
 
 ## 1 · Manter os três tubos ligados à cuba · alta
 
-Na [parcial dos tubos](../../src/main/resources/assets/create_horns/models/block/steam_chime_whistle/chimes.json), os pés com fendas e a haste central terminam em Z 10. A [cuba](../../src/main/resources/assets/create_horns/models/block/steam_chime_whistle/block.json) começa nesse mesmo plano. O deslocamento nominal de −0,25 px deixa uma folga de 0,25 px antes de considerar a inclinação. O vapor cobre parte da junção no clipe de 1,5 a 5,5 s. A medida identifica risco de fresta, sem confirmar luz visível nesse vídeo.
+Na [parcial dos tubos](../../shared/src/main/resources/assets/create_horns/models/block/steam_chime_whistle/chimes.json), os pés com fendas e a haste central terminam em Z 10. A [cuba](../../shared/src/main/resources/assets/create_horns/models/block/steam_chime_whistle/block.json) começa nesse mesmo plano. O deslocamento nominal de −0,25 px deixa uma folga de 0,25 px antes de considerar a inclinação. O vapor cobre parte da junção no clipe de 1,5 a 5,5 s. A medida identifica risco de fresta, sem confirmar luz visível nesse vídeo.
 
 - [x] Prolongar discretamente a base móvel para dentro da cuba, testando Z 10,5. Evitar esticar a pintura das fendas ou mudar os emissores. Manter os comprimentos, as tampas e o perfil escalonado da cuba.
 - **Aceite** — em ambos os perfis, sem luz entre a cuba e as bases durante elevação, sustentação ou retorno. A haste central continua embutida.
@@ -44,7 +44,7 @@ No clipe em 0,5 s, a tampa alta e a curta dominam o perfil. Só um trecho da ter
 
 ## 3 · Preservar o gesto sob o vapor · média
 
-Em 1,5 s o vapor cruza os tubos, mas o punho ainda se projeta à direita. Em 3,5 s a haste dourada inclinada se destaca contra o fundo. Em 6,5 s há descarga perto da base e em 7,5 s a haste voltou à vertical. A [mola](../../src/main/resources/assets/create_horns/models/block/steam_chime_whistle/valve_spring.json) mede 2 px e aumenta 35% quando o braço chega a −32°.
+Em 1,5 s o vapor cruza os tubos, mas o punho ainda se projeta à direita. Em 3,5 s a haste dourada inclinada se destaca contra o fundo. Em 6,5 s há descarga perto da base e em 7,5 s a haste voltou à vertical. A [mola](../../shared/src/main/resources/assets/create_horns/models/block/steam_chime_whistle/valve_spring.json) mede 2 px e aumenta 35% quando o braço chega a −32°.
 
 - [x] Destacar o punho com sombra na face inferior. Preservar pivô em (13,5 / 8 / 13), mola, três jatos em Z 9, alívio lateral, notas e tempos 14/12/45. Conferir o contato da mola com o braço na posição extrema.
 - **Aceite** — acompanhar a descida e o retorno do comando na vista lateral sem perder o jato de alívio. Manter o volume de vapor da original.
@@ -58,18 +58,18 @@ A forma de (4 / 4 / 0) a (15 / 12 / 16) começa na altura do tubo mais alto em t
 
 ## Fontes e limites
 
-As medidas em pixels usam o modelo norte em repouso. Conferi o [gerador](../../blockbench/tools/build_horns.py), a [montagem do item](../../src/main/resources/assets/create_horns/models/block/steam_chime_whistle/item.json), o [animador](../../src/main/java/com/radaeli/create_horns/client/anim/SteamChimeWhistleAnimator.java) e as [partículas](../../src/main/java/com/radaeli/create_horns/client/render/HornParticles.java). A seleção parte de [HornDefinitions](../../src/main/java/com/radaeli/create_horns/registry/HornDefinitions.java), com rotação em [HornShapes](../../src/main/java/com/radaeli/create_horns/content/HornShapes.java) e consulta em [HornBlock](../../src/main/java/com/radaeli/create_horns/content/HornBlock.java).
+As medidas em pixels usam o modelo norte em repouso. Conferi o [gerador](../../blockbench/tools/build_horns.py), a [montagem do item](../../shared/src/main/resources/assets/create_horns/models/block/steam_chime_whistle/item.json), o [animador](../../common/src/main/java/com/radaeli/create_horns/client/anim/SteamChimeWhistleAnimator.java) e as [partículas](../../shared/src/main/java/com/radaeli/create_horns/client/render/HornParticles.java). A seleção parte de [HornDefinitions](../../shared/src/main/java/com/radaeli/create_horns/registry/HornDefinitions.java), com rotação em [HornShapes](../../shared/src/main/java/com/radaeli/create_horns/content/HornShapes.java) e consulta em [HornBlock](../../shared/src/main/java/com/radaeli/create_horns/content/HornBlock.java).
 
 O clipe do catálogo mostra a original numa gravação anterior. A versão exata da captura não está confirmada. Os tempos indicam amostras aproximadas do vídeo. As referências do Create vêm dos modelos instalados. As previsões da mira vêm da geometria. Manter o original disponível e reservar a NEW para comando, sem promoção.
 
 ## Implementação da prévia
 
-[Ficha da NEW](../models/steam_chime_whistle.md) · [Vistas offline](../models/previews/steam_chime_whistle.png) · [Movimento simulado](../models/previews/steam_chime_whistle_anim.png) · [Regressão](../../src/test/java/com/radaeli/create_horns/content/SteamChimeWhistleShapeTest.java)
+[Ficha da NEW](../models/steam_chime_whistle.md) · [Vistas offline](../models/previews/steam_chime_whistle.png) · [Movimento simulado](../models/previews/steam_chime_whistle_anim.png) · [Regressão](../../targets/1.21.1/neoforge/src/test/java/com/radaeli/create_horns/content/SteamChimeWhistleShapeTest.java)
 
 1. **Junta.** Três encaixes de cobre recuados 0,125 px nas laterais prolongam os pés até Z 10,5. A haste central acompanha essa profundidade. O recuo evita faces sobrepostas com a cuba em Y 5 e conserva a pintura das fendas em 3 × 2 px. Em 360 amostras do animador do jogo, a maior separação no centro das bases originais chegou a 0,321 px. Na prévia, os quatro centros permaneceram pelo menos 0,179 px dentro da cuba.
 2. **Tubos.** Uma linha de sombra sob cada tampa e um brilho longitudinal estreito separam os três comprimentos de latão. A face da cuba junto ao comando ficou mais escura. A vista diagonal offline permite distinguir as três tampas de cobre.
 3. **Comando.** O punho tem sombra inferior. Na posição de puxada, a extremidade superior da alavanca alcança a parte inferior da mola na simulação. Mantidos pivôs, curso, vapor, alívio, notas e tempos 14/12/45.
-4. **Mira.** O [contorno](../../src/main/java/com/radaeli/create_horns/registry/HornOutlines.java) acompanha os três níveis em repouso, a cuba e o comando lateral. O teste verifica as tampas em Z 0, 2 e 4, o punho em Z 7 e o vazio ao lado nas seis orientações. A colisão permanece igual à original.
+4. **Mira.** O [contorno](../../shared/src/main/java/com/radaeli/create_horns/registry/HornOutlines.java) acompanha os três níveis em repouso, a cuba e o comando lateral. O teste verifica as tampas em Z 0, 2 e 4, o punho em Z 7 e o vazio ao lado nas seis orientações. A colisão permanece igual à original.
 
 As medidas usam os centros das extremidades em um ciclo de 90 ticks, com quatro amostras por tick. A prancha offline não avalia a visibilidade da junta através do vapor nem a passagem manual em jogo.
 

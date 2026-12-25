@@ -22,7 +22,8 @@ $env:GRADLE_USER_HOME = "$PWD\.gradle-create_horns"
 ```
 
 Run the relevant profiles before finishing:
-- **Ferrovia (all mods — default):** `.\gradlew test` (must finish with 0 failures and 0 skipped).
-- **Voo (Sable + Aeronautics, no Loconautics):** `.\gradlew test -PnoLoconautics` (0 failures; only `LoconauticsCompatTest` skipped).
-- **Base (Create only):** `.\gradlew test -PnoSable` (0 failures; only `SableCompatTest` and `LoconauticsCompatTest` skipped).
-- **Full artifact build:** `.\gradlew build`
+- **Ferrovia (all mods — default):** `.\gradlew :common:check check-neoforge-1.21.1` (must finish with 0 failures and 0 skipped).
+- **Voo (Sable + Aeronautics, no Loconautics):** `.\gradlew check-neoforge-1.21.1-flight` (0 failures; only `LoconauticsCompatTest` skipped).
+- **Base (Create only):** `.\gradlew check-neoforge-1.21.1-base` (0 failures; only `SableCompatTest` and `LoconauticsCompatTest` skipped).
+- **Full artifact build:** `.\gradlew buildAll` (tests, builds and inspects the JAR of every target with `tools/verify-jar.mjs`).
+- **One class while working:** `.\targets\1.21.1\gradlew.bat -p targets\1.21.1 :neoforge:test --tests <Class>`

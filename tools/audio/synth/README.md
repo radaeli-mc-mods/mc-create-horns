@@ -59,8 +59,8 @@ scale (about 26 MB, committed, because releases are built from the repository):
 
 ```
 node tools/audio/synth/horn-clips.mjs [horn ...]  # -> build/audio-synth/clips; under 2 minutes for all, five at a time
-python tools/audio/synth/horn_clips.py            # -> src/main/resources/assets/create_horns/sounds/horns and sounds.json
-.\gradlew runShowcase
+python tools/audio/synth/horn_clips.py            # -> shared/src/main/resources/assets/create_horns/sounds/horns and sounds.json
+.\targets\1.21.1\gradlew.bat -p targets\1.21.1 :neoforge:runShowcase
 ```
 
 `horn_clips.py` replaces the horns that have WAV files in `build/audio-synth/clips` and leaves the others alone. In the

@@ -1,7 +1,7 @@
 """Offline motion check: frame sheets of each pilot horn's animation (attack / peak / loop / release).
 
 Re-implements the Java animation primitives and animators of
-src/main/java/com/radaeli/create_horns/client/anim/ (SpringDamper, HarmonicJitter, EnvelopeProgress and the four
+common/src/main/java/com/radaeli/create_horns/client/anim/ (SpringDamper, HarmonicJitter, EnvelopeProgress and the four
 *Animator classes) with the same constants and the same tick/partial-tick timeline, drives them with the client
 voice's phase/envelope sequence (HornVoice.envelope) and renders the poses with render_preview's rasterizer.
 Keep the TUNING blocks below in step with the Java constants.

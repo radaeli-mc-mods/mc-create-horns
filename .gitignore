@@ -1,6 +1,8 @@
-/.gradle/
+.gradle/
 /.gradle-create_horns/
 /build/
+/common/build/
+/targets/**/build/
 /build-ponder/
 /build-ponder-server/
 /run/

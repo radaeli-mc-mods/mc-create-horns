@@ -8,11 +8,11 @@ import {render} from './synth.mjs';
 const TICK = 0.05;
 const CROSSFADE_TICKS = 3;
 /** Written by build_sounds.py. The mod no longer ships these: they say how loud each horn should be. */
-const SOUNDS = path.join(ROOT, 'src/showcase/resources/assets/create_horns_showcase/sounds/recorded');
+const SOUNDS = path.join(ROOT, 'targets/1.21.1/neoforge/src/showcase/resources/assets/create_horns_showcase/sounds/recorded');
 
 /** startTicks from HornDefinitions, so the hand-over happens at the same moment as in the game. */
 function startTicks(horn) {
-  const java = fs.readFileSync(path.join(ROOT, 'src/main/java/com/radaeli/create_horns/registry/HornDefinitions.java'), 'utf8');
+  const java = fs.readFileSync(path.join(ROOT, 'shared/src/main/java/com/radaeli/create_horns/registry/HornDefinitions.java'), 'utf8');
   const own = java.slice(java.indexOf(`id("${horn}")`));
   return Number(own.match(/\.timing\((\d+),/)[1]);
 }

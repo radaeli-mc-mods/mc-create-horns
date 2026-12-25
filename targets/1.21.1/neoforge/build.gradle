@@ -1,0 +1,163 @@
+plugins {
+    id 'net.neoforged.moddev' version '2.0.144'
+}
+
+// The profile is chosen with -PnoLoconautics or -PnoSable. Each one builds in its own folder, so they can run side by side.
+if (project.hasProperty('noSable')) layout.buildDirectory = file('build/profiles/base')
+else if (project.hasProperty('noLoconautics')) layout.buildDirectory = file('build/profiles/flight')
+
+ext.metadataProperties = [neoforge_version: neoforge_version, neoforge_loader_version_range: neoforge_loader_version_range]
+apply from: rootProject.file('../../gradle/target-conventions.gradle')
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://maven.createmod.net' }
+    maven { url = 'https://maven.ithundxr.dev/snapshots' }
+    maven { url = 'https://api.modrinth.com/maven'; content { includeGroup 'maven.modrinth' } }
+}
+
+// Dev-run-only mods: on the run classpath, never on the compile/published classpath nor bundled in our JAR.
+sourceSets {
+    showcase {
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
+    }
+}
+
+configurations {
+    localRuntime
+    runtimeClasspath.extendsFrom localRuntime
+    testRuntimeClasspath.extendsFrom localRuntime
+    testCompileOnly.extendsFrom compileOnly
+    showcaseCompileOnly.extendsFrom compileOnly
+    showcaseImplementation.extendsFrom implementation
+    showcaseRuntimeOnly.extendsFrom runtimeOnly, localRuntime
+}
+
+// Same local baselines as the other Create/Aeronautics addons in this workspace; never bundled in our JAR.
+// Create is a hard dependency (on the dev runtime); Aeronautics and Sable are optional: compile-only, plus
+// localRuntime so dev runs load them (their jar-in-jar modules — simulated, offroad, aeronautics, veil,
+// sable companion/rapier — are unpacked by FML from the outer jars). Pass -PnoSable to run without them.
+// Jar-in-jar libraries (Flywheel, Ponder, ...) are extracted from each mod JAR for compilation.
+def extractTasks = []
+['create', 'aeronautics', 'sable'].each { name ->
+    def localJar = new File(repoDir, property("${name}_jar"))
+    def coordinates = name == 'create' ? "com.simibubi.create:create-${minecraft_version}:${create_maven_version}" :
+            "maven.modrinth:${name == 'aeronautics' ? 'oWaK0Q19' : 'sable'}:${property(name + '_version_id')}"
+    def resolved = localJar.isFile() ? files(localJar) : configurations.detachedConfiguration(dependencies.create(coordinates))
+    if (!localJar.isFile()) resolved.transitive = false
+    def destination = layout.buildDirectory.dir("local-mod-dependencies/${name}")
+    extractTasks.add(tasks.register("extract${name.capitalize()}CompileJars", Sync) {
+        from { resolved.collect { zipTree(it).matching { include 'META-INF/jarjar/*.jar' } } }
+        eachFile { details -> details.path = details.name }
+        includeEmptyDirs = false
+        into destination
+    })
+    dependencies {
+        if (name == 'create') {
+            implementation files(resolved)
+        } else {
+            compileOnly files(resolved)
+            if (!project.hasProperty('noSable')) localRuntime files(resolved)
+        }
+        compileOnly files { fileTree(destination.get().asFile) { include '*.jar' } }
+        if (name == 'create' || !project.hasProperty('noSable')) {
+            testRuntimeOnly files { fileTree(destination.get().asFile) { include '*.jar' } }
+        }
+    }
+}
+
+// Optional integration: compile against Loconautics, load it in dev runs, never bundle it.
+def loconauticsJar = new File(repoDir, loconautics_jar)
+def loconauticsFiles = loconauticsJar.isFile() ? files(loconauticsJar) :
+        configurations.detachedConfiguration(dependencies.create("maven.modrinth:VeDZqxHa:${loconautics_version_id}"))
+if (!loconauticsJar.isFile()) loconauticsFiles.transitive = false
+dependencies {
+    compileOnly files(loconauticsFiles)
+    if (!project.hasProperty('noSable') && !project.hasProperty('noLoconautics')) localRuntime files(loconauticsFiles)
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.11.4'
+    testImplementation 'org.mockito:mockito-core:5.14.2'
+    // The showcase loads as its own mod in tests. Test classes join the tested mod's module, so none may be in a
+    // showcase package: Java refuses to start when two modules have the same one.
+    testImplementation sourceSets.showcase.output
+}
+
+test {
+    dependsOn tasks.jar
+    useJUnitPlatform()
+    def concepts = new File(repoDir, 'docs/concepts')
+    inputs.files(fileTree(concepts) { include '*/v01.bbmodel' })
+    systemProperty 'create_horns.concepts', concepts.absolutePath
+    maxHeapSize = '3G'
+    workingDir layout.buildDirectory.dir('unit-test-work')
+    doFirst { workingDir.mkdirs() }
+    jvmArgumentProviders.add(new CommandLineArgumentProvider() {
+        @Override
+        Iterable<String> asArguments() {
+            def agent = configurations.testRuntimeClasspath.files.find { it.name.startsWith('byte-buddy-agent-') }
+            def args = []
+            if (agent != null) args.add("-javaagent:${agent.absolutePath}")
+            args.add("-Dcreate_horns.modJar=${tasks.jar.archiveFile.get().asFile.absolutePath}")
+            return args
+        }
+    })
+    testLogging {
+        events 'failed', 'skipped'
+        exceptionFormat 'full'
+    }
+    afterSuite { desc, result ->
+        if (!desc.parent) {
+            println "Test summary: ${result.testCount} executed, ${result.successfulTestCount} passed, ${result.failedTestCount} failed, ${result.skippedTestCount} skipped"
+            if (result.testCount == 0) {
+                throw new GradleException('No tests were executed')
+            }
+        }
+    }
+    outputs.doNotCacheIf('Gradle 8.11.1 cannot reliably pack binary test results on Windows') {
+        System.getProperty('os.name').startsWith('Windows')
+    }
+}
+
+neoForge {
+    version = neoforge_version
+    addModdingDependenciesTo sourceSets.showcase
+
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+        }
+        "${mod_id}_showcase" {
+            sourceSet sourceSets.showcase
+        }
+    }
+
+    unitTest {
+        enable()
+        testedMod = mods[mod_id]
+        loadedMods = [mods[mod_id], mods["${mod_id}_showcase"]]
+    }
+
+    runs {
+        client {
+            client()
+            gameDirectory = new File(repoDir, 'runs/client')
+            loadedMods = [mods."${mod_id}"]
+        }
+        showcase {
+            client()
+            gameDirectory = new File(repoDir, 'runs/client')
+            loadedMods = [mods."${mod_id}", mods."${mod_id}_showcase"]
+        }
+        server {
+            server()
+            gameDirectory = new File(repoDir, 'runs/server')
+            programArgument '--nogui'
+            loadedMods = [mods."${mod_id}"]
+        }
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    dependsOn extractTasks
+}

@@ -27,7 +27,7 @@
 ### Assets Disponíveis no Repositório
 - **Gravação bruta:** `videos/raw-footage-complete.mp4` (será fatiada/transcodificada em H.264 para `videos/public/clips/` via FFmpeg para preview fluido no Remotion Studio).
 - **Renders 3D oficiais:** `tools/media-kit/assets/renders/*.png` (todas as 12 horns, incluindo `ship_foghorn.png` para a transição da intro).
-- **Áudios nativos do mod:** `src/main/resources/assets/create_horns/sounds/horns/` (`start.ogg`, `loop.ogg`, `end.ogg`, `oneshot.ogg`), úteis para a queda da **Cargo Ship Foghorn** na intro e micro-feedbacks sonoros de transição.
+- **Áudios nativos do mod:** `shared/src/main/resources/assets/create_horns/sounds/horns/` (`start.ogg`, `loop.ogg`, `end.ogg`, `oneshot.ogg`), úteis para a queda da **Cargo Ship Foghorn** na intro e micro-feedbacks sonoros de transição.
 
 ---
 

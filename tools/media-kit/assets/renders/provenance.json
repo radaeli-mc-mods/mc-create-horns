@@ -2,7 +2,7 @@
   {
     "source": {
       "type": "resources",
-      "dir": "../../../src/main/resources"
+      "dir": "../../../shared/src/main/resources"
     },
     "view": {
       "rotation": [
@@ -37,7 +37,7 @@
   {
     "source": {
       "type": "resources",
-      "dir": "../../../src/main/resources"
+      "dir": "../../../shared/src/main/resources"
     },
     "view": {
       "rotation": [
@@ -72,7 +72,7 @@
   {
     "source": {
       "type": "resources",
-      "dir": "../../../src/main/resources"
+      "dir": "../../../shared/src/main/resources"
     },
     "view": {
       "rotation": [
@@ -107,7 +107,7 @@
   {
     "source": {
       "type": "resources",
-      "dir": "../../../src/main/resources"
+      "dir": "../../../shared/src/main/resources"
     },
     "view": {
       "rotation": [
@@ -146,7 +146,7 @@
   {
     "source": {
       "type": "resources",
-      "dir": "../../../src/main/resources"
+      "dir": "../../../shared/src/main/resources"
     },
     "view": {
       "rotation": [
@@ -181,7 +181,7 @@
   {
     "source": {
       "type": "resources",
-      "dir": "../../../src/main/resources"
+      "dir": "../../../shared/src/main/resources"
     },
     "view": {
       "rotation": [
@@ -216,7 +216,7 @@
   {
     "source": {
       "type": "resources",
-      "dir": "../../../src/main/resources"
+      "dir": "../../../shared/src/main/resources"
     },
     "view": {
       "rotation": [
@@ -251,7 +251,7 @@
   {
     "source": {
       "type": "resources",
-      "dir": "../../../src/main/resources"
+      "dir": "../../../shared/src/main/resources"
     },
     "view": {
       "rotation": [
@@ -286,7 +286,7 @@
   {
     "source": {
       "type": "resources",
-      "dir": "../../../src/main/resources"
+      "dir": "../../../shared/src/main/resources"
     },
     "view": {
       "rotation": [
@@ -321,7 +321,7 @@
   {
     "source": {
       "type": "resources",
-      "dir": "../../../src/main/resources"
+      "dir": "../../../shared/src/main/resources"
     },
     "view": {
       "rotation": [
@@ -368,7 +368,7 @@
   {
     "source": {
       "type": "resources",
-      "dir": "../../../src/main/resources"
+      "dir": "../../../shared/src/main/resources"
     },
     "view": {
       "rotation": [
@@ -411,7 +411,7 @@
   {
     "source": {
       "type": "resources",
-      "dir": "../../../src/main/resources"
+      "dir": "../../../shared/src/main/resources"
     },
     "view": {
       "rotation": [
@@ -450,7 +450,7 @@
   {
     "source": {
       "type": "resources",
-      "dir": "../../../src/main/resources"
+      "dir": "../../../shared/src/main/resources"
     },
     "view": {
       "rotation": [

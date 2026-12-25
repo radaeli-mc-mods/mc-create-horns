@@ -26,7 +26,7 @@ python tools/audio/build_sounds.py --placeholder      # (re)create synthesized p
 
 Needs Python 3.10+ and `ffmpeg`/`ffprobe` (with libvorbis) on PATH. No pip packages.
 
-Output goes to `src/showcase/resources/assets/create_horns_showcase/sounds/recorded/<horn_id>/` as
+Output goes to `targets/1.21.1/neoforge/src/showcase/resources/assets/create_horns_showcase/sounds/recorded/<horn_id>/` as
 `oneshot.ogg`, or `start.ogg` + `loop.ogg` + `end.ogg` (plus `<part>_muffled.ogg` when asked).
 Events are named `create_horns_showcase:recorded.<horn_id>.<part>`.
 

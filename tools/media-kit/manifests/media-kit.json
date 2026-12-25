@@ -3,7 +3,7 @@
   "outputDir": "../../../docs/gallery/media-kit",
   "provenanceFile": "../assets/renders/provenance.json",
   "blockAssetDefaults": {
-    "source": { "type": "resources", "dir": "../../../src/main/resources" },
+    "source": { "type": "resources", "dir": "../../../shared/src/main/resources" },
     "view": { "rotation": [30, 225, 0] },
     "size": 1024,
     "margin": 0.06,

@@ -450,17 +450,19 @@ Tudo na branch `feat/multiloader`, que parte de `feat/new-horn-models`, com um c
 
 ### Fase 1: nova estrutura, só 1.21.1
 
-- [ ] **1.1** Ainda na estrutura atual, criar `api/ClipTimings` (`oneshotTicks`, `startTicks`, `endTicks`) e `api/HornMath` (`clamp` e `lerp`, os dois únicos métodos de `Mth` usados ali). `HornDefinition` implementa `ClipTimings`, e `EnvelopeProgress` passa a recebê-lo. Trocar `Mth` e `Math.clamp` nos 30 arquivos de `common`.
-- [ ] **1.2** Mover tudo com `git mv`, em um commit sem edição de conteúdo Java, conforme a tabela da seção 4. `DopplerCoreTest` e `DopplerBenchmark` vão para `common/src/test`. O resto de `src/test` e `src/showcase` vai para `targets/1.21.1/neoforge`. No mesmo commit entram os arquivos de build: `common/build.gradle`, `gradle/target-conventions.gradle`, `targets/1.21.1/*` e o orquestrador.
-- [ ] **1.3** Atualizar os caminhos fixos da seção 8. Conferir com `git grep -nE "src/(main|test|showcase)"` fora de `common`, `shared` e `targets`: só podem sobrar caminhos novos.
-- [ ] **1.4** Ajustar `mod-pipeline.json` (só `neoforge-1.21.1`), `ci.yml`, `.vscode/tasks.json`, `AGENTS.md` e as regras de teste para os comandos da seção 9.
-- [ ] **1.5** Criar `tools/verify-jar.mjs` e seu teste.
+- [x] **1.1** Ainda na estrutura atual, criar `api/ClipTimings` (`oneshotTicks`, `startTicks`, `endTicks`) e `api/HornMath` (`clamp` e `lerp`, os dois únicos métodos de `Mth` usados ali). `HornDefinition` implementa `ClipTimings`, e `EnvelopeProgress` passa a recebê-lo. Trocar `Mth` e `Math.clamp` nos 30 arquivos de `common`.
+- [x] **1.2** Mover tudo com `git mv`, em um commit sem edição de conteúdo Java, conforme a tabela da seção 4. `DopplerCoreTest` e `DopplerBenchmark` vão para `common/src/test`. O resto de `src/test` e `src/showcase` vai para `targets/1.21.1/neoforge`. No mesmo commit entram os arquivos de build: `common/build.gradle`, `gradle/target-conventions.gradle`, `targets/1.21.1/*` e o orquestrador.
+- [x] **1.3** Atualizar os caminhos fixos da seção 8. Conferir com `git grep -nE "src/(main|test|showcase)"` fora de `common`, `shared` e `targets`: só podem sobrar caminhos novos.
+- [x] **1.4** Ajustar `mod-pipeline.json` (só `neoforge-1.21.1`), `ci.yml`, `.vscode/tasks.json`, `AGENTS.md` e as regras de teste para os comandos da seção 9.
+- [x] **1.5** Criar `tools/verify-jar.mjs` e seu teste.
 
 **Aceite:**
 
 - a soma dos testes de `common` e dos três perfis é igual à da fase 0;
 - o JAR tem as mesmas entradas e o mesmo CRC do JAR de referência, exceto o que a tarefa 1.1 mudou;
 - `/showcase` abre no cliente, `press.mjs` acha as 15 buzinas e a CI passa no PR.
+
+**Resultado:** 3 testes em `common` e 360 em cada perfil, com 0, 7 e 9 ignorados: a mesma soma da fase 0. No JAR mudaram só as classes da tarefa 1.1. Falta abrir `/showcase` no cliente e ver a CI no PR.
 
 ### Fase 2: separar o loader da lógica, só 1.21.1
 

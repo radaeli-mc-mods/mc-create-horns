@@ -19,7 +19,7 @@ const TOP = 0.89; // -1 dBFS
 // into the loop by at least this much, in whole beats for PulseLock, so that it is never over before the loop is up.
 const OVERLAP_SECONDS = 0.5;
 
-const java = fs.readFileSync(path.join(ROOT, 'src/main/java/com/radaeli/create_horns/registry/HornDefinitions.java'), 'utf8');
+const java = fs.readFileSync(path.join(ROOT, 'shared/src/main/java/com/radaeli/create_horns/registry/HornDefinitions.java'), 'utf8');
 const recordedHz = (horn) => Number(java.slice(java.indexOf(`id("${horn}")`)).match(/\.tuned\(([\d.]+)\)/)[1]);
 
 /** Semitones from the recording to the closest note of the scale, from the pitches in HornDefinitions. */

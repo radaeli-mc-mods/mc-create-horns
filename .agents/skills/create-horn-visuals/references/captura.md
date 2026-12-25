@@ -1,6 +1,6 @@
 # Captura no cliente de desenvolvimento
 
-Na raiz do projeto, use Java 21 e o wrapper local. Confira `runShowcase` e o source set de desenvolvimento em `build.gradle`. Se existir o cache local, use `$env:GRADLE_USER_HOME="$PWD\.gradle-create_horns"`. O [init script](../assets/review.gradle) inclui o [diretor temporário](../assets/HornReview.java) apenas no showcase da execução. Ele constrói um estúdio em Y 220 e fecha o cliente ao terminar.
+Na raiz do projeto, use Java 21 e o wrapper local. Confira `runShowcase` e o source set de desenvolvimento em `targets/1.21.1/neoforge/build.gradle`. Se existir o cache local, use `$env:GRADLE_USER_HOME="$PWD\.gradle-create_horns"`. O [init script](../assets/review.gradle) inclui o [diretor temporário](../assets/HornReview.java) apenas no showcase da execução. Ele constrói um estúdio em Y 220 e fecha o cliente ao terminar.
 
 Use somente uma cópia de um mundo descartável de desenvolvimento fechado. Se o exemplo não existir, crie um mundo plano de teste pelo cliente isolado. Nunca aponte o diretor para um save de uso real. Verifique ID e montagem em ShowcaseScenes e substitua as variáveis abaixo. Use `double` para dois blocos, `up` para montagem vertical e `wall` para a parede. A captura horizontal aponta ao norte. Escolha um nome novo para cada sessão.
 
@@ -41,7 +41,7 @@ Para diagnóstico sem prévia, use `$id = $original` e uma tomada própria. O di
 Ajuste apenas a cópia de HornReview.java em `$dir/src` se o objeto for pequeno, o suporte ocultar a traseira ou se o mecanismo exigir outros ângulos. Para montagem vertical, o topo mostra a boca. Em modelos de parede, use vista oblíqua para o encaixe. Os tempos padrão reproduzem a Ship Foghorn. Verifique a duração de cada fase antes de usar em outra horn, ajustando gatilhos, intervalos e encerramento juntos. O diretor usa CLICK para disparo único e HELD seguido de release para toque contínuo. O volume do cliente de teste fica baixo e positivo porque HornVoice pode antecipar transições com som inativo. Preserve o volume do sistema.
 
 ```powershell
-.\gradlew.bat -I "$skill/assets/review.gradle" "-PreviewId=$id" "-PreviewMount=$mount" "-PreviewTake=$take" runShowcase
+.\targets\1.21.1\gradlew.bat -p targets/1.21.1 -I "$skill/assets/review.gradle" "-PreviewId=$id" "-PreviewMount=$mount" "-PreviewTake=$take" :neoforge:runShowcase
 ```
 
 Verifique o log e os arquivos antes de aceitar o teste. O limite de espera também encerra o cliente se o mundo não carregar. Na configuração original, são dez vistas e quatro sequências de 110, 110, 100 e 100 quadros. A e B mostram os lados opostos, C e D aproximam os encaixes. A captura amostra um quadro por tick, não mede FPS. Inspecione a imagem inicial e os quadros em movimento para detectar travamentos ou peças cortadas.
