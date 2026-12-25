@@ -29,3 +29,61 @@ jobs:
           name: regression-${{ matrix.profile }}
           path: targets/1.21.1/neoforge/build/profiles/${{ matrix.profile }}/reports/tests/test
           if-no-files-found: ignore
+  client:
+    name: Client (${{ matrix.target }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [forge-1.20.1, fabric-1.20.1]
+    steps:
+      - uses: actions/checkout@v7
+        with: {persist-credentials: false}
+      - uses: radaeli-mc-mods/mc-ci/actions/setup-build@main
+        with:
+          java: |
+            17
+            21
+      - name: Install a virtual screen
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends xvfb xauth libgl1 libglx-mesa0 libgl1-mesa-dri libxcursor1 libxi6 libxinerama1 libxrandr2 libxxf86vm1
+      - name: Play
+        env: {LIBGL_ALWAYS_SOFTWARE: '1'}
+        run: xvfb-run -a -s "-screen 0 1600x900x24" ./gradlew client-${{ matrix.target }} --console=plain --stacktrace
+      # the report, a picture of each failure, and the log of the game
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: client-${{ matrix.target }}
+          path: |
+            targets/1.20.1/*/build/test-results/clientTest
+            runs/1.20.1/*-clienttest/logs
+            runs/1.20.1/*-clienttest/crash-reports
+          if-no-files-found: ignore
+  inspector:
+    name: JAR inspector
+    needs: ci
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v7
+        with: {pattern: jars-*, path: jars, merge-multiple: true}
+      - name: Refuse damaged JARs
+        run: |
+          for target in 1.21.1/neoforge 1.20.1/forge 1.20.1/fabric; do
+            mkdir -p "targets/$target/build/libs"
+            cp jars/*+"${target/\//-}".jar "targets/$target/build/libs/"
+          done
+          node --test tools/verify-jar.test.mjs
+  # The one check that main has to require: it fails when any other did not pass, also when it was skipped.
+  gate:
+    name: PR checks
+    if: always()
+    needs: [ci, regression, client, inspector]
+    runs-on: ubuntu-latest
+    steps:
+      - env: {RESULTS: '${{ toJSON(needs) }}'}
+        run: jq -e 'all(.[]; .result == "success")' <<< "$RESULTS"

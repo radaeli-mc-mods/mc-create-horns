@@ -10,10 +10,29 @@ $env:GRADLE_USER_HOME = "$PWD\.gradle-create_horns"
 .\gradlew check-neoforge-1.21.1-flight         # Voo (Create + Sable + Aeronautics)
 .\gradlew check-neoforge-1.21.1-base           # Base (somente Create)
 .\gradlew check-forge-1.20.1 check-fabric-1.20.1 # GameTests da 1.20.1
+.\gradlew client-forge-1.20.1 client-fabric-1.20.1 # Cliente real da 1.20.1: abre uma janela, sem som
 .\gradlew buildAll                             # Os três JARs, testados e inspecionados
 ```
 
-A CI em `.github/workflows/ci.yml` executa em toda PR os perfis `base` e `flight`. O Ferrovia e os dois targets da 1.20.1 rodam no workflow compartilhado `mc-ci`, por `verify-<target>`, que também inspeciona o JAR com `tools/verify-jar.mjs`. `node --test tools/verify-jar.test.mjs` estraga cópias do JAR e confere que o inspetor recusa cada uma.
+A CI em `.github/workflows/ci.yml` executa em toda PR os perfis `base` e `flight`. O Ferrovia e os dois targets da 1.20.1 rodam no workflow compartilhado `mc-ci`, por `verify-<target>`, que também inspeciona o JAR com `tools/verify-jar.mjs`. O job `JAR inspector` roda `node --test tools/verify-jar.test.mjs`, que estraga cópias dos JARs da própria PR e confere que o inspetor recusa cada uma. O job `Client` joga os cenários de cliente da 1.20.1 em uma tela virtual. `PR checks` só passa se todos os outros passaram: é o único que a `main` precisa exigir.
+
+### Cenários de cliente da 1.20.1
+
+`ClientScenarios` abre o jogo de verdade em cada loader, cria um mundo plano e joga os cenários um após o outro. O OpenAL toca para um dispositivo nulo, então os clipes duram o tempo real sem som. O relatório e uma imagem de cada falha ficam em `targets/1.20.1/<loader>/build/test-results/clientTest/`.
+
+| Cenário | O que quebra o teste |
+|---|---|
+| `cat_04_models_and_names` | Modelo, parte móvel ou textura ausente, item portátil sem o modelo próprio, nome ou tecla sem registro ou tradução |
+| `vis_02_horns_with_flywheel`, `vis_02_horns_without_flywheel` | Uma das 15 buzinas não aparece ou não se move ao tocar, com o Flywheel ligado e desligado |
+| `cli_02_every_horn_sounds` | Uma das 15 não toca ataque, loop e cauda nessa ordem, não termina, ou o clipe não passa pelo `PulseLock` |
+| `vis_03_particles`, `vis_04_camera_shake` | Sem partículas ou tremor, ou a configuração não os desliga |
+| `afi_02_tuning_screen` | Dica, abertura com a Wrench, clique, roda do mouse, estilo, valor salvo no servidor e reabertura |
+| `mao_08_first_person`, `mao_08_third_person` | Portátil invisível, Bulb Horn que desce ao usar, item que não some da mão da campainha, braços fora da pose |
+| `vei_01_key_on_a_contraption` | Buzina invisível na contraption, tecla sem efeito, som que não acompanha o movimento |
+| `net_07_leaving_and_coming_back` | Som ou pose que sobra ao sair do mundo, buzina energizada que não volta ao reabrir |
+| `multi_03_log_has_no_problem` | Aviso ou erro no log que cite o mod |
+
+A contraption é conferida com o Flywheel ligado no Fabric e desligado no Forge: no ambiente de desenvolvimento, o Create não a desenha no Forge com ele ligado.
 
 | Família / IDs | Classe de teste | Observação |
 |---|---|---|
@@ -34,6 +53,7 @@ A CI em `.github/workflows/ci.yml` executa em toda PR os perfis `base` e `flight
 | `MULTI-01` | `common`: `SharedPurityTest` | `shared` e `common` sem loader, mod opcional ou classe de uma só versão do Minecraft |
 | `MULTI-02` | 1.20.1: `SharedResourcesTest` e GameTest `CatalogScenarios` | As 15 receitas, loot tables e tags convertidas para cada loader, sem tag vazia |
 | `BL`, `SOM`, `CFG`, `FX`, `AFI`, `NET`, `MAO`, `VEI` e `TRE` na 1.20.1 | GameTests `BlockScenarios`, `SoundScenarios`, `WorldScenarios` e `VehicleScenarios` | Os mesmos 36 cenários no Forge e no Fabric, em um servidor real. Cada nome começa pelos IDs que cobre |
+| `CAT-04`, `VIS-02`..`VIS-04`, `CLI-02`, `AFI-02`, `MAO-08`, `VEI-01`, `NET-07` e `MULTI-03` no cliente da 1.20.1 | `gametest/client/ClientScenarios` | Os mesmos cenários no Forge e no Fabric, em um cliente real |
 | `VIS-05` | `content/ScooterBeepPreviewBlockTest` | Grade, seleção e colisão da prévia da Scooter Horn |
 | `VIS-06` | `prototype/WorkshopModelTest` | Integridade dos oito protótipos V1 da oficina, externos ao catálogo |
 | `VIS-07`, `VIS-08` | `content/NewHornShapeTest` | Jericho Siren, Ocean Liner Whistle e British Twin Whistle: seleção, colisão, folgas e retorno ao repouso |
@@ -60,13 +80,13 @@ A CI em `.github/workflows/ci.yml` executa em toda PR os perfis `base` e `flight
 
 As três últimas colunas de cada tabela dizem como o cenário está coberto em cada target:
 
-- **T**: teste automático naquele target (JUnit, GameTest ou `verify-jar`).
+- **T**: teste automático naquele target (JUnit, GameTest, cenário de cliente ou `verify-jar`). Com outra letra ao lado, o teste cobre só parte do cenário.
 - **C**: o código é o mesmo arquivo de `common` ou `shared` que a 1.21.1 testa. Na 1.20.1 ele compila, mas não tem teste próprio.
 - **R**: conferido no jogo, com capturas do cliente.
 - **P**: falta conferir à mão naquele target.
 - **—**: não se aplica.
 
-**Falta conferir na 1.20.1, nos dois loaders:** ouvir ataque, loop e cauda nas notas extremas, o crossfade, o Doppler e o abafado do Submarine; arrastar, rolar, copiar e colar na tela de afinação; um jogador canhoto; e um trem com vários vagões.
+**Falta conferir na 1.20.1, nos dois loaders:** ouvir ataque, loop e cauda nas notas extremas, o crossfade, o Doppler e o abafado do Submarine; arrastar, copiar e colar na tela de afinação; um jogador canhoto; e um trem com vários vagões.
 
 Cada ID descreve uma família de testes. Registrar por execução o ID, perfil, buzina, nota, entrada, tick, resultado esperado e observado. Para falhas de sincronização, guardar também a sequência de pacotes por jogador e a fase de cada fonte. Usar um mundo descartável por cenário de persistência.
 
@@ -113,7 +133,7 @@ Valores extraídos de `HornDefinitions`. Comparar com uma referência revisada a
 | ID | Prioridade · ambiente | Cenário e critério de aceite | 1.21.1 | Forge 1.20.1 | Fabric 1.20.1 |
 |---|---|---|---|---|---|
 | DIST-01 | P0 · JAR | Abrir o JAR de produção. Conferir metadados expandidos, versão, dependências, extensão de enum e classes referenciadas. Excluir showcase, testes e cópias dos mods externos. | T | T | T |
-| DIST-02 | P0 · Mundo + Cliente | Iniciar cliente e dedicado em cada perfil. Entrar no mundo, recarregar dados e recursos, sair e reabrir. Sem falha de registro, classe opcional ausente ou classe exclusiva do cliente no dedicado. | T | R | R |
+| DIST-02 | P0 · Mundo + Cliente | Iniciar cliente e dedicado em cada perfil. Entrar no mundo, recarregar dados e recursos, sair e reabrir. Sem falha de registro, classe opcional ausente ou classe exclusiva do cliente no dedicado. | T | T R | T R |
 | CAT-01 | P0 · Mundo | Conferir as 15 definições da tabela, bloco, item, entidade de bloco, aba criativa e suporte ao apito. Todas funcionam como apito de trem. Nenhum bloco de prévia fica registrado. Os dois itens intermediários devem existir com IDs distintos. | T | T | T |
 | CAT-02 | P1 · Lógica | Em registro isolado, tentar ID duplicado e registro após congelamento. Ambos falham sem substituir a definição anterior. Consulta desconhecida não inicia som. | T | C | C |
 | CAT-03 | P0 · JAR + Mundo | Validar os 15 caminhos de receita, um por buzina e sem desenho mecânico repetido, ingredientes, padrões e saída. Fabricar um exemplar por tipo. Nas duas sequenciadas, acompanhar intermediário, operações, repetições e produto final. | T | T | T |
@@ -136,7 +156,7 @@ Valores extraídos de `HornDefinitions`. Comparar com uma referência revisada a
 | BL-09 | P0 · Mundo | Salvar, descarregar e recarregar com e sem energia. Conferir Tuning e Powered, retomada única no controlador e silêncio após desligar. Afinação ausente ou desconhecida usa a padrão. | T | T | T |
 | BL-10 | P1 · MP | Afinar por um cliente e observar óculos e nota no segundo após entrada tardia e recarga de chunk. O segundo jogador deve ouvir o mesmo pitch na próxima ativação. | T | C | C |
 | AFI-01 | P0 · Lógica + Cliente | Nas 15 buzinas, a escolha de nota, acorde e estilo (sem estilo nas de toque único) persiste ao salvar, sincroniza e acompanha contraptions. Todo toque dura o mesmo em qualquer nota. Curto toca uma vez por sinal, Normal segura e Expressivo segue a força do sinal. Usar `/showcase tuning`, com as 15 e uma Analog Lever em cada. | T | T | T |
-| AFI-02 | P0 · Cliente | Mirar uma buzina com a Wrench mostra a afinação e "Clique para editar", sem nada desenhado sobre o modelo. Um clique em qualquer face ou metade abre a tela, sem tocar a buzina. Clicar ou arrastar nas tracks toca cada nota e salva a última. A roda move uma nota, ou uma oitava com Shift, e leva o cursor do mouse junto. O chip do estilo ativo fica verde. Bike Bell e Bulb Horn não têm chips. ✓, Esc e a tecla do inventário fecham. Quebrar a buzina fecha a tela. Conferir em inglês e português, com a maior escala de interface que a janela aceita. | T | C R | C R |
+| AFI-02 | P0 · Cliente | Mirar uma buzina com a Wrench mostra a afinação e "Clique para editar", sem nada desenhado sobre o modelo. Um clique em qualquer face ou metade abre a tela, sem tocar a buzina. Clicar ou arrastar nas tracks toca cada nota e salva a última. A roda move uma nota, ou uma oitava com Shift, e leva o cursor do mouse junto. O chip do estilo ativo fica verde. Bike Bell e Bulb Horn não têm chips. ✓, Esc e a tecla do inventário fecham. Quebrar a buzina fecha a tela. Conferir em inglês e português, com a maior escala de interface que a janela aceita. | T | T R | T R |
 | AFI-03 | P1 · Mundo | Copiar com o Clipboard a afinação de uma buzina para outra. O estilo só vai para as que têm estilo. | T | T | T |
 
 ## Ciclo do servidor e efeitos
@@ -175,7 +195,7 @@ Valores extraídos de `HornDefinitions`. Comparar com uma referência revisada a
 | MAO-05 | P0 · Lógica | Repetir com cooldown 10 e 16. Dupla usa intervalo máximo entre 6 e cooldown, ciclo de dois intervalos. Individual usa máximo entre 12 e cooldown. Cliques próximos não aceleram o relógio. | T | T | T |
 | MAO-06 | P0 · MP | Retirar a secundária antes da segunda batida, trocar a principal, morrer, virar espectador ou parar de renovar por mais de 6 ticks. Não criar batida de uma mão ausente nem manter repetição presa. | T | T | T |
 | MAO-07 | P0 · MP | Recusar a primeira batida por configuração. Não enviar pose nem agendar segunda batida. Reabilitar e testar primeiro toque válido. Dois jogadores não compartilham relógio. | T | T | T |
-| MAO-08 | P1 · Cliente + Revisão | Canhoto e destro, primeira e terceira pessoa, andando e parado. Em uso contínuo ou cliques próximos, braço permanece erguido, cada aperto completa e a mão volta ao repouso após parar. Verificar também no observador. | T | R P | R P |
+| MAO-08 | P1 · Cliente + Revisão | Canhoto e destro, primeira e terceira pessoa, andando e parado. Em uso contínuo ou cliques próximos, braço permanece erguido, cada aperto completa e a mão volta ao repouso após parar. Verificar também no observador. | T | T R P | T R P |
 
 ## Veículos e trens
 
@@ -217,13 +237,14 @@ Antes de implementar, cruzar LOC-01 a LOC-04 com `LoconauticsCompatTest`, em des
 | NET-04 | P0 · MP | Entrar durante ataque, sustentação, cauda e toque único. Ataque tardio entra no loop, cauda não inicia voz e toque único só admite entrada até 6 ticks decorridos. Alinhar início à verificação periódica de 4 ticks. | T | T | T |
 | NET-05 | P1 · MP | Fonte móvel sem rastreamento local. Deslocar 4 blocos em 4 ticks e validar velocidade de 1 bloco/tick. Verificar deslocamentos abaixo de 0,05, extrapolação e retorno à resolução local. | T | C | C |
 | NET-06 | P0 · MP | Um ouvinte sai, troca de dimensão e reconecta durante loop. O outro ouvinte continua normalmente. Ao reentrar, receber apenas a fase atual e limpar vozes antigas. | T | T | T |
-| NET-07 | P1 · Cliente | Receber fase, posição ou parada sem início conhecido, parada duplicada e novo início sobre a mesma fonte. Não criar voz fantasma nem deixar duas sustentações simultâneas. | T | C | C |
+| NET-07 | P1 · Cliente | Receber fase, posição ou parada sem início conhecido, parada duplicada e novo início sobre a mesma fonte. Não criar voz fantasma nem deixar duas sustentações simultâneas. | T | T C | T C |
 | NET-08 | P0 · MP | Fonte fora do alcance do cliente anda e para. O som para no mesmo lugar. Sem novas atualizações, a extrapolação termina em 10 ticks. | T | T | T |
 | NET-09 | P1 · Lógica | Fonte muito lenta informa a velocidade real, medida entre amostras consecutivas. | T | C | C |
 | NET-10 | P1 · Lógica | 300 fontes móveis geram no máximo 2 pacotes de posição por ouvinte a cada 4 ticks, com inícios defasados. | T | C | C |
 | NET-11 | P0 · Lógica | Comparar os bytes de cada pacote com os gravados na versão 3 do protocolo. Todo pacote registrado tem amostra, e todo pacote para o cliente tem tratador. | T | T | T |
 | MULTI-01 | P0 · Lógica | Procurar em `shared` e `common` nomes de loader, de mod que só existe em um target ou de classe de uma só versão. Nada pode aparecer. | T | T | T |
 | MULTI-02 | P0 · Mundo | Na 1.20.1, em cada loader, montar cada receita com os ingredientes que ela pede. Todas dão a sua buzina, e nenhuma pede uma tag vazia. | — | T | T |
+| MULTI-03 | P0 · Cliente | Abrir o cliente, jogar os cenários e fechar. Nenhum aviso ou erro do log cita o mod. | — | T | T |
 
 ## Áudio, animação e estabilidade
 
@@ -231,7 +252,7 @@ Antes de implementar, cruzar LOC-01 a LOC-04 com `LoconauticsCompatTest`, em des
 |---|---|---|---|---|---|
 | CLI-01 | P0 · Lógica | Por alcance, medir ganho em 0, 1, ponto intermediário, limite e além. Até 1, ganho integral antes do teto. Depois, queda monotônica até zero. Conferir alcance mínimo, volume mestre zero e teto padrão de 0,85. | T | C | C |
 | CLI-01b | P0 · Lógica | Medir ganho de 0,5 a 16 blocos. Colossais em volume integral até 8 blocos e pelo menos 35% acima de qualquer outro tier. Reduzir `gainHardCap` ainda reduz as colossais; as demais mantêm o teto de 0,85. | T | C | C |
-| CLI-02 | P0 · Cliente + Revisão | Escutar ataque, loop prolongado, cauda e novo ataque nas notas extremas. Conferir transição de 3 ticks sem estalo, buraco ou clipe preso. Em portáteis, a cauda anterior pode terminar sem cortar o novo toque. | T | C P | C P |
+| CLI-02 | P0 · Cliente + Revisão | Escutar ataque, loop prolongado, cauda e novo ataque nas notas extremas. Conferir transição de 3 ticks sem estalo, buraco ou clipe preso. Em portáteis, a cauda anterior pode terminar sem cortar o novo toque. | T | T C P | T C P |
 | CLI-03 | P1 · Cliente | Cruzar bloco seco ou alagado com câmera seca ou submersa. Somente fonte alagada e câmera seca usam variante abafada no Submarine ou ganho ×0,45 nos demais simples. Comparar entrada e saída da água durante loop. Ver R2. | T | C | C |
 | CLI-04 | P1 · Cliente | Criar 23, 24 e 25 fontes sustentadas com distâncias distintas. As 24 mais próximas permanecem audíveis. Mover a câmera e reduzir quantidade para conferir recuperação. Repetir com limite 1. | T | C | C |
 | CLI-05 | P1 · Cliente | Provocar falha de início do loop em ambiente isolado. Verificar nova tentativa após 20 ticks e encerramento após parada. Sair do mundo com vozes e caudas ativas deve silenciar ambas. | T | C | C |
@@ -250,9 +271,9 @@ Antes de implementar, cruzar LOC-01 a LOC-04 com `LoconauticsCompatTest`, em des
 | DOP-11, DOP-12 | P0 · MP | Os mesmos pacotes soam mais agudos à frente, mais graves atrás e normais a bordo. Portátil muda para os outros, nunca para quem segura. | T | C | C |
 | DOP-13 | P0 · Cliente | Sem buzina tocando, nenhuma leitura de câmera, ouvinte ou fonte. | T | C | C |
 | VIS-01 | P1 · Lógica | Instanciar animador de cada ID. Conferir peças, hierarquia, matrizes finitas, reação à fase, reinício na mesma fase e retorno ao repouso. Interpolar em 0, 0,5 e 1. | T | C | C |
-| VIS-02 | P1 · Cliente + Revisão | Capturar os 15 modelos em inventário, bloco, estrutura móvel e, quando aplicável, na mão. Comparar Flywheel e renderização alternativa. Conferir pivôs, partes emissivas, encaixe das metades, orientação e ausência de peças duplicadas. | T | R | R |
-| VIS-03 | P1 · Cliente | Conferir partículas na boca durante rotação, movimento, água e redução de densidade até zero. Verificar recarga de recursos e retorno de região descarregada sem animação congelada. | T | R | R |
-| VIS-04 | P1 · Cliente | Tremor só no tier 4. Com envelope cheio, força relativa 1, 0,25 e 0 a 0, 5 e 10 blocos. Múltiplas fontes usam o máximo. Desligar, zerar intensidade ou pausar elimina o efeito. | T | C | C |
+| VIS-02 | P1 · Cliente + Revisão | Capturar os 15 modelos em inventário, bloco, estrutura móvel e, quando aplicável, na mão. Comparar Flywheel e renderização alternativa. Conferir pivôs, partes emissivas, encaixe das metades, orientação e ausência de peças duplicadas. | T | T R | T R |
+| VIS-03 | P1 · Cliente | Conferir partículas na boca durante rotação, movimento, água e redução de densidade até zero. Verificar recarga de recursos e retorno de região descarregada sem animação congelada. | T | T R | T R |
+| VIS-04 | P1 · Cliente | Tremor só no tier 4. Com envelope cheio, força relativa 1, 0,25 e 0 a 0, 5 e 10 blocos. Múltiplas fontes usam o máximo. Desligar, zerar intensidade ou pausar elimina o efeito. | T | T C | T C |
 | VIS-05 | P1 · Lógica + Cliente | Scooter Horn mantém as duas fendas visíveis e o disco ligado à bobina durante o ataque. Comparar seleção com a malha em repouso e colisão em caixa única nas seis direções. Mirar no vão sob o disco deve alcançar o fundo. | T | C | C |
 | VIS-06 | P1 · Oficina | Verificar o atlas PNG embutido, os limites dos cubos antes das rotações de grupo, as seis faces com UVs válidos e a associação única de cada cubo a um grupo nas oito V1. Revisar a silhueta e os movimentos no comparador e nas fichas individuais. | T | — | — |
 | VIS-07 | P1 · Lógica + Cliente | A hélice da Jericho gira com folga até a borda do bloco e os postes da janela. Mirar nos quadrantes vazios alcança o fundo nas seis direções. O contorno é desenhado sobre as arestas da hélice parada, com a inclinação de 22,5°, e sem ela durante o giro. | T | C | C |

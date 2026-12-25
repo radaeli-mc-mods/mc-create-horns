@@ -11,9 +11,9 @@ def targets = [
                             // name -> flags of the other test profiles. Each has a project cache, to run side by side with the main one
                             profiles: [flight: ['-PnoLoconautics', '--project-cache-dir=.gradle/flight'],
                                        base: ['-PnoSable', '--project-cache-dir=.gradle/base']]],
-        // check: the unit tests and the GameTests, in a server with Create
-        'forge-1.20.1'   : [minecraft: '1.20.1', loader: 'forge', java: 17, check: 'check', flags: ['--project-cache-dir=.gradle/forge']],
-        'fabric-1.20.1'  : [minecraft: '1.20.1', loader: 'fabric', java: 17, check: 'check', flags: ['--project-cache-dir=.gradle/fabric']],
+        // check: the unit tests and the GameTests, in a server with Create. client: the scenarios of a real client
+        'forge-1.20.1'   : [minecraft: '1.20.1', loader: 'forge', java: 17, check: 'check', client: 'clientTest', flags: ['--project-cache-dir=.gradle/forge']],
+        'fabric-1.20.1'  : [minecraft: '1.20.1', loader: 'fabric', java: 17, check: 'check', client: 'clientTest', flags: ['--project-cache-dir=.gradle/fabric']],
 ]
 
 def previous = []
@@ -36,6 +36,7 @@ def run = { String name, String kind, String about, Map target, List<String> arg
 }
 
 def checks = []
+def clients = []
 def builds = []
 def verifies = []
 targets.each { id, target ->
@@ -44,6 +45,10 @@ targets.each { id, target ->
     target.profiles.each { profile, flags ->
         checks << run("check-${id}-${profile}", 'verification', "Tests ${id} in the ${profile} profile", target,
                 [":${target.loader}:${target.check}"] + flags)
+    }
+    // needs a screen, so it is not part of the check
+    if (target.client) {
+        clients << run("client-${id}", 'verification', "Plays ${id} in a real client", target, [":${target.loader}:${target.client}"] + (target.flags ?: []))
     }
     def build = run("build-${id}", 'build', "Builds the production JAR of ${id}", target, [":${target.loader}:assemble"] + (target.flags ?: []))
     builds << build
@@ -60,8 +65,8 @@ targets.each { id, target ->
 
 tasks.register('checkAll') {
     group = 'verification'
-    description = 'Tests the common code and every target, in every profile'
-    dependsOn ':common:check', checks
+    description = 'Tests the common code and every target, in every profile and in the client'
+    dependsOn ':common:check', checks, clients
 }
 tasks.register('buildAll') {
     group = 'build'
