@@ -50,6 +50,59 @@
       }
     },
     {
+      "label": "Create Horns: Run Forge 1.20.1 Client",
+      "detail": "Contraptions only show here after /flywheel backend flywheel:off.",
+      "type": "process",
+      "command": "${workspaceFolder}\\targets\\1.20.1\\gradlew.bat",
+      "args": [
+        "--no-daemon",
+        "--no-parallel",
+        "--project-cache-dir=.gradle/forge",
+        ":forge:runClient",
+        "--console=plain"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}\\targets\\1.20.1",
+        "env": {
+          "GRADLE_USER_HOME": "${workspaceFolder}\\.gradle-create_horns",
+          "JAVA_HOME": "${userHome}\\.jdks\\temurin-17.0.19"
+        }
+      },
+      "group": "test",
+      "problemMatcher": "$gradle",
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      }
+    },
+    {
+      "label": "Create Horns: Run Fabric 1.20.1 Client",
+      "type": "process",
+      "command": "${workspaceFolder}\\targets\\1.20.1\\gradlew.bat",
+      "args": [
+        "--no-daemon",
+        "--no-parallel",
+        "--project-cache-dir=.gradle/fabric",
+        ":fabric:runClient",
+        "--console=plain"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}\\targets\\1.20.1",
+        "env": {
+          "GRADLE_USER_HOME": "${workspaceFolder}\\.gradle-create_horns",
+          "JAVA_HOME": "${userHome}\\.jdks\\temurin-17.0.19"
+        }
+      },
+      "group": "test",
+      "problemMatcher": "$gradle",
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      }
+    },
+    {
       "label": "Create Horns: Run Showcase Client",
       "type": "process",
       "command": "${workspaceFolder}\\targets\\1.21.1\\gradlew.bat",
