@@ -1,26 +1,26 @@
 // node tools/audio/synth/horn-clips.mjs [horn ...]
-// Clips of the synthesized horns (new_<id>): one set for each note of two octaves around the recording, as loud as the
-// shipped clips played at the speed of that note, and tuned to the scale. Horns with `mids` in their recipe are louder
-// than the shipped ones instead: see mids.mjs. Writes WAV files; horn_clips.py makes them .ogg.
+// Every clip that the mod ships: one set for each note of two octaves around the pitch of the horn, as loud as its
+// recording played at the speed of that note, and tuned to the scale. Horns with `mids` in their recipe are louder
+// than the recording instead: see mids.mjs. Writes WAV files; horn_clips.py makes them .ogg.
 import fs from 'node:fs';
 import path from 'node:path';
-import {DRAFTS, draft} from './drafts.mjs';
+import {BEATS, DRAFTS, draft} from './drafts.mjs';
 import {OUT_DIR, ROOT, fromDb, peak, writeWav} from './dsp.mjs';
 import {addMids} from './mids.mjs';
 import {atNote} from './note.mjs';
-import {loudness, press, shippedClips, synthClips} from './press.mjs';
+import {loudness, press, recordedClips, startOverlap, synthClips} from './press.mjs';
 import {hornsFromArgs, loadProfile} from './profile.mjs';
 import {RECIPES} from './recipes.mjs';
 
 const OCTAVE = 12; // HornTuning: note 0 is an octave below the recording, note 24 an octave above
 const PRESS_SECONDS = 2;
 const TOP = 0.89; // -1 dBFS
-const OVERLAP_SECONDS = 0.05; // the start of a horn with a pulse runs on by at least this, in whole pulses, for PulseLock
+// The game hands over from start to loop on its own ticks, which run late whenever a frame does. The start clip goes on
+// into the loop by at least this much, in whole beats for PulseLock, so that it is never over before the loop is up.
+const OVERLAP_SECONDS = 0.5;
 
 const java = fs.readFileSync(path.join(ROOT, 'src/main/java/com/radaeli/create_horns/registry/HornDefinitions.java'), 'utf8');
-const recordedHz = (horn) => Number(java.match(new RegExp(`synthesized\\(${horn.toUpperCase()}, ([\\d.]+)\\)`))?.[1]);
-/** Horns without a recording: their settled draft is the profile. */
-const drafted = Object.keys(DRAFTS).filter(recordedHz);
+const recordedHz = (horn) => Number(java.slice(java.indexOf(`id("${horn}")`)).match(/\.tuned\(([\d.]+)\)/)[1]);
 
 /** Semitones from the recording to the closest note of the scale, from the pitches in HornDefinitions. */
 function tuningFix(horn) {
@@ -28,11 +28,11 @@ function tuningFix(horn) {
   return Math.round(semitone) - semitone;
 }
 
-for (const horn of hornsFromArgs(drafted)) {
-  const p = DRAFTS[horn] ? {...draft(horn, Object.keys(DRAFTS[horn])[0]).p, horn} : loadProfile(horn);
+for (const horn of hornsFromArgs(Object.keys(DRAFTS))) {
+  const p = DRAFTS[horn] ? {...draft(horn, Object.keys(DRAFTS[horn])[0]).p, horn, beats: BEATS[horn]} : loadProfile(horn);
   const dir = path.join(OUT_DIR, 'clips', horn);
   fs.mkdirSync(dir, {recursive: true});
-  const shipped = shippedClips(horn);
+  const shipped = recordedClips(horn);
   const temp = path.join(dir, 'loudness.tmp.wav');
   const fix = tuningFix(horn);
   const mids = RECIPES[horn]?.mids;
@@ -44,10 +44,11 @@ for (const horn of hornsFromArgs(drafted)) {
   for (let note = 0; note <= 2 * OCTAVE; note++) {
     const semitones = note - OCTAVE + fix;
     const tuned = atNote(p, semitones);
-    const [voice] = tuned.voices; // the only one of a drafted horn: a turn of its fundamental is the pulse
-    const clips = synthClips(tuned, DRAFTS[horn] ? Math.ceil(OVERLAP_SECONDS * voice.f0) / voice.f0 : 0);
+    const beat = p.beats ? tuned.period / Math.round(p.beats * 2 ** (semitones / OCTAVE)) : 0;
+    const overlap = beat ? Math.ceil(OVERLAP_SECONDS / beat) * beat : OVERLAP_SECONDS;
+    const clips = synthClips(tuned, overlap);
     if (mids) {
-      const {clips: loud, cutDb} = addMids(clips, mids);
+      const {clips: loud, cutDb} = addMids(clips, mids, startOverlap(tuned, overlap));
       limitedPeaks = Math.max(limitedPeaks, cutDb);
       save(note, loud);
       continue;
@@ -62,5 +63,5 @@ for (const horn of hornsFromArgs(drafted)) {
   }
   fs.rmSync(temp, {force: true});
   console.log(`${horn}: ${2 * OCTAVE + 1} notes, tuned by ${Math.round(100 * fix)} cents${
-    lowered > .1 ? `, up to ${lowered.toFixed(1)} dB quieter than the shipped clips to avoid clipping` : ''}${mids ? `, mids added, peaks lowered by up to ${limitedPeaks.toFixed(1)} dB` : ''}`);
+    lowered > .1 ? `, up to ${lowered.toFixed(1)} dB quieter than the recording to avoid clipping` : ''}${mids ? `, mids added, peaks lowered by up to ${limitedPeaks.toFixed(1)} dB` : ''}`);
 }

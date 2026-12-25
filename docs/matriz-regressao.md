@@ -18,9 +18,9 @@ A CI em `.github/workflows/ci.yml` executa os três perfis (`base` com `-PnoSabl
 |---|---|---|
 | `DIST-01`, `DIST-02`, `CAT-01` | `DistributionAndCatalogTest` | JAR de produção, pureza server/common via ASM, catálogo completo |
 | `CAT-02` | `api/HornRegistryTest` | Registro isolado (`HornRegistry.Store`), congelamento e ID desconhecido |
-| `CAT-03`, `CAT-04`, `CAT-05` | `ResourceAndRecipeIntegrityTest` | 15 receitas, blockstates/modelos/texturas/loot/lang EN+pt-BR e 44 OGGs |
+| `CAT-03`, `CAT-04`, `CAT-05` | `ResourceAndRecipeIntegrityTest` | 15 receitas, blockstates/modelos/texturas/loot/lang EN+pt-BR e 1100 OGGs (25 notas por clipe) |
 | `BL-01`..`BL-10`, `CAT-06` | `content/BlockAndPersistenceTest` | Blocos simples/duplos, Wrench, redstone, NBT e migração |
-| `SOM-01`..`SOM-06` | `server/HornServiceLifecycleTest` | 51 combinações buzina × nota, antispam, limpeza e dimensões |
+| `SOM-01`..`SOM-06` | `server/HornServiceLifecycleTest` | 15 buzinas em três notas, buzinas sem afinação, antispam, limpeza e dimensões |
 | `SOM-07` | `SilentHornTest` | Buzinas sem clipe: fases, partículas e nenhum som |
 | `CFG-01`, `CFG-02`, `FX-01`..`FX-03` | `server/ConfigAndWorldEffectsTest` | Escalas, overrides, bloqueios e raios de efeitos no mundo |
 | `MAO-01`..`MAO-08` | `server/HandheldAndBulbHornTest` | Portáteis, Bulb dupla e ciclo/pose no cliente (+ revisão visual `MAO-08`) |
@@ -43,9 +43,9 @@ A CI em `.github/workflows/ci.yml` executa os três perfis (`base` com `-PnoSabl
 | `VIS-COMPARE` | `studio/ComparisonSiteTest` | Ordem, pares, orientações, apoios e reconstrução da bancada |
 | `VIS-TANK` | `studio/WaterTankBuilderTest` | Tanque de vidro de 10 × 10 × 10, interior de água-fonte e reconstrução confinada ao volume |
 | `NET-07`, `CLI-01`..`CLI-05`, `VIS-01`..`VIS-04` | `client/ClientAudioAndVisualTest` | Áudio, abafamento, culling, animadores, partículas e shake (+ revisão `CLI-02`/`VIS-02`) |
-| `CLI-08` | `client/sound/PulseLockTest` | Clipes alinhados no pulso, medidos na mixagem real do OpenAL (dispositivo loopback) |
+| `CLI-08`, `CLI-09` | `client/sound/PulseLockTest`, `client/ClientAudioAndVisualTest` | Clipes alinhados no pulso, medidos na mixagem real do OpenAL (dispositivo loopback); clipe seguinte lido antes da hora e sem buraco quando os ticks atrasam |
 | `EST-01`, `EST-02` | `StabilityAndStressTest` | 100 ciclos sem vazamento e estabilidade sob jitter/perda de soltura |
-| `AFI-NEW` | `tuning/TunableHornTest` | Cópias `new_`: fora do catálogo, painéis, afinação salva e sincronizada, duração por estilo, redstone, Wrench, pressão e volume por tier |
+| `AFI-01` | `tuning/TunableHornTest`, `studio/TuningSiteTest` | Afinação das 15 buzinas: painéis nas duas metades, valor salvo e sincronizado, duração por estilo, redstone, Wrench e pressão; bancada `/showcase tuning` |
 | `PRO-01`..`PRO-10` | `prototype/TuningBellTest` | Sinos de teste da afinação (`src/showcase`, fora do JAR): notas, acordes, painéis, persistência, toque, traduções, redstone, pressão e clipes sintetizados |
 
 ## Como usar
@@ -70,25 +70,25 @@ Para a primeira rodada, cruzar todas as notas com o ciclo de som em lógica. Em 
 
 ## Referência independente do catálogo
 
-Valores extraídos de `HornDefinitions`. Comparar com uma referência revisada ao alterar o balanceamento. As notas estão em ordem, com índice padrão começando em zero. Tempos em ticks na nota padrão. Para os dois portáteis, a dupla representa duração e intervalo de repetição sob energia. Para os demais, a tripla representa ataque, sustentação mínima e cauda.
+Valores extraídos de `HornDefinitions`. Comparar com uma referência revisada ao alterar o balanceamento. As 15 são afináveis: 25 notas (0 a 24, padrão 12), 4 acordes e estilo de toque. As colunas Índice e Pitch por nota são as notas das versões até 0.3.0-beta.2, que `savedNote` converte ao abrir um mundo antigo, com índice começando em zero. Tempos em ticks na nota padrão. Para os dois portáteis, a dupla representa duração e intervalo de repetição sob energia. Para os demais, a tripla representa ataque, sustentação mínima e cauda.
 
 | ID | Tier | Alcance | Volume | Índice | Pitch por nota | Tempos | Receita |
 |---|---|---:|---:|---:|---|---|---|
-| bike_bell | 1 | 24 | 0,80 | 1 | 0,89 / 1 / 1,12 | 19 / 9 | Bancada sem forma |
-| bulb_horn | 1 | 28 | 0,85 | 1 | 0,84 / 1 / 1,19 | 10 / 10 | Bancada |
-| scooter_beep | 1 | 32 | 0,85 | 1 | 0,89 / 1 / 1,12 | 6 / 6 / 8 | Bancada |
-| klaxon_horn | 2 | 64 | 0,90 | 1 | 0,89 / 1 / 1,12 | 7 / 8 / 14 | Bancada |
-| car_dual_horn | 2 | 72 | 0,92 | 1 | 0,89 / 1 / 1,12 / 1,26 | 5 / 8 / 8 | Bancada |
-| brass_bugle | 2 | 80 | 0,95 | 1 | 0,84 / 1 / 1,19 / 1,33 | 10 / 8 / 15 | Bancada |
-| truck_airhorn | 3 | 160 | 1 | 2 | 0,79 / 0,89 / 1 / 1,12 | 8 / 10 / 19 | Sequenciada |
-| diesel_train_horn | 3 | 200 | 1 | 2 | 0,79 / 0,89 / 1 / 1,12 / 1,26 | 9 / 12 / 31 | Mecânica |
-| steam_chime_whistle | 3 | 192 | 1 | 2 | 0,75 / 0,89 / 1 / 1,19 | 14 / 12 / 45 | Mecânica |
+| bike_bell | 1 | 24 | 0,40 | 1 | 0,89 / 1 / 1,12 | 19 / 9 | Bancada sem forma |
+| bulb_horn | 1 | 28 | 0,425 | 1 | 0,84 / 1 / 1,19 | 10 / 10 | Bancada |
+| scooter_beep | 1 | 32 | 0,425 | 1 | 0,89 / 1 / 1,12 | 6 / 6 / 8 | Bancada |
+| klaxon_horn | 2 | 64 | 0,54 | 1 | 0,89 / 1 / 1,12 | 7 / 8 / 14 | Bancada |
+| car_dual_horn | 2 | 72 | 0,552 | 1 | 0,89 / 1 / 1,12 / 1,26 | 5 / 8 / 8 | Bancada |
+| brass_bugle | 2 | 80 | 0,57 | 1 | 0,84 / 1 / 1,19 / 1,33 | 10 / 8 / 15 | Bancada |
+| truck_airhorn | 3 | 160 | 0,71 | 2 | 0,79 / 0,89 / 1 / 1,12 | 8 / 10 / 19 | Sequenciada |
+| diesel_train_horn | 3 | 200 | 0,71 | 2 | 0,79 / 0,89 / 1 / 1,12 / 1,26 | 9 / 12 / 31 | Mecânica |
+| steam_chime_whistle | 3 | 192 | 0,71 | 2 | 0,75 / 0,89 / 1 / 1,19 | 14 / 12 / 45 | Mecânica |
 | ship_foghorn | 4 | 384 | 1 | 1 | 0,84 / 1 / 1,19 | 16 / 24 / 39 | Mecânica |
 | airship_tyfon | 4 | 448 | 1 | 1 | 0,84 / 1 / 1,19 | 9 / 24 / 53 | Mecânica |
 | submarine_klaxon | 4 | 320 | 1 | 1 | 0,84 / 1 / 1,19 | 10 / 16 / 25 | Sequenciada |
-| jericho_siren | 3 | 192 | 1 | 1 | 0,84 / 1 / 1,19 | 40 / 10 / 55 | Mecânica |
-| ocean_liner_whistle | 3 | 192 | 1 | 1 | 0,84 / 1 / 1,19 | 22 / 20 / 29 | Mecânica |
-| british_whistle | 3 | 192 | 1 | 1 | 0,84 / 1 / 1,19 | 16 / 12 / 13 | Mecânica |
+| jericho_siren | 3 | 192 | 0,71 | 1 | 0,84 / 1 / 1,19 | 40 / 10 / 55 | Mecânica |
+| ocean_liner_whistle | 3 | 192 | 0,71 | 1 | 0,84 / 1 / 1,19 | 22 / 20 / 29 | Mecânica |
+| british_whistle | 3 | 192 | 0,71 | 1 | 0,84 / 1 / 1,19 | 16 / 12 / 13 | Mecânica |
 
 ## Distribuição, registros e recursos
 
@@ -100,8 +100,8 @@ Valores extraídos de `HornDefinitions`. Comparar com uma referência revisada a
 | CAT-02 | P1 · Lógica | Em registro isolado, tentar ID duplicado e registro após congelamento. Ambos falham sem substituir a definição anterior. Consulta desconhecida não inicia som. |
 | CAT-03 | P0 · JAR + Mundo | Validar os 15 caminhos de receita, um por buzina e sem desenho mecânico repetido, ingredientes, padrões e saída. Fabricar um exemplar por tipo. Nas duas sequenciadas, acompanhar intermediário, operações, repetições e produto final. |
 | CAT-04 | P1 · JAR | Resolver estados, modelos de bloco e item, pais, texturas, peças móveis e loot. Validar chaves EN/pt-BR de nomes, notas, legendas, atalhos e dicas, com parâmetros compatíveis. Conferir nas UVs laterais do atlas o tom mais claro do latão em uma peça visível de cada horn ajustada (Bulb, Classic, Bugle, Truck, as cinco bocas da Train, Steam, Tyfon e Submarine), o reflexo da Bugle já na campana, e o cobre mais escuro que o latão na cinta e na garganta das duas saídas da Tyfon. |
-| CAT-05 | P0 · JAR + Cliente | Conferir 44 eventos de áudio esperados, incluindo três variantes abafadas. Cruzar registro, sounds.json, legenda, caminho com capitalização exata e OGG decodificável. Reproduzir após recarga. |
-| CAT-06 | P1 · Mundo | Reabrir o mundo de migração com notas extremas, água e energia salvas. Conferir os dois controladores grandes e ausência de itens perdidos ou substituídos. |
+| CAT-05 | P0 · JAR + Cliente | Para cada uma das 15 buzinas, conferir os clipes das 25 notas, incluindo as variantes abafadas do Submarine. Cruzar sounds.json, legenda, caminho com capitalização exata e OGG decodificável. Os 44 eventos registrados sem nota tocam a nota do meio. Não sobra clipe sem uso nem recurso `new_` no JAR. |
+| CAT-06 | P1 · Mundo | Reabrir um mundo de antes da afinação, com `Note` de 0 a 4, água e energia salvas. Cada nota antiga vira a mais próxima da escala, em nota única e estilo Normal. Conferir os dois controladores grandes e ausência de itens perdidos ou substituídos. |
 
 ## Blocos, afinação e redstone
 
@@ -111,19 +111,19 @@ Valores extraídos de `HornDefinitions`. Comparar com uma referência revisada a
 | BL-02 | P0 · Mundo | Colocar Ship e Airship nas quatro direções horizontais. Frente obstruída, fora do limite ou sem espaço deve impedir colocação parcial e consumo indevido. |
 | BL-03 | P0 · Mundo | Acionar, afinar e energizar por cada metade. Ambas apontam ao mesmo controlador. Quebrar qualquer metade no survival remove o par e devolve um item. No criativo, nenhum drop. |
 | BL-04 | P0 · Mundo | Bloco recém-colocado no tick 100. Clicar de mão vazia, interromper o som, repetir após 3 e 4 ticks. Esperar início, bloqueio e novo início. Repetir com item comum, cooldown zero e segundo bloco independente. Ver risco R1. |
-| BL-05 | P0 · Mundo | Usar Wrench até completar a volta. Conferir nota padrão, avanço modular, prévia sem efeitos e texto dos óculos. Shift + Wrench desmonta sem tocar prévia. |
-| BL-06 | P1 · Mundo | Afinar durante toque curto e durante som sustentado. O curto é substituído pela prévia. O sustentado permanece ativo e a próxima ativação usa a nota salva. |
+| BL-05 | P0 · Mundo | Em buzina sem afinação (só por addon), usar Wrench até completar a volta. Conferir nota padrão, avanço modular, prévia sem efeitos e texto dos óculos. Shift + Wrench desmonta sem tocar prévia. |
+| BL-06 | P1 · Mundo | Em buzina sem afinação, usar a Wrench durante toque curto e durante som sustentado. O curto é substituído pela prévia. O sustentado permanece ativo e a próxima ativação usa a nota salva. |
 | BL-07 | P0 · Mundo | Aplicar sinal por 1, 4, 5 e 6 ticks no Scooter. Abaixo de 5 completa o ciclo curto. A partir de 5, soltar durante ataque leva à cauda sem sustentação mínima. Repetir atualizações idênticas sem reiniciar. |
 | BL-08 | P0 · Mundo | Alimentar ambas as metades e desligar uma por vez. Só a retirada do último sinal libera o som. Verificar quebra durante sustentação e ausência de fonte órfã. |
-| BL-09 | P0 · Mundo | Salvar, descarregar e recarregar com e sem energia. Conferir Note e Powered, retomada única no controlador e silêncio após desligar. Nota ausente usa padrão e índice positivo excedente volta ao intervalo. |
+| BL-09 | P0 · Mundo | Salvar, descarregar e recarregar com e sem energia. Conferir Tuning e Powered, retomada única no controlador e silêncio após desligar. Afinação ausente ou desconhecida usa a padrão. |
 | BL-10 | P1 · MP | Afinar por um cliente e observar óculos e nota no segundo após entrada tardia e recarga de chunk. O segundo jogador deve ouvir o mesmo pitch na próxima ativação. |
-| AFI-NEW | P0 · Lógica + Cliente | As 12 cópias `new_` só saem por `/give`. Segurar o botão direito com a Wrench abre os painéis de nota/acorde e de estilo (sem estilo nas de toque único), com prévia do som. A escolha persiste ao salvar, sincroniza e acompanha contraptions. Todo toque dura o mesmo em qualquer nota. Curto toca uma vez por sinal, Normal segura e Expressivo segue a força do sinal. Sem a pasta `generated/synth-horns` elas ficam mudas, sem erro. |
+| AFI-01 | P0 · Lógica + Cliente | Nas 15 buzinas, segurar o botão direito com a Wrench abre os painéis de nota/acorde e de estilo (sem estilo nas de toque único), com prévia do som. Um clique com a Wrench só toca. A escolha persiste ao salvar, sincroniza e acompanha contraptions. Todo toque dura o mesmo em qualquer nota. Curto toca uma vez por sinal, Normal segura e Expressivo segue a força do sinal. Usar `/showcase tuning`, com as 15 e uma Analog Lever em cada. |
 
 ## Ciclo do servidor e efeitos
 
 | ID | Prioridade · ambiente | Cenário e critério de aceite |
 |---|---|---|
-| SOM-01 | P0 · Lógica | Para cada uma das 51 combinações de buzina e nota, observar o tick anterior e o tick de cada transição. Toque único termina em repouso. Os demais passam por ataque, sustentação, cauda e repouso. Arredondar duração do clipe dividida pelo pitch. Sustentação mínima permanece fixa. |
+| SOM-01 | P0 · Lógica | Para as 15 buzinas na nota mais grave, na do meio e na mais aguda, e para buzinas sem afinação em cada nota, observar o tick anterior e o tick de cada transição. Toque único termina em repouso. Os demais passam por ataque, sustentação, cauda e repouso. A nota não muda a duração; sem afinação, arredondar duração do clipe dividida pelo pitch. Sustentação mínima permanece fixa. |
 | SOM-02 | P0 · Lógica | Segurar além da duração mínima. Liberar durante ataque e durante sustentação. Conferir uma única cauda. Novo toque durante cauda reinicia o ataque sem perder ouvintes. |
 | SOM-03 | P1 · Lógica | Repetir clique durante ataque e sustentação curta. Ataque não reinicia, novo clique na sustentação renova o mínimo e entrada contínua assume o controle. |
 | SOM-04 | P0 · Lógica | Manter Bike e Bulb energizadas por três repetições. Conferir intervalos por pitch, interrupção das repetições ao soltar e término do último clipe. |
@@ -163,7 +163,7 @@ Valores extraídos de `HornDefinitions`. Comparar com uma referência revisada a
 | VEI-01 | P0 · MP | Controlador usa H em contraption e trem com vários vagões. Cada controlador de buzina toca uma vez. Outro veículo fica silencioso. Conferir tecla remapeada e liberação ao perder controle. |
 | VEI-02 | P0 · MP | Tentar iniciar com entidade inexistente, veículo alheio, passageiro sem controle e controlador a 127 e 128 blocos da entidade Create. Só controle válido abaixo de 128 autoriza essa via. |
 | VEI-03 | P0 · Lógica | Renovar a cada 5 ticks, duplicar pressionamento e perder soltura. Aos 20 ticks desde a última renovação ainda há sessão, aos 21 expira. Revalidar ocupação a cada 10. Desconexão e troca de dimensão encerram a sessão. |
-| VEI-04 | P0 · Mundo | Combinar H, apito, redstone e dois jogadores autorizados. Permutar ordem de soltura, incluindo redstone primeiro. Cada fonte inicia uma vez e sustenta até o último responsável sair. |
+| VEI-04 | P0 · Mundo | Combinar H, apito, redstone e dois jogadores autorizados. Permutar ordem de soltura, incluindo redstone primeiro. Cada fonte inicia uma vez e sustenta até o último responsável sair. No estilo Curto, segurar a tecla toca uma vez só. |
 | VEI-05 | P0 · Mundo | Em movimento, alternar alavanca, contato, bloco e tocha de redstone adjacentes. Conferir direção de saída e ambas as metades. Fonte que depende de rede indisponível não deve travar a estrutura. |
 | VEI-06 | P1 · Mundo | Montar uma buzina afinada, clicar e usar Wrench em movimento, desmontar e montar novamente. Persistir a nota no controlador, sem fonte duplicada. Shift + Wrench não altera afinação em movimento. |
 | VEI-07 | P0 · MP | Girar, mover, desmontar e remover veículo durante sustentação. Comparar posição mundial com a boca do modelo, som e partículas. Ausência temporária de rastreamento no cliente não deve deslocar o som para a origem do mundo. |
@@ -206,7 +206,7 @@ Antes de implementar, cruzar LOC-01 a LOC-04 com `LoconauticsCompatTest`, em des
 | ID | Prioridade · ambiente | Cenário e critério de aceite |
 |---|---|---|
 | CLI-01 | P0 · Lógica | Por alcance, medir ganho em 0, 1, ponto intermediário, limite e além. Até 1, ganho integral antes do teto. Depois, queda monotônica até zero. Conferir alcance mínimo, volume mestre zero e teto padrão de 0,85. |
-| CLI-01b | P0 · Lógica | Nas cópias sintetizadas (`new_`), medir ganho de 0,5 a 16 blocos. Colossais em volume integral até 8 blocos e pelo menos 35% acima de qualquer outro tier; demais tiers a 0,5, 0,6 e 0,71 do volume original. Reduzir `gainHardCap` ainda reduz as colossais. Buzinas originais mantêm teto de 0,85. |
+| CLI-01b | P0 · Lógica | Medir ganho de 0,5 a 16 blocos. Colossais em volume integral até 8 blocos e pelo menos 35% acima de qualquer outro tier. Reduzir `gainHardCap` ainda reduz as colossais; as demais mantêm o teto de 0,85. |
 | CLI-02 | P0 · Cliente + Revisão | Escutar ataque, loop prolongado, cauda e novo ataque nas notas extremas. Conferir transição de 3 ticks sem estalo, buraco ou clipe preso. Em portáteis, a cauda anterior pode terminar sem cortar o novo toque. |
 | CLI-03 | P1 · Cliente | Cruzar bloco seco ou alagado com câmera seca ou submersa. Somente fonte alagada e câmera seca usam variante abafada no Submarine ou ganho ×0,45 nos demais simples. Comparar entrada e saída da água durante loop. Ver R2. |
 | CLI-04 | P1 · Cliente | Criar 23, 24 e 25 fontes sustentadas com distâncias distintas. As 24 mais próximas permanecem audíveis. Mover a câmera e reduzir quantidade para conferir recuperação. Repetir com limite 1. |
@@ -214,10 +214,11 @@ Antes de implementar, cruzar LOC-01 a LOC-04 com `LoconauticsCompatTest`, em des
 | CLI-06 | P0 · Cliente | Acima do limite, a voz não ocupa canal, segue as fases e volta sem começar clipe pelo meio. Soltar em silêncio não toca cauda. |
 | CLI-07 | P1 · Cliente | Duas fontes quase à mesma distância no limite não trocam de canal a cada tick. |
 | CLI-08 | P0 · Lógica + Revisão | Em buzina com `pulse`, soltar em instantes variados. O nível no cruzamento varia menos de 0,5 dB, tanto do início para o loop quanto do loop para a cauda. Sem o alinhamento, a mesma medida passa de 3 dB. No cliente real, escutar toques rápidos seguidos, inclusive em movimento. |
+| CLI-09 | P0 · Lógica + Revisão | Ao começar o ataque, os clipes de loop e cauda de cada voz já são lidos. Com os ticks 8% atrasados, a Jericho não perde mais de 2 dB entre início e loop, e em toda buzina o clipe de início dura pelo menos 0,3 s além da troca. No cliente real, escutar o primeiro toque de cada nota depois de abrir o jogo. |
 | DOP-01 | P0 · Lógica | A 28 blocos/s, cerca de +1,47 semitom aproximando e −1,36 afastando. Movimento conjunto é neutro. Pitch final sempre entre 0,5 e 2. |
 | DOP-02 | P0 · Lógica | Passagem rente sem salto nem repique. Teleporte segura o fator por 2 ticks e depois relaxa. |
 | DOP-03 | P0 · Lógica | 100 vozes por 1000 ticks sem alocar memória. |
-| DOP-04, DOP-05 | P0 · Cliente + Revisão | Nas 12 buzinas com som, mover a fonte e depois o ouvinte. Pitch certo desde o primeiro instante e volta à nota ao parar. |
+| DOP-04, DOP-05 | P0 · Cliente + Revisão | Nas 15 buzinas, mover a fonte e depois o ouvinte. Pitch certo desde o primeiro instante e volta à nota ao parar. |
 | DOP-06 | P0 · Cliente | Passageiro e movimento em formação ouvem a nota pura, mesmo com a câmera interpolada por frame. |
 | DOP-07, DOP-08 | P0 · Cliente | Teleporte, troca de câmera, veículo recriado e troca entre posição local e do servidor não geram pico. |
 | DOP-09 | P1 · Cliente | Pausa congela o fator, `/tick rate` o escala e a config muda sem salto. |

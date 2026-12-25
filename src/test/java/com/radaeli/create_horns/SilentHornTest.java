@@ -1,10 +1,8 @@
 package com.radaeli.create_horns;
 
-import java.util.Map;
 import java.util.UUID;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -13,7 +11,6 @@ import org.junit.jupiter.api.Test;
 
 import com.radaeli.create_horns.api.HornDefinition;
 import com.radaeli.create_horns.api.HornPhase;
-import com.radaeli.create_horns.api.HornRegistry;
 import com.radaeli.create_horns.api.HornSource;
 import com.radaeli.create_horns.api.HornTier;
 import com.radaeli.create_horns.client.ClientHornManager;
@@ -23,23 +20,26 @@ import com.radaeli.create_horns.registry.HornDefinitions;
 import com.radaeli.create_horns.registry.ModBlocks;
 import com.radaeli.create_horns.testutil.ClientTestHarness;
 import com.radaeli.create_horns.testutil.ConfigTestSupport;
+import com.radaeli.create_horns.testutil.HornSwap;
+import com.radaeli.create_horns.tuning.HornTuning;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 /** SOM-07: horns whose clips do not exist yet animate through every phase without touching the sound engine. */
 class SilentHornTest {
     private ClientTestHarness client;
+    private HornSwap swap;
 
     @BeforeEach
-    void setup() throws ReflectiveOperationException {
+    void setup() {
         ConfigTestSupport.loadDefaults();
         client = new ClientTestHarness();
-        catalog().put(MUTE.id(), MUTE);
+        swap = new HornSwap(MUTE);
     }
 
     @AfterEach
-    void teardown() throws ReflectiveOperationException {
-        catalog().put(MUTE.id(), HornDefinitions.JERICHO_SIREN);
+    void teardown() {
+        swap.close();
         client.close();
         ConfigTestSupport.resetAll();
     }
@@ -48,18 +48,8 @@ class SilentHornTest {
     private static final HornDefinition MUTE = HornDefinition.builder(HornDefinitions.JERICHO_SIREN.id())
             .tier(HornTier.HEAVY).timing(24, 20, 40).silent().build();
 
-    /** The frozen registry, opened to swap one horn for its mute version. */
-    @SuppressWarnings("unchecked")
-    private static Map<ResourceLocation, HornDefinition> catalog() throws ReflectiveOperationException {
-        var store = HornRegistry.class.getDeclaredField("DEFAULT");
-        store.setAccessible(true);
-        var definitions = store.getType().getDeclaredField("definitions");
-        definitions.setAccessible(true);
-        return (Map<ResourceLocation, HornDefinition>) definitions.get(store.get(null));
-    }
-
     private static HornStartPayload start(HornSource source, HornDefinition def, Vec3 pos, HornPhase phase) {
-        return new HornStartPayload(source, def.id(), pos, 0, 1f, phase, 0, def.maxDistance(), 1f, false);
+        return new HornStartPayload(source, def.id(), pos, HornTuning.DEFAULT.encode(), 1f, phase, 0, def.maxDistance(), 1f, false);
     }
 
     @Test

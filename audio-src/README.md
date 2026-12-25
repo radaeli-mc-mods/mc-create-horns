@@ -1,8 +1,9 @@
 # Horn audio masters
 
-This folder holds one **master recording** per horn. The build script turns each master into
-the `.ogg` clips the mod plays, regenerates `sounds.json`, and updates the audio section of
-`CREDITS.md`. Masters are source material: they are not packed into the mod jar.
+This folder holds one **master recording** per horn. The mod does not play them: its clips are
+synthesized, one set per note (see `tools/audio/synth/README.md`). The recordings are what the
+synthesizer measures and takes its loudness from. The build script here turns each master into
+`.ogg` clips for the showcase mod, and updates the audio section of `CREDITS.md`.
 
 ```
 audio-src/
@@ -25,9 +26,9 @@ python tools/audio/build_sounds.py --placeholder      # (re)create synthesized p
 
 Needs Python 3.10+ and `ffmpeg`/`ffprobe` (with libvorbis) on PATH. No pip packages.
 
-Output goes to `src/main/resources/assets/create_horns/sounds/horns/<horn_id>/` as
+Output goes to `src/showcase/resources/assets/create_horns_showcase/sounds/recorded/<horn_id>/` as
 `oneshot.ogg`, or `start.ogg` + `loop.ogg` + `end.ogg` (plus `<part>_muffled.ogg` when asked).
-Events are named `create_horns:horn.<horn_id>.<part>`.
+Events are named `create_horns_showcase:recorded.<horn_id>.<part>`.
 
 ## Dropping in a real recording
 
@@ -41,7 +42,7 @@ Events are named `create_horns:horn.<horn_id>.<part>`.
 4. Write `meta.json` (schema below). For a three-part horn, pick the loop points (next section).
 5. If the folder held a placeholder, remove `"placeholder": true` from `meta.json`. The
    `--placeholder` mode never overwrites a horn whose meta is not marked as placeholder.
-6. Run the build, then `--check`, and listen to the result in game.
+6. Run the build, then `--check`, and make the horn's clips again with `tools/audio/synth`.
 
 ### meta.json
 
@@ -116,6 +117,6 @@ Replace every placeholder before release.
 
 ## Version control
 
-Generated `.ogg` files and `sounds.json` are committed with the mod. Masters can be large; if the
+Generated `.ogg` files and `sounds.json` are committed. Masters can be large; if the
 repository should not carry them, ignore `audio-src/**/*.wav` and keep the masters elsewhere, but
 always commit `meta.json` so loop points and credits stay reproducible.

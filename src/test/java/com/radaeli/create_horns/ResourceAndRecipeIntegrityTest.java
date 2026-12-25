@@ -35,6 +35,7 @@ import com.radaeli.create_horns.api.HornRegistry;
 import com.radaeli.create_horns.client.anim.HornAnimator;
 import com.radaeli.create_horns.client.anim.HornAnimators;
 import com.radaeli.create_horns.registry.ModSounds;
+import com.radaeli.create_horns.tuning.HornTuning;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -274,39 +275,46 @@ class ResourceAndRecipeIntegrityTest {
     }
 
     @Test
-    @DisplayName("CAT-05: All 44 sound events, sounds.json entries, subtitles, exact-case paths, and decodable OGGs")
+    @DisplayName("CAT-05: Every horn has a clip for each of its 25 notes, with subtitles, exact-case paths and decodable OGGs")
     void cat05SoundEventsAndOggStreams() throws IOException {
         try (JarFile jar = new JarFile(DistributionAndCatalogTest.modJarPath().toFile())) {
             JsonObject soundsJson = readJson(jar, "assets/create_horns/sounds.json");
             JsonObject en = readJson(jar, "assets/create_horns/lang/en_us.json");
-
-            int totalEvents = 0;
+            int clips = 0;
+            int untuned = 0;
             for (HornDefinition def : HornRegistry.all()) {
                 for (String part : def.soundParts()) {
-                    totalEvents++;
-                    assertNotNull(ModSounds.get(def, part), def.name() + "." + part);
-                    String soundKey = "horn." + def.name() + "." + part;
-                    assertTrue(soundsJson.has(soundKey), "sounds.json missing " + soundKey);
-                    JsonObject entry = soundsJson.getAsJsonObject(soundKey);
-                    String subtitle = entry.get("subtitle").getAsString();
-                    assertTrue(en.has(subtitle), "Missing subtitle key " + subtitle);
-
-                    JsonArray sounds = entry.getAsJsonArray("sounds");
-                    assertFalse(sounds.isEmpty(), soundKey + " sounds empty");
-                    for (JsonElement sEl : sounds) {
-                        String name = sEl.isJsonObject() ? sEl.getAsJsonObject().get("name").getAsString() : sEl.getAsString();
-                        ResourceLocation rl = ResourceLocation.parse(name);
-                        String oggPath = "assets/" + rl.getNamespace() + "/sounds/" + rl.getPath() + ".ogg";
-                        JarEntry oggEntry = jar.getJarEntry(oggPath);
-                        assertNotNull(oggEntry, "Missing OGG (case-sensitive): " + oggPath);
-                        assertEquals(oggPath, oggEntry.getName(), "Case mismatch on OGG: " + oggPath);
-                        verifyOggVorbis(jar, oggEntry);
+                    for (int note = 0; note <= HornTuning.MAX_NOTE; note++) {
+                        String path = clipOf(soundsJson, en, ModSounds.get(def, note, part).getLocation());
+                        assertEquals("assets/create_horns/sounds/horns/" + def.name() + "/" + note + "_" + part + ".ogg", path);
+                        JarEntry clip = jar.getJarEntry(path);
+                        assertNotNull(clip, "Missing OGG (case-sensitive): " + path);
+                        verifyOggVorbis(jar, clip);
+                        clips++;
                     }
+                    var registered = ModSounds.get(def, part);
+                    assertNotNull(registered, def.name() + "." + part);
+                    assertTrue(clipOf(soundsJson, en, registered.getLocation()).endsWith("/12_" + part + ".ogg"));
+                    untuned++;
                 }
             }
-            assertEquals(44, totalEvents, "Expected 44 sound events (incl. 3 muffled)");
-            assertEquals(44, soundsJson.size(), "sounds.json should contain exact 44 events");
+            assertEquals(44, untuned, "Clips of one note (incl. 3 muffled)");
+            assertEquals(untuned * 25, clips);
+            assertEquals(clips + untuned, soundsJson.size(), "sounds.json has nothing else");
+            assertEquals(clips, jar.stream().filter(e -> e.getName().endsWith(".ogg")).count(), "The JAR has no other clips");
         }
+    }
+
+    /** Path of the only clip of an event. */
+    private static String clipOf(JsonObject soundsJson, JsonObject en, ResourceLocation event) {
+        assertEquals("create_horns", event.getNamespace());
+        JsonObject entry = soundsJson.getAsJsonObject(event.getPath());
+        assertNotNull(entry, "sounds.json missing " + event);
+        assertTrue(en.has(entry.get("subtitle").getAsString()), "Missing subtitle of " + event);
+        JsonArray sounds = entry.getAsJsonArray("sounds");
+        assertEquals(1, sounds.size(), event.toString());
+        ResourceLocation clip = ResourceLocation.parse(sounds.get(0).getAsString());
+        return "assets/" + clip.getNamespace() + "/sounds/" + clip.getPath() + ".ogg";
     }
 
     private static void validateIngredientList(JsonArray arr, String ctx) {

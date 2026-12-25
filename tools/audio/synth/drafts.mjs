@@ -143,6 +143,12 @@ export const DRAFTS = {
 
 export const draftPath = (horn, variant) => path.join(DRAFT_DIR, `${horn}-${variant}.json`);
 
+/**
+ * How often everything in the sound repeats per loop, for PulseLock. The voices are whole multiples of it, and
+ * HornDefinitions.pulse is the same number per second.
+ */
+export const BEATS = {jericho_siren: 328, ocean_liner_whistle: LINER_BEATS, british_whistle: 455};
+
 /** Builds, levels and saves one variant. Returns the loaded profile and its sound. */
 export function draft(horn, variant) {
   const p = {horn: `${horn}-${variant}`, outputGainDb: 0, analysis: {}, limits: {}, ...DRAFTS[horn][variant].build()};

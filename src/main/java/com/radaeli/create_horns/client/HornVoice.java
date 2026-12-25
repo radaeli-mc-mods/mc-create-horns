@@ -22,6 +22,7 @@ import com.radaeli.create_horns.api.HornSource;
 import com.radaeli.create_horns.api.PositionResolver;
 import com.radaeli.create_horns.api.PositionResolvers;
 import com.radaeli.create_horns.client.render.HornParticles;
+import com.radaeli.create_horns.client.sound.ClipPreload;
 import com.radaeli.create_horns.client.sound.HornRolloff;
 import com.radaeli.create_horns.client.sound.HornSoundInstance;
 import com.radaeli.create_horns.client.sound.doppler.DopplerTracker;
@@ -147,8 +148,16 @@ final class HornVoice implements HornSoundInstance.GainSource {
     private @Nullable Clip playPhase(int fadeInTicks) {
         return switch (phase) {
             case ONESHOT -> play("oneshot", false, fadeInTicks);
-            case ATTACK -> play("start", false, fadeInTicks);
-            case SUSTAIN -> play("loop", true, fadeInTicks);
+            case ATTACK -> {
+                Clip clip = play("start", false, fadeInTicks);
+                preload("loop", "end");
+                yield clip;
+            }
+            case SUSTAIN -> {
+                Clip clip = play("loop", true, fadeInTicks);
+                preload("end");
+                yield clip;
+            }
             case RELEASE -> play("end", false, fadeInTicks);
             default -> null;
         };
@@ -332,9 +341,8 @@ final class HornVoice implements HornSoundInstance.GainSource {
     private @Nullable Clip play(String part, boolean looping, int fadeInTicks) {
         clipPending = !audible;
         if (!audible) return null;
-        String actualPart = muffled && definition.hasMuffledVariant() ? part + "_muffled" : part;
         List<HornSoundInstance> voices = new ArrayList<>();
-        for (SoundEvent event : events(part, actualPart)) {
+        for (SoundEvent event : events(part)) {
             HornSoundInstance instance = new HornSoundInstance(event, category, this, pitch, looping, fadeInTicks, follows != null);
             if (follows != null) instance.follow(follows.voices().get(voices.size()), pulse(voices.size()));
             Minecraft.getInstance().getSoundManager().play(instance);
@@ -348,10 +356,19 @@ final class HornVoice implements HornSoundInstance.GainSource {
         return tuning == null ? definition.pulse() : definition.pulse() * HornTuning.pitch(tuning.notes()[voice]);
     }
 
-    private List<SoundEvent> events(String part, String actualPart) {
+    /** Clips that are first read from disk when they are due come in late, which leaves a hole after the one before. */
+    private void preload(String... parts) {
+        if (!audible) return;
+        for (String part : parts) {
+            for (SoundEvent event : events(part)) ClipPreload.load(Minecraft.getInstance().getSoundManager(), event);
+        }
+    }
+
+    private List<SoundEvent> events(String part) {
         if (definition.silent()) return List.of();
+        String actualPart = muffled && definition.hasMuffledVariant() ? part + "_muffled" : part;
         if (tuning != null) {
-            return Arrays.stream(tuning.notes()).mapToObj(n -> ModSounds.synthesized(definition, n, actualPart)).toList();
+            return Arrays.stream(tuning.notes()).mapToObj(n -> ModSounds.get(definition, n, actualPart)).toList();
         }
         SoundEvent event = ModSounds.get(definition, actualPart);
         if (event == null) event = ModSounds.get(definition, part);

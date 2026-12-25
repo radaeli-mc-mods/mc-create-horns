@@ -51,7 +51,7 @@ public class HornMovingInteraction extends MovingInteractionBehaviour {
 
             note = def.nextNote(note);
             CompoundTag nbt = info.nbt() == null ? new CompoundTag() : info.nbt().copy();
-            nbt.putInt("Note", note);
+            def.saveNote(nbt, note);
             setContraptionBlockData(entity, controllerPos, new StructureBlockInfo(controllerPos, info.state(), nbt));
             if (!held) {
                 HornsApi.start(level, source, entity.toGlobalVector(controllerPos.getCenter(), 1f), def.id(), note, HornTrigger.PREVIEW);

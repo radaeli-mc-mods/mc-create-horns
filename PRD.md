@@ -34,7 +34,7 @@
 | 4 | Item de mão | Bloco para todas. **Item de mão** também para `bike_bell` e `bulb_horn`. |
 | 5 | Acionamento em veículos | Redstone/Redstone Link **e** tecla própria (padrão `H`) para quem está sentado no veículo (toca todas as buzinas dele) **e** clique no bloco. |
 | 6 | Trens com agenda | Mesmo esquema do Steam Whistle do Create: o maquinista toca manualmente e os trens automáticos tocam nos mesmos eventos em que o apito do Create toca. |
-| 7 | Afinação | Ajuste de tom com a **Wrench**: algumas notas por buzina, em ciclo. |
+| 7 | Afinação | Painéis da **Wrench**: 25 notas, 4 acordes e estilo de toque (Curto, Normal, Expressivo). |
 | 8 | Efeito no mundo | Assusta animais e acorda quem dorme, **progressivo por tier** (tabela na §4.6). Tudo configurável. |
 | 9 | Antispam | Defaults **liberais** (§4.7); o servidor pode apertar. |
 | 10 | Tremor de câmera | Tier 4: ligado por padrão, suave, desligável no config do cliente. |
@@ -74,7 +74,7 @@ Modelos, receitas e animações de cada buzina seguem o documento base (§4 dele
 
 ### 4.1. Acionamento
 - **Clique direito no bloco (mão vazia ou qualquer item que não seja a Wrench):** toque curto. `oneshot` nas buzinas one-shot; `start → end` (com um mínimo de sustentação) nas de 3 partes.
-- **Clique direito com a Wrench:** avança a nota (§4.5). Shift + Wrench mantém o comportamento padrão do Create (desmontar).
+- **Clique direito com a Wrench:** toca a buzina; segurando, abre os painéis de afinação (§4.5). Shift + Wrench mantém o comportamento padrão do Create (desmontar).
 - **Redstone, pulso curto** (borda de subida `0 → >0`): se o sinal cai antes de **5 ticks**, o ciclo curto toca até o fim natural, sem corte.
 - **Redstone, sinal contínuo:** entra em `loop` até o sinal voltar a `0`; então faz crossfade de 2–3 ticks para `end`.
 - **Item de mão** (`bike_bell`, `bulb_horn`): clique direito no ar toca o one-shot na posição do jogador e acompanha o jogador. A animação aparece no item em primeira e terceira pessoa.
@@ -98,8 +98,8 @@ Modelos, receitas e animações de cada buzina seguem o documento base (§4 dele
 - **Trens do Create:** `MovementBehaviour` mantém o som, a animação e as partículas acompanhando o vagão, e lê a redstone interna da contraption.
 
 ### 4.5. Afinação (Wrench)
-- Cada buzina tem de **3 a 5 notas** (ex.: grave, médio, agudo), aplicadas como `pitch` sobre o mesmo áudio. A lista de notas vem da `HornDefinition`.
-- A nota fica salva no bloco e acompanha contraptions e Sublevels. Ao trocar, toca uma prévia curta.
+- Cada buzina tem **25 notas** (duas oitavas), sozinhas ou em acorde, com um conjunto de clipes sintetizados por nota. Buzinas de addons podem manter poucas notas, aplicadas como `pitch` sobre o mesmo áudio.
+- A afinação fica salva no bloco e acompanha contraptions e Sublevels. O painel toca uma prévia de cada escolha, só para quem ajusta.
 
 ### 4.6. Efeitos no mundo (progressivos por tier)
 

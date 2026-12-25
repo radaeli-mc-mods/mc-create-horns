@@ -44,8 +44,11 @@ import com.radaeli.create_horns.network.HornStartPayload;
 import com.radaeli.create_horns.registry.HornDefinitions;
 import com.radaeli.create_horns.registry.ModBlocks;
 import com.radaeli.create_horns.testutil.ConfigTestSupport;
+import com.radaeli.create_horns.testutil.HornSwap;
 import com.radaeli.create_horns.testutil.PacketCapture;
 import com.radaeli.create_horns.testutil.TestWorldHarness;
+import com.radaeli.create_horns.tuning.BlastStyle;
+import com.radaeli.create_horns.tuning.HornTuning;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -66,8 +69,12 @@ class BlockAndPersistenceTest {
         player = world.addPlayer(UUID.randomUUID(), new Vec3(0, 64, 0));
     }
 
+    private HornSwap swapped;
+
     @AfterEach
     void teardown() {
+        if (swapped != null) swapped.close();
+        swapped = null;
         packets.close();
         TestWorldHarness.resetGlobalState();
         ConfigTestSupport.resetAll();
@@ -246,11 +253,12 @@ class BlockAndPersistenceTest {
     }
 
     @Test
-    @DisplayName("BL-05: Wrench cycles notes modularly, plays preview without world effects, and updates goggle tooltip")
+    @DisplayName("BL-05: Wrench cycles the notes of a horn without tuning, plays preview without world effects, and updates goggle tooltip")
     void bl05WrenchTuningPreviewAndGoggles() {
         BlockPos pos = new BlockPos(2, 64, 2);
         HornBlock block = (HornBlock) ModBlocks.get(HornDefinitions.SCOOTER_BEEP);
-        HornBlockEntity be = world.placeHorn(pos, block.defaultBlockState());
+        swapped = new HornSwap(HornSwap.UNTUNED);
+        HornBlockEntity be = HornSwap.placeUntuned(world, pos);
         assertEquals(1, be.noteIndex());
 
         // Wrench tag skips default block interaction
@@ -260,7 +268,7 @@ class BlockAndPersistenceTest {
         UseOnContext ctx = new UseOnContext(player, InteractionHand.MAIN_HAND, hit);
 
         List<Integer> visited = new ArrayList<>();
-        for (int i = 0; i < HornDefinitions.SCOOTER_BEEP.notes().size(); i++) {
+        for (int i = 0; i < HornSwap.UNTUNED.notes().size(); i++) {
             block.onWrenched(block.defaultBlockState(), ctx);
             visited.add(be.noteIndex());
             assertFalse(HornsApi.isHeld(world.level(), HornSource.block(pos)));
@@ -285,11 +293,11 @@ class BlockAndPersistenceTest {
     }
 
     @Test
-    @DisplayName("BL-06: Tuning during short tap replaces with preview; tuning during sustained redstone preserves sustain")
+    @DisplayName("BL-06: On a horn without tuning, the Wrench replaces a short tap with a preview and does not interrupt a blast held by redstone")
     void bl06TuningDuringTapVsSustain() {
         BlockPos pos = new BlockPos(2, 64, 2);
-        HornBlock block = (HornBlock) ModBlocks.get(HornDefinitions.SCOOTER_BEEP);
-        HornBlockEntity be = world.placeHorn(pos, block.defaultBlockState());
+        swapped = new HornSwap(HornSwap.UNTUNED);
+        HornBlockEntity be = HornSwap.placeUntuned(world, pos);
         HornSource source = HornSource.block(pos);
 
         // Short tap then wrench -> preview of new note
@@ -408,11 +416,12 @@ class BlockAndPersistenceTest {
         HornBlockEntity frontBe = (HornBlockEntity) world.level().getBlockEntity(back.relative(Direction.NORTH));
 
         // Save tuned & powered state
-        backBe.cycleNote(player); // note 2
+        HornTuning tuning = new HornTuning(HornTuning.Mood.DARK, 19, BlastStyle.NORMAL);
+        backBe.setTuning(tuning);
         backBe.updateRedstone(true);
         CompoundTag saved = new CompoundTag();
         backBe.saveAdditional(saved, RegistryAccess.EMPTY);
-        assertEquals(2, saved.getInt("Note"));
+        assertEquals(tuning.encode(), saved.getInt("Tuning"));
         assertTrue(saved.getBoolean("Powered"));
 
         // Fresh load & onLoad resumes once on back, never on front
@@ -434,49 +443,51 @@ class BlockAndPersistenceTest {
         world.advance(60);
         assertEquals(HornPhase.IDLE, HornsApi.phase(world.level(), HornSource.block(back)));
 
-        // Missing Note uses default; positive out-of-range wraps modulo size
+        // A missing or unknown tuning is the default
         CompoundTag noNote = new CompoundTag();
         reloadedBack.loadWithComponents(noNote, RegistryAccess.EMPTY);
         assertEquals(HornDefinitions.AIRSHIP_TYFON.defaultNote(), reloadedBack.noteIndex());
 
-        CompoundTag highNote = new CompoundTag();
-        highNote.putInt("Note", 17);
-        reloadedBack.loadWithComponents(highNote, RegistryAccess.EMPTY);
-        assertEquals(17 % 3, reloadedBack.noteIndex());
+        CompoundTag unknown = new CompoundTag();
+        unknown.putInt("Tuning", 9999);
+        reloadedBack.loadWithComponents(unknown, RegistryAccess.EMPTY);
+        assertEquals(HornTuning.DEFAULT, reloadedBack.tuning());
 
-        // CAT-06: Migration round-trip across all 12 horns with extreme notes and powered states
+        // CAT-06: worlds from before the tuning hold an index into a few notes, on every horn
         for (HornDefinition def : HornRegistry.all()) {
-            BlockState state = ModBlocks.get(def).defaultBlockState();
-            HornBlockEntity be = new HornBlockEntity(new BlockPos(10, 64, 10), state);
+            HornBlockEntity be = new HornBlockEntity(new BlockPos(10, 64, 10), ModBlocks.get(def).defaultBlockState());
             be.setLevel(world.level());
-            for (int n : new int[]{0, def.notes().size() - 1}) {
-                CompoundTag tag = new CompoundTag();
-                tag.putInt("Note", n);
-                tag.putBoolean("Powered", true);
-                be.loadWithComponents(tag, RegistryAccess.EMPTY);
-                assertEquals(n, be.noteIndex());
-                assertTrue(be.isPowered());
+            CompoundTag old = new CompoundTag();
+            old.putInt("Note", 0);
+            old.putBoolean("Powered", true);
+            be.loadWithComponents(old, RegistryAccess.EMPTY);
+            HornTuning lowest = be.tuning();
+            assertTrue(lowest.note() < HornTuning.OCTAVE && lowest.note() >= HornTuning.OCTAVE - 5, def.name() + " " + lowest);
+            assertEquals(HornTuning.DEFAULT, lowest.with(0, HornTuning.OCTAVE), "one note, in the usual style");
+            assertTrue(be.isPowered());
 
-                CompoundTag out = new CompoundTag();
-                be.saveAdditional(out, RegistryAccess.EMPTY);
-                assertEquals(n, out.getInt("Note"));
-                assertTrue(out.getBoolean("Powered"));
-            }
+            CompoundTag out = new CompoundTag();
+            be.saveAdditional(out, RegistryAccess.EMPTY);
+            assertEquals(lowest.encode(), out.getInt("Tuning"));
+            assertFalse(out.contains("Note"));
+            be.loadWithComponents(out, RegistryAccess.EMPTY);
+            assertEquals(lowest, be.tuning());
         }
     }
 
     @Test
-    @DisplayName("BL-10: BlockEntity update tag/packet syncs tuned pitch to client state and next activation")
+    @DisplayName("BL-10: BlockEntity update tag/packet syncs the tuning to client state and next activation")
     void bl10ClientSyncAndPitchUpdate() {
         BlockPos pos = new BlockPos(2, 64, 2);
         HornBlock block = (HornBlock) ModBlocks.get(HornDefinitions.BIKE_BELL);
         HornBlockEntity serverBe = world.placeHorn(pos, block.defaultBlockState());
 
-        serverBe.cycleNote(player); // default 1 -> 2
+        int tuning = new HornTuning(HornTuning.Mood.HAPPY, 5, BlastStyle.NORMAL).encode();
+        serverBe.setTuning(HornTuning.decode(tuning));
         CompoundTag updateTag = serverBe.getUpdateTag(RegistryAccess.EMPTY);
         ClientboundBlockEntityDataPacket pkt = (ClientboundBlockEntityDataPacket) serverBe.getUpdatePacket();
         assertNotNull(pkt);
-        assertEquals(2, updateTag.getInt("Note"));
+        assertEquals(tuning, updateTag.getInt("Tuning"));
 
         // Apply to client-side BE
         net.minecraft.client.multiplayer.ClientLevel clientLevel = mock(net.minecraft.client.multiplayer.ClientLevel.class);
@@ -491,16 +502,16 @@ class BlockAndPersistenceTest {
         clientBe.setLevel(clientLevel);
         clientBe.loadWithComponents(updateTag, RegistryAccess.EMPTY);
 
-        assertEquals(2, clientBe.noteIndex());
-        assertEquals(2, clientBe.hornClientState().note());
-        assertEquals(HornDefinitions.BIKE_BELL.note(2).pitch(), clientBe.hornClientState().pitch(), 0.0001f);
+        assertEquals(tuning, clientBe.noteIndex());
+        assertEquals(tuning, clientBe.hornClientState().note());
+        assertEquals(1f, clientBe.hornClientState().pitch(), 0.0001f);
 
-        // Next server activation carries note 2 pitch
+        // Next server activation carries the tuning; its clips are already in tune
         packets.clear();
         HornsApi.stop(world.level(), HornSource.block(pos));
         serverBe.click(player);
         HornStartPayload start = packets.ofType(HornStartPayload.class).get(0);
-        assertEquals(2, start.note());
-        assertEquals(HornDefinitions.BIKE_BELL.note(2).pitch(), start.pitch(), 0.0001f);
+        assertEquals(tuning, start.note());
+        assertEquals(1f, start.pitch(), 0.0001f);
     }
 }

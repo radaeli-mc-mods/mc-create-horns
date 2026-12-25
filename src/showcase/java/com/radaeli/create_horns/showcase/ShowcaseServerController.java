@@ -40,6 +40,8 @@ import com.radaeli.create_horns.api.HornSource;
 import com.radaeli.create_horns.api.HornTrigger;
 import com.radaeli.create_horns.api.HornsApi;
 import com.radaeli.create_horns.content.HornBlockEntity;
+import com.radaeli.create_horns.tuning.BlastStyle;
+import com.radaeli.create_horns.tuning.HornTuning;
 
 /**
  * Authoritative server-side showcase director: registers {@code /showcase}, builds the studio,
@@ -85,6 +87,11 @@ public final class ShowcaseServerController {
         }
     }
 
+    /** What a Wrench scene plays, one after the other: a low and a high note, then the chords. */
+    private static final List<HornTuning> WRENCH_TUNINGS = List.of(
+            new HornTuning(HornTuning.Mood.SINGLE, 7, BlastStyle.NORMAL), new HornTuning(HornTuning.Mood.SINGLE, 17, BlastStyle.NORMAL),
+            new HornTuning(HornTuning.Mood.HAPPY, 12, BlastStyle.NORMAL), new HornTuning(HornTuning.Mood.TRAIN, 12, BlastStyle.NORMAL));
+
     private static void registerCommands(CommandDispatcher<CommandSourceStack> dispatcher) {
         registerShowcaseCommand(dispatcher, "showcase", ShowcaseScenes.SCENES, "[Showcase]");
         registerShowcaseCommand(dispatcher, "showcase_short", ShowcaseScenes.SHORT_SCENES, "[Showcase Short]");
@@ -108,15 +115,15 @@ public final class ShowcaseServerController {
                                     + " Ship and Airship use horizontal shelves."), false);
                             return 1;
                         }))
-                .then(Commands.literal("new")
+                .then(Commands.literal("tuning")
                         .executes(ctx -> {
                             ServerPlayer player = ctx.getSource().getPlayerOrException();
                             if (activeRun != null) stopActive(player, false);
-                            SynthComparisonSite.build(player.serverLevel());
-                            SynthComparisonSite.visit(player);
+                            TuningSite.build(player.serverLevel());
+                            TuningSite.visit(player);
                             ctx.getSource().sendSuccess(() -> Component.literal(tag
-                                    + " Current horns on wood, synthesized new_ horns on iron."
-                                    + " Point a Wrench at a new_ horn and hold right-click to tune it."), false);
+                                    + " All " + HornRegistry.all().size() + " horns, each with an analog lever."
+                                    + " Point a Wrench at a horn and hold right-click to tune it."), false);
                             return 1;
                         }))
                 .then(Commands.literal("build")
@@ -495,7 +502,7 @@ public final class ShowcaseServerController {
                 case REPEAT_THREE -> 3;
                 case REPEAT_TWO -> 2;
                 case CONTINUOUS_5S, CONTINUOUS_MIN, DUAL_RANGE_PULLBACK, BUTTON_PULSE_ONCE -> 1;
-                case WRENCH_CYCLE -> def != null ? def.notes().size() : 3;
+                case WRENCH_CYCLE -> WRENCH_TUNINGS.size();
             };
             actionStep = 0;
             phase = Phase.ACTION_TRIGGER;
@@ -555,7 +562,8 @@ public final class ShowcaseServerController {
                     phaseTicks = scene.holdOrGapTicks();
                 }
                 case WRENCH_CYCLE -> {
-                    be.cycleNote(player);
+                    be.setTuning(WRENCH_TUNINGS.get(actionStep));
+                    be.click(player);
                     PacketDistributor.sendToPlayer(player,
                             new ShowcaseNetwork.ShowcaseWrenchSwingPayload(center.x, center.y, center.z));
                     phase = Phase.ACTION_WAIT_IDLE;
@@ -636,14 +644,14 @@ public final class ShowcaseServerController {
         }
 
         private void resetHornNoteForScene(ShowcaseScenes.Scene scene) {
-            resetSingleHornNote(scene.resolveHornPos(level), scene.bay().hornId(), scene.bay().facing(), scene.isWrench());
+            resetSingleHornNote(scene.resolveHornPos(level), scene.bay().hornId(), scene.bay().facing());
             BlockPos secPos = scene.resolveSecondaryHornPos(level);
             if (secPos != null && scene.secondaryHornId() != null) {
-                resetSingleHornNote(secPos, scene.secondaryHornId(), net.minecraft.core.Direction.SOUTH, false);
+                resetSingleHornNote(secPos, scene.secondaryHornId(), net.minecraft.core.Direction.SOUTH);
             }
         }
 
-        private void resetSingleHornNote(BlockPos pos, ResourceLocation hornId, net.minecraft.core.Direction facing, boolean wrapForWrench) {
+        private void resetSingleHornNote(BlockPos pos, ResourceLocation hornId, net.minecraft.core.Direction facing) {
             HornBlockEntity be = level.getBlockEntity(pos) instanceof HornBlockEntity existing ? existing : null;
             if (be == null) {
                 StudioBuilder.placeHornBlock(level, hornId, pos, facing);
@@ -652,10 +660,8 @@ public final class ShowcaseServerController {
             }
             HornDefinition def = be.definition();
             if (def == null) return;
-            // For Wrench scenes, start on the last note so the first wrench click wraps cleanly to note 0 (1/N)
-            int desiredNote = wrapForWrench ? def.notes().size() - 1 : def.defaultNote();
             CompoundTag tag = new CompoundTag();
-            tag.putInt("Note", desiredNote);
+            def.saveNote(tag, def.defaultNote());
             tag.putBoolean("Powered", false);
             be.loadWithComponents(tag, level.registryAccess());
             be.setChanged();
@@ -683,16 +689,10 @@ public final class ShowcaseServerController {
                         ? def.oneshotTicks()
                         : def.startTicks() + def.minSustainTicks() + def.endTicks();
                 case WRENCH_CYCLE -> {
-                    int total = 0;
-                    for (int i = 0; i < def.notes().size(); i++) {
-                        float pitch = Math.max(0.5f, def.note(i).pitch());
-                        int clip = def.audioMode() == AudioMode.ONESHOT
-                                ? def.oneshotTicks()
-                                : def.startTicks() + def.minSustainTicks() + def.endTicks();
-                        total += Math.round(clip / pitch);
-                        if (i + 1 < def.notes().size()) total += scene.holdOrGapTicks();
-                    }
-                    yield total;
+                    int clip = def.audioMode() == AudioMode.ONESHOT
+                            ? def.oneshotTicks()
+                            : def.startTicks() + def.minSustainTicks() + def.endTicks();
+                    yield clip * WRENCH_TUNINGS.size() + scene.holdOrGapTicks() * (WRENCH_TUNINGS.size() - 1);
                 }
             };
             return scene.leadInTicks() + actionTicks + scene.settleTicks();

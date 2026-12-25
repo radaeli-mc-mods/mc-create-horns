@@ -17,6 +17,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -46,6 +47,7 @@ import com.radaeli.create_horns.registry.ModBlocks;
 import com.radaeli.create_horns.registry.ModCreativeTabs;
 import com.radaeli.create_horns.registry.ModItems;
 import com.radaeli.create_horns.registry.ModSounds;
+import com.radaeli.create_horns.tuning.HornTuning;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -56,26 +58,26 @@ class DistributionAndCatalogTest {
     private static final Pattern UNEXPANDED_PLACEHOLDER = Pattern.compile("\\$\\{[^}]+}");
 
     private record ExpectedHorn(
-            String id, HornTier tier, int maxDistance, float volume, int defaultNote,
-            float[] pitches, AudioMode mode, int t1, int t2, int t3,
+            String id, HornTier tier, int maxDistance, float volume,
+            float[] oldPitches, AudioMode mode, int t1, int t2, int t3,
             boolean handheld, HornMultiblock multiblock, boolean muffled) {}
 
     private static final List<ExpectedHorn> EXPECTED_CATALOG = List.of(
-            new ExpectedHorn("bike_bell", HornTier.LIGHT, 24, 0.80f, 1, new float[]{0.89f, 1.0f, 1.12f}, AudioMode.ONESHOT, 19, 9, 0, true, HornMultiblock.SINGLE, false),
-            new ExpectedHorn("bulb_horn", HornTier.LIGHT, 28, 0.85f, 1, new float[]{0.84f, 1.0f, 1.19f}, AudioMode.ONESHOT, 10, 10, 0, true, HornMultiblock.SINGLE, false),
-            new ExpectedHorn("scooter_beep", HornTier.LIGHT, 32, 0.85f, 1, new float[]{0.89f, 1.0f, 1.12f}, AudioMode.THREE_PART, 6, 6, 8, false, HornMultiblock.SINGLE, false),
-            new ExpectedHorn("klaxon_horn", HornTier.MEDIUM, 64, 0.90f, 1, new float[]{0.89f, 1.0f, 1.12f}, AudioMode.THREE_PART, 7, 8, 14, false, HornMultiblock.SINGLE, false),
-            new ExpectedHorn("car_dual_horn", HornTier.MEDIUM, 72, 0.92f, 1, new float[]{0.89f, 1.0f, 1.12f, 1.26f}, AudioMode.THREE_PART, 5, 8, 8, false, HornMultiblock.SINGLE, false),
-            new ExpectedHorn("brass_bugle", HornTier.MEDIUM, 80, 0.95f, 1, new float[]{0.84f, 1.0f, 1.19f, 1.33f}, AudioMode.THREE_PART, 10, 8, 15, false, HornMultiblock.SINGLE, false),
-            new ExpectedHorn("truck_airhorn", HornTier.HEAVY, 160, 1.0f, 2, new float[]{0.79f, 0.89f, 1.0f, 1.12f}, AudioMode.THREE_PART, 8, 10, 19, false, HornMultiblock.SINGLE, false),
-            new ExpectedHorn("diesel_train_horn", HornTier.HEAVY, 200, 1.0f, 2, new float[]{0.79f, 0.89f, 1.0f, 1.12f, 1.26f}, AudioMode.THREE_PART, 9, 12, 31, false, HornMultiblock.SINGLE, false),
-            new ExpectedHorn("steam_chime_whistle", HornTier.HEAVY, 192, 1.0f, 2, new float[]{0.75f, 0.89f, 1.0f, 1.19f}, AudioMode.THREE_PART, 14, 12, 45, false, HornMultiblock.SINGLE, false),
-            new ExpectedHorn("ship_foghorn", HornTier.COLOSSAL, 384, 1.0f, 1, new float[]{0.84f, 1.0f, 1.19f}, AudioMode.THREE_PART, 16, 24, 39, false, HornMultiblock.TWO_BLOCK, false),
-            new ExpectedHorn("airship_tyfon", HornTier.COLOSSAL, 448, 1.0f, 1, new float[]{0.84f, 1.0f, 1.19f}, AudioMode.THREE_PART, 9, 24, 53, false, HornMultiblock.TWO_BLOCK, false),
-            new ExpectedHorn("submarine_klaxon", HornTier.COLOSSAL, 320, 1.0f, 1, new float[]{0.84f, 1.0f, 1.19f}, AudioMode.THREE_PART, 10, 16, 25, false, HornMultiblock.SINGLE, true),
-            new ExpectedHorn("jericho_siren", HornTier.HEAVY, 192, 1.0f, 1, new float[]{0.84f, 1.0f, 1.19f}, AudioMode.THREE_PART, 40, 10, 55, false, HornMultiblock.SINGLE, false),
-            new ExpectedHorn("ocean_liner_whistle", HornTier.HEAVY, 192, 1.0f, 1, new float[]{0.84f, 1.0f, 1.19f}, AudioMode.THREE_PART, 22, 20, 29, false, HornMultiblock.SINGLE, false),
-            new ExpectedHorn("british_whistle", HornTier.HEAVY, 192, 1.0f, 1, new float[]{0.84f, 1.0f, 1.19f}, AudioMode.THREE_PART, 16, 12, 13, false, HornMultiblock.SINGLE, false)
+            new ExpectedHorn("bike_bell", HornTier.LIGHT, 24, 0.4f, new float[]{0.89f, 1.0f, 1.12f}, AudioMode.ONESHOT, 19, 9, 0, true, HornMultiblock.SINGLE, false),
+            new ExpectedHorn("bulb_horn", HornTier.LIGHT, 28, 0.425f, new float[]{0.84f, 1.0f, 1.19f}, AudioMode.ONESHOT, 10, 10, 0, true, HornMultiblock.SINGLE, false),
+            new ExpectedHorn("scooter_beep", HornTier.LIGHT, 32, 0.425f, new float[]{0.89f, 1.0f, 1.12f}, AudioMode.THREE_PART, 6, 6, 8, false, HornMultiblock.SINGLE, false),
+            new ExpectedHorn("klaxon_horn", HornTier.MEDIUM, 64, 0.54f, new float[]{0.89f, 1.0f, 1.12f}, AudioMode.THREE_PART, 7, 8, 14, false, HornMultiblock.SINGLE, false),
+            new ExpectedHorn("car_dual_horn", HornTier.MEDIUM, 72, 0.552f, new float[]{0.89f, 1.0f, 1.12f, 1.26f}, AudioMode.THREE_PART, 5, 8, 8, false, HornMultiblock.SINGLE, false),
+            new ExpectedHorn("brass_bugle", HornTier.MEDIUM, 80, 0.57f, new float[]{0.84f, 1.0f, 1.19f, 1.33f}, AudioMode.THREE_PART, 10, 8, 15, false, HornMultiblock.SINGLE, false),
+            new ExpectedHorn("truck_airhorn", HornTier.HEAVY, 160, 0.71f, new float[]{0.79f, 0.89f, 1.0f, 1.12f}, AudioMode.THREE_PART, 8, 10, 19, false, HornMultiblock.SINGLE, false),
+            new ExpectedHorn("diesel_train_horn", HornTier.HEAVY, 200, 0.71f, new float[]{0.79f, 0.89f, 1.0f, 1.12f, 1.26f}, AudioMode.THREE_PART, 9, 12, 31, false, HornMultiblock.SINGLE, false),
+            new ExpectedHorn("steam_chime_whistle", HornTier.HEAVY, 192, 0.71f, new float[]{0.75f, 0.89f, 1.0f, 1.19f}, AudioMode.THREE_PART, 14, 12, 45, false, HornMultiblock.SINGLE, false),
+            new ExpectedHorn("ship_foghorn", HornTier.COLOSSAL, 384, 1f, new float[]{0.84f, 1.0f, 1.19f}, AudioMode.THREE_PART, 16, 24, 39, false, HornMultiblock.TWO_BLOCK, false),
+            new ExpectedHorn("airship_tyfon", HornTier.COLOSSAL, 448, 1f, new float[]{0.84f, 1.0f, 1.19f}, AudioMode.THREE_PART, 9, 24, 53, false, HornMultiblock.TWO_BLOCK, false),
+            new ExpectedHorn("submarine_klaxon", HornTier.COLOSSAL, 320, 1f, new float[]{0.84f, 1.0f, 1.19f}, AudioMode.THREE_PART, 10, 16, 25, false, HornMultiblock.SINGLE, true),
+            new ExpectedHorn("jericho_siren", HornTier.HEAVY, 192, 0.71f, new float[]{0.84f, 1.0f, 1.19f}, AudioMode.THREE_PART, 40, 10, 55, false, HornMultiblock.SINGLE, false),
+            new ExpectedHorn("ocean_liner_whistle", HornTier.HEAVY, 192, 0.71f, new float[]{0.84f, 1.0f, 1.19f}, AudioMode.THREE_PART, 22, 20, 29, false, HornMultiblock.SINGLE, false),
+            new ExpectedHorn("british_whistle", HornTier.HEAVY, 192, 0.71f, new float[]{0.84f, 1.0f, 1.19f}, AudioMode.THREE_PART, 16, 12, 13, false, HornMultiblock.SINGLE, false)
     );
 
     static Path modJarPath() {
@@ -131,6 +133,7 @@ class DistributionAndCatalogTest {
             while (all.hasMoreElements()) {
                 String name = all.nextElement().getName();
                 assertFalse(name.startsWith("com/radaeli/create_horns/showcase/"), "Showcase leaked into JAR: " + name);
+                assertFalse(name.contains("/new_") || name.contains("create_horns_synth"), "Copy of a horn left in the JAR: " + name);
                 assertFalse(name.startsWith("assets/create_horns_showcase/"), "Showcase assets leaked into JAR: " + name);
                 assertFalse(name.endsWith("Test.class"), "Test class leaked into JAR: " + name);
                 assertFalse(name.startsWith("com/simibubi/create/"), "Create leaked into JAR: " + name);
@@ -218,7 +221,7 @@ class DistributionAndCatalogTest {
     @DisplayName("CAT-01: All 15 horn definitions, blocks, items, block entity, creative tab, and intermediates")
     void cat01CatalogCompletenessAndAccuracy() {
         assertEquals(15, HornRegistry.all().size());
-        assertEquals(EXPECTED_CATALOG.size() + HornRegistry.commandOnly().size(), ModBlocks.all().size());
+        assertEquals(15, ModBlocks.all().size());
         assertEquals(15, ModItems.hornItems().size());
         assertNotNull(ModCreativeTabs.MAIN.get());
 
@@ -236,10 +239,15 @@ class DistributionAndCatalogTest {
             assertEquals(exp.tier(), def.tier(), exp.id());
             assertEquals(exp.maxDistance(), def.maxDistance(), exp.id());
             assertEquals(exp.volume(), def.volume(), 0.0001f, exp.id());
-            assertEquals(exp.defaultNote(), def.defaultNote(), exp.id());
-            assertEquals(exp.pitches().length, def.notes().size(), exp.id());
-            for (int i = 0; i < exp.pitches().length; i++) {
-                assertEquals(exp.pitches()[i], def.notes().get(i).pitch(), 0.0001f, exp.id() + " note " + i);
+            assertTrue(def.isTunable(), exp.id());
+            assertEquals(HornTuning.DEFAULT.encode(), def.defaultNote(), exp.id());
+            // CAT-06: a note saved before the tuning becomes the closest one of the scale
+            for (int i = 0; i < exp.oldPitches().length; i++) {
+                CompoundTag old = new CompoundTag();
+                old.putInt("Note", i);
+                HornTuning tuning = HornTuning.decode(def.savedNote(old));
+                assertEquals(HornTuning.DEFAULT, tuning.with(0, HornTuning.OCTAVE));
+                assertEquals(exp.oldPitches()[i], HornTuning.pitch(tuning.note()), 0.01, exp.id() + " note " + i);
             }
             assertEquals(exp.mode(), def.audioMode(), exp.id());
             if (exp.mode() == AudioMode.ONESHOT) {

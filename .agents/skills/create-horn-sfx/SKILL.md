@@ -12,6 +12,8 @@ description: >-
 
 Fluxo ponta a ponta para produzir e integrar o SFX de qualquer `<horn_id>` do catálogo de **Create: Horns & Whistles** (`PRD.md` §3).
 
+> **O mod não toca mais as gravações.** Este fluxo produz a gravação de referência em `audio-src/`. O som do jogo é sintetizado a partir dela, um conjunto de clipes por nota: depois da Etapa 5, siga [tools/audio/synth/README.md](../../../tools/audio/synth/README.md) para analisar, sintetizar e gerar os clipes. Um blip entre `start` e `loop` no jogo se investiga nos clipes sintetizados e em `HornVoice`.
+
 ## Pré-requisitos do projeto
 
 - **Pipeline de áudio:** [build_sounds.py](../../../tools/audio/build_sounds.py) e guia [audio-src/README.md](../../../audio-src/README.md) (Python 3.10+ e `ffmpeg`/`ffprobe` no PATH).
@@ -29,7 +31,7 @@ Antes de gerar qualquer áudio, leia:
 1. `PRD.md` (§3 Catálogo) — confirme `mode` (`oneshot` ou `three_part`), tier e identidade sonora.
 2. `docs/models/<horn_id>.md` — confira o mecanismo físico (diafragma, vapor, bulbo, sino etc.) e intenções de animação.
 3. `audio-src/<horn_id>/meta.json` — verifique `mode`, `muffled_variant` e `quality`.
-4. `HornDefinitions.java` — anote `.timing(startTicks, minSustainTicks, endTicks)` (ou `.oneshotTicks(...)`) e `.notes(...)`.
+4. `HornDefinitions.java` — anote `.timing(startTicks, minSustainTicks, endTicks)` (ou `.oneshotTicks(...)`) e `.tuned(hz)`.
 
 ---
 
@@ -127,8 +129,8 @@ Com o take escolhido e as orientações de timbre do usuário:
      - `startTicks = round(start_dur_s * 20)` — **obrigatório bater com `start.ogg`**, pois `HornVoice` faz o handoff em `startTicks - CROSSFADE_TICKS`. Se `startTicks` ficar maior que o clipe real, surge um buraco/blip entre `start` e `loop`.
      - `endTicks = round(end_dur_s * 20)` — alinha o encerramento do servidor e o envelope de animação com a cauda real de `end.ogg`.
    - **`oneshot`:** atualize `.oneshotTicks(round(oneshot_dur_s * 20))`.
-2. Se o usuário pediu ajuste nas notas/afinações da Wrench, ajuste `.notes(...)` em `HornDefinitions.java`.
-3. Compile e valide a suíte de regressão (catálogo, `sounds.json`, OGGs e ciclos de 51 combinações buzina × nota):
+2. Se o usuário pediu ajuste nas notas/afinações da Wrench, a afinação é livre no jogo; a nota do meio vem de `.tuned(hz)` em `HornDefinitions.java`.
+3. Compile e valide a suíte de regressão (catálogo, `sounds.json`, OGGs e ciclos por nota):
    ```powershell
    $env:GRADLE_USER_HOME = "$PWD\.gradle-create_horns"
    .\gradlew test

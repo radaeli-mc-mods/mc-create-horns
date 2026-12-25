@@ -62,7 +62,7 @@ public class HornBlockEntity extends SmartBlockEntity implements HornStateHolder
         super(ModBlockEntities.HORN.get(), pos, state);
     }
 
-    /** Tunable horns get their panels on every part, the others stay plain. Called by the super constructor. */
+    /** Tunable horns get their panels on every part. Called by the super constructor. */
     @Override
     public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
         HornDefinition def = definition();
@@ -251,7 +251,7 @@ public class HornBlockEntity extends SmartBlockEntity implements HornStateHolder
             HornDefinition def = definition();
             if (def != null && !HornsApi.isActive(server, source())) {
                 poweredSince = server.getGameTime() - PULSE_THRESHOLD_TICKS;
-                if (!def.isTunable() || tuning().style() != BlastStyle.SHORT) startHeld(server);
+                if (!def.tootsOnce(noteIndex())) startHeld(server);
             }
         }
     }
@@ -271,7 +271,8 @@ public class HornBlockEntity extends SmartBlockEntity implements HornStateHolder
     @Override
     protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
         super.write(tag, registries, clientPacket);
-        if (note >= 0) tag.putInt("Note", note);
+        HornDefinition def = definition();
+        if (note >= 0 && def != null) def.saveNote(tag, note);
         if (signal > 0) tag.putInt("Signal", signal);
         if (!clientPacket) tag.putBoolean("Powered", powered);
     }
@@ -279,11 +280,11 @@ public class HornBlockEntity extends SmartBlockEntity implements HornStateHolder
     @Override
     protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
         super.read(tag, registries, clientPacket);
-        note = tag.contains("Note") ? tag.getInt("Note") : -1;
+        HornDefinition def = definition();
+        note = def == null ? -1 : def.savedNote(tag);
         powered = tag.getBoolean("Powered");
         signal = tag.getInt("Signal");
         clientState.setSignal(signal);
-        HornDefinition def = definition();
         if (def != null && level != null && level.isClientSide) {
             clientState.setNote(noteIndex(), def.note(noteIndex()).pitch());
         }

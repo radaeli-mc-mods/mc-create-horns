@@ -42,6 +42,7 @@ import com.radaeli.create_horns.registry.ModItems;
 import com.radaeli.create_horns.testutil.ConfigTestSupport;
 import com.radaeli.create_horns.testutil.PacketCapture;
 import com.radaeli.create_horns.testutil.TestWorldHarness;
+import com.radaeli.create_horns.tuning.HornTuning;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -80,7 +81,7 @@ class ConfigAndWorldEffectsTest {
     @DisplayName("CFG-01: Global, per-tier, and per-ID overrides (short/qualified/invalid) and reload cache invalidation")
     void cfg01ScalingOverridesAndReload() {
         HornDefinition ship = HornDefinitions.SHIP_FOGHORN; // base 384, vol 1.0, tier 4
-        HornDefinition klaxon = HornDefinitions.KLAXON_HORN; // base 64, vol 0.9, tier 2
+        HornDefinition klaxon = HornDefinitions.KLAXON_HORN; // base 64, vol 0.54, tier 2
 
         ConfigTestSupport.setServer("sound.rangeMultiplier", 1.5);
         ConfigTestSupport.setServer("sound.volumeMultiplier", 0.5);
@@ -99,7 +100,7 @@ class ConfigAndWorldEffectsTest {
         assertEquals(20, HornsServerConfig.effectRadius(ship, Effect.ANIMALS_LOOK));
 
         assertEquals(192f, HornsServerConfig.maxDistance(klaxon), 0.01f); // 64 * 2.0 * 1.5
-        assertEquals(0.36f, HornsServerConfig.volume(klaxon), 0.001f); // 0.9 * 0.8 * 0.5
+        assertEquals(0.216f, HornsServerConfig.volume(klaxon), 0.001f); // 0.54 * 0.8 * 0.5
         assertEquals(10, HornsServerConfig.effectRadius(klaxon, Effect.WAKE_VILLAGERS));
 
         // Clamp bounds: maxDistance >= 1, volume >= 0
@@ -138,9 +139,9 @@ class ConfigAndWorldEffectsTest {
         bell.use(world.level(), player, InteractionHand.MAIN_HAND);
         VehicleHornKeyHandler.handle(player, new VehicleHornPayload(true, -1));
         assertFalse(HornsApi.start(world.level(), HornSource.fixed(UUID.randomUUID()), Vec3.ZERO,
-                HornDefinitions.KLAXON_HORN.id(), 1, HornTrigger.CLICK, true));
+                HornDefinitions.KLAXON_HORN.id(), HornTuning.DEFAULT.encode(), HornTrigger.CLICK, true));
         assertFalse(HornsApi.start(world.level(), HornSource.fixed(UUID.randomUUID()), Vec3.ZERO,
-                HornDefinitions.BRASS_BUGLE.id(), 1, HornTrigger.CLICK, true));
+                HornDefinitions.BRASS_BUGLE.id(), HornTuning.DEFAULT.encode(), HornTrigger.CLICK, true));
 
         assertTrue(packets.all().isEmpty());
         assertEquals(HornPhase.IDLE, HornsApi.phase(world.level(), HornSource.block(pos)));
@@ -231,14 +232,14 @@ class ConfigAndWorldEffectsTest {
 
         // Preview does not trigger world effects
         HornSource src = HornSource.fixed(UUID.randomUUID());
-        HornsApi.start(world.level(), src, Vec3.ZERO, HornDefinitions.TRUCK_AIRHORN.id(), 2, HornTrigger.PREVIEW);
+        HornsApi.start(world.level(), src, Vec3.ZERO, HornDefinitions.TRUCK_AIRHORN.id(), HornTuning.DEFAULT.encode(), HornTrigger.PREVIEW);
         verify(villager, never()).stopSleeping();
         verify(sleeper, never()).stopSleepInBed(anyBoolean(), anyBoolean());
         HornsApi.stop(world.level(), src);
 
         // HELD triggers at 0, not at 59, retriggers at 60, not at 61
         ConfigTestSupport.setServer("effects.wakePlayers", false);
-        HornsApi.start(world.level(), src, Vec3.ZERO, HornDefinitions.TRUCK_AIRHORN.id(), 2, HornTrigger.HELD);
+        HornsApi.start(world.level(), src, Vec3.ZERO, HornDefinitions.TRUCK_AIRHORN.id(), HornTuning.DEFAULT.encode(), HornTrigger.HELD);
         verify(villager, times(1)).stopSleeping();
         verify(sleeper, never()).stopSleepInBed(anyBoolean(), anyBoolean());
 
@@ -253,7 +254,7 @@ class ConfigAndWorldEffectsTest {
         // Per-ID override wakePlayers=0 blocks waking even when global wakePlayers=true
         ConfigTestSupport.setServer("effects.wakePlayers", true);
         ConfigTestSupport.setServer("overrides.horns", List.of("truck_airhorn wakePlayers=0"));
-        HornsApi.start(world.level(), src, Vec3.ZERO, HornDefinitions.TRUCK_AIRHORN.id(), 2, HornTrigger.CLICK);
+        HornsApi.start(world.level(), src, Vec3.ZERO, HornDefinitions.TRUCK_AIRHORN.id(), HornTuning.DEFAULT.encode(), HornTrigger.CLICK);
         verify(sleeper, never()).stopSleepInBed(anyBoolean(), anyBoolean());
     }
 
