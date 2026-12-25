@@ -63,7 +63,7 @@ public final class ClientHornManager {
         if (previewing(payload.source())) endPreview();
         HornVoice previous = VOICES.remove(payload.source());
         // Let the previous handheld clip finish even if two server beats arrive close together.
-        if (previous != null && !(previous.definition.base() == HornDefinitions.BULB_HORN
+        if (previous != null && !(previous.definition == HornDefinitions.BULB_HORN
                 && HornSource.ENTITY.equals(payload.source().kind()))) previous.stop();
         HornVoice voice = new HornVoice(def, payload, LISTENER, level.getGameTime());
         LISTENER.prepare(Minecraft.getInstance(), level);

@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {OUT_DIR, ROOT, SR, fromDb, peak, referencePath, writeWav} from './dsp.mjs';
 import {atNote} from './note.mjs';
-import {loudness, press, shippedClips, synthClips} from './press.mjs';
+import {loudness, press, recordedClips, synthClips} from './press.mjs';
 import {hornsFromArgs, loadProfile} from './profile.mjs';
 import {render} from './synth.mjs';
 
@@ -51,7 +51,7 @@ if (pressTest) {
     ['high', 12, NOTE_SECONDS, 'Parte 3: uma oitava mais aguda']];
   data = parts.flatMap(([part, semitones, seconds, section]) => selected.filter((h) => part !== 'hold' || !loadProfile(h).oneshot).map((horn) => ({
     id: `${horn}_${part}`, section, ...title(horn),
-    ...pair(`${horn}_${part}`, press(horn, shippedClips(horn), seconds, 2 ** (semitones / 12)), press(horn, synthClips(atNote(loadProfile(horn), semitones)), seconds)),
+    ...pair(`${horn}_${part}`, press(horn, recordedClips(horn), seconds, 2 ** (semitones / 12)), press(horn, synthClips(atNote(loadProfile(horn), semitones)), seconds)),
   })));
 } else {
   data = selected.map((horn) => {

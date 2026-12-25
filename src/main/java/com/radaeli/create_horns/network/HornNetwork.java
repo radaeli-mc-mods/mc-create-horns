@@ -11,7 +11,7 @@ import com.radaeli.create_horns.server.BulbHornCycle;
 
 /** Registers the horn payloads (mod event bus). Client handlers run on the main thread. */
 public final class HornNetwork {
-    public static final String VERSION = "2";
+    public static final String VERSION = "3";
 
     private HornNetwork() {}
 

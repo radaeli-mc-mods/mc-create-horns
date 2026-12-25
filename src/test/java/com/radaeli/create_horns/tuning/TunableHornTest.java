@@ -6,7 +6,6 @@ import java.util.UUID;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
@@ -19,6 +18,7 @@ import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour
 
 import com.radaeli.create_horns.api.AudioMode;
 import com.radaeli.create_horns.api.HornDefinition;
+import com.radaeli.create_horns.api.HornMultiblock;
 import com.radaeli.create_horns.api.HornPhase;
 import com.radaeli.create_horns.api.HornRegistry;
 import com.radaeli.create_horns.api.HornSource;
@@ -27,18 +27,19 @@ import com.radaeli.create_horns.api.HornTrigger;
 import com.radaeli.create_horns.api.HornsApi;
 import com.radaeli.create_horns.compat.create.ContraptionHorns;
 import com.radaeli.create_horns.content.HornBlockEntity;
+import com.radaeli.create_horns.content.LargeHornBlock;
 import com.radaeli.create_horns.network.HornStartPayload;
 import com.radaeli.create_horns.registry.HornDefinitions;
 import com.radaeli.create_horns.registry.ModBlocks;
-import com.radaeli.create_horns.registry.ModItems;
 import com.radaeli.create_horns.testutil.ConfigTestSupport;
+import com.radaeli.create_horns.testutil.HornSwap;
 import com.radaeli.create_horns.testutil.PacketCapture;
 import com.radaeli.create_horns.testutil.TestWorldHarness;
 import com.radaeli.create_horns.tuning.HornTuning.Mood;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** The synthesized {@code new_} horns: registration, tuning values and server timing. */
+/** Tuning of the horns: values, panels and server timing. */
 class TunableHornTest {
     private static final BlockPos POS = new BlockPos(2, 64, 2);
     private static final HornSource SOURCE = HornSource.block(POS);
@@ -62,10 +63,6 @@ class TunableHornTest {
         ConfigTestSupport.resetAll();
     }
 
-    private static HornDefinition copyOf(HornDefinition original) {
-        return HornRegistry.commandOnly().stream().filter(d -> d.base() == original).findFirst().orElseThrow();
-    }
-
     private HornBlockEntity place(HornDefinition def) {
         return world.placeHorn(POS, ModBlocks.get(def).defaultBlockState());
     }
@@ -81,37 +78,31 @@ class TunableHornTest {
     }
 
     @Test
-    @DisplayName("The first 12 horns and the Jericho Siren have a new_ copy that only a command hands out")
-    void copiesStayOutOfTheCatalog() {
-        var copied = new ArrayList<>(List.copyOf(HornRegistry.all()).subList(0, 12));
-        copied.add(HornDefinitions.JERICHO_SIREN);
-        assertEquals(copied, HornRegistry.commandOnly().stream().map(HornDefinition::base).toList());
-        var tab = ModItems.hornItems().stream().map(item -> item.getId().getPath()).toList();
-        assertEquals(HornRegistry.all().size(), tab.size());
-        for (HornDefinition copy : HornRegistry.commandOnly()) {
-            assertEquals("new_" + copy.base().name(), copy.name());
-            assertSame(copy, HornRegistry.get(copy.id()));
-            assertTrue(BuiltInRegistries.ITEM.containsKey(copy.id()));
-            assertFalse(tab.contains(copy.name()));
-            assertTrue(copy.isTunable());
-            assertFalse(copy.base().isTunable());
+    @DisplayName("AFI-01: All 15 horns have the tuning panels on every part, and the blast style unless they sound once")
+    void everyHornShowsThePanels() {
+        assertEquals(15, HornRegistry.all().size());
+        for (HornDefinition def : HornRegistry.all()) {
+            assertTrue(def.isTunable(), def.name());
+            assertEquals(def.tier() == HornTier.COLOSSAL, def.isOverpowering(), def.name());
+            HornBlockEntity be = place(def);
+            List<HornBlockEntity> parts = new ArrayList<>(List.of(be));
+            if (def.multiblock() == HornMultiblock.TWO_BLOCK) {
+                BlockPos front = POS.relative(be.getBlockState().getValue(LargeHornBlock.FACING));
+                parts.add((HornBlockEntity) world.level().getBlockEntity(front));
+            }
+            for (HornBlockEntity part : parts) {
+                assertNotNull(BlockEntityBehaviour.get(part, TuningPanel.TYPE), def.name());
+                assertEquals(def.audioMode() != AudioMode.ONESHOT, BlockEntityBehaviour.get(part, StylePanel.TYPE) != null, def.name());
+                // every setting of the panels reaches the horn
+                for (Mood mood : Mood.values()) for (BlastStyle style : BlastStyle.values()) {
+                    HornTuning tuning = new HornTuning(mood, 5, style);
+                    part.setTuning(tuning);
+                    assertEquals(tuning, be.tuning(), def.name());
+                }
+            }
+            HornsApi.stop(world.level(), SOURCE);
         }
-    }
-
-    @Test
-    @DisplayName("Copies get quieter from tier to tier below the colossal ones")
-    void volumeFollowsTheTier() {
-        for (HornDefinition copy : HornRegistry.commandOnly()) {
-            float volume = copy.volume() / copy.base().volume();
-            assertEquals(switch (copy.tier()) {
-                case LIGHT -> 0.5f;
-                case MEDIUM -> 0.6f;
-                case HEAVY -> 0.71f;
-                case COLOSSAL -> 1f;
-            }, volume, 0.001f, copy.name());
-            assertEquals(copy.tier() == HornTier.COLOSSAL, copy.isOverpowering(), copy.name());
-            assertFalse(copy.base().isOverpowering());
-        }
+        assertTrue(HornSwap.placeUntuned(world, POS).getAllBehaviours().isEmpty());
     }
 
     @Test
@@ -128,24 +119,13 @@ class TunableHornTest {
         assertEquals(HornTuning.DEFAULT, HornTuning.decode(-1));
         assertEquals(HornTuning.DEFAULT, HornTuning.decode(9999));
         // the bugle's recording is a B flat in the octave above middle C
-        assertEquals("A#4", HornTuning.DEFAULT.scientificName(copyOf(HornDefinitions.BRASS_BUGLE).rootKey()));
-    }
-
-    @Test
-    @DisplayName("Panels exist only on the copies, and one-shot copies have no blast style")
-    void panelsOnlyOnCopies() {
-        for (HornDefinition copy : HornRegistry.commandOnly()) {
-            assertTrue(place(copy.base()).getAllBehaviours().isEmpty(), copy.base().name());
-            HornBlockEntity be = place(copy);
-            assertNotNull(BlockEntityBehaviour.get(be, TuningPanel.TYPE), copy.name());
-            assertEquals(copy.audioMode() != AudioMode.ONESHOT, BlockEntityBehaviour.get(be, StylePanel.TYPE) != null, copy.name());
-        }
+        assertEquals("A#4", HornTuning.DEFAULT.scientificName(HornDefinitions.BRASS_BUGLE.rootKey()));
     }
 
     @Test
     @DisplayName("The tuning is saved, synced, sent when it sounds and carried by contraptions")
     void tuningIsCarried() {
-        HornDefinition def = copyOf(HornDefinitions.DIESEL_TRAIN_HORN);
+        HornDefinition def = HornDefinitions.DIESEL_TRAIN_HORN;
         HornBlockEntity be = place(def);
         HornTuning tuning = new HornTuning(Mood.TRAIN, 17, BlastStyle.EXPRESSIVE);
         assertTrue(be.setTuning(tuning));
@@ -155,7 +135,7 @@ class TunableHornTest {
         HornBlockEntity loaded = new HornBlockEntity(POS, be.getBlockState());
         loaded.loadWithComponents(saved, RegistryAccess.EMPTY);
         assertEquals(tuning.encode(), loaded.noteIndex());
-        assertEquals(tuning.encode(), be.getUpdateTag(RegistryAccess.EMPTY).getInt("Note"));
+        assertEquals(tuning.encode(), be.getUpdateTag(RegistryAccess.EMPTY).getInt("Tuning"));
         assertEquals(tuning.encode(), ContraptionHorns.note(saved, def));
         assertEquals(HornTuning.DEFAULT.encode(), ContraptionHorns.note(null, def));
 
@@ -171,7 +151,7 @@ class TunableHornTest {
     @Test
     @DisplayName("A click lasts as long on every note, and as long as the style says")
     void styleSetsTheLengthOfAClick() {
-        HornDefinition def = copyOf(HornDefinitions.BRASS_BUGLE);
+        HornDefinition def = HornDefinitions.BRASS_BUGLE;
         for (BlastStyle style : BlastStyle.values()) {
             List<Integer> lengths = new ArrayList<>();
             for (int note : new int[]{0, 12, 24}) {
@@ -187,9 +167,9 @@ class TunableHornTest {
     }
 
     @Test
-    @DisplayName("Redstone holds a copy until it ends, even during the attack, and Short toots once")
+    @DisplayName("Redstone holds a horn until it ends, even during the attack, and Short toots once")
     void redstoneFollowsTheStyle() {
-        HornDefinition def = copyOf(HornDefinitions.BRASS_BUGLE);
+        HornDefinition def = HornDefinitions.BRASS_BUGLE;
         HornBlockEntity be = place(def);
         be.updateRedstone(true);
         world.advance(HornBlockEntity.PULSE_THRESHOLD_TICKS + 1);
@@ -212,18 +192,12 @@ class TunableHornTest {
     }
 
     @Test
-    @DisplayName("The Wrench sounds a copy without changing its tuning, and still steps the notes of the others")
+    @DisplayName("The Wrench sounds a horn without changing its tuning")
     void wrenchKeepsTheTuning() {
-        HornBlockEntity copy = place(copyOf(HornDefinitions.KLAXON_HORN));
-        copy.cycleNote(player);
-        assertEquals(HornTuning.DEFAULT, copy.tuning());
+        HornBlockEntity be = place(HornDefinitions.KLAXON_HORN);
+        be.cycleNote(player);
+        assertEquals(HornTuning.DEFAULT, be.tuning());
         assertTrue(HornsApi.isActive(world.level(), SOURCE));
-        HornsApi.stop(world.level(), SOURCE);
-
-        HornBlockEntity original = place(HornDefinitions.KLAXON_HORN);
-        int before = original.noteIndex();
-        original.cycleNote(player);
-        assertEquals((before + 1) % HornDefinitions.KLAXON_HORN.notes().size(), original.noteIndex());
     }
 
     @Test

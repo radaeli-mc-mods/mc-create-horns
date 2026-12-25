@@ -34,7 +34,6 @@ public final class ModItems {
 
     public static void register(IEventBus modBus) {
         HornRegistry.all().forEach(def -> HORN_ITEMS.add(register(def)));
-        HornRegistry.commandOnly().forEach(ModItems::register); // keep them out of HORN_ITEMS and the creative tab
         ITEMS.register(modBus);
     }
 
@@ -42,7 +41,7 @@ public final class ModItems {
         var block = ModBlocks.all().get(def.id());
         return ITEMS.register(def.name(), () -> {
             var properties = new Item.Properties().stacksTo(def.handheld() || def.tier().level() >= 4 ? 16 : 64);
-            if (def.base() == HornDefinitions.BIKE_BELL) return new BikeBellItem(block.get(), def, properties);
+            if (def == HornDefinitions.BIKE_BELL) return new BikeBellItem(block.get(), def, properties);
             return def.handheld() ? new HandheldHornItem(block.get(), def, properties)
                     : new BlockItem(block.get(), properties);
         });

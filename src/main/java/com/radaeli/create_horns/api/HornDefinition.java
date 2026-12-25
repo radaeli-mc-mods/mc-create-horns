@@ -3,12 +3,14 @@ package com.radaeli.create_horns.api;
 import java.util.List;
 import java.util.Objects;
 
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
+import com.radaeli.create_horns.tuning.BlastStyle;
 import com.radaeli.create_horns.tuning.HornTuning;
 
 /**
@@ -23,6 +25,9 @@ import com.radaeli.create_horns.tuning.HornTuning;
  * implementation so this common class never touches client code.
  */
 public final class HornDefinition {
+    private static final String NOTE = "Note";
+    private static final String TUNING = "Tuning";
+
     private final ResourceLocation id;
     private final HornTier tier;
     private final int maxDistance;
@@ -33,6 +38,7 @@ public final class HornDefinition {
     private final boolean muffledVariant;
     private final boolean silent;
     private final List<HornNote> notes;
+    private final List<HornNote> untunedNotes;
     private final int defaultNote;
     private final HornMultiblock multiblock;
     private final ResourceLocation animator;
@@ -47,21 +53,8 @@ public final class HornDefinition {
     private final VoxelShape outlineNorth;
     private final VoxelShape frontOutlineNorth;
     private final VoxelShape movingOutlineNorth;
-    private final @Nullable HornDefinition original;
+    private final boolean tunable;
     private final int rootKey;
-
-    /**
-     * Volume of the synthesized copies by tier. Every clip is about equally loud, so without this a small horn next to you
-     * is as loud as a colossal one.
-     */
-    private static float synthesizedVolume(HornTier tier) {
-        return switch (tier) {
-            case LIGHT -> 0.5f; // -6 dB
-            case MEDIUM -> 0.6f; // -4.5 dB
-            case HEAVY -> 0.71f; // -3 dB
-            case COLOSSAL -> 1f;
-        };
-    }
 
     private HornDefinition(Builder b) {
         this.id = b.id;
@@ -73,10 +66,12 @@ public final class HornDefinition {
         this.handheld = b.handheld;
         this.muffledVariant = b.muffledVariant;
         this.silent = b.silent;
-        this.notes = List.copyOf(b.notes);
-        this.original = b.original;
-        this.rootKey = b.rootKey;
-        this.defaultNote = original != null ? HornTuning.DEFAULT.encode() : Math.max(0, Math.min(b.defaultNote, notes.size() - 1));
+        this.tunable = b.tunedHz > 0;
+        double key = tunable ? 69 + 12 * Math.log(b.tunedHz / 440) / Math.log(2) : 0;
+        this.rootKey = (int) Math.round(key);
+        this.untunedNotes = List.copyOf(b.notes);
+        this.notes = tunable ? List.of(HornNote.of("tuned", 1)) : untunedNotes;
+        this.defaultNote = tunable ? HornTuning.DEFAULT.encode() : Math.max(0, Math.min(b.defaultNote, notes.size() - 1));
         this.multiblock = b.multiblock;
         this.animator = b.animator == null ? b.id : b.animator;
         this.oneshotTicks = b.oneshotTicks;
@@ -84,13 +79,13 @@ public final class HornDefinition {
         this.startTicks = b.startTicks;
         this.endTicks = b.endTicks;
         this.minSustainTicks = b.minSustainTicks;
-        this.pulse = b.pulse;
+        this.pulse = b.pulse * Math.pow(2, (rootKey - key) / 12); // the clips are tuned to the scale
         this.shapeNorth = b.shapeNorth;
         this.frontShapeNorth = b.frontShapeNorth;
         this.outlineNorth = b.outlineNorth == null ? b.shapeNorth : b.outlineNorth;
         this.frontOutlineNorth = b.frontOutlineNorth == null ? b.frontShapeNorth : b.frontOutlineNorth;
         this.movingOutlineNorth = b.movingOutlineNorth == null ? outlineNorth : b.movingOutlineNorth;
-        if (notes.isEmpty()) throw new IllegalArgumentException("Horn " + id + " needs at least one note");
+        if (untunedNotes.isEmpty()) throw new IllegalArgumentException("Horn " + id + " needs at least one note");
         if (handheld && multiblock != HornMultiblock.SINGLE)
             throw new IllegalArgumentException("Handheld horn " + id + " must be a single block");
     }
@@ -99,46 +94,11 @@ public final class HornDefinition {
         return new Builder(id);
     }
 
-    /**
-     * A tunable copy of {@code original}: same model, timing and behaviour, but its clips are synthesized, one per note,
-     * and its note is a whole {@link HornTuning}.
-     *
-     * @param recordedHz pitch of the original recording
-     */
-    public static HornDefinition synthesized(ResourceLocation id, HornDefinition original, double recordedHz) {
-        Builder b = new Builder(id);
-        b.tier = original.tier;
-        b.maxDistance = original.maxDistance;
-        b.volume = original.volume * synthesizedVolume(original.tier);
-        b.audioMode = original.audioMode;
-        b.supportsTrainWhistle = original.supportsTrainWhistle;
-        b.handheld = original.handheld;
-        b.muffledVariant = original.muffledVariant;
-        b.notes = List.of(HornNote.of("tuned", 1));
-        b.multiblock = original.multiblock;
-        b.animator = original.animator;
-        b.oneshotTicks = original.oneshotTicks;
-        b.oneshotRepeatTicks = original.oneshotRepeatTicks;
-        b.timing(original.startTicks, original.minSustainTicks, original.endTicks);
-        b.shapeNorth = original.shapeNorth;
-        b.frontShapeNorth = original.frontShapeNorth;
-        b.outlineNorth = original.outlineNorth;
-        b.frontOutlineNorth = original.frontOutlineNorth;
-        b.movingOutlineNorth = original.movingOutlineNorth;
-        b.original = original;
-        double key = 69 + 12 * Math.log(recordedHz / 440) / Math.log(2);
-        b.rootKey = (int) Math.round(key);
-        b.pulse = original.pulse * Math.pow(2, (b.rootKey - key) / 12);
-        return new HornDefinition(b);
-    }
-
-    /** Whether the horn is a {@link #synthesized} one, with a {@link HornTuning} in place of a note index. */
-    public boolean isTunable() { return original != null; }
-    /** The horn whose models and behaviour this one uses: itself unless it is a synthesized copy. */
-    public HornDefinition base() { return original == null ? this : original; }
-    /** Synthesized colossal horns play at full volume for several blocks around them and pass the usual gain cap. */
-    public boolean isOverpowering() { return isTunable() && tier == HornTier.COLOSSAL; }
-    /** Recorded note of a tunable horn, as a MIDI key. */
+    /** Whether the horn has a clip for every note, and a whole {@link HornTuning} in place of a note index. */
+    public boolean isTunable() { return tunable; }
+    /** Tunable colossal horns play at full volume for several blocks around them and pass the usual gain cap. */
+    public boolean isOverpowering() { return tunable && tier == HornTier.COLOSSAL; }
+    /** Middle note of a tunable horn, as a MIDI key. */
     public int rootKey() { return rootKey; }
     public ResourceLocation id() { return id; }
     /** Path part of the id, used for block/item/sound names. */
@@ -158,6 +118,26 @@ public final class HornDefinition {
     /** A valid note from a saved one: an index into {@link #notes()}, or an encoded {@link HornTuning}. */
     public int noteIndex(int saved) {
         return isTunable() ? HornTuning.decode(saved).encode() : Math.floorMod(saved, notes.size());
+    }
+    /**
+     * The note in the saved data of a horn block. Before horns were tunable they saved an index into a few notes; those
+     * become the closest note of the scale.
+     */
+    public int savedNote(@Nullable CompoundTag tag) {
+        if (tag == null) return defaultNote;
+        if (!tunable) return tag.contains(NOTE) ? noteIndex(tag.getInt(NOTE)) : defaultNote;
+        if (tag.contains(TUNING)) return noteIndex(tag.getInt(TUNING));
+        if (!tag.contains(NOTE)) return defaultNote;
+        float pitch = untunedNotes.get(Math.floorMod(tag.getInt(NOTE), untunedNotes.size())).pitch();
+        return HornTuning.DEFAULT.atPitch(pitch).encode();
+    }
+    /** Writes what {@link #savedNote} reads. */
+    public void saveNote(CompoundTag tag, int note) {
+        tag.putInt(tunable ? TUNING : NOTE, note);
+    }
+    /** Whether the horn sounds once at this note however long it is held, as a tunable horn set to Short does. */
+    public boolean tootsOnce(int note) {
+        return tunable && HornTuning.decode(note).style() == BlastStyle.SHORT;
     }
     /** The note the Wrench selects after {@code note}. */
     public int nextNote(int note) {
@@ -189,6 +169,11 @@ public final class HornDefinition {
     /** Sound event id for a clip part: {@code create_horns:horn.<id>.<part>} (PRD §6.1). */
     public ResourceLocation soundId(String part) {
         return ResourceLocation.fromNamespaceAndPath(id.getNamespace(), "horn." + id.getPath() + "." + part);
+    }
+
+    /** Sound event id for a clip part of a tunable horn at one of its notes: {@code create_horns:horn.<id>.<note>.<part>}. */
+    public ResourceLocation soundId(int note, String part) {
+        return soundId(note + "." + part);
     }
 
     /** Clip parts this horn uses (including {@code *_muffled} variants when enabled). Empty for a {@link #silent()} horn. */
@@ -232,8 +217,7 @@ public final class HornDefinition {
         private VoxelShape outlineNorth;
         private VoxelShape frontOutlineNorth;
         private VoxelShape movingOutlineNorth;
-        private @Nullable HornDefinition original;
-        private int rootKey;
+        private double tunedHz;
 
         private Builder(ResourceLocation id) {
             this.id = Objects.requireNonNull(id, "id");
@@ -254,6 +238,13 @@ public final class HornDefinition {
          * replaces an audible whistle with silence.
          */
         public Builder silent() { this.silent = true; return noTrainWhistle(); }
+        /**
+         * Makes the horn tunable: it gets the tuning panels, and needs a clip for each note of two octaves, named
+         * {@code horn.<id>.<note>.<part>}. Its {@link #notes} then only translate the notes in older saves.
+         *
+         * @param hz pitch of its middle note, which is rounded to the scale
+         */
+        public Builder tuned(double hz) { this.tunedHz = hz; return this; }
         public Builder notes(int defaultNote, HornNote... notes) { this.notes = List.of(notes); this.defaultNote = defaultNote; return this; }
         public Builder multiblock(HornMultiblock multiblock) { this.multiblock = multiblock; return this; }
         public Builder animator(ResourceLocation key) { this.animator = key; return this; }

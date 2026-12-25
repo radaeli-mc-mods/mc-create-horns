@@ -80,10 +80,23 @@ function adjustNoise(noise, before, after, extraCut) {
   })}};
 }
 
-/** Profile of the horn moved by a number of semitones. Pitches are rounded to whole vibrations per loop. */
+/** Profile with `beats` whole beats per loop, all of its voices in step with them. The loop changes length to keep the pitch. */
+function withBeats(p, beats, ratio) {
+  const loopEndMs = p.loopStartMs + (p.loopEndMs - p.loopStartMs) * beats / (p.beats * ratio);
+  return {
+    loopEndMs, samples: p.samples + Math.round((loopEndMs - p.loopEndMs) * SR / 1000),
+    cycles: p.voices.map((v) => v.cyclesPerLoop / p.beats * beats),
+  };
+}
+
+/**
+ * Profile of the horn moved by a number of semitones. Pitches are rounded to whole vibrations per loop, unless the horn
+ * has `beats`: whole ones per loop that all of its voices share, and keep sharing at every note.
+ */
 export function atNote(p, semitones) {
   if (!semitones) return p;
   const ratio = 2 ** (semitones / 12);
+  const inStep = p.beats && withBeats(p, Math.round(p.beats * ratio), ratio);
   const steady = (track) => {
     const cut = (a) => (p.oneshot ? a : a.slice(Math.ceil(p.loopStart * SR / p.trackHop), Math.floor(p.loopEnd * SR / p.trackHop)));
     return toDb(Math.hypot(rms(cut(track.re)), rms(cut(track.im))));
@@ -119,7 +132,7 @@ export function atNote(p, semitones) {
       next.hz = v.hz * ratio;
       if (v.cycles) next.cycles = plan[i].map((q) => q.multiple);
     } else {
-      next.cyclesPerLoop = Math.max(1, Math.round(v.cyclesPerLoop * ratio));
+      next.cyclesPerLoop = inStep ? inStep.cycles[i] : Math.max(1, Math.round(v.cyclesPerLoop * ratio));
       if (v.cycles) next.cycles = plan[i].map((q) => Math.max(1, Math.round(q.cycles)));
     }
     if (v.tracks) {
@@ -136,6 +149,7 @@ export function atNote(p, semitones) {
   const leftover = p.mode === 'tracks' && keepsBody ? LEFTOVER_CUT_DB * Math.min(1, Math.abs(semitones) / 12) : 0;
   return derive({
     ...p, voices,
+    ...(inStep && {loopEndMs: inStep.loopEndMs, samples: inStep.samples}),
     ...(p.flutterHz && {flutterHz: p.flutterHz * Math.min(1, ratio)}),
     modes: p.modes?.map((m) => ({...m, hz: m.hz * ratio})).filter((m) => m.hz < MAX_HZ),
     noise: keepsBody ? adjustNoise(p.noise, before, plan.flat(), leftover) : p.noise,

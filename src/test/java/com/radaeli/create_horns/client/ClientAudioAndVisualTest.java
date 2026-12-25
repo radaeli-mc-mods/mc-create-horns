@@ -5,6 +5,9 @@ import java.util.List;
 import java.util.UUID;
 
 import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.client.sounds.SoundBufferLibrary;
+import net.minecraft.client.sounds.SoundEngine;
+import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -51,6 +54,8 @@ import com.radaeli.create_horns.registry.HornDefinitions;
 import com.radaeli.create_horns.registry.ModBlocks;
 import com.radaeli.create_horns.testutil.ClientTestHarness;
 import com.radaeli.create_horns.testutil.ConfigTestSupport;
+import com.radaeli.create_horns.tuning.BlastStyle;
+import com.radaeli.create_horns.tuning.HornTuning;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -85,9 +90,9 @@ class ClientAudioAndVisualTest {
 
         HornSource src = HornSource.fixed(UUID.randomUUID());
         ClientHornManager.onStart(new HornStartPayload(src, HornDefinitions.SCOOTER_BEEP.id(),
-                Vec3.ZERO, 1, 1f, HornPhase.SUSTAIN, 0, 32f, 0.85f, false));
+                Vec3.ZERO, HornTuning.DEFAULT.encode(), 1f, HornPhase.SUSTAIN, 0, 32f, 0.85f, false));
         ClientHornManager.onStart(new HornStartPayload(src, HornDefinitions.SCOOTER_BEEP.id(),
-                Vec3.ZERO, 1, 1f, HornPhase.ATTACK, 0, 32f, 0.85f, false));
+                Vec3.ZERO, HornTuning.DEFAULT.encode(), 1f, HornPhase.ATTACK, 0, 32f, 0.85f, false));
         // Old voice detached to TAILS; duplicate stops are safe
         ClientHornManager.onStop(new HornStopPayload(src));
         ClientHornManager.onStop(new HornStopPayload(src));
@@ -113,8 +118,8 @@ class ClientAudioAndVisualTest {
 
         // Hard cap 0.85 on point-blank source
         HornSource src = HornSource.fixed(UUID.randomUUID());
-        ClientHornManager.onStart(new HornStartPayload(src, HornDefinitions.SHIP_FOGHORN.id(),
-                Vec3.ZERO, 1, 1f, HornPhase.SUSTAIN, 0, 384f, 1.0f, false));
+        ClientHornManager.onStart(new HornStartPayload(src, HornDefinitions.TRUCK_AIRHORN.id(),
+                Vec3.ZERO, HornTuning.DEFAULT.encode(), 1f, HornPhase.SUSTAIN, 0, 384f, 1.0f, false));
         client.tickClient();
         assertEquals(0.85f, ClientHornManager.stateFor(src).audibleGain(), 0.001f);
 
@@ -135,8 +140,8 @@ class ClientAudioAndVisualTest {
     }
 
     @Test
-    @DisplayName("CLI-01b: Synthesized colossal horns keep full volume for 8 blocks and stay above every other synthesized horn")
-    void cli01bColossalCopiesOverpower() {
+    @DisplayName("CLI-01b: Colossal horns keep full volume for 8 blocks and stay above every other horn")
+    void cli01bColossalHornsOverpower() {
         // a longer full range never cuts a short range off, and 1 block is the plain curve
         assertEquals(HornRolloff.gain(20, 64), HornRolloff.gain(20, 64, 1f));
         assertEquals(1f, HornRolloff.gain(8, 384, 8f));
@@ -148,7 +153,7 @@ class ClientAudioAndVisualTest {
         for (double blocks : new double[]{0.5, 2, 5, 8, 16}) {
             float quietestColossal = 1f;
             float loudestOther = 0f;
-            for (HornDefinition def : HornRegistry.commandOnly()) {
+            for (HornDefinition def : HornRegistry.all()) {
                 float gain = gainAt(def, blocks);
                 if (def.tier() == HornTier.COLOSSAL) quietestColossal = Math.min(quietestColossal, gain);
                 else loudestOther = Math.max(loudestOther, gain);
@@ -156,13 +161,10 @@ class ClientAudioAndVisualTest {
             if (blocks <= 8) assertEquals(1f, quietestColossal, 0.001f, blocks + " blocks");
             assertTrue(quietestColossal > loudestOther * 1.35f, blocks + " blocks: " + quietestColossal + " vs " + loudestOther);
         }
-        assertEquals(0.85f, gainAt(HornDefinitions.SHIP_FOGHORN, 0.5), 0.001f, "the shipped horn keeps its cap");
 
         // lowering the cap still protects the ears
         ConfigTestSupport.setClient("sound.gainHardCap", 0.425);
-        HornDefinition foghorn = HornRegistry.commandOnly().stream()
-                .filter(d -> d.base() == HornDefinitions.SHIP_FOGHORN).findFirst().orElseThrow();
-        assertEquals(0.5f, gainAt(foghorn, 0.5), 0.001f);
+        assertEquals(0.5f, gainAt(HornDefinitions.SHIP_FOGHORN, 0.5), 0.001f);
     }
 
     @Test
@@ -193,10 +195,10 @@ class ClientAudioAndVisualTest {
         // Handheld Bulb Horn re-trigger lets previous voice finish without stop()
         HornSource bulbHand = HornSource.handheld(10, InteractionHand.MAIN_HAND);
         ClientHornManager.onStart(new HornStartPayload(bulbHand, HornDefinitions.BULB_HORN.id(),
-                Vec3.ZERO, 1, 1f, HornPhase.ONESHOT, 0, 28f, 0.85f, false));
+                Vec3.ZERO, HornTuning.DEFAULT.encode(), 1f, HornPhase.ONESHOT, 0, 28f, 0.85f, false));
         SoundInstance first = client.playedSounds().get(0);
         ClientHornManager.onStart(new HornStartPayload(bulbHand, HornDefinitions.BULB_HORN.id(),
-                Vec3.ZERO, 1, 1f, HornPhase.ONESHOT, 0, 28f, 0.85f, false));
+                Vec3.ZERO, HornTuning.DEFAULT.encode(), 1f, HornPhase.ONESHOT, 0, 28f, 0.85f, false));
         assertFalse(client.stoppedSounds().contains(first));
     }
 
@@ -215,12 +217,12 @@ class ClientAudioAndVisualTest {
         client.setCameraFluid(FogType.NONE);
 
         ClientHornManager.onStart(new HornStartPayload(subSrc, HornDefinitions.SUBMARINE_KLAXON.id(),
-                subPos.getCenter(), 1, 1f, HornPhase.SUSTAIN, 0, 320f, 1.0f, false));
+                subPos.getCenter(), HornTuning.DEFAULT.encode(), 1f, HornPhase.SUSTAIN, 0, 320f, 1.0f, false));
         SoundInstance subSound = client.playedSounds().get(client.playedSounds().size() - 1);
         assertTrue(subSound.getLocation().getPath().endsWith("_muffled"));
 
         ClientHornManager.onStart(new HornStartPayload(scooterSrc, HornDefinitions.SCOOTER_BEEP.id(),
-                scooterPos.getCenter(), 1, 1f, HornPhase.SUSTAIN, 0, 32f, 0.85f, false));
+                scooterPos.getCenter(), HornTuning.DEFAULT.encode(), 1f, HornPhase.SUSTAIN, 0, 32f, 0.85f, false));
         client.tickClient();
         float muffledScooterGain = ClientHornManager.stateFor(scooterSrc).audibleGain();
 
@@ -235,7 +237,7 @@ class ClientAudioAndVisualTest {
         client.setCameraFluid(FogType.NONE);
         client.setBlock(subPos, ModBlocks.get(HornDefinitions.SUBMARINE_KLAXON).defaultBlockState().setValue(HornBlock.WATERLOGGED, false));
         ClientHornManager.onStart(new HornStartPayload(subSrc, HornDefinitions.SUBMARINE_KLAXON.id(),
-                subPos.getCenter(), 1, 1f, HornPhase.SUSTAIN, 0, 320f, 1.0f, false));
+                subPos.getCenter(), HornTuning.DEFAULT.encode(), 1f, HornPhase.SUSTAIN, 0, 320f, 1.0f, false));
         SoundInstance drySub = client.playedSounds().get(client.playedSounds().size() - 1);
         assertFalse(drySub.getLocation().getPath().endsWith("_muffled"));
 
@@ -247,7 +249,7 @@ class ClientAudioAndVisualTest {
         });
         HornSource movingSrc = HornSource.of(movingSubKind, BlockPos.ZERO, 1, null);
         ClientHornManager.onStart(new HornStartPayload(movingSrc, HornDefinitions.SUBMARINE_KLAXON.id(),
-                new Vec3(10, 64, 10), 1, 1f, HornPhase.SUSTAIN, 0, 320f, 1.0f, false));
+                new Vec3(10, 64, 10), HornTuning.DEFAULT.encode(), 1f, HornPhase.SUSTAIN, 0, 320f, 1.0f, false));
         assertTrue(client.playedSounds().get(client.playedSounds().size() - 1).getLocation().getPath().endsWith("_muffled"));
     }
 
@@ -259,7 +261,7 @@ class ClientAudioAndVisualTest {
             HornSource s = HornSource.fixed(UUID.randomUUID());
             sources.add(s);
             ClientHornManager.onStart(new HornStartPayload(s, HornDefinitions.SHIP_FOGHORN.id(),
-                    new Vec3(i * 5, 0, 0), 1, 1f, HornPhase.SUSTAIN, 0, 384f, 1f, false));
+                    new Vec3(i * 5, 0, 0), HornTuning.DEFAULT.encode(), 1f, HornPhase.SUSTAIN, 0, 384f, 1f, false));
         }
         client.tickClient();
         client.tickClient();
@@ -291,7 +293,7 @@ class ClientAudioAndVisualTest {
             sources.add(s);
             // farthest first, so the closest ones arrive with every slot already taken
             ClientHornManager.onStart(new HornStartPayload(s, HornDefinitions.SHIP_FOGHORN.id(),
-                    new Vec3((20 - i) * 10, 0, 0), 1, 1f, HornPhase.ATTACK, 0, 384f, 1f, false));
+                    new Vec3((20 - i) * 10, 0, 0), HornTuning.DEFAULT.encode(), 1f, HornPhase.ATTACK, 0, 384f, 1f, false));
         }
         assertEquals(4, client.activeSounds().size());
         client.advance(6);
@@ -326,12 +328,51 @@ class ClientAudioAndVisualTest {
     }
 
     @Test
+    @DisplayName("CLI-09: The next clips are read while the one before them plays, once for every voice of a chord")
+    void cli09NextClipsArePreloaded() throws ReflectiveOperationException {
+        var engine = mock(SoundEngine.class);
+        var buffers = mock(SoundBufferLibrary.class);
+        set(SoundManager.class, client.soundManager(), "soundEngine", engine);
+        set(SoundEngine.class, engine, "soundBuffers", buffers);
+        var asked = new ArrayList<String>();
+        var clips = client.soundManager().getSoundEvent(null);
+        when(client.soundManager().getSoundEvent(any())).thenAnswer(inv -> {
+            asked.add(inv.<ResourceLocation>getArgument(0).getPath());
+            return clips;
+        });
+        HornDefinition siren = HornDefinitions.JERICHO_SIREN;
+        int chord = new HornTuning(HornTuning.Mood.HAPPY, 12, BlastStyle.NORMAL).encode();
+        HornSource source = HornSource.fixed(UUID.randomUUID());
+
+        // nothing to load into before the sound engine is up
+        ClientHornManager.onStart(new HornStartPayload(source, siren.id(), Vec3.ZERO, chord, 1f, HornPhase.ATTACK, 0, 192f, 1f, false));
+        verify(buffers, never()).getCompleteBuffer(any());
+        ClientHornManager.clear();
+
+        engine.loaded = true;
+        asked.clear();
+        ClientHornManager.onStart(new HornStartPayload(source, siren.id(), Vec3.ZERO, chord, 1f, HornPhase.ATTACK, 0, 192f, 1f, false));
+        int[] notes = HornTuning.decode(chord).notes();
+        for (String part : new String[] {"loop", "end"}) {
+            for (int note : notes) assertTrue(asked.contains("horn.jericho_siren." + note + "." + part), part + " of note " + note + " in " + asked);
+        }
+        verify(buffers, times(2 * notes.length)).getCompleteBuffer(any());
+        assertTrue(client.playedSounds().stream().allMatch(s -> s.getLocation().getPath().endsWith(".start")));
+    }
+
+    private static void set(Class<?> type, Object target, String name, Object value) throws ReflectiveOperationException {
+        var field = type.getDeclaredField(name);
+        field.setAccessible(true);
+        field.set(target, value);
+    }
+
+    @Test
     @DisplayName("CLI-07: Voices at nearly the same distance do not trade slots every tick")
     void cli07SlotHysteresis() {
         ConfigTestSupport.setClient("sound.maxInstances", 1);
         for (int i = 0; i < 2; i++) {
             ClientHornManager.onStart(new HornStartPayload(HornSource.fixed(UUID.randomUUID()), HornDefinitions.SHIP_FOGHORN.id(),
-                    new Vec3(i * 100, 0, 0), 1, 1f, HornPhase.SUSTAIN, 0, 384f, 1f, false));
+                    new Vec3(i * 100, 0, 0), HornTuning.DEFAULT.encode(), 1f, HornPhase.SUSTAIN, 0, 384f, 1f, false));
         }
         for (int t = 0; t < 40; t++) {
             client.setCameraPos(new Vec3(t % 2 == 0 ? 49 : 51, 0, 0));
@@ -346,7 +387,7 @@ class ClientAudioAndVisualTest {
         HornSource src = HornSource.fixed(UUID.randomUUID());
         client.setFailNextPlay(true);
         ClientHornManager.onStart(new HornStartPayload(src, HornDefinitions.SCOOTER_BEEP.id(),
-                Vec3.ZERO, 1, 1f, HornPhase.SUSTAIN, 0, 32f, 0.85f, false));
+                Vec3.ZERO, HornTuning.DEFAULT.encode(), 1f, HornPhase.SUSTAIN, 0, 32f, 0.85f, false));
         assertEquals(1, client.playedSounds().size());
         assertFalse(client.activeSounds().contains(client.playedSounds().get(0)));
 
@@ -359,7 +400,7 @@ class ClientAudioAndVisualTest {
         client.advance(5);
         assertNull(ClientHornManager.stateFor(src));
         ClientHornManager.onStart(new HornStartPayload(src, HornDefinitions.SCOOTER_BEEP.id(),
-                Vec3.ZERO, 1, 1f, HornPhase.SUSTAIN, 0, 32f, 0.85f, false));
+                Vec3.ZERO, HornTuning.DEFAULT.encode(), 1f, HornPhase.SUSTAIN, 0, 32f, 0.85f, false));
         SoundInstance active = client.playedSounds().get(client.playedSounds().size() - 1);
         ClientHornManager.clear();
         assertTrue(client.stoppedSounds().contains(active));
@@ -439,13 +480,13 @@ class ClientAudioAndVisualTest {
     void vis04CameraShake() {
         HornSource t3 = HornSource.fixed(UUID.randomUUID());
         ClientHornManager.onStart(new HornStartPayload(t3, HornDefinitions.TRUCK_AIRHORN.id(),
-                Vec3.ZERO, 2, 1f, HornPhase.SUSTAIN, 0, 160f, 1f, false));
+                Vec3.ZERO, HornTuning.DEFAULT.encode(), 1f, HornPhase.SUSTAIN, 0, 160f, 1f, false));
         client.tickClient();
         assertEquals(0f, ClientTickBridge.shakeStrength(client.level().getGameTime()));
 
         HornSource t4a = HornSource.fixed(UUID.randomUUID());
         ClientHornManager.onStart(new HornStartPayload(t4a, HornDefinitions.SHIP_FOGHORN.id(),
-                Vec3.ZERO, 1, 1f, HornPhase.SUSTAIN, 0, 384f, 1f, false));
+                Vec3.ZERO, HornTuning.DEFAULT.encode(), 1f, HornPhase.SUSTAIN, 0, 384f, 1f, false));
         client.setCameraPos(Vec3.ZERO);
         client.tickClient();
         assertEquals(1.0f, ClientTickBridge.shakeStrength(client.level().getGameTime()), 0.001f);
@@ -461,7 +502,7 @@ class ClientAudioAndVisualTest {
         // Multiple Tier-4 sources take max
         HornSource t4b = HornSource.fixed(UUID.randomUUID());
         ClientHornManager.onStart(new HornStartPayload(t4b, HornDefinitions.AIRSHIP_TYFON.id(),
-                new Vec3(10, 0, 0), 1, 1f, HornPhase.SUSTAIN, 0, 448f, 1f, false));
+                new Vec3(10, 0, 0), HornTuning.DEFAULT.encode(), 1f, HornPhase.SUSTAIN, 0, 448f, 1f, false));
         client.tickClient();
         assertEquals(1.0f, ClientTickBridge.shakeStrength(client.level().getGameTime()), 0.001f);
 

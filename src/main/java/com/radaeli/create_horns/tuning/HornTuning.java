@@ -50,6 +50,11 @@ public record HornTuning(Mood mood, int note, BlastStyle style) {
         return new HornTuning(mood, note, style);
     }
 
+    /** The same setting at the note closest to a playback speed. */
+    public HornTuning atPitch(double pitch) {
+        return with(mood.ordinal(), OCTAVE + (int) Math.round(OCTAVE * Math.log(pitch) / Math.log(2)));
+    }
+
     /** Accepts anything, since it reads packets and NBT. */
     public static HornTuning decode(int value) {
         int notes = MAX_NOTE + 1;

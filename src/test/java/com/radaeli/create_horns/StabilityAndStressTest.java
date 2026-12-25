@@ -31,6 +31,7 @@ import com.radaeli.create_horns.testutil.ClientTestHarness;
 import com.radaeli.create_horns.testutil.ConfigTestSupport;
 import com.radaeli.create_horns.testutil.PacketCapture;
 import com.radaeli.create_horns.testutil.TestWorldHarness;
+import com.radaeli.create_horns.tuning.HornTuning;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -66,7 +67,7 @@ class StabilityAndStressTest {
                 Target target = new Target(src, Vec3.ZERO, HornDefinitions.KLAXON_HORN.id(), 1);
                 VehicleHornSessions.press(player, Channel.VEHICLE_KEY, java.util.List.of(target), p -> true);
                 ClientHornManager.onStart(new HornStartPayload(src, HornDefinitions.KLAXON_HORN.id(),
-                        Vec3.ZERO, 1, 1f, HornPhase.ATTACK, 0, 64f, 0.9f, false));
+                        Vec3.ZERO, HornTuning.DEFAULT.encode(), 1f, HornPhase.ATTACK, 0, 64f, 0.9f, false));
                 world.advance(5);
                 client.advance(5);
                 if (i % 2 == 0) {
@@ -110,7 +111,7 @@ class StabilityAndStressTest {
 
         // Fixed source also cleans up after timeout
         HornSource fixed = HornSource.fixed(UUID.randomUUID());
-        HornsApi.start(world.level(), fixed, Vec3.ZERO, HornDefinitions.SCOOTER_BEEP.id(), 1, HornTrigger.CLICK);
+        HornsApi.start(world.level(), fixed, Vec3.ZERO, HornDefinitions.SCOOTER_BEEP.id(), HornTuning.DEFAULT.encode(), HornTrigger.CLICK);
         world.advance(25);
         assertEquals(HornPhase.IDLE, HornsApi.phase(world.level(), fixed));
     }

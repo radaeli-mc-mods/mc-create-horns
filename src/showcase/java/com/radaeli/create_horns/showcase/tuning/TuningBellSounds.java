@@ -9,6 +9,7 @@ import org.jetbrains.annotations.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
@@ -74,7 +75,13 @@ final class TuningBellSounds {
     }
 
     private static SoundEvent synthesizedClip(HornDefinition horn, int note, String part) {
-        return ModSounds.synthesized(horn, note, part);
+        return ModSounds.get(horn, note, part);
+    }
+
+    /** Written by {@code tools/audio/build_sounds.py}; the mod itself has no recordings. */
+    private static SoundEvent recordedClip(HornDefinition horn, String part) {
+        return SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(CreateHornsShowcaseMod.MOD_ID,
+                "recorded." + horn.name() + "." + part));
     }
 
     /** One chord sounding. Its voices share pressure and volume, but each clip lasts as long as its own pitch makes it. */
@@ -217,8 +224,7 @@ final class TuningBellSounds {
         }
 
         private HornSoundInstance play(String part, boolean looping, int fadeInTicks) {
-            SoundEvent event = blast.synthesized ? synthesizedClip(blast.horn, note, part) : ModSounds.get(blast.horn, part);
-            if (event == null) throw new IllegalStateException(blast.horn.id() + " has no " + part + " clip");
+            SoundEvent event = blast.synthesized ? synthesizedClip(blast.horn, note, part) : recordedClip(blast.horn, part);
             HornSoundInstance instance = new HornSoundInstance(event, SoundSource.BLOCKS, blast, pitch, looping, fadeInTicks);
             Minecraft.getInstance().getSoundManager().play(instance);
             return instance;

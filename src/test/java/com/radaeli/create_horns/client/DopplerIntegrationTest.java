@@ -35,6 +35,7 @@ import com.radaeli.create_horns.network.HornStopPayload;
 import com.radaeli.create_horns.registry.HornDefinitions;
 import com.radaeli.create_horns.testutil.ClientTestHarness;
 import com.radaeli.create_horns.testutil.ConfigTestSupport;
+import com.radaeli.create_horns.tuning.HornTuning;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -91,7 +92,7 @@ class DopplerIntegrationTest {
     }
 
     private void start(HornSource source, HornDefinition def, HornPhase phase, Vec3 pos) {
-        ClientHornManager.onStart(new HornStartPayload(source, def.id(), pos, 0, 1f, phase, 0, 2000f, 1f, false));
+        ClientHornManager.onStart(new HornStartPayload(source, def.id(), pos, HornTuning.DEFAULT.encode(), 1f, phase, 0, 2000f, 1f, false));
     }
 
     private SoundInstance lastSound() {

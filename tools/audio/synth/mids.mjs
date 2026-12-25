@@ -75,10 +75,10 @@ function join(...parts) {
 }
 
 /** Runs `fn` over every clip next to the ones it is heard with, so the clips still join and the loop still repeats. */
-function withNeighbours({start, loop, end}, fn) {
+function withNeighbours({start, loop, end}, overlap, fn) {
   const n = loop.length;
   return {
-    start: fn(join(start, loop)).slice(0, start.length),
+    start: fn(join(start, loop.subarray(overlap % n), loop)).slice(0, start.length),
     loop: fn(join(loop, loop, loop)).slice(n, 2 * n),
     end: fn(join(loop, end)).slice(n),
   };
@@ -90,19 +90,20 @@ function withNeighbours({start, loop, end}, fn) {
  * @param drive  how hard the low tones are clipped
  * @param top    where the new range fades out, in Hz
  * @param level  loudness of the loop before limiting, in dBFS RMS
+ * @param overlap samples of the loop at the end of the start clip
  */
-export function addMids(clips, {mix, drive, top, level}) {
+export function addMids(clips, {mix, drive, top, level}, overlap = 0) {
   const mids = (f) => highPass(MIDS_HZ, 3)(f) * lowPass(top, 2)(f);
   const lows = (x) => filter(x, lowPass(LOW_HZ, 2));
   const loops = lows(join(clips.loop, clips.loop, clips.loop));
   const loudest = peak(loops);
   const clip = (x) => filter(x.map((v) => Math.tanh(drive * (v / loudest + LEAN))), mids);
   const amount = mix * rms(clips.loop) / rms(clip(loops));
-  const mixed = withNeighbours(clips, (x) => {
+  const mixed = withNeighbours(clips, overlap, (x) => {
     const added = clip(lows(x));
     return filter(x, highPass(RUMBLE_HZ, 2)).map((v, i) => v + amount * added[i]);
   });
   const gain = fromDb(level) / rms(mixed.loop);
   const cutDb = Math.max(0, toDb(peak(mixed.loop) * gain / CEILING));
-  return {clips: withNeighbours(mixed, (x) => limit(x.map((v) => v * gain))), cutDb};
+  return {clips: withNeighbours(mixed, overlap, (x) => limit(x.map((v) => v * gain))), cutDb};
 }

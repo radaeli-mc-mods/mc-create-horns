@@ -6,7 +6,7 @@
 
 <p align="center" style="background-color: #f7f1e8; text-align: center; padding-top: 6px;"><img src="https://raw.githubusercontent.com/radaeli-mc-mods/mc-create-horns/main/docs/gallery/section-titles/what_it_is.png" alt="WHAT IT IS?" width="240"></p>
 
-Builds with trains, trucks, ships, and airships deserve more than a generic note block. **Create: Horns & Whistles** adds **12 mechanical horns** across 4 tiers—from a pocket-sized **Bike Bell** to a 2-block **Cargo Ship Foghorn**—each with its own 3D model, moving parts, pitch tuning, and realistic long-range audio.
+Builds with trains, trucks, ships, and airships deserve more than a generic note block. **Create: Horns & Whistles** adds **15 mechanical horns** across 4 tiers—from a pocket-sized **Bike Bell** to a 2-block **Cargo Ship Foghorn**—each with its own 3D model, moving parts, pitch tuning, and realistic long-range audio.
 
 Every horn works on static blocks, **Create** trains and contraptions, including **Loconautics**, and **Create Aeronautics** vehicles. Larger horns carry for hundreds of blocks, wake nearby villagers and players, startle animals, and even rumble your camera when you stand too close.
 
@@ -16,28 +16,28 @@ Every horn works on static blocks, **Create** trains and contraptions, including
 
 <p align="center" style="text-align: center;"><img src="https://raw.githubusercontent.com/radaeli-mc-mods/mc-create-horns/main/docs/gallery/media-kit/light.png" alt="Light tier horns: Bike Bell, Bulb Horn, Scooter Horn" width="1600"></p>
 
-- **Range & tuning:** `24–32` blocks (`Bike Bell` 24, `Bulb Horn` 28, `Scooter Horn` 32) · **3 pitch notes** each.
+- **Range & tuning:** `24–32` blocks (`Bike Bell` 24, `Bulb Horn` 28, `Scooter Horn` 32) · **25 notes and 4 chords**.
 - **Crafting:** Standard **Crafting Table**.
 - **Mechanics:** **Bike Bell** and **Bulb Horn** work as **handheld items** (Right-Click in the air to ring/honk while walking or riding) with crisp one-shot rings; **Scooter Horn** sustains continuously while powered.
 - **World impact:** Animals within **6 blocks** turn to look.
 
 <p align="center" style="text-align: center;"><img src="https://raw.githubusercontent.com/radaeli-mc-mods/mc-create-horns/main/docs/gallery/media-kit/medium.png" alt="Medium tier horns: Classic Klaxon, Dual Snail Horn, Coiled Brass Bugle" width="1600"></p>
 
-- **Range & tuning:** `64–80` blocks (`Classic Klaxon` 64, `Dual Snail Horn` 72, `Coiled Brass Bugle` 80) · **3–4 pitch notes**.
+- **Range & tuning:** `64–80` blocks (`Classic Klaxon` 64, `Dual Snail Horn` 72, `Coiled Brass Bugle` 80) · **25 notes and 4 chords**.
 - **Crafting:** Standard **Crafting Table**.
 - **Mechanics:** All three sustain continuously while held (redstone or **`H`**) and play a natural tail on release.
 - **World impact:** Animals look (**12 blocks**) and flee briefly (**8 blocks**); sleeping villagers wake up (**6 blocks**).
 
 <p align="center" style="text-align: center;"><img src="https://raw.githubusercontent.com/radaeli-mc-mods/mc-create-horns/main/docs/gallery/media-kit/heavy.png" alt="Heavy tier horns: Dual Truck Air Horn, 5-Chime Train Horn, Multi-Tone Steam Whistle" width="1600"></p>
 
-- **Range & tuning:** `160–200` blocks (`Dual Truck Air Horn` 160, `Multi-Tone Steam Whistle` 192, `5-Chime Train Horn` 200) · **4–5 pitch notes**.
-- **Crafting:** **Dual Truck Air Horn** via **Sequenced Assembly**; **5-Chime Train Horn** and **Multi-Tone Steam Whistle** via **Mechanical Crafters**.
-- **Mechanics:** Like every horn in the mod, all three double as native **Create train whistles**—triggered manually with the **Sprint** key at **Train Controls** and automatically on scheduled train arrival announcements.
+- **Range & tuning:** `160–200` blocks (`Dual Truck Air Horn` 160, `Multi-Tone Steam Whistle`, `Jericho Siren`, `Ocean Liner Whistle` and `British Twin Whistle` 192, `5-Chime Train Horn` 200) · **25 notes and 4 chords**.
+- **Crafting:** **Dual Truck Air Horn** via **Sequenced Assembly**; the other five via **Mechanical Crafters**.
+- **Mechanics:** The **Jericho Siren** spins up as it wails and winds down when released. Like every horn in the mod, all six double as native **Create train whistles**—triggered manually with the **Sprint** key at **Train Controls** and automatically on scheduled train arrival announcements.
 - **World impact:** Animals look (**24 blocks**) and flee (**16 blocks**); wakes villagers (**16 blocks**) and **sleeping players** (**12 blocks**).
 
 <p align="center" style="text-align: center;"><img src="https://raw.githubusercontent.com/radaeli-mc-mods/mc-create-horns/main/docs/gallery/media-kit/colossal.png" alt="Colossal tier horns: Cargo Ship Foghorn, Airship Tyfon, Submarine Klaxon" width="1600"></p>
 
-- **Range & tuning:** `320–448` blocks (`Submarine Klaxon` 320, `Cargo Ship Foghorn` 384, `Airship Tyfon` 448) · **3 pitch notes** each.
+- **Range & tuning:** `320–448` blocks (`Submarine Klaxon` 320, `Cargo Ship Foghorn` 384, `Airship Tyfon` 448) · **25 notes and 4 chords**.
 - **Crafting:** **Cargo Ship Foghorn** and **Airship Tyfon** via **Mechanical Crafters**; **Submarine Klaxon** via **Sequenced Assembly**.
 - **Mechanics:** **Cargo Ship Foghorn** and **Airship Tyfon** are **2-block multiblocks**; **Submarine Klaxon** fits in 1 block (`waterlogged`) and switches to a **muffled underwater alarm** for listeners on dry land when submerged.
 - **World impact:** Animals look (**48 blocks**) and flee (**32 blocks**); wakes villagers (**32 blocks**) and **sleeping players** (**24 blocks**), plus a **gentle camera shake** within **10 blocks**.
@@ -56,10 +56,10 @@ Every horn works on static blocks, **Create** trains and contraptions, including
 
 1. **Place or hold a horn:** Mount any horn onto a block face. **Bike Bell** and **Bulb Horn** can also be used straight from your hand with **Right-Click**.
 2. **Sound it:** **Right-Click** a placed horn for a short blast, or power it with **Redstone**—a short pulse plays a clean blast, while a continuous signal sustains the horn until power drops.
-3. **Tune the pitch:** **Right-Click** with a **Wrench** to cycle through 3–5 built-in notes (saved on the horn, even on trains and airships). Use **Sneak + Wrench** to pick it up.
+3. **Tune it:** Point a **Wrench** at a horn and hold **Right-Click** to choose any of **25 notes**, alone or as a chord. Horns that sustain also have a **blast style**: **Short** toots once, **Normal** sounds for as long as the signal lasts, and **Expressive** follows the signal strength. You hear each setting as you pick it, and the horn keeps it, even on trains and airships. Use **Sneak + Wrench** to pick it up.
 4. **Honk from the seat:** Hold **`H`** (**Vehicle Horn**) while seated on a vehicle to blast all mounted horns, or use the **Sprint** key at **Train Controls** to sound all train horns like Create's Steam Whistle.
 
-> **Heads up:** **Cargo Ship Foghorn** and **Airship Tyfon** require **2 horizontal blocks** of space—breaking either half breaks the whole horn. All 12 horns respond to Create's train whistle key and arrival announcements, **`H`**, hand clicks, and redstone.
+> **Heads up:** **Cargo Ship Foghorn** and **Airship Tyfon** require **2 horizontal blocks** of space—breaking either half breaks the whole horn. All 15 horns respond to Create's train whistle key and arrival announcements, **`H`**, hand clicks, and redstone.
 
 ---
 
@@ -72,6 +72,7 @@ Client options live in `config/create_horns-client.toml` and server options in `
 | `masterVolume` / `gainHardCap` | Client | `1.0` / `0.85` | Overall horn volume and max close-range loudness |
 | `maxInstances` | Client | `24` | Max simultaneous horns audible (farthest cut first) |
 | `dopplerEnabled` / `dopplerStrength` | Client | `true` / `1.0` | Horns sound higher while approaching and lower while moving away; strength goes from `0` to `2` |
+| `advancedTuningPanel` | Client | `false` | Musical names in the tuning panel (`Major`, `C#5`) instead of the simple ones (`Happy`, `C#`) |
 | `cameraShake` / `cameraShakeIntensity` | Client | `true` / `1.0` | Gentle screen shake within 10 blocks of Tier 4 horns |
 | `particleDensity` | Client | `1.0` | Multiplier for horn particles (`0` disables) |
 | `rangeMultiplier` / `volumeMultiplier` | Server | `1.0` / `1.0` | Global multipliers applied on top of per-tier and per-horn values |

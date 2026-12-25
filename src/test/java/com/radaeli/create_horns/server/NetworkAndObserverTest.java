@@ -40,6 +40,7 @@ import com.radaeli.create_horns.testutil.ClientTestHarness;
 import com.radaeli.create_horns.testutil.ConfigTestSupport;
 import com.radaeli.create_horns.testutil.PacketCapture;
 import com.radaeli.create_horns.testutil.TestWorldHarness;
+import com.radaeli.create_horns.tuning.HornTuning;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -141,7 +142,7 @@ class NetworkAndObserverTest {
         HornSource src = HornSource.fixed(UUID.randomUUID());
 
         // Start at tick 0 -> 49 blocks > 32 + 16 = 48 -> no packet
-        HornsApi.start(world.level(), src, Vec3.ZERO, HornDefinitions.SCOOTER_BEEP.id(), 1, HornTrigger.HELD);
+        HornsApi.start(world.level(), src, Vec3.ZERO, HornDefinitions.SCOOTER_BEEP.id(), HornTuning.DEFAULT.encode(), HornTrigger.HELD);
         assertTrue(packets.sentTo(listener).isEmpty());
 
         // Tick 8: listener moves to 48 blocks -> syncs in SUSTAIN with elapsed = 2 (startTicks = 6)
@@ -168,7 +169,7 @@ class NetworkAndObserverTest {
 
         // 1. ONESHOT (Bike Bell = 19 ticks): join at tick 4 (<=6) accepted; join at tick 8 (>6) rejected
         HornSource bell1 = HornSource.fixed(UUID.randomUUID());
-        HornsApi.start(world.level(), bell1, Vec3.ZERO, HornDefinitions.BIKE_BELL.id(), 1, HornTrigger.CLICK);
+        HornsApi.start(world.level(), bell1, Vec3.ZERO, HornDefinitions.BIKE_BELL.id(), HornTuning.DEFAULT.encode(), HornTrigger.CLICK);
         world.advance(3);
         world.movePlayer(listener, Vec3.ZERO);
         world.tickServer(); // tick 4
@@ -177,7 +178,7 @@ class NetworkAndObserverTest {
         packets.clear();
         world.movePlayer(listener, new Vec3(200, 0, 0));
         HornSource bell2 = HornSource.fixed(UUID.randomUUID());
-        HornsApi.start(world.level(), bell2, Vec3.ZERO, HornDefinitions.BIKE_BELL.id(), 1, HornTrigger.CLICK);
+        HornsApi.start(world.level(), bell2, Vec3.ZERO, HornDefinitions.BIKE_BELL.id(), HornTuning.DEFAULT.encode(), HornTrigger.CLICK);
         world.advance(7);
         world.movePlayer(listener, Vec3.ZERO);
         world.tickServer(); // +8 ticks
@@ -186,11 +187,11 @@ class NetworkAndObserverTest {
         // 2. RELEASE never admits late-join
         HornSource fog = HornSource.fixed(UUID.randomUUID());
         world.movePlayer(listener, new Vec3(401, 0, 0));
-        HornsApi.start(world.level(), fog, Vec3.ZERO, HornDefinitions.SHIP_FOGHORN.id(), 1, HornTrigger.CLICK);
+        HornsApi.start(world.level(), fog, Vec3.ZERO, HornDefinitions.SHIP_FOGHORN.id(), HornTuning.DEFAULT.encode(), HornTrigger.CLICK);
         // Joining during ATTACK past half (startTicks=16 -> elapsed=10 > 8) jumps straight to SUSTAIN on client
         try (ClientTestHarness client = new ClientTestHarness()) {
             ClientHornManager.onStart(new HornStartPayload(fog, HornDefinitions.SHIP_FOGHORN.id(),
-                    Vec3.ZERO, 1, 1f, HornPhase.ATTACK, 10, 384f, 1f, true));
+                    Vec3.ZERO, HornTuning.DEFAULT.encode(), 1f, HornPhase.ATTACK, 10, 384f, 1f, true));
             client.tickClient();
             assertEquals(HornPhase.SUSTAIN, ClientHornManager.stateFor(fog).phase());
         }
@@ -215,7 +216,7 @@ class NetworkAndObserverTest {
 
         ServerPlayer listener = world.addPlayer(UUID.randomUUID(), Vec3.ZERO);
         HornSource src = HornSource.of(movingKind, BlockPos.ZERO, 1, null);
-        HornsApi.start(world.level(), src, Vec3.ZERO, HornDefinitions.KLAXON_HORN.id(), 1, HornTrigger.HELD);
+        HornsApi.start(world.level(), src, Vec3.ZERO, HornDefinitions.KLAXON_HORN.id(), HornTuning.DEFAULT.encode(), HornTrigger.HELD);
 
         // Move 4 blocks over 4 ticks -> velocity (1, 0, 0)
         serverPos[0] = new Vec3(4, 0, 0);
@@ -247,7 +248,7 @@ class NetworkAndObserverTest {
                 public boolean syncsPosition() { return true; }
             });
             ClientHornManager.onStart(new HornStartPayload(src, HornDefinitions.KLAXON_HORN.id(),
-                    new Vec3(4, 0, 0), 1, 1f, HornPhase.SUSTAIN, 0, 64f, 0.9f, false));
+                    new Vec3(4, 0, 0), HornTuning.DEFAULT.encode(), 1f, HornPhase.SUSTAIN, 0, 64f, 0.9f, false));
             ClientHornManager.onPositions(new HornPositionsPayload(List.of(new Update(src, new Vec3(10, 0, 0), new Vec3(1, 0, 0)))));
             client.tickClient();
             assertEquals(HornPhase.SUSTAIN, ClientHornManager.stateFor(src).phase());
@@ -276,10 +277,10 @@ class NetworkAndObserverTest {
         Vec3[] serverPos = {Vec3.ZERO};
         HornSource src = serverOnlySource("test_stopping", serverPos);
         ServerPlayer listener = world.addPlayer(UUID.randomUUID(), Vec3.ZERO);
-        HornsApi.start(world.level(), src, Vec3.ZERO, HornDefinitions.SHIP_FOGHORN.id(), 1, HornTrigger.HELD);
+        HornsApi.start(world.level(), src, Vec3.ZERO, HornDefinitions.SHIP_FOGHORN.id(), HornTuning.DEFAULT.encode(), HornTrigger.HELD);
         try (ClientTestHarness client = new ClientTestHarness()) {
             ClientHornManager.onStart(new HornStartPayload(src, HornDefinitions.SHIP_FOGHORN.id(),
-                    Vec3.ZERO, 1, 1f, HornPhase.SUSTAIN, 0, 384f, 1f, false));
+                    Vec3.ZERO, HornTuning.DEFAULT.encode(), 1f, HornPhase.SUSTAIN, 0, 384f, 1f, false));
             for (int t = 1; t <= 38; t++) {
                 if (t <= 8) serverPos[0] = new Vec3(t, 0, 0);
                 packets.clear();
@@ -305,7 +306,7 @@ class NetworkAndObserverTest {
         ServerPlayer far = world.addPlayer(UUID.randomUUID(), new Vec3(5000, 0, 0));
         for (int i = 0; i < 300; i++) {
             HornsApi.start(world.level(), HornSource.of(kind, new BlockPos(i, 0, 0), 1, null), Vec3.ZERO,
-                    HornDefinitions.DIESEL_TRAIN_HORN.id(), 1, HornTrigger.HELD);
+                    HornDefinitions.DIESEL_TRAIN_HORN.id(), HornTuning.DEFAULT.encode(), HornTrigger.HELD);
             if (i % 100 == 0) world.advance(1); // staggered starts still share the sampling tick
         }
         for (int window = 0; window < 5; window++) {
@@ -340,7 +341,7 @@ class NetworkAndObserverTest {
             vehicles.put(vehicle, new Vec3(0, 0, vehicle * 5));
             HornSource src = HornSource.of(kind, new BlockPos(i, 0, 0), vehicle, null);
             sources.add(src);
-            assertTrue(HornsApi.start(world.level(), src, Vec3.ZERO, HornDefinitions.DIESEL_TRAIN_HORN.id(), 1, HornTrigger.HELD));
+            assertTrue(HornsApi.start(world.level(), src, Vec3.ZERO, HornDefinitions.DIESEL_TRAIN_HORN.id(), HornTuning.DEFAULT.encode(), HornTrigger.HELD));
         }
         world.advance(40); // past every attack
         packets.clear();
@@ -366,7 +367,7 @@ class NetworkAndObserverTest {
         Vec3[] serverPos = {Vec3.ZERO};
         HornSource src = serverOnlySource("test_slow", serverPos);
         ServerPlayer listener = world.addPlayer(UUID.randomUUID(), Vec3.ZERO);
-        HornsApi.start(world.level(), src, Vec3.ZERO, HornDefinitions.SHIP_FOGHORN.id(), 1, HornTrigger.HELD);
+        HornsApi.start(world.level(), src, Vec3.ZERO, HornDefinitions.SHIP_FOGHORN.id(), HornTuning.DEFAULT.encode(), HornTrigger.HELD);
         for (int t = 1; t <= 40; t++) {
             serverPos[0] = new Vec3(t * 0.005, 0, 0);
             world.advance(1);
@@ -383,7 +384,7 @@ class NetworkAndObserverTest {
         ServerPlayer playerB = world.addPlayer(UUID.randomUUID(), Vec3.ZERO);
         HornSource src = HornSource.fixed(UUID.randomUUID());
 
-        HornsApi.start(world.level(), src, Vec3.ZERO, HornDefinitions.SCOOTER_BEEP.id(), 1, HornTrigger.HELD);
+        HornsApi.start(world.level(), src, Vec3.ZERO, HornDefinitions.SCOOTER_BEEP.id(), HornTuning.DEFAULT.encode(), HornTrigger.HELD);
         world.advance(8); // SUSTAIN
         assertEquals(1, packets.ofTypeFor(playerA, HornStartPayload.class).size());
         assertEquals(1, packets.ofTypeFor(playerB, HornStartPayload.class).size());
@@ -404,7 +405,7 @@ class NetworkAndObserverTest {
         // Client switching level clears old voices
         try (ClientTestHarness client = new ClientTestHarness()) {
             ClientHornManager.onStart(new HornStartPayload(src, HornDefinitions.SCOOTER_BEEP.id(),
-                    Vec3.ZERO, 1, 1f, HornPhase.SUSTAIN, 0, 32f, 0.85f, false));
+                    Vec3.ZERO, HornTuning.DEFAULT.encode(), 1f, HornPhase.SUSTAIN, 0, 32f, 0.85f, false));
             assertNotNull(ClientHornManager.stateFor(src));
             client.switchLevel();
             client.tickClient();

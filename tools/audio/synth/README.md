@@ -13,7 +13,7 @@ node tools/audio/synth/blind-test.mjs --press    # long presses and octaves -> b
 ```
 
 `render` and `compare` without a horn name process every profile. `compare` exits with an error when a value
-passes the `limits` in the profile. Nothing here touches `audio-src/` or the mod's sounds.
+passes the `limits` in the profile. Neither touches `audio-src/` or the mod's sounds.
 
 `recipes.mjs` says what each horn is made of (notes, extra tones, hits). `analyze` overwrites the profile, so use it
 only for a new horn or to discard the current one.
@@ -31,7 +31,7 @@ There are two kinds of profile:
 only the ones named) as A and B in random order, with a button to reveal which is which.
 
 `blind-test-press.html` compares presses as the game plays them (`press.mjs` repeats what `HornVoice` does): held for
-9 seconds, one octave down and one octave up. The current sound changes note by playback speed, so its length and
+9 seconds, one octave down and one octave up. A recording changes note by playback speed, so its length and
 tone change too. The synth is rendered at the new note (`note.mjs`): attack, loop and release keep their length, and
 the loudness of the harmonics follows the horn's own body.
 
@@ -49,29 +49,34 @@ node tools/audio/synth/audition.mjs <recordings> [horn ...] # -> build/audio-syn
 The page contains the recordings, so keep it local.
 
 All three are settled. Their `audio-src/<horn>/master.wav` is the `.wav` of the variant left in `drafts.mjs`: after a change, render it, copy it over and run `tools/audio/build_sounds.py`. `HornDefinitions.pulse`
-must match how often the whole sound repeats per second, and `JerichoSirenAnimator` repeats the siren's two glides, since its propeller
-turns as fast as it sounds. `horn-clips.mjs` makes the notes of `new_jericho_siren` from the draft.
+must match how often the whole sound repeats per second, `BEATS` in `drafts.mjs` is the same per loop, and `JerichoSirenAnimator` repeats the siren's two glides, since its propeller
+turns as fast as it sounds. `horn-clips.mjs` makes the notes from the draft, not from the master.
 
-## Hearing it in the game
+## Making the mod's clips
 
-Every horn but the two upright whistles has a synthesized copy, `create_horns:new_<horn>`, that only `/give` hands out. It has one set of clips for
-each note of two octaves, tuned to the scale. The clips (about 20 MB) are generated, not committed:
+This is every sound the mod ships. Each of the 15 horns has one set of clips for each note of two octaves, tuned to the
+scale (about 26 MB, committed, because releases are built from the repository):
 
 ```
-node tools/audio/synth/horn-clips.mjs            # or name horns; up to a few minutes each, so run several at once
-python tools/audio/synth/horn_clips.py           # -> generated/synth-horns, a resource folder of the mod
+node tools/audio/synth/horn-clips.mjs [horn ...]  # -> build/audio-synth/clips; under 2 minutes for all, five at a time
+python tools/audio/synth/horn_clips.py            # -> src/main/resources/assets/create_horns/sounds/horns and sounds.json
 .\gradlew runShowcase
 ```
 
-Without that folder the `new_` horns are silent; with it, `gradlew build` puts the clips in the JAR. In the game,
-`/showcase new` places every current horn on wood with its copy next to it on iron. Hold right-click with a Wrench on a
-copy to tune it.
+`horn_clips.py` replaces the horns that have WAV files in `build/audio-synth/clips` and leaves the others alone. In the
+game, `/showcase tuning` places every horn with an analog lever. Hold right-click with a Wrench on a horn to tune it.
+
+`HornDefinitions.tuned` gives the pitch of the middle note, which `horn-clips.mjs` rounds to the scale.
+
+The start clip runs on into the loop by half a second. The game changes over on its own ticks, so a slow frame makes the
+loop come late, and without the spare sound there is a hole. `HornVoice` also reads the loop and end clips from disk
+while the start plays, for the same reason.
 
 ### Loudness
 
-Clips are as loud as the shipped ones, which are all about equally loud. Two things make the colossal copies stand out:
+Clips are as loud as the horn's recording, and those are all about equally loud. Two things make the colossal horns stand out:
 
-- **In the game**, copies of tiers 1 to 3 play 6, 4.5 and 3 dB lower (`HornDefinition.synthesized`). Colossal copies keep
+- **In the game**, tiers 1 to 3 play 6, 4.5 and 3 dB lower (their `volume` in `HornDefinitions`). Colossal horns keep
   full volume for 8 blocks and may use all of the gain that `gainHardCap` normally holds back (`HornVoice`).
 - **In the clips**, a horn with `mids` in `recipes.mjs` gets a louder middle range made from its own low tones
   (`mids.mjs`). `ship_foghorn` needs it: nearly all of its sound is below 300 Hz, where ears and small speakers are weak.
@@ -86,17 +91,6 @@ Clips are as loud as the shipped ones, which are all about equally loud. Two thi
 Do not raise the upper harmonics in the profile for this: it was tried, and sounded shrill and robotic.
 
 The recording used as reference is `audio-src/<horn>/reference.wav` when it exists, otherwise `master.wav`.
-
-## Using a render in the mod
-
-1. Listen to `<horn>_AB.wav` (recording, pause, synth) and `<horn>_loop_x4.wav`.
-2. Keep the old recording as `audio-src/<horn>/reference.wav` and copy the render to `master.wav`.
-3. In `meta.json` set `"crossfade_curve": "equal_gain"`. The rendered loop repeats exactly, so both sides of the
-   seam are identical; the default `equal_power` would make the last 40 ms about 2 dB louder on every pass.
-4. Set `loop_start_ms` and `loop_end_ms` to the profile's values. They differ from the current `meta.json`
-   for `car_dual_horn`, `diesel_train_horn`, `ship_foghorn` and `steam_chime_whistle`. For the last two, also remove
-   `start_end_ms`, `end_start_ms` and `start_overlap_ms`.
-5. Run `tools/audio/build_sounds.py` as usual (see `audio-src/README.md`).
 
 ## Profile fields
 

@@ -34,8 +34,6 @@ import com.radaeli.create_horns.network.HornPhasePayload;
 import com.radaeli.create_horns.network.HornPositionsPayload;
 import com.radaeli.create_horns.network.HornStartPayload;
 import com.radaeli.create_horns.network.HornStopPayload;
-import com.radaeli.create_horns.tuning.BlastStyle;
-import com.radaeli.create_horns.tuning.HornTuning;
 
 /**
  * Server half of the horn state machine and the active-horn registry (PRD §4.2, §4.3). Phase timing comes from
@@ -72,9 +70,7 @@ public final class HornService {
         ActiveHorn existing = horns.get(source);
         long now = level.getGameTime();
 
-        // A tunable horn set to Short toots once however long it is held.
-        boolean hold = trigger == HornTrigger.HELD
-                && !(def.isTunable() && HornTuning.decode(note).style() == BlastStyle.SHORT);
+        boolean hold = trigger == HornTrigger.HELD && !def.tootsOnce(note);
 
         if (existing != null && (existing.phase == HornPhase.ATTACK || existing.phase == HornPhase.SUSTAIN)) {
             if (hold) {

@@ -30,7 +30,6 @@ public final class ModBlocks {
 
     public static void register(IEventBus modBus) {
         HornRegistry.all().forEach(ModBlocks::register);
-        HornRegistry.commandOnly().forEach(ModBlocks::register);
         BLOCKS.register(modBus);
     }
 

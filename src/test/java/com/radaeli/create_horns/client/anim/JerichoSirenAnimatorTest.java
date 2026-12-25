@@ -23,7 +23,6 @@ import net.minecraft.core.Direction;
 import com.radaeli.create_horns.api.HornClientState;
 import com.radaeli.create_horns.api.HornDefinition;
 import com.radaeli.create_horns.api.HornPhase;
-import com.radaeli.create_horns.api.HornRegistry;
 import com.radaeli.create_horns.api.HornSource;
 import com.radaeli.create_horns.client.ClientHornManager;
 import com.radaeli.create_horns.content.HornBlock;
@@ -65,7 +64,7 @@ class JerichoSirenAnimatorTest {
     // --- the speed curves are the pitch of the shipped clips ---
 
     private static short[] clip(String part) throws IOException {
-        String path = "/assets/create_horns/sounds/horns/jericho_siren/" + part + ".ogg";
+        String path = "/assets/create_horns/sounds/horns/jericho_siren/12_" + part + ".ogg";
         try (InputStream in = HornDefinition.class.getResourceAsStream(path); var stream = new JOrbisAudioStream(in)) {
             assertEquals(44100, (int) stream.getFormat().getSampleRate());
             ShortBuffer data = stream.readAll().asShortBuffer();
@@ -251,16 +250,16 @@ class JerichoSirenAnimatorTest {
     @Test
     @DisplayName("VIS-09: always 256 RPM, on every note and style, but in proportion to the redstone in Expressive")
     void redstoneSetsTheSpeedOnlyInExpressive() {
-        for (var note : HornDefinitions.JERICHO_SIREN.notes()) {
-            var spun = spin(HornDefinitions.JERICHO_SIREN, HornDefinitions.JERICHO_SIREN.notes().indexOf(note), note.pitch(), 0);
-            assertEquals(256, spun.rpm(), 1, note.key());
+        HornDefinition siren = HornDefinitions.JERICHO_SIREN;
+        for (int note : new int[] {0, HornTuning.MAX_NOTE}) {
+            var spun = spin(siren, new HornTuning(Mood.SINGLE, note, BlastStyle.NORMAL).encode(), 1f, 0);
+            assertEquals(256, spun.rpm(), 1, "note " + note);
             assertTrue(spun.stopped());
         }
-        HornDefinition tunable = HornRegistry.commandOnly().stream().filter(d -> d.base() == HornDefinitions.JERICHO_SIREN).findFirst().orElseThrow();
         for (int signal : new int[] {1, 4, 8, 15}) {
             for (BlastStyle style : new BlastStyle[] {BlastStyle.NORMAL, BlastStyle.EXPRESSIVE}) {
                 int note = HornTuning.withSignal(new HornTuning(Mood.HAPPY, 12, style).encode(), signal);
-                var spun = spin(tunable, note, 1f, signal);
+                var spun = spin(siren, note, 1f, signal);
                 assertEquals(style == BlastStyle.EXPRESSIVE ? 256 * signal / 15.0 : 256, spun.rpm(), 1, style + " at " + signal);
                 assertTrue(spun.stopped());
             }

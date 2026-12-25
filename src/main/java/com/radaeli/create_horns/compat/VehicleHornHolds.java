@@ -11,6 +11,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
+import com.radaeli.create_horns.api.HornDefinition;
+import com.radaeli.create_horns.api.HornRegistry;
 import com.radaeli.create_horns.api.HornSource;
 import com.radaeli.create_horns.api.HornTrigger;
 import com.radaeli.create_horns.api.HornsApi;
@@ -25,12 +27,16 @@ public final class VehicleHornHolds {
 
     private VehicleHornHolds() {}
 
-    /** Adds {@code holder} to the horn's holders; starts the horn (HELD) when it is the first. */
+    /**
+     * Adds {@code holder} to the horn's holders; starts the horn (HELD) when it is the first. A holder may repeat the call
+     * while it holds, which also brings back a horn that something else stopped.
+     */
     public static void hold(ServerLevel level, HornSource source, Vec3 anchor, ResourceLocation hornId, int note, Object holder) {
         Set<Object> holders = HOLDS.computeIfAbsent(level.dimension(), k -> new HashMap<>()).computeIfAbsent(source, k -> new HashSet<>());
         boolean first = holders.isEmpty();
         holders.add(holder);
-        if (first || !HornsApi.isActive(level, source)) {
+        HornDefinition def = HornRegistry.get(hornId);
+        if (first || def != null && !def.tootsOnce(note) && !HornsApi.isActive(level, source)) {
             HornsApi.start(level, source, anchor, hornId, note, HornTrigger.HELD);
         }
     }

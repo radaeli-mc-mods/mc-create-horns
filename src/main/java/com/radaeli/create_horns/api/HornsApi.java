@@ -24,7 +24,9 @@ public final class HornsApi {
      *
      * @param anchor    initial world position; used as the position for {@link HornSource#FIXED} sources and
      *                  as a fallback whenever the resolver returns {@code null}
-     * @param noteIndex index into {@link HornDefinition#notes()}
+     * @param noteIndex an encoded {@link com.radaeli.create_horns.tuning.HornTuning} for a {@linkplain HornDefinition#isTunable() tunable} horn,
+     *                  as every horn of the mod is; for others an index into {@link HornDefinition#notes()}.
+     *                  {@link HornDefinition#defaultNote()} fits both
      * @param trigger   {@link HornTrigger#HELD} sustains until {@link #release}
      * @param bypassAntispam skip the cooldown / tier-4 concurrency checks (config disables still apply)
      * @return whether the horn is now sounding (false if disabled, rate limited or unknown)

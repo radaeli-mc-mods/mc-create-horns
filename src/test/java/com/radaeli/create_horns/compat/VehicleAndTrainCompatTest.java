@@ -39,6 +39,7 @@ import com.simibubi.create.content.trains.entity.CarriageContraptionEntity;
 import com.simibubi.create.content.trains.entity.Navigation;
 import com.simibubi.create.content.trains.entity.Train;
 
+import com.radaeli.create_horns.api.HornDefinition;
 import com.radaeli.create_horns.api.HornPhase;
 import com.radaeli.create_horns.api.HornSource;
 import com.radaeli.create_horns.api.HornTrigger;
@@ -61,6 +62,8 @@ import com.radaeli.create_horns.registry.ModBlocks;
 import com.radaeli.create_horns.testutil.ConfigTestSupport;
 import com.radaeli.create_horns.testutil.PacketCapture;
 import com.radaeli.create_horns.testutil.TestWorldHarness;
+import com.radaeli.create_horns.tuning.BlastStyle;
+import com.radaeli.create_horns.tuning.HornTuning;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -182,10 +185,10 @@ class VehicleAndTrainCompatTest {
         Object whistle = new Object();
         Object player2 = new Object();
 
-        VehicleHornHolds.hold(world.level(), src, Vec3.ZERO, HornDefinitions.DIESEL_TRAIN_HORN.id(), 2, redstone);
-        VehicleHornHolds.hold(world.level(), src, Vec3.ZERO, HornDefinitions.DIESEL_TRAIN_HORN.id(), 2, key);
-        VehicleHornHolds.hold(world.level(), src, Vec3.ZERO, HornDefinitions.DIESEL_TRAIN_HORN.id(), 2, whistle);
-        VehicleHornHolds.hold(world.level(), src, Vec3.ZERO, HornDefinitions.DIESEL_TRAIN_HORN.id(), 2, player2);
+        VehicleHornHolds.hold(world.level(), src, Vec3.ZERO, HornDefinitions.DIESEL_TRAIN_HORN.id(), HornTuning.DEFAULT.encode(), redstone);
+        VehicleHornHolds.hold(world.level(), src, Vec3.ZERO, HornDefinitions.DIESEL_TRAIN_HORN.id(), HornTuning.DEFAULT.encode(), key);
+        VehicleHornHolds.hold(world.level(), src, Vec3.ZERO, HornDefinitions.DIESEL_TRAIN_HORN.id(), HornTuning.DEFAULT.encode(), whistle);
+        VehicleHornHolds.hold(world.level(), src, Vec3.ZERO, HornDefinitions.DIESEL_TRAIN_HORN.id(), HornTuning.DEFAULT.encode(), player2);
         world.advance(12);
         assertEquals(HornPhase.SUSTAIN, HornsApi.phase(world.level(), src));
 
@@ -200,6 +203,31 @@ class VehicleAndTrainCompatTest {
         // Last holder releases -> transitions to RELEASE
         VehicleHornHolds.release(world.level(), src, player2, false);
         assertEquals(HornPhase.RELEASE, HornsApi.phase(world.level(), src));
+    }
+
+    @Test
+    @DisplayName("VEI-04: A holder that repeats itself does not make a horn set to Short toot again")
+    void vei04ShortTootsOncePerHold() {
+        HornSource src = HornSource.fixed(UUID.randomUUID());
+        HornDefinition horn = HornDefinitions.SCOOTER_BEEP;
+        int note = HornTuning.DEFAULT.with(BlastStyle.SHORT).encode();
+        Object key = new Object();
+        int toots = 0;
+        boolean sounding = false;
+        for (int tick = 0; tick < 60; tick++) {
+            VehicleHornHolds.hold(world.level(), src, Vec3.ZERO, horn.id(), note, key);
+            boolean active = HornsApi.isActive(world.level(), src);
+            if (active && !sounding) toots++;
+            sounding = active;
+            world.advance(1);
+        }
+        assertEquals(1, toots);
+        assertFalse(HornsApi.isActive(world.level(), src));
+
+        VehicleHornHolds.release(world.level(), src, key, false);
+        VehicleHornHolds.hold(world.level(), src, Vec3.ZERO, horn.id(), note, key);
+        assertTrue(HornsApi.isActive(world.level(), src));
+        VehicleHornHolds.release(world.level(), src, key, false);
     }
 
     @ParameterizedTest
@@ -275,7 +303,7 @@ class VehicleAndTrainCompatTest {
         when(driver.getItemInHand(InteractionHand.MAIN_HAND)).thenReturn(wrench);
         when(driver.isShiftKeyDown()).thenReturn(false);
         assertTrue(interaction.handlePlayerInteraction(driver, InteractionHand.MAIN_HAND, local, ace));
-        verify(ace).setBlock(eq(local), argThat((StructureBlockInfo info) -> info.nbt() != null && info.nbt().getInt("Note") == 2));
+        verify(ace).setBlock(eq(local), argThat((StructureBlockInfo info) -> info.nbt() != null && info.nbt().getInt("Tuning") == HornTuning.DEFAULT.with(0, HornTuning.OCTAVE + 1).encode()));
 
         // Shift + Wrench returns false without tuning
         when(driver.isShiftKeyDown()).thenReturn(true);
@@ -296,7 +324,7 @@ class VehicleAndTrainCompatTest {
         assertEquals(new Vec3(50, 70, -20), PositionResolvers.resolve(world.level(), src));
         assertEquals(new Vec3(1, 0, 0), PositionResolvers.get(src.kind()).forward(world.level(), src));
 
-        HornsApi.start(world.level(), src, Vec3.ZERO, HornDefinitions.SCOOTER_BEEP.id(), 1, HornTrigger.HELD);
+        HornsApi.start(world.level(), src, Vec3.ZERO, HornDefinitions.SCOOTER_BEEP.id(), HornTuning.DEFAULT.encode(), HornTrigger.HELD);
         when(ace.isAlive()).thenReturn(false);
         world.advance(1);
         assertEquals(HornPhase.IDLE, HornsApi.phase(world.level(), src));

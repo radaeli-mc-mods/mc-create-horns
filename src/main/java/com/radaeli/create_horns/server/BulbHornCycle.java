@@ -97,7 +97,7 @@ public final class BulbHornCycle {
     }
 
     private static boolean holding(Player player, InteractionHand hand) {
-        return player.getItemInHand(hand).getItem() instanceof HandheldHornItem item && item.hornDefinition().base() == BULB_HORN;
+        return player.getItemInHand(hand).getItem() instanceof HandheldHornItem item && item.hornDefinition() == BULB_HORN;
     }
 
     private boolean sound(ServerLevel level, Player player, InteractionHand hand, boolean dual) {

@@ -23,8 +23,6 @@ repositories {
 
 // Dev-run-only mods: on the run classpath, never on the compile/published classpath nor bundled in our JAR.
 sourceSets {
-    // Clips of the synthesized new_ horns. Generated, not committed: see tools/audio/synth/README.md
-    main.resources.srcDir 'generated/synth-horns'
     showcase {
         compileClasspath += sourceSets.main.output
         runtimeClasspath += sourceSets.main.output

@@ -211,6 +211,14 @@ public final class TestWorldHarness {
         return (HornBlockEntity) blockEntities.get(pos.immutable());
     }
 
+    /** Places a horn with a block entity of the test's own. */
+    public HornBlockEntity placeHorn(HornBlockEntity be) {
+        setBlock(be.getBlockPos(), be.getBlockState());
+        be.setLevel(level);
+        blockEntities.put(be.getBlockPos(), be);
+        return be;
+    }
+
     public void setWater(BlockPos pos, boolean hasWater) {
         if (hasWater) waterBlocks.add(pos.immutable());
         else waterBlocks.remove(pos.immutable());

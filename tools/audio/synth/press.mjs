@@ -7,7 +7,8 @@ import {render} from './synth.mjs';
 
 const TICK = 0.05;
 const CROSSFADE_TICKS = 3;
-const SOUNDS = path.join(ROOT, 'src/main/resources/assets/create_horns/sounds/horns');
+/** Written by build_sounds.py. The mod no longer ships these: they say how loud each horn should be. */
+const SOUNDS = path.join(ROOT, 'src/showcase/resources/assets/create_horns_showcase/sounds/recorded');
 
 /** startTicks from HornDefinitions, so the hand-over happens at the same moment as in the game. */
 function startTicks(horn) {
@@ -16,12 +17,15 @@ function startTicks(horn) {
   return Number(own.match(/\.timing\((\d+),/)[1]);
 }
 
-/** Clips the mod ships today. */
-export function shippedClips(horn) {
+/** Clips cut from the recordings. */
+export function recordedClips(horn) {
   const clip = (part) => load(path.join(SOUNDS, horn, `${part}.ogg`));
   return fs.existsSync(path.join(SOUNDS, horn, 'oneshot.ogg')) ? {oneshot: clip('oneshot')}
     : {start: clip('start'), loop: clip('loop'), end: clip('end')};
 }
+
+/** Where the start clip of a synthesized horn ends, in samples past the start of its loop. */
+export const startOverlap = (p, overlap = 0) => Math.max(0, Math.round(startTicks(p.horn) * TICK * SR) - p.loopStartSample, Math.round(overlap * SR));
 
 /**
  * The same clips cut from a synthesized horn. Its loop needs no blending: it already repeats exactly.
@@ -31,8 +35,11 @@ export function synthClips(p, overlap = 0) {
   const {mix} = render(p);
   if (p.oneshot) return {oneshot: mix};
   const loopEnd = p.loopStartSample + p.loopSamples;
-  const startEnd = Math.max(p.loopStartSample, Math.round(startTicks(p.horn) * TICK * SR), p.loopStartSample + Math.round(overlap * SR));
-  return {start: mix.slice(0, startEnd), loop: mix.slice(p.loopStartSample, loopEnd), end: mix.slice(loopEnd)};
+  const loop = mix.slice(p.loopStartSample, loopEnd);
+  const start = new Float32Array(p.loopStartSample + startOverlap(p, overlap));
+  start.set(mix.subarray(0, p.loopStartSample));
+  for (let i = p.loopStartSample; i < start.length; i++) start[i] = loop[(i - p.loopStartSample) % loop.length];
+  return {start, loop, end: mix.slice(loopEnd)};
 }
 
 /** Adds a clip at a playback speed. `gain` maps seconds since the clip began to a level; null ends the clip. */

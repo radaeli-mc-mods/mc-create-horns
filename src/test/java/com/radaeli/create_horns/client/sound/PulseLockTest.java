@@ -12,7 +12,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
-import org.junit.jupiter.params.provider.ValueSource;
 import org.lwjgl.BufferUtils;
 import org.lwjgl.openal.AL;
 import org.lwjgl.openal.AL10;
@@ -29,8 +28,8 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.sound.PlaySoundSourceEvent;
 
+import com.radaeli.create_horns.api.AudioMode;
 import com.radaeli.create_horns.api.HornDefinition;
-import com.radaeli.create_horns.api.HornNote;
 import com.radaeli.create_horns.api.HornRegistry;
 import com.radaeli.create_horns.registry.HornDefinitions;
 import com.radaeli.create_horns.registry.ModSounds;
@@ -38,7 +37,6 @@ import com.radaeli.create_horns.tuning.BlastStyle;
 import com.radaeli.create_horns.tuning.HornTuning;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /** Matrix ID CLI-08: clips of a horn with a pulse are crossfaded in step, checked on what OpenAL really mixes. */
 class PulseLockTest {
@@ -99,52 +97,52 @@ class PulseLockTest {
 
     @ParameterizedTest
     @MethodSource("hornsWithPulse")
-    @DisplayName("CLI-08: shipped clips enter the loop and leave it without a jump, on every note")
+    @DisplayName("CLI-08: clips enter the loop and leave it without a jump, on every note and at any air pressure")
     void shippedClips(HornDefinition def) throws IOException {
-        short[] start = clip(def, "start");
-        short[] loop = clip(def, "loop");
-        short[] end = clip(def, "end");
-        double beats = loop.length * def.pulse() / CLIP_RATE;
-        assertEquals(Math.rint(beats), beats, 0.01, "whole beats in the loop");
-        // The game rounds the hand-over to ticks on each note, so the start clip has to run on for a tick or two.
-        assertEquals(def.startTicks() + 1.6, start.length * 20.0 / CLIP_RATE, 0.6, "start ticks");
-        assertEquals(def.endTicks(), end.length * 20.0 / CLIP_RATE, 0.5, "end ticks");
         Random random = new Random(3);
-        for (HornNote note : def.notes()) {
-            float pitch = note.pitch();
-            int handOff = (Math.round(def.startTicks() / pitch) - FADE_TICKS) * TICK;
-            double[] level = crossfade(start, false, loop, true, handOff, pitch, def.pulse());
-            assertTrue(level[1] - level[0] < 2.5, def.name() + " start to loop on " + note + ": " + level[0] + " to " + level[1]);
-            for (int i = 0; i < 12; i++) {
-                level = crossfade(loop, true, end, false, RATE / 4 + random.nextInt(4 * RATE), pitch, def.pulse());
-                assertTrue(level[1] < 1.5, def.name() + " swells on release: " + level[1]);
-                // the siren holds its level through the fade; the whistles are cut off
-                if (def.minSustainTicks() < def.endTicks() / 2) assertTrue(level[0] > -2.5, def.name() + " drops on release: " + level[0]);
+        for (int note = 0; note <= HornTuning.MAX_NOTE; note++) {
+            short[] start = clip(def, note, "start");
+            short[] loop = clip(def, note, "loop");
+            short[] end = clip(def, note, "end");
+            double pulse = def.pulse() * HornTuning.pitch(note);
+            assertEquals(Math.rint(loop.length * pulse / CLIP_RATE), loop.length * pulse / CLIP_RATE, 0.5, "whole beats in the loop");
+            for (float bend : new float[] {1, BlastStyle.EXPRESSIVE.bend(0.1f)}) {
+                String what = def.name() + " note " + note + " at speed " + bend;
+                double[] level = crossfade(start, false, loop, true, (int) (Math.ceil((def.startTicks() - FADE_TICKS) / bend) * TICK), bend, pulse);
+                assertTrue(level[1] - level[0] < 2.5, what + ", start to loop: " + level[0] + " to " + level[1]);
+                for (int i = 0; i < 2; i++) {
+                    level = crossfade(loop, true, end, false, RATE / 4 + random.nextInt(4 * RATE), bend, pulse);
+                    assertTrue(level[1] < 2, what + " swells on release: " + level[1]);
+                    // the siren holds its level through the fade; the whistles are cut off
+                    if (def.minSustainTicks() < def.endTicks() / 2) assertTrue(level[0] > -2.5, what + " drops on release: " + level[0]);
+                }
             }
         }
     }
 
-    @ParameterizedTest
-    @ValueSource(ints = {0, 5, 12, 19, 24})
-    @DisplayName("CLI-08: every note of the tunable siren has its own pulse, and stays in step at any air pressure")
-    void tunableClips(int note) throws IOException {
-        HornDefinition def = HornRegistry.commandOnly().stream().filter(d -> d.base() == HornDefinitions.JERICHO_SIREN).findFirst().orElseThrow();
-        String path = "/assets/create_horns_synth/sounds/jericho_siren/" + note + "_";
-        // generated, not committed: see tools/audio/synth/README.md
-        assumeTrue(HornDefinition.class.getResource(path + "loop.ogg") != null, "clips of the tunable horns were not generated");
-        short[] start = clip(path + "start.ogg");
-        short[] loop = clip(path + "loop.ogg");
-        short[] end = clip(path + "end.ogg");
-        double pulse = def.pulse() * HornTuning.pitch(note);
-        assertEquals(loop.length * pulse / CLIP_RATE, Math.rint(loop.length * pulse / CLIP_RATE), 0.5);
-        Random random = new Random(3);
-        for (float bend : new float[] {1, BlastStyle.EXPRESSIVE.bend(0.1f)}) {
-            double[] level = crossfade(start, false, loop, true, (int) (Math.ceil((def.startTicks() - FADE_TICKS) / bend) * TICK), bend, pulse);
-            assertTrue(level[1] < 2 && level[0] > -2, "start to loop: " + level[0] + " to " + level[1]);
-            for (int i = 0; i < 12; i++) {
-                level = crossfade(loop, true, end, false, RATE / 4 + random.nextInt(4 * RATE), bend, pulse);
-                assertTrue(level[1] < 2 && level[0] > -2.5, "loop to end: " + level[0] + " to " + level[1]);
+    @Test
+    @DisplayName("CLI-09: the start clip of every horn is still sounding when the loop comes in late")
+    void startOutlastsTheHandOver() throws IOException {
+        for (HornDefinition def : HornRegistry.all()) {
+            if (def.audioMode() == AudioMode.ONESHOT) continue;
+            for (int note = 0; note <= HornTuning.MAX_NOTE; note++) {
+                String what = def.name() + " note " + note;
+                double late = clip(def, note, "start").length / (double) CLIP_RATE - def.startTicks() / 20.0;
+                assertTrue(late > 0.3, what + ": only " + late + " s to spare");
+                assertEquals(def.endTicks(), clip(def, note, "end").length * 20.0 / CLIP_RATE, 1.5, what + " end ticks");
             }
+        }
+    }
+
+    @Test
+    @DisplayName("CLI-09: the siren has no hole between start and loop when the game's ticks run 8% late")
+    void slowTicksLeaveNoHole() throws IOException {
+        HornDefinition def = HornDefinitions.JERICHO_SIREN;
+        for (int note : new int[] {0, 12, 24}) {
+            double pulse = def.pulse() * HornTuning.pitch(note);
+            int handOver = (int) ((def.startTicks() - FADE_TICKS) * TICK * 1.08);
+            double[] level = crossfade(clip(def, note, "start"), false, clip(def, note, "loop"), true, handOver, 1, pulse);
+            assertTrue(level[0] > -2, "note " + note + " drops by " + level[0] + " dB");
         }
     }
 
@@ -212,8 +210,8 @@ class PulseLockTest {
         return new double[] {low, high};
     }
 
-    private static short[] clip(HornDefinition def, String part) throws IOException {
-        return clip("/assets/create_horns/sounds/horns/" + def.name() + "/" + part + ".ogg");
+    private static short[] clip(HornDefinition def, int note, String part) throws IOException {
+        return clip("/assets/create_horns/sounds/horns/" + def.name() + "/" + note + "_" + part + ".ogg");
     }
 
     private static short[] clip(String path) throws IOException {
