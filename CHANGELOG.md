@@ -5,6 +5,21 @@ All notable changes to Create: Horns & Whistles are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this
 project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **Three new Heavy horns** — The **Jericho Siren** spins its propeller up into a rising wail and winds down when released, the **Ocean Liner Whistle** bellows through three bells, and the **British Twin Whistle** shrieks through two. All three are made with Mechanical Crafters.
+- **Tuning panels** — Hold right-click with a Wrench on any horn to choose from 25 notes, alone or as one of 4 chords, and hear each choice before you let go. `advancedTuningPanel` in the client config shows musical names instead of the simple ones.
+- **Blast styles** — Horns that can sustain now have three: **Short** toots once, **Normal** sounds for as long as it is powered or held, and **Expressive** follows the strength of the redstone signal.
+
+### Changed
+
+- **New sounds for every horn** — Each note now has its own sound instead of a sped-up or slowed-down recording, so low and high notes keep the horn's character and length.
+- **Horn loudness** — Light, Medium and Heavy horns are quieter, so the Colossal ones stand out.
+- Clicking a placed horn with a Wrench now only sounds it.
+- Horns in existing worlds move to the closest note of the new scale.
+
 ## [0.3.0-beta.2] - 2026-12-22
 
 ### Changed
