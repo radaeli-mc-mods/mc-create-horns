@@ -438,19 +438,17 @@ O job `regression` do `ci.yml` roda `check-neoforge-1.21.1-base` e `check-neofor
 
 ## 10. Fases e tarefas
 
-Uma branch e um PR por fase. Cada tarefa é um commit que compila e passa nos testes dos targets existentes. As fases 1 e 2 não mudam nada para o jogador e não entram no changelog.
+Tudo na branch `feat/multiloader`, que parte de `feat/new-horn-models`, com um commit por fase. Cada commit compila e passa nos testes dos targets existentes. As fases 1 e 2 não mudam nada para o jogador e não entram no changelog.
 
 ### Fase 0: ponto de partida
 
 - [ ] **0.1** Enviar `feat/new-horn-models` (dois commits locais) e integrar em `main`. A fase 1 move quase todos os arquivos.
-- [ ] **0.2** Decidir o que ainda serve nas branches locais fora desta linha, no worktree `claude/intelligent-meitner-c07e3c` e no `stash@{0}` ("tunning"). Depois da fase 1, trazer algo delas exige refazer à mão. Não apagar nada sem conferir.
-- [ ] **0.3** Rodar os três perfis e o `build`. Guardar em `runs/multiloader-baseline/` o JAR e a contagem de testes. Referência esperada: 363 testes, 0 ignorados no Ferrovia, 7 no Voo e 9 no Base.
+- [x] **0.2** Decidir o que ainda serve nas branches locais fora desta linha, no worktree `claude/intelligent-meitner-c07e3c` e no `stash@{0}` ("tunning"). Depois da fase 1, trazer algo delas exige refazer à mão. Não apagar nada sem conferir. **Resultado:** nada a trazer. Só `fix/missing-loconautics-support` tem commits fora desta linha, e a correção do primeiro clique e os testes dela já foram refeitos aqui. O stash é o começo do `TuningBell`, que também já está aqui.
+- [x] **0.3** Rodar os três perfis e o `build`. Guardar em `runs/multiloader-baseline/` o JAR e a contagem de testes. Referência esperada: 363 testes, 0 ignorados no Ferrovia, 7 no Voo e 9 no Base. **Resultado:** igual à referência.
 
 **Aceite:** `main` com todo o trabalho, árvore limpa e referência guardada.
 
 ### Fase 1: nova estrutura, só 1.21.1
-
-Branch `refactor/multiloader-structure`.
 
 - [ ] **1.1** Ainda na estrutura atual, criar `api/ClipTimings` (`oneshotTicks`, `startTicks`, `endTicks`) e `api/HornMath` (`clamp` e `lerp`, os dois únicos métodos de `Mth` usados ali). `HornDefinition` implementa `ClipTimings`, e `EnvelopeProgress` passa a recebê-lo. Trocar `Mth` e `Math.clamp` nos 30 arquivos de `common`.
 - [ ] **1.2** Mover tudo com `git mv`, em um commit sem edição de conteúdo Java, conforme a tabela da seção 4. `DopplerCoreTest` e `DopplerBenchmark` vão para `common/src/test`. O resto de `src/test` e `src/showcase` vai para `targets/1.21.1/neoforge`. No mesmo commit entram os arquivos de build: `common/build.gradle`, `gradle/target-conventions.gradle`, `targets/1.21.1/*` e o orquestrador.
@@ -466,7 +464,7 @@ Branch `refactor/multiloader-structure`.
 
 ### Fase 2: separar o loader da lógica, só 1.21.1
 
-Branch `refactor/multiloader-contracts`. Contratos na seção 5, trocas na seção 6.
+Contratos na seção 5, trocas na seção 6.
 
 - [ ] **2.1** **Antes de mexer nos pacotes**, criar `PacketFormatTest`: codifica os nove com valores fixos e compara com bytes gravados no teste.
 - [ ] **2.2** `HornPacket`, `HornPackets`, `HornClientPackets`, `HornPlatform` e `HornClientPlatform`. Trocar os 12 usos de `PacketDistributor` em `HornService`, `BikeBellCycle`, `BulbHornCycle`, `BulbHornPose`, `TuningScreen` e `VehicleHornKeys`. `PacketCapture` passa a ser uma implementação da plataforma, sem mock estático.
@@ -486,8 +484,6 @@ Branch `refactor/multiloader-contracts`. Contratos na seção 5, trocas na seç�
 
 ### Fase 3: base da 1.20.1
 
-Branch `feat/1.20.1-base`.
-
 - [ ] **3.1** Builds de Forge e Fabric com um mod vazio. Os dois precisam **iniciar com o Create** em `runGameTestServer` e `runClient`, já que até hoje a combinação só foi compilada. No Forge, tentar primeiro o artefato `slim`. O Create registra os próprios GameTests, então rodar só os nossos: `forge.enabledGameTestNamespaces` no Forge e o `GameTestRegistryMixin` do `copycat-replace` no Fabric.
 - [ ] **3.2** As classes da coluna 1.20.1 da seção 6, o access transformer e o access widener. Depois disso, `common` e `shared` compilam nos dois loaders.
 - [ ] **3.3** `prepareSharedResources`, com um teste que converte as 15 receitas e compara campos e tags por loader.
@@ -501,8 +497,6 @@ Branch `feat/1.20.1-base`.
 
 ### Fase 4: Forge 1.20.1
 
-Branch `feat/forge-1.20.1`.
-
 - [ ] **4.1** Rede, serviço, blocos, redstone, NBT e efeitos, com os GameTests `BL`, `SOM`, `CFG`, `FX`, `AFI-01`, `NET-01` e `NET-02`. Incluir a buzina energizada que recarrega (`BL-09`).
 - [ ] **4.2** Contraptions, trens, apito e tecla H, com `VEI-03` a `VEI-05`, `TRE-01` e `TRE-02`.
 - [ ] **4.3** Cliente: Flywheel, renderer alternativo, itens na mão, partículas, tremor, som, Doppler, tela e dica.
@@ -512,8 +506,6 @@ Branch `feat/forge-1.20.1`.
 **Aceite:** `verify-forge-1.20.1` passa, a matriz P0 está fechada e o JAR roda fora do ambiente de desenvolvimento. Pode ser lançado.
 
 ### Fase 5: Fabric 1.20.1
-
-Branch `feat/fabric-1.20.1`.
 
 - [ ] **5.1** Rede e servidor, com os mesmos GameTests do Forge. `BL-09` é o teste mais importante aqui: `HornBlockEntity.onLoad` depende de um gancho da Porting Lib.
 - [ ] **5.2** Contraptions, trens, apito e tecla H.
