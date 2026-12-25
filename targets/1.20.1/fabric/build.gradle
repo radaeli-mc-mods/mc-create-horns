@@ -88,6 +88,13 @@ loom {
             vmArg "-Dfabric-api.gametest.report-file=${gameTestReport.path}"
             programArg '--nogui'
         }
+        clientTest {
+            client()
+            source sourceSets.gameTest
+            runDir "../../../runs/${minecraft_version}/fabric-clienttest"
+            vmArg "-D${mod_id}.clientTestReport=${clientTestReport.path}"
+            vmArg "-D${mod_id}.loader=${loaderId}"
+        }
     }
 }
 

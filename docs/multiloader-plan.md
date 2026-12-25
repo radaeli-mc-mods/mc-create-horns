@@ -8,7 +8,7 @@ A 1.20.1 não tem Sable, Create Aeronautics nem Loconautics. O resto é igual no
 
 ```text
 create-horns/
-├── build.gradle                     orquestrador: check-*, build-*, verify-*, checkAll, buildAll
+├── build.gradle                     orquestrador: check-*, client-*, build-*, verify-*, checkAll, buildAll
 ├── settings.gradle                  include 'common'
 ├── gradle.properties                identidade e mod_version únicas
 ├── gradle/target-conventions.gradle regras comuns a todos os targets
@@ -27,7 +27,7 @@ create-horns/
 │   └── 1.20.1/
 │       ├── gradlew, settings.gradle, gradle.properties
 │       ├── src/main/java/           classes da versão 1.20.1, comuns a Forge e Fabric
-│       ├── src/gameTest/            GameTests comuns a Forge e Fabric
+│       ├── src/gameTest/            GameTests e cenários de cliente comuns a Forge e Fabric
 │       ├── src/test/                conversão das receitas, loot tables e tags
 │       ├── forge/
 │       └── fabric/

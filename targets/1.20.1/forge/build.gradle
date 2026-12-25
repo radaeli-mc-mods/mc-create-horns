@@ -45,6 +45,13 @@ legacyForge {
             systemProperty 'forge.enabledGameTestNamespaces', "${mod_id}_gametest"
             systemProperty "${mod_id}.gameTestReport", gameTestReport.path
         }
+        clientTest {
+            client()
+            sourceSet = sourceSets.gameTest
+            gameDirectory = clientTestDir
+            systemProperty "${mod_id}.clientTestReport", clientTestReport.path
+            systemProperty "${mod_id}.loader", loaderId
+        }
     }
 }
 

@@ -12,23 +12,52 @@ sourceSets {
 
 ext.gameTestReport = layout.buildDirectory.file('test-results/gameTest/TEST-gameTest.xml').get().asFile
 ext.gameTestDir = new File(repoDir, "runs/${minecraft_version}/${loaderId}-gametest")
+ext.clientTestReport = layout.buildDirectory.file('test-results/clientTest/TEST-clientTest.xml').get().asFile
+ext.clientTestDir = new File(repoDir, "runs/${minecraft_version}/${loaderId}-clienttest")
 
-tasks.matching { it.name == 'runGameTestServer' }.configureEach {
-    description = 'Runs the GameTests of the mod with Create in a real server'
-    timeout = java.time.Duration.ofMinutes(8)
-    def report = gameTestReport, folder = gameTestDir, prefix = "${mod_id}."
-    doFirst {
+// Runs the game and fails unless its report has only tests that passed.
+def tests = { task, String about, int minutes, File report, File folder, Closure before ->
+    def prefix = "${mod_id}."
+    task.description = about
+    task.timeout = java.time.Duration.ofMinutes(minutes)
+    task.doFirst {
+        report.parentFile.deleteDir()
+        if (report.parentFile.exists()) throw new GradleException("Could not clear ${report.parentFile}")
         report.parentFile.mkdirs()
-        if (report.exists() && !report.delete()) throw new GradleException("Could not clear ${report}")
         folder.mkdirs()
-        ['world', 'gametestworld'].each { new File(folder, it).deleteDir() }
+        before(folder)
     }
-    doLast {
-        if (!report.isFile()) throw new GradleException("The GameTests did not write ${report}")
+    task.doLast {
+        if (!report.isFile()) throw new GradleException("The game closed before it wrote ${report}")
         def cases = new XmlSlurper().parse(report).depthFirst().findAll { it.name() == 'testcase' && it.@name.text().startsWith(prefix) }
         def failed = cases.findAll { it.failure.size() || it.error.size() }
-        if (!cases || failed) throw new GradleException("${failed.size()} of ${cases.size()} GameTests failed: ${failed*.@name}")
-        logger.lifecycle("${cases.size()} GameTests passed (${loaderId})")
+        failed.each { logger.error("${it.@name}: ${it.failure.@message}${it.error.@message}") }
+        if (!cases || failed) throw new GradleException("${failed.size()} of ${cases.size()} tests failed: ${failed*.@name}")
+        logger.lifecycle("${cases.size()} tests passed (${task.name}, ${loaderId})")
+    }
+}
+
+tasks.matching { it.name == 'runGameTestServer' }.configureEach {
+    tests(it, 'Runs the GameTests of the mod with Create in a real server', 8, gameTestReport, gameTestDir) { folder ->
+        ['world', 'gametestworld'].each { new File(folder, it).deleteDir() }
     }
 }
 tasks.named('check') { dependsOn 'runGameTestServer' }
+
+// Not part of check: it needs a screen. The CI gives it a virtual one.
+tasks.matching { it.name == 'runClientTest' }.configureEach {
+    environment 'ALSOFT_DRIVERS', 'null' // plays every clip in its real time, to no speaker
+    tests(it, 'Plays the client scenarios of the mod with Create in a real client', 25, clientTestReport, clientTestDir) { folder ->
+        ['saves', 'config', 'logs', 'crash-reports'].each { new File(folder, it).deleteDir() }
+        new File(folder, 'options.txt').text = [
+                lang: 'en_us', pauseOnLostFocus: false, onboardAccessibility: false, tutorialStep: 'none', narrator: 0,
+                overrideWidth: 1280, overrideHeight: 720, guiScale: 2, fov: 0.0, bobView: false, renderClouds: '"false"',
+                renderDistance: 2, simulationDistance: 5, particles: 0, graphicsMode: 1, enableVsync: false, maxFps: 120,
+        ].collect { key, value -> "${key}:${value}" }.join('\n') + '\n'
+    }
+}
+tasks.register('clientTest') {
+    group = 'verification'
+    description = 'Plays the client scenarios'
+    dependsOn 'runClientTest'
+}
