@@ -30,7 +30,7 @@ Revisão do original em `495ba6d`, mod 0.3.0-beta.1, Minecraft 1.21.1, NeoForge 
 
 ## 1 · Concentrar o latão na união · média
 
-No topo da prancha, o tubo da [aguda](../../src/main/resources/assets/create_horns/models/block/truck_airhorn/horn_right.json) mede só 3 px de comprimento, de Z 9 a 12. A cinta de Z 10 a 11 deixa dois filetes cromados de 1 px. O mesmo detalhe ocupa uma fração menor dos 6 px da [grave](../../src/main/resources/assets/create_horns/models/block/truck_airhorn/horn_left.json). A crítica geral ao excesso de peças faz sentido neste trecho curto. As dobradiças explicam a abertura e devem permanecer.
+No topo da prancha, o tubo da [aguda](../../shared/src/main/resources/assets/create_horns/models/block/truck_airhorn/horn_right.json) mede só 3 px de comprimento, de Z 9 a 12. A cinta de Z 10 a 11 deixa dois filetes cromados de 1 px. O mesmo detalhe ocupa uma fração menor dos 6 px da [grave](../../shared/src/main/resources/assets/create_horns/models/block/truck_airhorn/horn_left.json). A crítica geral ao excesso de peças faz sentido neste trecho curto. As dobradiças explicam a abertura e devem permanecer.
 
 - [x] Testar as cintas junto ao distribuidor como encaixes, ou pintar a transição no tubo. Manter o desnível de 3 px em profundidade e o vão de 2 px entre as tampas. Verificar o contato durante o recuo antes de alongar a raiz.
 - **Aceite** — distinguir os dois comprimentos pelo topo e ver a ligação de cada tubo ao distribuidor de perfil, sem brilho de fundo na junção.
@@ -58,13 +58,13 @@ A caixa das cornetas ocupa X 1–15, Y 7–14 e Z 0–12. A de trás ocupa a mes
 
 ## Fontes e limites
 
-As medidas em pixels usam o modelo norte em repouso. Conferi o [gerador](../../blockbench/tools/build_horns.py), a [montagem do item](../../src/main/resources/assets/create_horns/models/block/truck_airhorn/item.json), o [animador](../../src/main/java/com/radaeli/create_horns/client/anim/TruckAirhornAnimator.java) e as [partículas](../../src/main/java/com/radaeli/create_horns/client/render/HornParticles.java). A seleção parte de [HornDefinitions](../../src/main/java/com/radaeli/create_horns/registry/HornDefinitions.java), com rotação em [HornShapes](../../src/main/java/com/radaeli/create_horns/content/HornShapes.java) e consulta em [HornBlock](../../src/main/java/com/radaeli/create_horns/content/HornBlock.java).
+As medidas em pixels usam o modelo norte em repouso. Conferi o [gerador](../../blockbench/tools/build_horns.py), a [montagem do item](../../shared/src/main/resources/assets/create_horns/models/block/truck_airhorn/item.json), o [animador](../../common/src/main/java/com/radaeli/create_horns/client/anim/TruckAirhornAnimator.java) e as [partículas](../../shared/src/main/java/com/radaeli/create_horns/client/render/HornParticles.java). A seleção parte de [HornDefinitions](../../shared/src/main/java/com/radaeli/create_horns/registry/HornDefinitions.java), com rotação em [HornShapes](../../shared/src/main/java/com/radaeli/create_horns/content/HornShapes.java) e consulta em [HornBlock](../../shared/src/main/java/com/radaeli/create_horns/content/HornBlock.java).
 
 O clipe do catálogo mostra a original numa gravação anterior. A versão exata da captura não está confirmada. Os tempos indicam amostras aproximadas do vídeo. As referências do Create vêm dos modelos instalados. As previsões da mira vêm da geometria. Manter o original disponível e reservar a NEW para comando, sem promoção.
 
 ## Rodada NEW · implementação e revisão offline
 
-[Prancha da prévia](../models/previews/truck_airhorn.png) · [Sequência offline](../models/previews/truck_airhorn_anim.png) · [Ficha da prévia](../models/truck_airhorn.md) · [Raios de seleção](../../src/test/java/com/radaeli/create_horns/content/TruckAirhornShapeTest.java)
+[Prancha da prévia](../models/previews/truck_airhorn.png) · [Sequência offline](../models/previews/truck_airhorn_anim.png) · [Ficha da prévia](../models/truck_airhorn.md) · [Raios de seleção](../../targets/1.21.1/neoforge/src/test/java/com/radaeli/create_horns/content/TruckAirhornShapeTest.java)
 
 - [x] **1 e 2.** As cintas passaram a encaixes fixos em Z 11–12 no distribuidor. Cada tubo entra 0,25 px na peça em repouso. Na vista superior, o cromo corre até os dois encaixes e as dobradiças permanecem separadas. As chapas têm um brilho curto perto do alto e uma linha de sombra na base.
 - [x] **3.** A prancha animada usa ataque de 8 ticks e saída de 19, com 30 ticks de sustentação simulada. No ataque +2 a esquerda já passou de 85° e a direita ainda repousa. No ataque +4 a direita ultrapassa 83°. No último quadro ambas voltam a 0°. O perfil leste sobrepõe parte dos dois eixos, o que limita a inspeção de folgas. Pivôs, emissores e animador do jogo continuam os originais.

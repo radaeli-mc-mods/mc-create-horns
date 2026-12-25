@@ -30,7 +30,7 @@ Revisão do original em `495ba6d`, mod 0.3.0-beta.1, Minecraft 1.21.1, NeoForge 
 
 ## 1 · Apoiar os ressonadores e fechar a junta · alta
 
-No perfil leste da prancha, uma linha de fundo separa o [berço](../../src/main/resources/assets/create_horns/models/block/airship_tyfon/block_front.json) das [cornetas](../../src/main/resources/assets/create_horns/models/block/airship_tyfon/bell_left.json). As duas selas terminam em Y 5. Entre Z local 4 e 13, as faces inferiores ficam em Y 5,5, 6 e 6,5. Mesmo no ponto mais próximo sobra 0,5 px. Na divisa dos blocos, as duas raízes móveis encontram os tubos fixos em Z 0 sem sobreposição longitudinal.
+No perfil leste da prancha, uma linha de fundo separa o [berço](../../shared/src/main/resources/assets/create_horns/models/block/airship_tyfon/block_front.json) das [cornetas](../../shared/src/main/resources/assets/create_horns/models/block/airship_tyfon/bell_left.json). As duas selas terminam em Y 5. Entre Z local 4 e 13, as faces inferiores ficam em Y 5,5, 6 e 6,5. Mesmo no ponto mais próximo sobra 0,5 px. Na divisa dos blocos, as duas raízes móveis encontram os tubos fixos em Z 0 sem sobreposição longitudinal.
 
 - [x] Assentar cada corneta pela seção de 6 px, com contato em Z local 6–8 e pequeno encaixe acima de Y 6. Preservar as bases independentes. Verificar se a raiz precisa de um encaixe interno ao voltar do recuo, sem sobrepor duas faces externas iguais.
 - **Aceite** — nos dois perfis, cada apoio toca a respectiva corneta em repouso e em movimento. Conferir com luz atrás, sobretudo no retorno. A faixa central entre os tubos continua aberta.
@@ -44,7 +44,7 @@ Na vista superior, cada tubo alterna ferro, cobre, latão, cobre e latão. A cin
 
 ## 3 · Preservar os indicadores e a descarga · alta
 
-No vídeo, a agulha parte da zona inferior em 0,5 s, sobe até 1,5 s e volta em 7,5 s. Os anéis brancos cruzam as bocas, mas deixam o instrumento visível. O [ponteiro](../../src/main/resources/assets/create_horns/models/block/airship_tyfon/needle.json) tem rotação de repouso própria e gira em torno de (15,5 / 9 / 8). A válvula de alívio fica no lado oposto.
+No vídeo, a agulha parte da zona inferior em 0,5 s, sobe até 1,5 s e volta em 7,5 s. Os anéis brancos cruzam as bocas, mas deixam o instrumento visível. O [ponteiro](../../shared/src/main/resources/assets/create_horns/models/block/airship_tyfon/needle.json) tem rotação de repouso própria e gira em torno de (15,5 / 9 / 8). A válvula de alívio fica no lado oposto.
 
 - [x] Conservar o recuo de 0,4 px com dois ticks de defasagem, as saídas em Z −16, o alívio em (0 / 9 / 8), notas e tempos 9/24/53. O segundo anel começa no tick 4 do ataque. Preservar essa diferença em relação ao recuo.
 - **Aceite** — observar alternância pelas duas saídas, agulha em movimento e retorno da válvula após o jato lateral. Verificar o ciclo nas duas laterais.
@@ -58,13 +58,13 @@ A traseira usa um bloco cheio. A dianteira ocupa 16 × 14 × 16 px. Em X 8 e Y 9
 
 ## Fontes e limites
 
-As medidas em pixels usam o modelo norte em repouso. Conferi o [gerador](../../blockbench/tools/build_horns.py), a [montagem do item](../../src/main/resources/assets/create_horns/models/block/airship_tyfon/item.json), o [animador](../../src/main/java/com/radaeli/create_horns/client/anim/AirshipTyfonAnimator.java) e as [partículas](../../src/main/java/com/radaeli/create_horns/client/render/HornParticles.java). A seleção parte de [HornDefinitions](../../src/main/java/com/radaeli/create_horns/registry/HornDefinitions.java), com rotação em [HornShapes](../../src/main/java/com/radaeli/create_horns/content/HornShapes.java) e consulta em [LargeHornBlock](../../src/main/java/com/radaeli/create_horns/content/LargeHornBlock.java).
+As medidas em pixels usam o modelo norte em repouso. Conferi o [gerador](../../blockbench/tools/build_horns.py), a [montagem do item](../../shared/src/main/resources/assets/create_horns/models/block/airship_tyfon/item.json), o [animador](../../common/src/main/java/com/radaeli/create_horns/client/anim/AirshipTyfonAnimator.java) e as [partículas](../../shared/src/main/java/com/radaeli/create_horns/client/render/HornParticles.java). A seleção parte de [HornDefinitions](../../shared/src/main/java/com/radaeli/create_horns/registry/HornDefinitions.java), com rotação em [HornShapes](../../shared/src/main/java/com/radaeli/create_horns/content/HornShapes.java) e consulta em [LargeHornBlock](../../shared/src/main/java/com/radaeli/create_horns/content/LargeHornBlock.java).
 
 O clipe do catálogo mostra a original numa gravação anterior. A versão exata da captura não está confirmada. Os tempos indicam amostras aproximadas do vídeo. As referências do Create vêm dos modelos instalados. As previsões da mira vêm da geometria. Manter o original disponível e reservar a NEW para comando, sem promoção.
 
 ## Implementação da prévia NEW
 
-[Prancha offline](../models/previews/airship_tyfon.png) · [Ficha da prévia](../models/airship_tyfon.md) · [Teste de geometria e seleção](../../src/test/java/com/radaeli/create_horns/content/AirshipTyfonShapeTest.java)
+[Prancha offline](../models/previews/airship_tyfon.png) · [Ficha da prévia](../models/airship_tyfon.md) · [Teste de geometria e seleção](../../targets/1.21.1/neoforge/src/test/java/com/radaeli/create_horns/content/AirshipTyfonShapeTest.java)
 
 1. As selas chegam a Y 6,25 entre Z local 6 e 8, entrando 0,25 px no degrau de 6 px em repouso. A raiz móvel de 3 px entra 0,75 px no encaixe fixo de 4 px. O teste compara a fresta antiga e acompanha as duas junções com o animador durante ataque, sustentação e retorno.
 2. Uma [cinta estreita de cobre](#reflexos-no-latão-da-prévia) separa a expansão de latão do pescoço, como na original. O cobre também marca a transição para o aro. Os perfis da prancha mostram as selas em contato e a frente conserva as duas cavidades separadas. A prancha também mostra o ponteiro na zona vermelha e a válvula estendida em poses simuladas.

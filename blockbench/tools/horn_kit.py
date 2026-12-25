@@ -24,7 +24,7 @@ import numpy as np
 from PIL import Image
 
 PROJECT = Path(__file__).resolve().parents[2]
-ASSETS = PROJECT / 'src/main/resources/assets/create_horns'
+ASSETS = PROJECT / 'shared/src/main/resources/assets/create_horns'
 MODID = 'create_horns'
 SHEET = 32  # texture sheet size; UV space is 0..16 so 1 texel = 0.5 UV = 1 model px
 

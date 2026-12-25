@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import build_sounds as bs  # noqa: E402
 
 SOURCE = bs.ROOT / "build/audio-synth/clips"
-ASSETS = bs.ROOT / "src/main/resources/assets" / bs.MOD_ID
+ASSETS = bs.ROOT / "shared/src/main/resources/assets" / bs.MOD_ID
 SOUNDS = ASSETS / "sounds/horns"
 UNTUNED_NOTE = 12  # HornTuning.DEFAULT: also played by the plain horn.<id>.<part> events
 MUFFLE = (f"lowpass=f={bs.MUFFLE_CUTOFF_HZ}:poles=2,lowpass=f={bs.MUFFLE_CUTOFF_HZ}:poles=2,"

@@ -30,7 +30,7 @@ Revisão do original em `495ba6d`, mod 0.3.0-beta.1, Minecraft 1.21.1, NeoForge 
 
 ## 1 · Dar curso às venezianas · alta
 
-A [lâmina central](../../src/main/resources/assets/create_horns/models/block/submarine_klaxon/louver_mid.json) mede 10 × 2 × 1 px e gira em torno da borda superior, em Z 3,5. A 50°, a quina inferior dianteira chega a Z ≈ 1,65, calculado por 3,5 − 2 sen(50°) − 0,5 cos(50°). As [barras verticais internas](../../src/main/resources/assets/create_horns/models/block/submarine_klaxon/block.json) ocupam Z 1–2. Há interseção geométrica de cerca de 0,35 px nessa pose. O clipe frontal em 3,5 s mostra as lâminas abertas, mas não permite medir cintilação.
+A [lâmina central](../../shared/src/main/resources/assets/create_horns/models/block/submarine_klaxon/louver_mid.json) mede 10 × 2 × 1 px e gira em torno da borda superior, em Z 3,5. A 50°, a quina inferior dianteira chega a Z ≈ 1,65, calculado por 3,5 − 2 sen(50°) − 0,5 cos(50°). As [barras verticais internas](../../shared/src/main/resources/assets/create_horns/models/block/submarine_klaxon/block.json) ocupam Z 1–2. Há interseção geométrica de cerca de 0,35 px nessa pose. O clipe frontal em 3,5 s mostra as lâminas abertas, mas não permite medir cintilação.
 
 - [x] Afastar a proteção das lâminas sem mudar os pivôs. Testar o recuo da face posterior das barras ou avançar a grade inteira, mantendo as amarrações. Conferir também as posições além do ângulo nominal durante o impulso.
 - **Aceite** — acompanhar cada lâmina de perfil e na diagonal durante um ciclo completo, sem atravessar a grade. Preservar as três faixas horizontais visíveis em repouso.
@@ -39,7 +39,7 @@ A [lâmina central](../../src/main/resources/assets/create_horns/models/block/su
 
 Na vista superior, o teto de 4 × 4 px ocupa X 6–10 e Z 7–11. O poste noroeste termina em X 6 e Z 7. No plano Y 15, só um ponto do poste toca a tampa. O mesmo ocorre nos outros três cantos. Em 1,5 e 2,5 s do vídeo a luz vermelha e o reflexo amarelo são visíveis entre os postes. A crítica geral de excesso de peças não justifica retirar a proteção.
 
-- [x] Estender a aba superior até apoiar nos quatro cantos. Manter a altura livre de 3 px e a área de giro da [lâmpada](../../src/main/resources/assets/create_horns/models/block/submarine_klaxon/lamp.json).
+- [x] Estender a aba superior até apoiar nos quatro cantos. Manter a altura livre de 3 px e a área de giro da [lâmpada](../../shared/src/main/resources/assets/create_horns/models/block/submarine_klaxon/lamp.json).
 - **Aceite** — ver superfície de apoio em cada poste pelo topo. Pela frente e pelos dois perfis, distinguir o sinal apagado, o vermelho ativo e a passagem do refletor sem contato lateral.
 
 ## 3 · Diferenciar carcaça, grade e estado ativo · média
@@ -58,13 +58,13 @@ A caixa de (1 / 1 / 1) a (15 / 16 / 16) chega à altura do farol em toda a largu
 
 ## Fontes e limites
 
-As medidas em pixels usam o modelo norte em repouso. Conferi o [gerador](../../blockbench/tools/build_horns.py), a [montagem do item](../../src/main/resources/assets/create_horns/models/block/submarine_klaxon/item.json), o [animador](../../src/main/java/com/radaeli/create_horns/client/anim/SubmarineKlaxonAnimator.java) e as [partículas](../../src/main/java/com/radaeli/create_horns/client/render/HornParticles.java). A seleção parte de [HornDefinitions](../../src/main/java/com/radaeli/create_horns/registry/HornDefinitions.java), com rotação em [HornShapes](../../src/main/java/com/radaeli/create_horns/content/HornShapes.java) e consulta em [HornBlock](../../src/main/java/com/radaeli/create_horns/content/HornBlock.java).
+As medidas em pixels usam o modelo norte em repouso. Conferi o [gerador](../../blockbench/tools/build_horns.py), a [montagem do item](../../shared/src/main/resources/assets/create_horns/models/block/submarine_klaxon/item.json), o [animador](../../common/src/main/java/com/radaeli/create_horns/client/anim/SubmarineKlaxonAnimator.java) e as [partículas](../../shared/src/main/java/com/radaeli/create_horns/client/render/HornParticles.java). A seleção parte de [HornDefinitions](../../shared/src/main/java/com/radaeli/create_horns/registry/HornDefinitions.java), com rotação em [HornShapes](../../shared/src/main/java/com/radaeli/create_horns/content/HornShapes.java) e consulta em [HornBlock](../../shared/src/main/java/com/radaeli/create_horns/content/HornBlock.java).
 
 O clipe do catálogo mostra a original numa gravação anterior. A versão exata da captura não está confirmada. Os tempos indicam amostras aproximadas do vídeo. As referências do Create vêm dos modelos instalados. As previsões da mira vêm da geometria. Manter o original disponível e reservar a NEW para comando, sem promoção.
 
 ## Implementação da prévia NEW
 
-[Prancha offline](../models/previews/submarine_klaxon.png) · [Ficha da prévia](../models/submarine_klaxon.md) · [Teste de geometria e seleção](../../src/test/java/com/radaeli/create_horns/content/SubmarineKlaxonShapeTest.java)
+[Prancha offline](../models/previews/submarine_klaxon.png) · [Ficha da prévia](../models/submarine_klaxon.md) · [Teste de geometria e seleção](../../targets/1.21.1/neoforge/src/test/java/com/radaeli/create_horns/content/SubmarineKlaxonShapeTest.java)
 
 1. A grade avançou 1 px, para Z 0–1. As quatro amarrações chegam à moldura em Z 3. Mesmo considerando o raio completo da lâmina, a folga é de pelo menos 3,5 − √4,25 − 1 ≈ 0,438 px. O teste reproduz a interseção antiga aos 50° e acompanha as três lâminas com o animador, inclusive durante o impulso.
 2. A tampa de 6 × 6 px cobre a seção inteira dos quatro postes. O vão vertical de 3 px permanece livre. O teste compara o contato pontual antigo ao apoio novo e verifica os raios da lente e do refletor em relação aos cantos internos dos postes.

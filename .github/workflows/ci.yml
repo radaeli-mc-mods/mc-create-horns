@@ -4,6 +4,7 @@ on:
   workflow_dispatch:
 permissions: {contents: read}
 jobs:
+  # tests every target with all the mods it supports, and inspects its JAR
   ci:
     uses: radaeli-mc-mods/mc-ci/.github/workflows/mod-ci.yml@main
   regression:
@@ -12,19 +13,19 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - {profile: base, flag: -PnoSable}
-          - {profile: flight, flag: -PnoLoconautics}
-          - {profile: railway, flag: ''}
+        profile: [base, flight]
     steps:
       - uses: actions/checkout@v7
         with: {persist-credentials: false}
       - uses: radaeli-mc-mods/mc-ci/actions/setup-build@main
-        with: {java: '21'}
-      - run: chmod +x gradlew && ./gradlew test ${{ matrix.flag }} --console=plain --stacktrace
+        with:
+          java: |
+            17
+            21
+      - run: ./gradlew check-neoforge-1.21.1-${{ matrix.profile }} --console=plain --stacktrace
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: regression-${{ matrix.profile }}
-          path: build/reports/tests/test
+          path: targets/1.21.1/neoforge/build/profiles/${{ matrix.profile }}/reports/tests/test
           if-no-files-found: ignore

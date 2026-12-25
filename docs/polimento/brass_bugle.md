@@ -34,12 +34,12 @@ Revisão do original em `495ba6d`, mod 0.3.0-beta.1, Minecraft 1.21.1, NeoForge 
 
 No perfil leste da prancha, a faixa superior de cobre termina em Z 9,5. A manopla ocupa o mesmo intervalo de profundidade, Z 8,5–9,5, em outro plano de X. No clipe, entre 0,5 e 1,5 s, o punho sobe e se destaca da faixa. Fechado, volta a formar uma mancha de cobre com ela. O excesso de detalhes apontado para o catálogo se concentra aqui. Os quatro trechos do tubo desenham a volta e precisam do vão central.
 
-- [x] Pintar a faixa superior diretamente no [tubo](../../src/main/resources/assets/create_horns/models/block/brass_bugle/loop.json). Manter a curva, o encaixe lateral, o bocal de entrada e a manopla projetada.
+- [x] Pintar a faixa superior diretamente no [tubo](../../shared/src/main/resources/assets/create_horns/models/block/brass_bugle/loop.json). Manter a curva, o encaixe lateral, o bocal de entrada e a manopla projetada.
 - **Aceite** — a quatro blocos pelo lado da válvula, reconhecer o punho fechado, o giro e a volta. Ver a parede por dentro da espiral de perfil e distinguir entrada e campânula no ícone.
 
 ## 2 · Unir a luz do latão · média
 
-Na frente offline, as barras verticais da [boca](../../src/main/resources/assets/create_horns/models/block/brass_bugle/bell.json) alternam tons várias vezes nos 6 px da abertura. O topo repete o brilho nos degraus. A borda de 1 px e a profundidade de 2 px já separam a boca do fundo escuro.
+Na frente offline, as barras verticais da [boca](../../shared/src/main/resources/assets/create_horns/models/block/brass_bugle/bell.json) alternam tons várias vezes nos 6 px da abertura. O topo repete o brilho nos degraus. A borda de 1 px e a profundidade de 2 px já separam a boca do fundo escuro.
 
 - [x] Usar um reflexo curto no alto, laterais de tom estável e sombra interna. Fazer a luz acompanhar os cotovelos da espiral sem reiniciar em cada segmento.
 - **Aceite** — manter a abertura de 6 × 6 px destacada de frente. Nos dois perfis e no topo, a transição entre trechos deve acompanhar a dobra, sem faixas alternadas.
@@ -60,13 +60,13 @@ A caixa de (4 / 0 / 1) a (13 / 14 / 16) inclui o centro vazio. Na direção de X
 
 ## Fontes e limites
 
-As medidas em pixels usam o modelo norte em repouso. Conferi o [gerador](../../blockbench/tools/build_horns.py), a [montagem do item](../../src/main/resources/assets/create_horns/models/block/brass_bugle/item.json), o [animador](../../src/main/java/com/radaeli/create_horns/client/anim/BrassBugleAnimator.java) e as [partículas](../../src/main/java/com/radaeli/create_horns/client/render/HornParticles.java). A seleção parte de [HornDefinitions](../../src/main/java/com/radaeli/create_horns/registry/HornDefinitions.java), com rotação em [HornShapes](../../src/main/java/com/radaeli/create_horns/content/HornShapes.java) e consulta em [HornBlock](../../src/main/java/com/radaeli/create_horns/content/HornBlock.java).
+As medidas em pixels usam o modelo norte em repouso. Conferi o [gerador](../../blockbench/tools/build_horns.py), a [montagem do item](../../shared/src/main/resources/assets/create_horns/models/block/brass_bugle/item.json), o [animador](../../common/src/main/java/com/radaeli/create_horns/client/anim/BrassBugleAnimator.java) e as [partículas](../../shared/src/main/java/com/radaeli/create_horns/client/render/HornParticles.java). A seleção parte de [HornDefinitions](../../shared/src/main/java/com/radaeli/create_horns/registry/HornDefinitions.java), com rotação em [HornShapes](../../shared/src/main/java/com/radaeli/create_horns/content/HornShapes.java) e consulta em [HornBlock](../../shared/src/main/java/com/radaeli/create_horns/content/HornBlock.java).
 
 O clipe do catálogo é anterior à rodada. A versão exata da gravação não está confirmada. Os tempos em segundos são aproximados. Os números de quadro acima referem-se às novas tomadas no cliente. As medições de profundidade dos raios usam a geometria em repouso.
 
 ## Rodada NEW · implementação e revisão offline
 
-[Prancha da prévia](../models/previews/brass_bugle.png) · [Ficha da prévia](../models/brass_bugle.md) · [Raios de seleção](../../src/test/java/com/radaeli/create_horns/content/BrassBugleShapeTest.java)
+[Prancha da prévia](../models/previews/brass_bugle.png) · [Ficha da prévia](../models/brass_bugle.md) · [Raios de seleção](../../targets/1.21.1/neoforge/src/test/java/com/radaeli/create_horns/content/BrassBugleShapeTest.java)
 
 - [x] **1 e 2.** A cinta superior virou uma faixa de cobre de um texel no centro do tubo. A inferior continua em relevo. Na vista superior, a manopla fica separada do tubo. No perfil leste fechado, a manopla ainda se projeta sobre a faixa pintada. O reflexo do aro se concentra no alto e a parede interna escurece em torno do vão de 6 × 6 px.
 - [x] **3.** Os pivôs, o emissor e o animador continuam compartilhados com a original. As poses offline mostram o braço erguido e a expansão da boca. Não demonstram a folga ao longo do ciclo completo.

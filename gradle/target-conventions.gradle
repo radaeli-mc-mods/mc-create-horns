@@ -1,0 +1,51 @@
+// Applied by every loader project (targets/<minecraft>/<loader>/build.gradle), after its loader plugin.
+// Identity comes from the root gradle.properties, versions from targets/<minecraft>/gradle.properties.
+def repo = rootProject.file('../..').canonicalFile
+def identity = new Properties()
+new File(repo, 'gradle.properties').withInputStream { identity.load(it) }
+identity.findAll { key, value -> key.startsWith('mod_') }.each { key, value ->
+    ext.set(key, providers.gradleProperty(key).getOrElse(value))
+}
+ext.repoDir = repo
+ext.loaderId = project.name
+
+group = mod_group_id
+version = "${mod_version}+${minecraft_version}-${loaderId}"
+base.archivesName = 'horns-and-whistles'
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(java_version as int)
+    withSourcesJar()
+}
+
+// Code and assets common to every target go straight into its JAR.
+sourceSets.main {
+    java.srcDirs new File(repo, 'common/src/main/java'), new File(repo, 'shared/src/main/java')
+    resources.srcDir new File(repo, 'shared/src/main/resources')
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = java_version as int
+}
+
+// The clips are most of the JAR and are already in the main one.
+tasks.named('sourcesJar') {
+    exclude '**/*.ogg'
+}
+
+tasks.named('processResources') {
+    def expanded = [
+            version          : "${mod_version}+${minecraft_version}",
+            mod_id           : mod_id,
+            mod_name         : mod_name,
+            mod_description  : mod_description,
+            mod_authors      : mod_authors,
+            mod_license      : mod_license,
+            minecraft_version: minecraft_version
+    ] + (findProperty('metadataProperties') ?: [:])
+    inputs.properties(expanded)
+    filesMatching(['META-INF/neoforge.mods.toml', 'META-INF/mods.toml', 'fabric.mod.json', 'pack.mcmeta']) {
+        expand(expanded)
+    }
+}

@@ -30,7 +30,7 @@ Revisão do original em `495ba6d`, mod 0.3.0-beta.1, Minecraft 1.21.1, NeoForge 
 
 ## 1 · Reduzir as faixas nas raízes · média
 
-Na vista de cima offline há cinco cintas de latão entre o ferro das raízes e o dos alargamentos. Nas peças [4](../../src/main/resources/assets/create_horns/models/block/diesel_train_horn/chime_4.json) e [5](../../src/main/resources/assets/create_horns/models/block/diesel_train_horn/chime_5.json), cinta e alargamento têm a mesma seção de 3 × 3 px e se tocam. Em 0,5 s do clipe, as listras douradas da fileira superior se parecem com a borda de mais uma saída. A repetição funcional de cinco instrumentos justifica o número de tubos.
+Na vista de cima offline há cinco cintas de latão entre o ferro das raízes e o dos alargamentos. Nas peças [4](../../shared/src/main/resources/assets/create_horns/models/block/diesel_train_horn/chime_4.json) e [5](../../shared/src/main/resources/assets/create_horns/models/block/diesel_train_horn/chime_5.json), cinta e alargamento têm a mesma seção de 3 × 3 px e se tocam. Em 0,5 s do clipe, as listras douradas da fileira superior se parecem com a borda de mais uma saída. A repetição funcional de cinco instrumentos justifica o número de tubos.
 
 - [x] Unificar a seção de 3 × 3 px das duas traseiras em ferro ou reduzir o contraste da cinta. Nas frontais, preservar o encontro com o coletor e concentrar o latão nas bocas. Manter o desnível dos cotovelos e os diferentes comprimentos.
 - **Aceite** — no perfil, identificar o sentido de cada fileira pela expansão. No topo e no ícone, distinguir três prolongamentos à frente e dois atrás.
@@ -44,7 +44,7 @@ Na vista frontal ortográfica há um intervalo de 1 px entre vizinhas. Cada aro 
 
 ## 3 · Conferir o recuo sobre o apoio · alta
 
-A [flange do coletor](../../src/main/resources/assets/create_horns/models/block/diesel_train_horn/manifold.json) assenta em Y 5, Z 9–11. O suporte fixo cobre Z 8–15. Mesmo com o recuo nominal de 1,5 px, a flange continua sobre ele. Já a boca 4 parte de Z 14 e pode chegar perto da parede em Z 16. A tomada do catálogo mostra as saídas frontais ativas em 1,5 s e o fim da emissão em 7,5 s. Ela não resolve a distância ao painel.
+A [flange do coletor](../../shared/src/main/resources/assets/create_horns/models/block/diesel_train_horn/manifold.json) assenta em Y 5, Z 9–11. O suporte fixo cobre Z 8–15. Mesmo com o recuo nominal de 1,5 px, a flange continua sobre ele. Já a boca 4 parte de Z 14 e pode chegar perto da parede em Z 16. A tomada do catálogo mostra as saídas frontais ativas em 1,5 s e o fim da emissão em 7,5 s. Ela não resolve a distância ao painel.
 
 - [x] Conservar o recuo conjunto, a vibração individual e os cinco emissores nas saídas em Z 0/1/3 para norte e Z 14/13 para sul. Manter notas e tempos 9/12/31. Examinar a traseira no ataque e a base na volta.
 - **Aceite** — as raízes permanecem conectadas, a boca longa superior não atravessa a parede e cada jato parte do seu lado do conjunto.
@@ -58,18 +58,18 @@ A caixa de (1 / 0 / 0) a (15 / 14 / 16) inclui toda a região entre os cotovelos
 
 ## Fontes e limites
 
-As medidas em pixels usam o modelo norte em repouso. Conferi o [gerador](../../blockbench/tools/build_horns.py), a [montagem do item](../../src/main/resources/assets/create_horns/models/block/diesel_train_horn/item.json), o [animador](../../src/main/java/com/radaeli/create_horns/client/anim/DieselTrainHornAnimator.java) e as [partículas](../../src/main/java/com/radaeli/create_horns/client/render/HornParticles.java). A seleção parte de [HornDefinitions](../../src/main/java/com/radaeli/create_horns/registry/HornDefinitions.java), com rotação em [HornShapes](../../src/main/java/com/radaeli/create_horns/content/HornShapes.java) e consulta em [HornBlock](../../src/main/java/com/radaeli/create_horns/content/HornBlock.java).
+As medidas em pixels usam o modelo norte em repouso. Conferi o [gerador](../../blockbench/tools/build_horns.py), a [montagem do item](../../shared/src/main/resources/assets/create_horns/models/block/diesel_train_horn/item.json), o [animador](../../common/src/main/java/com/radaeli/create_horns/client/anim/DieselTrainHornAnimator.java) e as [partículas](../../shared/src/main/java/com/radaeli/create_horns/client/render/HornParticles.java). A seleção parte de [HornDefinitions](../../shared/src/main/java/com/radaeli/create_horns/registry/HornDefinitions.java), com rotação em [HornShapes](../../shared/src/main/java/com/radaeli/create_horns/content/HornShapes.java) e consulta em [HornBlock](../../shared/src/main/java/com/radaeli/create_horns/content/HornBlock.java).
 
 O clipe do catálogo mostra a original numa gravação anterior. A versão exata da captura não está confirmada. Os tempos indicam amostras aproximadas do vídeo. As referências do Create vêm dos modelos instalados. As previsões da mira vêm da geometria. Manter o original disponível e reservar a NEW para comando, sem promoção.
 
 ## Implementação da prévia
 
-[Ficha da NEW](../models/diesel_train_horn.md) · [Vistas offline](../models/previews/diesel_train_horn.png) · [Movimento simulado](../models/previews/diesel_train_horn_anim.png) · [Regressão](../../src/test/java/com/radaeli/create_horns/content/DieselTrainHornShapeTest.java)
+[Ficha da NEW](../models/diesel_train_horn.md) · [Vistas offline](../models/previews/diesel_train_horn.png) · [Movimento simulado](../models/previews/diesel_train_horn_anim.png) · [Regressão](../../targets/1.21.1/neoforge/src/test/java/com/radaeli/create_horns/content/DieselTrainHornShapeTest.java)
 
 1. **Silhueta.** As três cintas dianteiras passam a ferro. Nas duas traseiras, a cinta e o alargamento formam uma única peça. A prévia usa 40 cubos e mantém os cinco comprimentos e o desnível dos cotovelos.
 2. **Saídas.** As cinco bordas de latão recebem um ponto claro no alto, sombra interna e fundo escuro. A barra do coletor perde as fileiras de rebites. Na prancha offline ainda se contam três cavidades frontais e duas traseiras.
 3. **Encaixe.** Com o animador do jogo, a menor altura dos quatro cantos de cada pé chegou a ficar 0,096 e 0,094 px acima do coletor. Os dois cotovelos agora começam em Y 8,75. A face norte do quinto recua 0,125 px para evitar sobreposição com o coletor. Em 360 amostras com a mesma fase inicial, a parte mais baixa de cada pé permaneceu pelo menos 0,15 px dentro do ferro. Mantidos o recuo, os emissores, as notas e os tempos 9/12/31.
-4. **Mira.** O [contorno](../../src/main/java/com/radaeli/create_horns/registry/HornOutlines.java) mantém abertos os cinco aros e os intervalos entre bocas. O teste cobre as cavidades, as bordas, o vão superior, o coletor em Z 8 e a entrada em Z 10 nas seis direções. A colisão continua sendo a caixa original.
+4. **Mira.** O [contorno](../../shared/src/main/java/com/radaeli/create_horns/registry/HornOutlines.java) mantém abertos os cinco aros e os intervalos entre bocas. O teste cobre as cavidades, as bordas, o vão superior, o coletor em Z 8 e a entrada em Z 10 nas seis direções. A colisão continua sendo a caixa original.
 
 O teste com o animador usa as matrizes das peças e um ciclo de 90 ticks. A medição geométrica não comprova visibilidade da junta, origem aparente dos jatos nem passagem manual em jogo.
 

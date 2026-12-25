@@ -1,12 +1,12 @@
 allprojects {
-    afterEvaluate {
+    if (name == 'neoforge') afterEvaluate {
         def id = project.property('reviewId')
         def mount = project.property('reviewMount')
         def take = project.property('reviewTake')
         assert id ==~ /[a-z0-9_]+/
         assert take ==~ /[a-zA-Z0-9_-]+/
         assert mount in ['double', 'wall', 'up']
-        def folder = project.file("build/horn-review/$id/$take")
+        def folder = new File(project.repoDir, "build/horn-review/$id/$take")
         assert new File(folder, 'game/saves/review/level.dat').isFile()
         sourceSets.showcase.java.srcDir new File(folder, 'src')
         neoForge.runs.showcase {

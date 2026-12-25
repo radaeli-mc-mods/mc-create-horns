@@ -18,7 +18,7 @@ const chosen = hornsFromArgs();
 const unordered = chosen.filter((h) => !ORDER.includes(h));
 if (unordered.length) throw new Error(`add to ORDER: ${unordered.join(', ')}`);
 
-const names = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/main/resources/assets/create_horns/lang/pt_br.json'), 'utf8'));
+const names = JSON.parse(fs.readFileSync(path.join(ROOT, 'shared/src/main/resources/assets/create_horns/lang/pt_br.json'), 'utf8'));
 const pressTest = process.argv.includes('--press');
 const HOLD_SECONDS = 9;
 const NOTE_SECONDS = 2;

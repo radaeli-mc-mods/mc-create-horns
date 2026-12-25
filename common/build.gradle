@@ -1,0 +1,42 @@
+// Code without Minecraft. Compiled and tested alone here; each target compiles these sources into its own JAR.
+plugins {
+    id 'java-library'
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(17)
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // The versions the game brings: JOML from 1.20.1, the older one.
+    compileOnly 'org.joml:joml:1.10.5'
+    compileOnly 'org.jetbrains:annotations:24.1.0'
+    testImplementation 'org.joml:joml:1.10.5'
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.11.4'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 17
+}
+
+test {
+    useJUnitPlatform()
+    testLogging {
+        events 'failed', 'skipped'
+        exceptionFormat 'full'
+    }
+}
+
+// Timing report for the Doppler core; only prints, never fails on time.
+tasks.register('dopplerBenchmark', JavaExec) {
+    group = 'verification'
+    mainClass = 'com.radaeli.create_horns.client.sound.doppler.DopplerBenchmark'
+    classpath = sourceSets.test.runtimeClasspath
+    javaLauncher = javaToolchains.launcherFor(java.toolchain)
+}

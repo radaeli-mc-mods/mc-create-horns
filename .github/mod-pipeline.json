@@ -2,10 +2,11 @@
   "$schema": "https://raw.githubusercontent.com/radaeli-mc-mods/mc-ci/main/schemas/mod-pipeline.schema.json",
   "displayName": "Create: Horns n' Whistles",
   "java": [
+    17,
     21
   ],
   "checks": [
-    "test"
+    ":common:check"
   ],
   "curseforge": {
     "projectId": "1879662",
@@ -14,9 +15,9 @@
   "targets": [
     {
       "id": "neoforge-1.21.1",
-      "task": "build",
+      "task": "verify-neoforge-1.21.1",
       "files": [
-        "build/libs/horns-and-whistles-neoforge-*.jar"
+        "targets/1.21.1/neoforge/build/libs/horns-and-whistles-*+1.21.1-neoforge.jar"
       ],
       "loaders": [
         "neoforge"

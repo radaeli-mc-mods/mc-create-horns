@@ -1,198 +1,66 @@
+// Runs the wrapper of each target with its own JDK. The targets themselves are builds of their own, in targets/<minecraft>.
 plugins {
-    id 'net.neoforged.moddev' version '2.0.144'
+    id 'java-base'
 }
 
-group = mod_group_id
-version = mod_version
+def windows = System.getProperty('os.name').startsWith('Windows')
+def wrapper = windows ? ['cmd.exe', '/d', '/c', '.\\gradlew.bat'] : ['sh', './gradlew']
 
-base {
-    archivesName = 'horns-and-whistles-neoforge'
-}
+def targets = [
+        'neoforge-1.21.1': [minecraft: '1.21.1', loader: 'neoforge', java: 21, check: 'test',
+                            // name -> flags of the other test profiles
+                            profiles: [flight: ['-PnoLoconautics'], base: ['-PnoSable']]],
+]
 
-java {
-    toolchain.languageVersion = JavaLanguageVersion.of(java_version as int)
-    withSourcesJar()
-}
-
-repositories {
-    mavenCentral()
-    maven { url = 'https://maven.createmod.net' }
-    maven { url = 'https://maven.ithundxr.dev/snapshots' }
-    maven { url = 'https://api.modrinth.com/maven'; content { includeGroup 'maven.modrinth' } }
-}
-
-// Dev-run-only mods: on the run classpath, never on the compile/published classpath nor bundled in our JAR.
-sourceSets {
-    showcase {
-        compileClasspath += sourceSets.main.output
-        runtimeClasspath += sourceSets.main.output
-    }
-}
-
-configurations {
-    localRuntime
-    runtimeClasspath.extendsFrom localRuntime
-    testRuntimeClasspath.extendsFrom localRuntime
-    testCompileOnly.extendsFrom compileOnly
-    showcaseCompileOnly.extendsFrom compileOnly
-    showcaseImplementation.extendsFrom implementation
-    showcaseRuntimeOnly.extendsFrom runtimeOnly, localRuntime
-}
-
-// Same local baselines as the other Create/Aeronautics addons in this workspace; never bundled in our JAR.
-// Create is a hard dependency (on the dev runtime); Aeronautics and Sable are optional: compile-only, plus
-// localRuntime so dev runs load them (their jar-in-jar modules — simulated, offroad, aeronautics, veil,
-// sable companion/rapier — are unpacked by FML from the outer jars). Pass -PnoSable to run without them.
-// Jar-in-jar libraries (Flywheel, Ponder, ...) are extracted from each mod JAR for compilation.
-def extractTasks = []
-['create', 'aeronautics', 'sable'].each { name ->
-    def localJar = file(property("${name}_jar"))
-    def coordinates = name == 'create' ? "com.simibubi.create:create-${minecraft_version}:${create_maven_version}" :
-            "maven.modrinth:${name == 'aeronautics' ? 'oWaK0Q19' : 'sable'}:${property(name + '_version_id')}"
-    def resolved = localJar.isFile() ? files(localJar) : configurations.detachedConfiguration(dependencies.create(coordinates))
-    if (!localJar.isFile()) resolved.transitive = false
-    def destination = layout.buildDirectory.dir("local-mod-dependencies/${name}")
-    extractTasks.add(tasks.register("extract${name.capitalize()}CompileJars", Sync) {
-        from { resolved.collect { zipTree(it).matching { include 'META-INF/jarjar/*.jar' } } }
-        eachFile { details -> details.path = details.name }
-        includeEmptyDirs = false
-        into destination
-    })
-    dependencies {
-        if (name == 'create') {
-            implementation files(resolved)
-        } else {
-            compileOnly files(resolved)
-            if (!project.hasProperty('noSable')) localRuntime files(resolved)
-        }
-        compileOnly files { fileTree(destination.get().asFile) { include '*.jar' } }
-        if (name == 'create' || !project.hasProperty('noSable')) {
-            testRuntimeOnly files { fileTree(destination.get().asFile) { include '*.jar' } }
+def previous = []
+def run = { String name, String kind, String about, Map target, List<String> arguments ->
+    def launcher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(target.java) }
+    def task = tasks.register(name, Exec) {
+        group = kind
+        description = about
+        workingDir "targets/${target.minecraft}"
+        commandLine wrapper + arguments + ["-Pmod_version=${mod_version}", '--console=plain']
+        doFirst {
+            environment 'JAVA_HOME', launcher.get().metadata.installationPath.asFile.absolutePath
         }
     }
+    // one at a time: each starts a Gradle and a game of its own
+    def before = previous.collect()
+    task.configure { mustRunAfter before }
+    previous << task
+    return task
 }
 
-// Optional integration: compile against Loconautics, load it in dev runs, never bundle it.
-def loconauticsJar = file(loconautics_jar)
-def loconauticsFiles = loconauticsJar.isFile() ? files(loconauticsJar) :
-        configurations.detachedConfiguration(dependencies.create("maven.modrinth:VeDZqxHa:${loconautics_version_id}"))
-if (!loconauticsJar.isFile()) loconauticsFiles.transitive = false
-dependencies {
-    compileOnly files(loconauticsFiles)
-    if (!project.hasProperty('noSable') && !project.hasProperty('noLoconautics')) localRuntime files(loconauticsFiles)
-    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
-    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.11.4'
-    testImplementation 'org.mockito:mockito-core:5.14.2'
-    // The showcase loads as its own mod in tests. Test classes join the tested mod's module, so none may be in a
-    // showcase package: Java refuses to start when two modules have the same one.
-    testImplementation sourceSets.showcase.output
+def checks = []
+def builds = []
+def verifies = []
+targets.each { id, target ->
+    def check = run("check-${id}", 'verification', "Tests ${id}", target, [":${target.loader}:${target.check}"])
+    checks << check
+    target.profiles.each { profile, flags ->
+        checks << run("check-${id}-${profile}", 'verification', "Tests ${id} in the ${profile} profile", target,
+                [":${target.loader}:${target.check}"] + flags)
+    }
+    def build = run("build-${id}", 'build', "Builds the production JAR of ${id}", target, [":${target.loader}:assemble"])
+    builds << build
+    def verify = tasks.register("verify-${id}", Exec) {
+        group = 'verification'
+        description = "Tests and builds ${id}, then inspects its production JAR"
+        dependsOn check, build
+        commandLine 'node', 'tools/verify-jar.mjs', '--minecraft', target.minecraft, '--loader', target.loader,
+                '--java', target.java, '--version', mod_version,
+                "targets/${target.minecraft}/${target.loader}/build/libs/horns-and-whistles-${mod_version}+${target.minecraft}-${target.loader}.jar"
+    }
+    verifies << verify
 }
 
-test {
-    dependsOn tasks.jar
-    useJUnitPlatform()
-    inputs.files(fileTree('docs/concepts') { include '*/v01.bbmodel' })
-    systemProperty 'create_horns.concepts', file('docs/concepts').absolutePath
-    maxHeapSize = '3G'
-    workingDir layout.buildDirectory.dir('unit-test-work')
-    doFirst { workingDir.mkdirs() }
-    jvmArgumentProviders.add(new CommandLineArgumentProvider() {
-        @Override
-        Iterable<String> asArguments() {
-            def agent = configurations.testRuntimeClasspath.files.find { it.name.startsWith('byte-buddy-agent-') }
-            def args = []
-            if (agent != null) args.add("-javaagent:${agent.absolutePath}")
-            args.add("-Dcreate_horns.modJar=${tasks.jar.archiveFile.get().asFile.absolutePath}")
-            return args
-        }
-    })
-    testLogging {
-        events 'failed', 'skipped'
-        exceptionFormat 'full'
-    }
-    afterSuite { desc, result ->
-        if (!desc.parent) {
-            println "Test summary: ${result.testCount} executed, ${result.successfulTestCount} passed, ${result.failedTestCount} failed, ${result.skippedTestCount} skipped"
-            if (result.testCount == 0) {
-                throw new GradleException('No tests were executed')
-            }
-        }
-    }
-    outputs.doNotCacheIf('Gradle 8.11.1 cannot reliably pack binary test results on Windows') {
-        System.getProperty('os.name').startsWith('Windows')
-    }
-}
-
-// Timing report for the Doppler core; only prints, never fails on time. The core has no game types, so it runs without Minecraft.
-tasks.register('dopplerBenchmark', JavaExec) {
+tasks.register('checkAll') {
     group = 'verification'
-    mainClass = 'com.radaeli.create_horns.client.sound.doppler.DopplerBenchmark'
-    classpath = files(sourceSets.main.output, sourceSets.test.output)
-    javaLauncher = javaToolchains.launcherFor(java.toolchain)
+    description = 'Tests the common code and every target, in every profile'
+    dependsOn ':common:check', checks
 }
-
-neoForge {
-    version = neoforge_version
-    addModdingDependenciesTo sourceSets.showcase
-
-    mods {
-        "${mod_id}" {
-            sourceSet sourceSets.main
-        }
-        "${mod_id}_showcase" {
-            sourceSet sourceSets.showcase
-        }
-    }
-
-    unitTest {
-        enable()
-        testedMod = mods[mod_id]
-        loadedMods = [mods[mod_id], mods["${mod_id}_showcase"]]
-    }
-
-    runs {
-        client {
-            client()
-            gameDirectory = project.file('runs/client')
-            loadedMods = [mods."${mod_id}"]
-        }
-        showcase {
-            client()
-            gameDirectory = project.file('runs/client')
-            loadedMods = [mods."${mod_id}", mods."${mod_id}_showcase"]
-        }
-        server {
-            server()
-            gameDirectory = project.file('runs/server')
-            programArgument '--nogui'
-            loadedMods = [mods."${mod_id}"]
-        }
-    }
-}
-
-processResources {
-    def properties = [
-        version: "${mod_version}+${minecraft_version}",
-        mod_id: mod_id,
-        mod_name: mod_name,
-        mod_description: mod_description,
-        mod_authors: mod_authors,
-        mod_license: mod_license,
-        minecraft_version: minecraft_version,
-        neoforge_version: neoforge_version,
-        neoforge_loader_version_range: neoforge_loader_version_range
-    ]
-    inputs.properties(properties)
-    filesMatching('META-INF/neoforge.mods.toml') {
-        expand(properties)
-    }
-    filesMatching('pack.mcmeta') {
-        expand(properties)
-    }
-}
-
-tasks.withType(JavaCompile).configureEach {
-    dependsOn extractTasks
-    options.encoding = 'UTF-8'
-    options.release = java_version as int
+tasks.register('buildAll') {
+    group = 'build'
+    description = 'Tests, builds and inspects every target'
+    dependsOn ':common:check', verifies
 }

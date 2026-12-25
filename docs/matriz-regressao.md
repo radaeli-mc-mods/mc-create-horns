@@ -1,18 +1,18 @@
 # Matriz de regressão do Create Horns
 
-**Suíte automatizada implementada (mod 0.3.0-beta.2 em Minecraft 1.21.1, NeoForge 21.1.236, Java 21 e Create 6.0.10).** Os cenários determinísticos rodam em JUnit 5 via `.\gradlew test`; apenas as verificações perceptivas (`CLI-02` escuta, `VIS-02` captura in-game e `MAO-08` inspeção visual em primeira/terceira pessoa) permanecem como revisão manual complementar.
+**Suíte automatizada implementada (mod 0.3.0-beta.2 em Minecraft 1.21.1, NeoForge 21.1.236, Java 21 e Create 6.0.10).** Os cenários determinísticos rodam em JUnit 5 via `.\gradlew checkAll`; apenas as verificações perceptivas (`CLI-02` escuta, `VIS-02` captura in-game e `MAO-08` inspeção visual em primeira/terceira pessoa) permanecem como revisão manual complementar.
 
 ## Execução automatizada e perfis
 
 ```powershell
 $env:GRADLE_USER_HOME = "$PWD\.gradle-create_horns"
-.\gradlew test                  # Ferrovia (Create + Sable + Aeronautics + Loconautics)
-.\gradlew test -PnoLoconautics  # Voo (Create + Sable + Aeronautics)
-.\gradlew test -PnoSable        # Base (somente Create)
-.\gradlew build                 # Artefato de produção completo
+.\gradlew :common:check check-neoforge-1.21.1  # Ferrovia (Create + Sable + Aeronautics + Loconautics)
+.\gradlew check-neoforge-1.21.1-flight         # Voo (Create + Sable + Aeronautics)
+.\gradlew check-neoforge-1.21.1-base           # Base (somente Create)
+.\gradlew buildAll                             # Artefato de produção completo
 ```
 
-A CI em `.github/workflows/ci.yml` executa os três perfis (`base` com `-PnoSable`, `flight` com `-PnoLoconautics` e `railway` sem flags) em toda PR, além do workflow compartilhado `mc-ci`.
+A CI em `.github/workflows/ci.yml` executa em toda PR os perfis `base` e `flight`. O Ferrovia roda no workflow compartilhado `mc-ci`, por `verify-neoforge-1.21.1`, que também inspeciona o JAR com `tools/verify-jar.mjs`. `node --test tools/verify-jar.test.mjs` estraga cópias do JAR e confere que o inspetor recusa cada uma.
 
 | Família / IDs | Classe de teste | Observação |
 |---|---|---|
@@ -48,7 +48,7 @@ A CI em `.github/workflows/ci.yml` executa os três perfis (`base` com `-PnoSabl
 | `AFI-01` | `tuning/TunableHornTest`, `studio/TuningSiteTest` | Afinação das 15 buzinas: ajustes nas duas metades, valor salvo e sincronizado, duração por estilo, redstone e pressão; bancada `/showcase tuning` |
 | `AFI-02` | `client/tuning/TuningScreenTest` | Tela de afinação: alvo de cada nota, arraste, chips de estilo, roda do mouse, pacotes enviados, fechamento, abertura com a Wrench nas duas metades e dica ao mirar |
 | `AFI-03` | `tuning/TunableHornTest` | Wrench sem efeito no servidor, cópia pelo Clipboard e valores fora do limite |
-| `PRO-01`..`PRO-10` | `prototype/TuningBellTest` | Sinos de teste da afinação (`src/showcase`, fora do JAR): notas, acordes, painéis, persistência, toque, traduções, redstone, pressão e clipes sintetizados |
+| `PRO-01`..`PRO-10` | `prototype/TuningBellTest` | Sinos de teste da afinação (`targets/1.21.1/neoforge/src/showcase`, fora do JAR): notas, acordes, painéis, persistência, toque, traduções, redstone, pressão e clipes sintetizados |
 
 ## Como usar
 
@@ -59,7 +59,7 @@ Cada ID descreve uma família de testes. Registrar por execução o ID, perfil, 
 - **P2** cobre qualidade perceptiva, estabilidade prolongada e situações raras.
 - **JAR** inspeciona o artefato distribuído. **Lógica** usa relógio controlado e eventos observáveis. **Mundo** exige registros e mundo NeoForge. **Cliente** exige o cliente real. **MP** usa servidor dedicado com dois clientes independentes. **Revisão** exige escuta ou inspeção visual até haver referência aprovada.
 
-`.\gradlew dopplerBenchmark` mede o tempo do cálculo do Doppler por tick. Só relata: tempo de relógio varia demais para reprovar um build.
+`.\gradlew :common:dopplerBenchmark` mede o tempo do cálculo do Doppler por tick. Só relata: tempo de relógio varia demais para reprovar um build.
 
 | Perfil | Ambiente futuro | O que comparar |
 |---|---|---|
@@ -260,7 +260,7 @@ Antes de implementar, cruzar LOC-01 a LOC-04 com `LoconauticsCompatTest`, em des
 - **R2 — Água em movimento (Resolvido).** `HornVoice.isSubmergedToDryListener` e `HornParticles.submarineKlaxon` agora consultam `PositionResolver.isSubmerged`, garantindo paridade entre blocos fixos, contraptions e subníveis Sable (`CLI-03`, `VIS-03`).
 - **R3 — Limite zero (Resolvido).** `tier4MaxConcurrent = 0` passa a significar **ilimitado** em `HornService.tooManyColossal` (`if (max <= 0) return false;`), coberto explicitamente para `0`, `1` e `2` em `SOM-05`.
 - **R4 — Ambiente (Resolvido).** `build.gradle` anexa `byte-buddy-agent` via `-javaagent` (eliminando erros de pipe no sandbox Windows), isola `-PnoSable`, injeta `create_horns.modJar` e falha o build se `result.testCount == 0`.
-- **R5 — Evidência (Resolvido).** Cada ID da matriz está mapeado para asserções determinísticas em `src/test/java/` com isolamento de estado em `@AfterEach`. Revisões perceptivas (`CLI-02`, `VIS-02`, `MAO-08`) permanecem complementares via `showcase`/capturas.
+- **R5 — Evidência (Resolvido).** Cada ID da matriz está mapeado para asserções determinísticas em `common/src/test/java/` com isolamento de estado em `@AfterEach`. Revisões perceptivas (`CLI-02`, `VIS-02`, `MAO-08`) permanecem complementares via `showcase`/capturas.
 - **R6 — Redstone e tecla (Resolvido).** `HornBlockEntity.updateRedstone` agora verifica `!VehicleHornHolds.isHeld(server, source)` antes de liberar o som, evitando que o desligamento da redstone corte uma buzina ainda segurada pela tecla de veículo (`VehicleAndTrainCompatTest.vei04PlacedRedstoneAndVehicleKey`).
 
 ## Ordem proposta

@@ -8,7 +8,7 @@
       "args": [
         "--no-daemon",
         "--no-parallel",
-        "build",
+        "buildAll",
         "--console=plain"
       ],
       "options": {
@@ -28,15 +28,15 @@
     {
       "label": "Create Horns: Run NeoForge Client",
       "type": "process",
-      "command": "${workspaceFolder}\\gradlew.bat",
+      "command": "${workspaceFolder}\\targets\\1.21.1\\gradlew.bat",
       "args": [
         "--no-daemon",
         "--no-parallel",
-        "runClient",
+        ":neoforge:runClient",
         "--console=plain"
       ],
       "options": {
-        "cwd": "${workspaceFolder}",
+        "cwd": "${workspaceFolder}\\targets\\1.21.1",
         "env": {
           "GRADLE_USER_HOME": "${workspaceFolder}\\.gradle-create_horns"
         }
@@ -52,15 +52,15 @@
     {
       "label": "Create Horns: Run Showcase Client",
       "type": "process",
-      "command": "${workspaceFolder}\\gradlew.bat",
+      "command": "${workspaceFolder}\\targets\\1.21.1\\gradlew.bat",
       "args": [
         "--no-daemon",
         "--no-parallel",
-        "runShowcase",
+        ":neoforge:runShowcase",
         "--console=plain"
       ],
       "options": {
-        "cwd": "${workspaceFolder}",
+        "cwd": "${workspaceFolder}\\targets\\1.21.1",
         "env": {
           "GRADLE_USER_HOME": "${workspaceFolder}\\.gradle-create_horns"
         }

@@ -12,7 +12,7 @@ O mod não tem `node_modules` próprio: todas as dependências vêm do motor.
 
 ### Dependência temporária
 
-Até o merge da [PR #1 do motor](https://github.com/radaeli-mc-mods/mc-mods-media-kit/pull/1), o checkout precisa estar na branch `feat/pastel-theme-and-mod-resources` (renders a partir de `src/main/resources`). Depois do merge, basta o `main`. O commit do motor usado em cada render fica em `tools/media-kit/assets/renders/provenance.json`.
+Até o merge da [PR #1 do motor](https://github.com/radaeli-mc-mods/mc-mods-media-kit/pull/1), o checkout precisa estar na branch `feat/pastel-theme-and-mod-resources` (renders a partir de `shared/src/main/resources`). Depois do merge, basta o `main`. O commit do motor usado em cada render fica em `tools/media-kit/assets/renders/provenance.json`.
 
 ## Onde o motor é procurado
 

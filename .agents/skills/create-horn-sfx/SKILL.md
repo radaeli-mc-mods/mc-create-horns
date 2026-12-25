@@ -17,8 +17,8 @@ Fluxo ponta a ponta para produzir e integrar o SFX de qualquer `<horn_id>` do ca
 ## Pré-requisitos do projeto
 
 - **Pipeline de áudio:** [build_sounds.py](../../../tools/audio/build_sounds.py) e guia [audio-src/README.md](../../../audio-src/README.md) (Python 3.10+ e `ffmpeg`/`ffprobe` no PATH).
-- **Definições e timings:** [HornDefinitions.java](../../../src/main/java/com/radaeli/create_horns/registry/HornDefinitions.java).
-- **Reprodução e crossfade:** [HornVoice.java](../../../src/main/java/com/radaeli/create_horns/client/HornVoice.java) (`CROSSFADE_TICKS = 3`, handoff em `startTicks - CROSSFADE_TICKS`) e [HornSoundInstance.java](../../../src/main/java/com/radaeli/create_horns/client/sound/HornSoundInstance.java) (crossfade equal-power).
+- **Definições e timings:** [HornDefinitions.java](../../../shared/src/main/java/com/radaeli/create_horns/registry/HornDefinitions.java).
+- **Reprodução e crossfade:** [HornVoice.java](../../../shared/src/main/java/com/radaeli/create_horns/client/HornVoice.java) (`CROSSFADE_TICKS = 3`, handoff em `startTicks - CROSSFADE_TICKS`) e [HornSoundInstance.java](../../../shared/src/main/java/com/radaeli/create_horns/client/sound/HornSoundInstance.java) (crossfade equal-power).
 - **Script de análise da skill:** [analyze_takes.py](./scripts/analyze_takes.py).
 
 > **Nota Windows/Sandbox:** se `python` apontar para o alias da Microsoft Store (`WindowsApps\python.exe`), o sandbox pode falhar ao executá-lo; execute comandos `python` com bypass de sandbox quando necessário.
@@ -125,7 +125,7 @@ Com o take escolhido e as orientações de timbre do usuário:
 ## Etapa 6 — Implementação no jogo e ajuste de timings
 
 1. Converta as durações reais exibidas pelo `--check` em ticks do Minecraft (`20 ticks = 1.0 s`, `round(dur_s * 20)`):
-   - **`three_part`:** atualize `.timing(startTicks, minSustainTicks, endTicks)` em [HornDefinitions.java](../../../src/main/java/com/radaeli/create_horns/registry/HornDefinitions.java):
+   - **`three_part`:** atualize `.timing(startTicks, minSustainTicks, endTicks)` em [HornDefinitions.java](../../../shared/src/main/java/com/radaeli/create_horns/registry/HornDefinitions.java):
      - `startTicks = round(start_dur_s * 20)` — **obrigatório bater com `start.ogg`**, pois `HornVoice` faz o handoff em `startTicks - CROSSFADE_TICKS`. Se `startTicks` ficar maior que o clipe real, surge um buraco/blip entre `start` e `loop`.
      - `endTicks = round(end_dur_s * 20)` — alinha o encerramento do servidor e o envelope de animação com a cauda real de `end.ogg`.
    - **`oneshot`:** atualize `.oneshotTicks(round(oneshot_dur_s * 20))`.
@@ -133,7 +133,7 @@ Com o take escolhido e as orientações de timbre do usuário:
 3. Compile e valide a suíte de regressão (catálogo, `sounds.json`, OGGs e ciclos por nota):
    ```powershell
    $env:GRADLE_USER_HOME = "$PWD\.gradle-create_horns"
-   .\gradlew test
+   .\gradlew check-neoforge-1.21.1
    ```
    Confirme `BUILD SUCCESSFUL` com 0 falhas e 0 testes ignorados.
 

@@ -42,7 +42,7 @@ A crítica geral ao excesso de modelagem não se confirmou aqui. Dos 14 cubos, c
 
 - [x] Tornar a saída de som visível mantendo o disco de 6 × 6 px.
 
-Na [frente](../../runs/scooter_beep-review/diag01/frente.png), o centro de latão parece um botão. A causa aparece no [modelo da grade](../../src/main/resources/assets/create_horns/models/block/scooter_beep/grille.json) e no [atlas](../../src/main/resources/assets/create_horns/textures/block/scooter_beep/atlas.png). A face de 4 × 4 usa as colunas 24–27 e linhas 0–3 do atlas, contando do zero. Os dois texels quase pretos da fenda ficam em (25, 1) e (26, 1). **A tampa de 2 × 2 cobre os dois.** Como tampa e grade se movem juntas, a vibração não revela a fenda de frente.
+Na [frente](../../runs/scooter_beep-review/diag01/frente.png), o centro de latão parece um botão. A causa aparece no [modelo da grade](../../shared/src/main/resources/assets/create_horns/models/block/scooter_beep/grille.json) e no [atlas](../../shared/src/main/resources/assets/create_horns/textures/block/scooter_beep/atlas.png). A face de 4 × 4 usa as colunas 24–27 e linhas 0–3 do atlas, contando do zero. Os dois texels quase pretos da fenda ficam em (25, 1) e (26, 1). **A tampa de 2 × 2 cobre os dois.** Como tampa e grade se movem juntas, a vibração não revela a fenda de frente.
 
 Primeiro, testar duas fendas horizontais curtas nas fileiras expostas acima e abaixo da tampa. Manter um pixel de ferro nas pontas e conferir se as fendas se distinguem da sombra inferior. Evitar barras adicionais. Se o centro ainda dominar, comparar uma variante com a tampa menos saliente.
 
