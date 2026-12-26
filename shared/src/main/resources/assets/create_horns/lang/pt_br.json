@@ -67,11 +67,10 @@
   "create_horns.goggles.siren.armed": "Armada",
   "create_horns.goggles.siren.disarmed": "Desarmada",
   "create_horns.goggles.siren.airspeed": "Velocidade do ar: %s blocos/s",
-  "create_horns.goggles.siren.obstructed": "Obstruída: a hélice precisa de ar livre",
   "create_horns.tuning.mode": "Modo",
   "create_horns.mode.redstone": "Redstone",
   "create_horns.mode.redstone.tooltip": "Toca com o sinal de redstone, como todas as outras buzinas.",
   "create_horns.mode.wind": "Velocidade",
-  "create_horns.mode.wind.tooltip": "Toca com a velocidade do veículo do Aeronautics: começa em 15 blocos/s e chega ao pico em 35. O sinal de redstone arma a sirene; sem ele, ela fica desarmada e não toca. A hélice precisa de ar livre.",
+  "create_horns.mode.wind.tooltip": "Toca com a velocidade do veículo do Aeronautics: começa em 15 blocos/s e chega ao pico em 35. O sinal de redstone arma a sirene; sem ele, ela fica desarmada e não toca.",
   "create_horns.goggles.siren.mode": "Modo: %s"
 }

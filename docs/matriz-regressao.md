@@ -59,7 +59,7 @@ A contraption é conferida com o Flywheel ligado no Fabric e desligado no Forge:
 | `VIS-07`, `VIS-08` | `content/NewHornShapeTest` | Jericho Siren, Ocean Liner Whistle e British Twin Whistle: seleção, colisão, folgas e retorno ao repouso |
 | `VIS-09` | `client/anim/JerichoSirenAnimatorTest` | Hélice da Jericho no ritmo do som: tom medido nos clipes, 256 RPM, proporção no Expressivo, parada em meia-volta |
 | `VENTO-01`, `VENTO-02` | `common`: `api/WindCurveTest`, `client/anim/JerichoSirenWindTest` | Jericho no modo Velocidade: curva de velocidade e giro livre |
-| `VENTO-03`..`VENTO-06` | `content/WindSirenTest`, `client/tuning/TuningScreenTest` | Jericho no modo Velocidade: armar, tocar, obstrução, recarga e troca de modo, com um veículo simulado |
+| `VENTO-03`..`VENTO-06` | `content/WindSirenTest`, `client/tuning/TuningScreenTest` | Jericho no modo Velocidade: armar, tocar, blocos em volta, recarga e troca de modo, com um veículo simulado |
 | `VIS-KLAXON` | `content/KlaxonHornPreviewBlockTest` | Folga do rotor, UVs, seleção e colisão da prévia da Classic Klaxon |
 | `VIS-DUAL` | `content/CarDualHornPreviewBlockTest` | Encaixe móvel, malha, seleção e colisão da prévia da Dual Snail Horn |
 | `VIS-BUGLE` | `content/BrassBuglePreviewBlockTest` | Abertura da espiral, comando e boca |
@@ -220,7 +220,7 @@ Valores extraídos de `HornDefinitions`. Comparar com uma referência revisada a
 | VENTO-01 | P1 · Lógica | Jericho no modo Velocidade: silêncio abaixo de 15 blocos/s, 15 níveis em partes iguais até 35, e 1 bloco/s de folga ao cair de nível. | T | — | — |
 | VENTO-02 | P1 · Lógica + Cliente | A hélice acompanha a velocidade mesmo desarmada, até 256 RPM em 35 blocos/s, e perde giro aos poucos. | T | — | — |
 | VENTO-03 | P1 · Mundo | O sinal só arma. A velocidade conta ao longo do eixo da sirene, inclinado com o veículo. Clique, tecla de veículo, apito e contraption do Create não a tocam. | T | — | — |
-| VENTO-04 | P1 · Mundo | Bloco colado à hélice ou até 16 blocos à frente impede o toque. A checagem ocorre na partida do veículo e após mudança em bloco vizinho, no máximo uma por segundo. | T | — | — |
+| VENTO-04 | P1 · Mundo | Blocos colados à hélice ou à frente dela não impedem o toque. | T | — | — |
 | VENTO-05 | P1 · Mundo | Continua armada após recarregar, não salva o vento do momento e não fica tocando depois de descarregada. | T | — | — |
 | VENTO-06 | P1 · Mundo + Cliente | Só a Jericho tem os modos Redstone e Velocidade na tela, e só onde há veículos de blocos. O padrão é Redstone. Trocar de modo não deixa som preso e preserva o tipo de toque. Sem o Sable, uma sirene salva em Velocidade toca pelo redstone. No cliente real, conferir as tooltips dos dois modos em inglês e português. | T | — | — |
 
