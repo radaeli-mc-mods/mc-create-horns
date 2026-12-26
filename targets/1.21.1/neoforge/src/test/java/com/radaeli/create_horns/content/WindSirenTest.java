@@ -4,11 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.Map;
@@ -21,11 +17,11 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo;
 import net.minecraft.world.phys.Vec3;
@@ -242,48 +238,14 @@ class WindSirenTest {
     }
 
     @Test
-    @DisplayName("VENTO-04: a wall in front or a block beside silences it; a fence, a lever and what is far away do not")
-    void openAir() {
-        world.setPowered(POS, true);
-        record Case(BlockPos pos, Block block, boolean open) {}
-        for (Case c : new Case[] {
-                new Case(POS.north(), Blocks.STONE, false),
-                new Case(POS.north(WindSirenBlockEntity.OPEN_BLOCKS), Blocks.GLASS, false),
-                new Case(POS.north(3), Blocks.STONE_SLAB, false),
-                new Case(POS.north(WindSirenBlockEntity.OPEN_BLOCKS + 1), Blocks.STONE, true),
-                new Case(POS.east(), Blocks.STONE, false),
-                new Case(POS.above(), Blocks.STONE, false),
-                new Case(POS.south(), Blocks.STONE, true), // what it is mounted on
-                new Case(POS.west(), Blocks.LEVER, true),
-                new Case(POS.west(), Blocks.OAK_FENCE, true)}) {
-            world.setBlock(c.pos(), c.block().defaultBlockState());
-            fly(0, 60);
-            fly(35, 60);
-            assertEquals(c.open(), sounds(), c.toString());
-            world.setBlock(c.pos(), Blocks.AIR.defaultBlockState());
-        }
-    }
-
-    @Test
-    @DisplayName("VENTO-04: it looks around once when the vehicle sets off, then only after a change next to it, at most once a second")
-    void looksOnce() {
+    @DisplayName("VENTO-04: blocks all around the siren and in front of it do not silence it")
+    void walledIn() {
+        for (Direction side : Direction.values()) world.setBlock(POS.relative(side), Blocks.STONE.defaultBlockState());
+        world.setBlock(POS.north(2), Blocks.STONE.defaultBlockState());
         world.setPowered(POS, true);
         fly(35, 60);
         assertTrue(sounds());
-        clearInvocations(world.level());
-        fly(35, 400);
-        verify(world.level(), never()).getBlockState(any(BlockPos.class));
-
-        world.setBlock(POS.north(), Blocks.STONE.defaultBlockState());
-        siren.updateRedstone(true); // as any neighbour update does
-        fly(35, 2);
-        assertFalse(sounds());
-        world.setBlock(POS.north(), Blocks.AIR.defaultBlockState());
-        siren.updateRedstone(true);
-        fly(35, 5);
-        assertFalse(sounds(), "less than a second later");
-        fly(35, 20);
-        assertTrue(sounds());
+        assertEquals(15, siren.signal);
     }
 
     @Test
