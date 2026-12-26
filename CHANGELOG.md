@@ -13,7 +13,7 @@ project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
-- **The Jericho Siren is now a Colossal horn** — It is louder and heard from up to 448 blocks away instead of 192, with the world effects of the other Colossal horns. The recipe is the same.
+- **The Jericho Siren is now a Colossal horn** — It is louder and heard from up to 448 blocks away instead of 192, with the world effects of the other Colossal horns except the camera shake. The recipe is the same.
 - **Larger propeller for the Jericho Siren** — It is twice the size and reaches out of the block.
 
 ### Fixed

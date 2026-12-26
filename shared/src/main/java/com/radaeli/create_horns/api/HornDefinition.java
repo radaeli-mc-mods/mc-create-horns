@@ -58,6 +58,7 @@ public final class HornDefinition implements ClipTimings {
     private final int rootKey;
     private final boolean windMode;
     private final double reach;
+    private final boolean cameraShake;
 
     private HornDefinition(Builder b) {
         this.id = b.id;
@@ -71,6 +72,7 @@ public final class HornDefinition implements ClipTimings {
         this.silent = b.silent;
         this.windMode = b.windMode;
         this.reach = b.reach;
+        this.cameraShake = b.cameraShake;
         this.tunable = b.tunedHz > 0;
         double key = tunable ? 69 + 12 * Math.log(b.tunedHz / 440) / Math.log(2) : 0;
         this.rootKey = (int) Math.round(key);
@@ -128,6 +130,8 @@ public final class HornDefinition implements ClipTimings {
     }
     /** How far its moving parts reach out of its block, in blocks. */
     public double reach() { return reach; }
+    /** Whether it shakes the camera of who is next to it. */
+    public boolean shakesCamera() { return cameraShake && tier == HornTier.COLOSSAL; }
     public List<HornNote> notes() { return notes; }
     public int defaultNote() { return defaultNote; }
     public HornNote note(int index) { return notes.get(Math.floorMod(index, notes.size())); }
@@ -232,6 +236,7 @@ public final class HornDefinition implements ClipTimings {
         private double tunedHz;
         private boolean windMode;
         private double reach;
+        private boolean cameraShake = true;
 
         private Builder(ResourceLocation id) {
             this.id = Objects.requireNonNull(id, "id");
@@ -263,6 +268,8 @@ public final class HornDefinition implements ClipTimings {
         public Builder windMode() { this.windMode = true; return this; }
         /** How far the moving parts reach out of the block, in blocks, so that they are drawn while the block is out of view. */
         public Builder reach(double blocks) { this.reach = blocks; return this; }
+        /** For a colossal horn that is not to shake the camera as the others do. */
+        public Builder noCameraShake() { this.cameraShake = false; return this; }
         public Builder notes(int defaultNote, HornNote... notes) { this.notes = List.of(notes); this.defaultNote = defaultNote; return this; }
         public Builder multiblock(HornMultiblock multiblock) { this.multiblock = multiblock; return this; }
         public Builder animator(ResourceLocation key) { this.animator = key; return this; }

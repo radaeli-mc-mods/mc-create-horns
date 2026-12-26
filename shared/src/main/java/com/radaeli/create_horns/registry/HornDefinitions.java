@@ -198,6 +198,7 @@ public final class HornDefinitions {
             .shape(Shapes.or(Block.box(4, 4, 5, 12, 12, 16), Block.box(5.5, 5.5, 0, 10.5, 10.5, 5))) // drum + hub, blades pass
             .outline(HornOutlines.JERICHO_SIREN)
             .windMode()
+            .noCameraShake() // its pilot sits right next to it for the whole dive
             .reach(0.5)
             .build());
 
