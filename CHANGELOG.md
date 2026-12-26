@@ -17,6 +17,7 @@ project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **The Jericho Siren is now a Colossal horn** — It is louder and heard from up to 448 blocks away instead of 192, with the world effects of the other Colossal horns except the camera shake. The recipe is the same.
 - **Larger propeller for the Jericho Siren** — It is twice the size and reaches out of the block.
 - **Fuller whistles** — The Ocean Liner Whistle and the British Twin Whistle now sound full of rushing steam, like the Multi-Tone Steam Whistle.
+- **Upright inventory icons** — The **Multi-Tone Steam Whistle** and the **Dual Truck Air Horn** now point up in the inventory, like the other whistles.
 
 ### Fixed
 
