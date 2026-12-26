@@ -148,6 +148,10 @@ class SableCompatTest {
         when(subLevel.lastPose()).thenReturn(lastPose);
         when(lastPose.transformPosition(Vec3.atCenterOf(plotPos))).thenReturn(new Vec3(119, 90, -40));
         assertEquals(new Vec3(119, 90, -40), resolver.previousPosition(world.level(), sableSrc));
+        // VENTO-03: the wind siren feels the speed along the way it points, as the Velocity Sensor does
+        assertEquals(0, resolver.airspeed(world.level(), sableSrc), 1e-6, "sideways");
+        when(lastPose.transformPosition(Vec3.atCenterOf(plotPos))).thenReturn(new Vec3(119, 90, -41.5));
+        assertEquals(30, resolver.airspeed(world.level(), sableSrc), 1e-6);
         when(player.chunkPosition()).thenReturn(new net.minecraft.world.level.ChunkPos(worldPos));
         assertFalse(resolver.sharesVehicle(world.level(), sableSrc, player));
         Entity seat = mock(Entity.class);
