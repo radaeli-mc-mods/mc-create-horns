@@ -65,8 +65,9 @@ public class WindSirenBlockEntity extends HornBlockEntity {
             boolean turns = !obstructed && (SPINS_DISARMED || powered);
             hornClientState().setWind(turns ? (float) Math.max(0, airspeed()) : 0);
         } else if (level instanceof ServerLevel server) {
-            wind += (HornMath.clamp(airspeed(), 0, WindCurve.FULL) - wind) * SMOOTHING;
-            if (wind < 0.01) wind = 0;
+            double now = HornMath.clamp(airspeed(), 0, WindCurve.FULL);
+            wind += (now - wind) * SMOOTHING;
+            if (Math.abs(now - wind) < 0.05) wind = now; // or a steady 35 would never quite reach the top level
             lookAround(server.getGameTime());
             play(server);
         }
