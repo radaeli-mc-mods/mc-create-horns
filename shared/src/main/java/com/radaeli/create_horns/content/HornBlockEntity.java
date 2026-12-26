@@ -68,7 +68,10 @@ public class HornBlockEntity extends HornBlockEntityBase implements HornStateHol
         if (def == null || !def.isTunable()) return;
         behaviours.add(new HornSetting(this, HornSetting.Part.NOTE));
         if (def.audioMode() != AudioMode.ONESHOT) behaviours.add(new HornSetting(this, HornSetting.Part.STYLE));
-        if (def.hasWindMode()) behaviours.add(new HornSetting(this, HornSetting.Part.MODE));
+        if (def.hasWindMode()) {
+            behaviours.add(new HornSetting(this, HornSetting.Part.MODE));
+            behaviours.add(new HornSetting(this, HornSetting.Part.SIGNAL));
+        }
     }
 
     public @Nullable HornDefinition definition() {

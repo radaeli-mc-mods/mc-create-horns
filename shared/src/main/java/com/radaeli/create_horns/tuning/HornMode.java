@@ -6,7 +6,7 @@ import java.util.Locale;
 public enum HornMode {
     /** The signal, as with every other horn. */
     REDSTONE,
-    /** The airspeed of the vehicle that carries it, while a signal arms it. */
+    /** The airspeed of the vehicle that carries it, while the siren is engaged ({@link HornTuning#engaged}). */
     WIND;
 
     public static HornMode byId(int id) {

@@ -23,7 +23,9 @@ public final class HornSetting extends BlockEntityBehaviour implements ValueSett
         /** Mood and note, set together. */
         NOTE("HornTuning"),
         STYLE("HornStyle"),
-        MODE("HornMode");
+        MODE("HornMode"),
+        /** What a signal does in {@link HornMode#WIND}. */
+        SIGNAL("HornSignal");
 
         private final BehaviourType<HornSetting> type = new BehaviourType<>();
         private final String clipboardKey;
@@ -45,6 +47,7 @@ public final class HornSetting extends BlockEntityBehaviour implements ValueSett
                 case NOTE -> new ValueSettings(tuning.mood().ordinal(), tuning.note());
                 case STYLE -> new ValueSettings(0, tuning.style().ordinal());
                 case MODE -> new ValueSettings(0, tuning.mode().ordinal());
+                case SIGNAL -> new ValueSettings(0, tuning.signalEngages() ? 1 : 0);
             };
         }
 
@@ -54,6 +57,7 @@ public final class HornSetting extends BlockEntityBehaviour implements ValueSett
                 case NOTE -> tuning.with(settings.row(), settings.value());
                 case STYLE -> tuning.with(BlastStyle.byId(settings.value()));
                 case MODE -> tuning.with(HornMode.byId(settings.value()));
+                case SIGNAL -> tuning.withSignalEngages(settings.value() == 1);
             };
         }
     }

@@ -219,10 +219,10 @@ Valores extraídos de `HornDefinitions`. Comparar com uma referência revisada a
 | SAB-03 | P1 · Mundo + Cliente | Projetar a posição anterior do subnível e reconhecer quem está sentado ou em pé nele, sem Doppler para essa pessoa. | T | — | — |
 | VENTO-01 | P1 · Lógica | Jericho no modo Velocidade: silêncio abaixo de 15 blocos/s, 15 níveis em partes iguais até 35, e 1 bloco/s de folga ao cair de nível. | T | — | — |
 | VENTO-02 | P1 · Lógica + Cliente | A hélice acompanha a velocidade mesmo desarmada, até 256 RPM em 35 blocos/s, e perde giro aos poucos. | T | — | — |
-| VENTO-03 | P1 · Mundo | O sinal só arma. A velocidade conta ao longo do eixo da sirene, inclinado com o veículo. Clique, tecla de veículo, apito e contraption do Create não a tocam. | T | — | — |
+| VENTO-03 | P1 · Mundo | O sinal só desarma ou, com o botão invertido, só arma. A velocidade conta ao longo do eixo da sirene, inclinado com o veículo. Clique, tecla de veículo, apito e contraption do Create não a tocam. | T | — | — |
 | VENTO-04 | P1 · Mundo | Blocos colados à hélice ou à frente dela não impedem o toque. | T | — | — |
 | VENTO-05 | P1 · Mundo | Continua armada após recarregar, não salva o vento do momento e não fica tocando depois de descarregada. | T | — | — |
-| VENTO-06 | P1 · Mundo + Cliente | Só a Jericho tem os modos Redstone e Velocidade na tela, e só onde há veículos de blocos. O padrão é Redstone. Trocar de modo não deixa som preso e preserva o tipo de toque. Sem o Sable, uma sirene salva em Velocidade toca pelo redstone. No cliente real, conferir as tooltips dos dois modos em inglês e português. | T | — | — |
+| VENTO-06 | P1 · Mundo + Cliente | Só a Jericho tem os modos Redstone e Velocidade na tela, e só onde há veículos de blocos. O padrão é Redstone. Trocar de modo não deixa som preso e preserva o tipo de toque e o papel do sinal. O botão do papel do sinal só aparece em Velocidade. Sem o Sable, uma sirene salva em Velocidade toca pelo redstone. No cliente real, conferir as tooltips dos dois modos em inglês e português. | T | — | — |
 
 ### Loconautics em desenvolvimento
 

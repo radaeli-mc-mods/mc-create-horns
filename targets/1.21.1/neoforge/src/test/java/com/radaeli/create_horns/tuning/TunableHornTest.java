@@ -122,6 +122,9 @@ class TunableHornTest {
             assertEquals(9, HornTuning.signal(withSignal));
             HornTuning wind = tuning.with(HornMode.WIND);
             assertEquals(wind, HornTuning.decode(HornTuning.withSignal(wind.encode(), 15)));
+            for (HornTuning swapped : List.of(tuning.withSignalEngages(true), wind.withSignalEngages(true))) {
+                assertEquals(swapped, HornTuning.decode(HornTuning.withSignal(swapped.encode(), 15)));
+            }
             for (int voice : tuning.notes()) assertTrue(voice >= 0 && voice <= HornTuning.MAX_NOTE);
         }
         assertEquals(HornTuning.DEFAULT, HornTuning.decode(-1));

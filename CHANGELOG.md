@@ -9,7 +9,7 @@ project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
-- **Speed mode for the Jericho Siren** — On a **Create Aeronautics** vehicle, the siren can now sound with the airspeed, from 15 blocks/s up to full strength at 35, while a redstone signal engages or disengages it. Pick **Redstone** (the default) or **Speed** on its tuning screen.
+- **Speed mode for the Jericho Siren** — On a **Create Aeronautics** vehicle, the siren can now sound with the airspeed, from 15 blocks/s up to full strength at 35, until a redstone signal disengages it. Pick **Redstone** (the default) or **Speed** on its tuning screen, where a button makes the signal engage it instead.
 
 ### Changed
 

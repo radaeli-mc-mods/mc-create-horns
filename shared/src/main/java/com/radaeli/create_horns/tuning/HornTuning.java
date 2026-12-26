@@ -8,8 +8,11 @@ import net.minecraft.util.Mth;
  * Setting of a tunable horn: a mood (chord), a note (semitones above the lowest one), a blast style and a mode. Everywhere a horn
  * carries a note index (block entity, contraption, packets), a tunable horn carries {@link #encode()} instead, so vehicles
  * and trains play it as tuned.
+ *
+ * @param signalEngages what a signal does in {@link HornMode#WIND}: engage the siren, or, as by default, disengage it. Kept
+ *                      in the other mode.
  */
-public record HornTuning(Mood mood, int note, BlastStyle style, HornMode mode) {
+public record HornTuning(Mood mood, int note, BlastStyle style, HornMode mode, boolean signalEngages) {
     public static final int OCTAVE = 12;
     /** Two octaves, with the recorded note in the middle. */
     public static final int MAX_NOTE = 2 * OCTAVE;
@@ -43,19 +46,28 @@ public record HornTuning(Mood mood, int note, BlastStyle style, HornMode mode) {
     }
 
     public HornTuning(Mood mood, int note, BlastStyle style) {
-        this(mood, note, style, HornMode.REDSTONE);
+        this(mood, note, style, HornMode.REDSTONE, false);
     }
 
     public HornTuning with(int moodIndex, int note) {
-        return new HornTuning(Mood.values()[Mth.clamp(moodIndex, 0, Mood.values().length - 1)], note, style, mode);
+        return new HornTuning(Mood.values()[Mth.clamp(moodIndex, 0, Mood.values().length - 1)], note, style, mode, signalEngages);
     }
 
     public HornTuning with(BlastStyle style) {
-        return new HornTuning(mood, note, style, mode);
+        return new HornTuning(mood, note, style, mode, signalEngages);
     }
 
     public HornTuning with(HornMode mode) {
-        return new HornTuning(mood, note, style, mode);
+        return new HornTuning(mood, note, style, mode, signalEngages);
+    }
+
+    public HornTuning withSignalEngages(boolean signalEngages) {
+        return new HornTuning(mood, note, style, mode, signalEngages);
+    }
+
+    /** Whether a siren in {@link HornMode#WIND} is ready to sound. */
+    public boolean engaged(boolean powered) {
+        return powered == signalEngages;
     }
 
     /** The same setting at the note closest to a playback speed. */
@@ -69,13 +81,15 @@ public record HornTuning(Mood mood, int note, BlastStyle style, HornMode mode) {
         int moods = Mood.values().length;
         int styles = BlastStyle.values().length;
         int setting = value & (1 << SIGNAL_SHIFT) - 1;
-        if (value < 0 || setting >= notes * moods * styles * HornMode.values().length) return DEFAULT;
+        int modes = HornMode.values().length;
+        if (value < 0 || setting >= notes * moods * styles * modes * 2) return DEFAULT;
         return new HornTuning(Mood.values()[setting / notes % moods], setting % notes, BlastStyle.byId(setting / (notes * moods) % styles),
-                HornMode.byId(setting / (notes * moods * styles)));
+                HornMode.byId(setting / (notes * moods * styles) % modes), setting >= notes * moods * styles * modes);
     }
 
     public int encode() {
-        return ((mode.ordinal() * BlastStyle.values().length + style.ordinal()) * Mood.values().length + mood.ordinal()) * (MAX_NOTE + 1) + note;
+        int modeAndSignal = (signalEngages ? HornMode.values().length : 0) + mode.ordinal();
+        return ((modeAndSignal * BlastStyle.values().length + style.ordinal()) * Mood.values().length + mood.ordinal()) * (MAX_NOTE + 1) + note;
     }
 
     public static int withSignal(int encoded, int signal) {
