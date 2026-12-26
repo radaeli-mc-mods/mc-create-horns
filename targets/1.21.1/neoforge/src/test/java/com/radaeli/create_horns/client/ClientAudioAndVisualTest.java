@@ -498,11 +498,17 @@ class ClientAudioAndVisualTest {
     }
 
     @Test
-    @DisplayName("VIS-04: Camera shake only on Tier 4, quadratic falloff (0/5/10 blocks), max of multiple, and pause/config")
+    @DisplayName("VIS-04: Camera shake only on Tier 4 without the Jericho Siren, quadratic falloff (0/5/10 blocks), max of multiple, and pause/config")
     void vis04CameraShake() {
         HornSource t3 = HornSource.fixed(UUID.randomUUID());
         ClientHornManager.onStart(new HornStartPayload(t3, HornDefinitions.TRUCK_AIRHORN.id(),
                 Vec3.ZERO, HornTuning.DEFAULT.encode(), 1f, HornPhase.SUSTAIN, 0, 160f, 1f, false));
+        client.tickClient();
+        assertEquals(0f, ClientTickBridge.shakeStrength(client.level().getGameTime()));
+
+        ClientHornManager.onStart(new HornStartPayload(HornSource.fixed(UUID.randomUUID()), HornDefinitions.JERICHO_SIREN.id(),
+                Vec3.ZERO, HornTuning.DEFAULT.encode(), 1f, HornPhase.SUSTAIN, 0, 448f, 1f, false));
+        client.setCameraPos(Vec3.ZERO);
         client.tickClient();
         assertEquals(0f, ClientTickBridge.shakeStrength(client.level().getGameTime()));
 

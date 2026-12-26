@@ -40,7 +40,7 @@ Every horn works on static blocks, **Create** trains and contraptions, and, on M
 - **Range & tuning:** `320–448` blocks (`Submarine Klaxon` 320, `Cargo Ship Foghorn` 384, `Airship Tyfon` and `Jericho Siren` 448) · **25 notes and 4 chords**.
 - **Crafting:** **Cargo Ship Foghorn**, **Airship Tyfon** and **Jericho Siren** via **Mechanical Crafters**; **Submarine Klaxon** via **Sequenced Assembly**.
 - **Mechanics:** **Cargo Ship Foghorn** and **Airship Tyfon** are **2-block multiblocks**; **Submarine Klaxon** fits in 1 block (`waterlogged`) and switches to a **muffled underwater alarm** for listeners on dry land when submerged. The **Jericho Siren** spins up as it wails and winds down when released; on a **Create Aeronautics** vehicle it can be set to **Speed** instead, where the airspeed sounds it and redstone disengages or engages it.
-- **World impact:** Animals look (**48 blocks**) and flee (**32 blocks**); wakes villagers (**32 blocks**) and **sleeping players** (**24 blocks**), plus a **gentle camera shake** within **10 blocks**.
+- **World impact:** Animals look (**48 blocks**) and flee (**32 blocks**); wakes villagers (**32 blocks**) and **sleeping players** (**24 blocks**), plus a **gentle camera shake** within **10 blocks** (not from the **Jericho Siren**).
 
 ### Trains & Vehicles
 
@@ -73,7 +73,7 @@ Client options live in `config/create_horns-client.toml` and server options in `
 | `maxInstances` | Client | `24` | Max simultaneous horns audible (farthest cut first) |
 | `dopplerEnabled` / `dopplerStrength` | Client | `true` / `1.0` | Horns sound higher while approaching and lower while moving away; strength goes from `0` to `2` |
 | `advancedTuningPanel` | Client | `false` | Musical names in the tuning screen (`Major`, `C#5`) instead of the simple ones (`Happy`, `C#`) |
-| `cameraShake` / `cameraShakeIntensity` | Client | `true` / `1.0` | Gentle screen shake within 10 blocks of Tier 4 horns |
+| `cameraShake` / `cameraShakeIntensity` | Client | `true` / `1.0` | Gentle screen shake within 10 blocks of Tier 4 horns, except the Jericho Siren |
 | `particleDensity` | Client | `1.0` | Multiplier for horn particles (`0` disables) |
 | `rangeMultiplier` / `volumeMultiplier` | Server | `1.0` / `1.0` | Global multipliers applied on top of per-tier and per-horn values |
 | `tier1`–`tier4` (`volume`, `maxDistance`, `effects`) | Server | Per tier | Per-tier volume, range, and world-effect radii (`0` disables) |

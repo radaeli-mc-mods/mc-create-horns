@@ -15,6 +15,7 @@ A escolha só aparece quando há um mod que faz veículos de blocos, hoje o Sabl
 - **Hélice** gira com o vento também desarmada, até 256 RPM em 35 blocos/s.
 - **Blocos em volta** não atrapalham: ela toca em qualquer lugar do veículo.
 - **Alcance:** 448 blocos em linha reta, contando a altura. Acima de 320, o Sable não envia o veículo ao cliente, e o servidor manda a posição e a força do som. Sem ninguém a bordo, o Sable descarrega o veículo quando ele sai da distância de simulação dos jogadores (na horizontal), e o som para.
+- **Câmera:** é a única Colossal que não a faz tremer, em nenhum modo, porque o piloto fica ao lado dela o mergulho todo.
 - Os óculos de engenheiro mostram o modo, se está armada e a velocidade.
 - Clique, tecla `H`, apito de trem e contraptions do Create não a tocam neste modo.
 

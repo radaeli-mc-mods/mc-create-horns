@@ -20,7 +20,6 @@ import com.radaeli.create_horns.api.HornDefinition;
 import com.radaeli.create_horns.api.HornPhase;
 import com.radaeli.create_horns.api.HornRegistry;
 import com.radaeli.create_horns.api.HornSource;
-import com.radaeli.create_horns.api.HornTier;
 import com.radaeli.create_horns.client.sound.doppler.ListenerMotion;
 import com.radaeli.create_horns.config.HornsClientConfig;
 import com.radaeli.create_horns.config.HornsServerConfig;
@@ -236,7 +235,7 @@ public final class ClientHornManager {
     static float shakeStrength(long now) {
         float strength = 0f;
         for (HornVoice voice : VOICES.values()) {
-            if (voice.definition.tier() != HornTier.COLOSSAL || voice.distance() > 10) continue;
+            if (!voice.definition.shakesCamera() || voice.distance() > 10) continue;
             float falloff = 1f - (float) voice.distance() / 10f;
             strength = Math.max(strength, voice.envelope(now) * falloff * falloff);
         }
