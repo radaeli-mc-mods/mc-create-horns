@@ -279,6 +279,29 @@ class WindSirenTest {
     }
 
     @Test
+    @DisplayName("NET-12: 400 blocks away, every level reaches the listener without starting the siren again")
+    void heardFromAfar() {
+        world.addPlayer(UUID.randomUUID(), Vec3.atCenterOf(POS).add(0, 0, 400));
+        fly(16, 30);
+        fly(35, 60);
+        var starts = packets.ofType(HornStartPayload.class);
+        assertFalse(starts.getFirst().sync());
+        assertEquals(1, starts.stream().filter(start -> !start.sync()).count());
+        int before = 0;
+        for (HornStartPayload start : starts) {
+            assertTrue(HornTuning.signal(start.note()) > before, "only what changed");
+            before = HornTuning.signal(start.note());
+        }
+        assertEquals(15, before);
+
+        packets.clear();
+        world.addPlayer(UUID.randomUUID(), Vec3.atCenterOf(POS).add(0, 440, 0));
+        fly(35, 8);
+        assertEquals(1, packets.ofType(HornStartPayload.class).size());
+        assertEquals(15, HornTuning.signal(packets.ofType(HornStartPayload.class).getFirst().note()), "joined at the level of now");
+    }
+
+    @Test
     @DisplayName("VENTO-04: blocks all around the siren and in front of it do not silence it")
     void walledIn() {
         for (Direction side : Direction.values()) world.setBlock(POS.relative(side), Blocks.STONE.defaultBlockState());

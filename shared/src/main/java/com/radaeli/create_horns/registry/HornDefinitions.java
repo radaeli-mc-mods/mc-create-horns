@@ -185,12 +185,12 @@ public final class HornDefinitions {
             .outline(HornOutlines.SUBMARINE_KLAXON)
             .build());
 
-    // --- Tier 3, never recorded: see tools/audio/synth/drafts.mjs ---
+    // --- Never recorded: see tools/audio/synth/drafts.mjs ---
 
     public static final HornDefinition JERICHO_SIREN = HornRegistry.register(HornDefinition.builder(id("jericho_siren"))
-            .tier(HornTier.HEAVY)
-            .maxDistance(192)
-            .volume(0.71f)
+            .tier(HornTier.COLOSSAL)
+            .maxDistance(448) // a dive is heard from the ground
+            .volume(1.0f)
             .timing(40, 10, 55)
             .pulse(82) // turns of the shaft per second
             .tuned(410.0)

@@ -386,6 +386,13 @@ final class HornVoice implements HornSoundInstance.GainSource {
 
     // --- pressure of tunable horns ---
 
+    /** The signal in an encoded tuning, if it is the one sounding. Used while the horn's block is not at hand. */
+    boolean takeSignal(HornDefinition definition, int encoded) {
+        if (tuning == null || finished || stopFadeTicks >= 0 || definition != this.definition || !tuning.equals(HornTuning.decode(encoded))) return false;
+        signal = HornTuning.signal(encoded);
+        return true;
+    }
+
     private void followPressure(ClientLevel level, long now) {
         if (tuning == null) return;
         PositionResolver resolver = PositionResolvers.get(source.kind());

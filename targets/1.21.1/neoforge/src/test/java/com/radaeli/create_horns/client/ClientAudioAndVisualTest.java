@@ -3,6 +3,7 @@ package com.radaeli.create_horns.client;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.IntConsumer;
 
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.client.sounds.SoundBufferLibrary;
@@ -126,6 +127,28 @@ class ClientAudioAndVisualTest {
         ConfigTestSupport.setClient("sound.masterVolume", 0.0);
         client.tickClient();
         assertEquals(0f, ClientHornManager.stateFor(src).audibleGain(), 0.001f);
+    }
+
+    @Test
+    @DisplayName("NET-12: A sync for a horn that sounds takes over its signal and nothing else; one for a stopped horn starts it")
+    void net12SignalFromTheServer() {
+        HornSource src = HornSource.fixed(UUID.randomUUID());
+        HornDefinition siren = HornDefinitions.JERICHO_SIREN;
+        int expressive = HornTuning.DEFAULT.with(BlastStyle.EXPRESSIVE).encode();
+        IntConsumer sync = signal -> ClientHornManager.onStart(new HornStartPayload(src, siren.id(), new Vec3(400, 0, 0),
+                HornTuning.withSignal(expressive, signal), 1f, HornPhase.SUSTAIN, 0, siren.maxDistance(), siren.volume(), true));
+        sync.accept(1);
+        client.advance(20);
+        int played = client.playedSounds().size();
+        assertTrue(ClientHornManager.stateFor(src).audibleGain() > 0, "heard at 400 blocks");
+        assertEquals(1 / 15f, ClientHornManager.stateFor(src).pressure(), 0.01f);
+        sync.accept(15);
+        client.advance(20);
+        assertEquals(played, client.playedSounds().size());
+        assertEquals(1, ClientHornManager.stateFor(src).pressure(), 0.01f);
+        ClientHornManager.onStop(new HornStopPayload(src));
+        sync.accept(15);
+        assertTrue(client.playedSounds().size() > played);
     }
 
     /** Gain of a horn sounding {@code blocks} away from the camera, with the volume and range of its definition. */

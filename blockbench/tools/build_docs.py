@@ -289,7 +289,7 @@ INTENT = {
                    ('outline', 'rest pose', 'flange, casing, ribs, closed louvers, grille with ties and beacon cage')],
     ),
     'jericho_siren': dict(
-        title='Jericho Siren (`jericho_siren`) - Tier 3', size='~16 x 28 x 18 px (the propeller reaches out of the block)',
+        title='Jericho Siren (`jericho_siren`) - Tier 4', size='~16 x 28 x 18 px (the propeller reaches out of the block)',
         summary='Two pitched blades with brass tips drive a copper impeller through one shaft. Four corner posts '
                 'leave the 3 px window behind the brass ring open on every side.',
         intent=[

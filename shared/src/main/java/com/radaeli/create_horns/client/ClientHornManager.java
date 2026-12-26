@@ -61,6 +61,8 @@ public final class ClientHornManager {
         HornDefinition def = HornRegistry.get(payload.hornId());
         if (level == null || def == null) return;
         checkLevel(level);
+        HornVoice sounding = VOICES.get(payload.source());
+        if (payload.sync() && sounding != null && sounding.takeSignal(def, payload.note())) return;
         if (previewing(payload.source())) endPreview();
         HornVoice previous = VOICES.remove(payload.source());
         // Let the previous handheld clip finish even if two server beats arrive close together.

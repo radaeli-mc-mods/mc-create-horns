@@ -48,6 +48,7 @@ A contraption é conferida com o Flywheel ligado no Fabric e desligado no Forge:
 | `SAB-01`..`SAB-03` | `compat/SableCompatTest` | Subníveis Sable/Aeronautics (ignorado no perfil Base via assumption) |
 | `LOC-01`..`LOC-04` | `LoconauticsCompatTest` | Mixins, consist, caldeira e chegada Loconautics (ignorado sem o mod) |
 | `NET-01`..`NET-06` | `server/NetworkAndObserverTest` | Ida e volta dos 9 pacotes, chaves `HornSource`, late-join e posição móvel |
+| `NET-12` | `tuning/TunableHornTest`, `client/ClientAudioAndVisualTest`, `content/WindSirenTest` | Sinal de uma buzina distante |
 | `NET-11` | `PacketFormatTest` | Bytes gravados dos 9 pacotes (`shared/src/test`), registro e tratadores completos |
 | `CFG-03` | `config/ConfigFileTest` | Os dois arquivos TOML iguais aos gravados em `shared/src/test/resources` |
 | `MULTI-01` | `common`: `SharedPurityTest` | `shared` e `common` sem loader, mod opcional ou classe de uma só versão do Minecraft |
@@ -126,7 +127,7 @@ Valores extraídos de `HornDefinitions`. Comparar com uma referência revisada a
 | ship_foghorn | 4 | 384 | 1 | 1 | 0,84 / 1 / 1,19 | 16 / 24 / 39 | Mecânica |
 | airship_tyfon | 4 | 448 | 1 | 1 | 0,84 / 1 / 1,19 | 9 / 24 / 53 | Mecânica |
 | submarine_klaxon | 4 | 320 | 1 | 1 | 0,84 / 1 / 1,19 | 10 / 16 / 25 | Sequenciada |
-| jericho_siren | 3 | 192 | 0,71 | 1 | 0,84 / 1 / 1,19 | 40 / 10 / 55 | Mecânica |
+| jericho_siren | 4 | 448 | 1 | 1 | 0,84 / 1 / 1,19 | 40 / 10 / 55 | Mecânica |
 | ocean_liner_whistle | 3 | 192 | 0,71 | 1 | 0,84 / 1 / 1,19 | 22 / 20 / 29 | Mecânica |
 | british_whistle | 3 | 192 | 0,71 | 1 | 0,84 / 1 / 1,19 | 16 / 12 / 13 | Mecânica |
 
@@ -247,6 +248,7 @@ Antes de implementar, cruzar LOC-01 a LOC-04 com `LoconauticsCompatTest`, em des
 | NET-06 | P0 · MP | Um ouvinte sai, troca de dimensão e reconecta durante loop. O outro ouvinte continua normalmente. Ao reentrar, receber apenas a fase atual e limpar vozes antigas. | T | T | T |
 | NET-07 | P1 · Cliente | Receber fase, posição ou parada sem início conhecido, parada duplicada e novo início sobre a mesma fonte. Não criar voz fantasma nem deixar duas sustentações simultâneas. | T | T C | T C |
 | NET-08 | P0 · MP | Fonte fora do alcance do cliente anda e para. O som para no mesmo lugar. Sem novas atualizações, a extrapolação termina em 10 ticks. | T | T | T |
+| NET-12 | P1 · MP | Mudar o sinal de uma buzina Expressiva, ou a velocidade da Jericho, com o ouvinte longe demais para ter o bloco. Volume e tom acompanham sem recomeçar o som, e quem entra no alcance recebe o sinal atual. Os outros tipos de toque não mandam nada. | T | — | — |
 | NET-09 | P1 · Lógica | Fonte muito lenta informa a velocidade real, medida entre amostras consecutivas. | T | C | C |
 | NET-10 | P1 · Lógica | 300 fontes móveis geram no máximo 2 pacotes de posição por ouvinte a cada 4 ticks, com inícios defasados. | T | C | C |
 | NET-11 | P0 · Lógica | Comparar os bytes de cada pacote com os gravados na versão 3 do protocolo. Todo pacote registrado tem amostra, e todo pacote para o cliente tem tratador. | T | T | T |

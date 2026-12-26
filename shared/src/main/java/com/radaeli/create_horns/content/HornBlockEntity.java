@@ -233,6 +233,7 @@ public class HornBlockEntity extends HornBlockEntityBase implements HornStateHol
         if (strength != signal) {
             signal = strength;
             sendData();
+            HornsApi.setSignal(server, source(), signal);
         }
         if (hasSignal == powered) return;
         powered = hasSignal;

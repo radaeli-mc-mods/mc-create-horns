@@ -30,16 +30,16 @@ Every horn works on static blocks, **Create** trains and contraptions, and, on M
 
 <p align="center" style="text-align: center;"><img src="https://raw.githubusercontent.com/radaeli-mc-mods/mc-create-horns/main/docs/gallery/media-kit/heavy.png" alt="Heavy tier horns: Dual Truck Air Horn, 5-Chime Train Horn, Multi-Tone Steam Whistle" width="1600"></p>
 
-- **Range & tuning:** `160–200` blocks (`Dual Truck Air Horn` 160, `Multi-Tone Steam Whistle`, `Jericho Siren`, `Ocean Liner Whistle` and `British Twin Whistle` 192, `5-Chime Train Horn` 200) · **25 notes and 4 chords**.
-- **Crafting:** **Dual Truck Air Horn** via **Sequenced Assembly**; the other five via **Mechanical Crafters**.
-- **Mechanics:** The **Jericho Siren** spins up as it wails and winds down when released; on a **Create Aeronautics** vehicle it can be set to **Speed** instead, where the airspeed sounds it and redstone disengages or engages it. Like every horn in the mod, all six double as native **Create train whistles**—triggered manually with the **Sprint** key at **Train Controls** and automatically on scheduled train arrival announcements.
+- **Range & tuning:** `160–200` blocks (`Dual Truck Air Horn` 160, `Multi-Tone Steam Whistle`, `Ocean Liner Whistle` and `British Twin Whistle` 192, `5-Chime Train Horn` 200) · **25 notes and 4 chords**.
+- **Crafting:** **Dual Truck Air Horn** via **Sequenced Assembly**; the other four via **Mechanical Crafters**.
+- **Mechanics:** Like every horn in the mod, all five double as native **Create train whistles**—triggered manually with the **Sprint** key at **Train Controls** and automatically on scheduled train arrival announcements.
 - **World impact:** Animals look (**24 blocks**) and flee (**16 blocks**); wakes villagers (**16 blocks**) and **sleeping players** (**12 blocks**).
 
 <p align="center" style="text-align: center;"><img src="https://raw.githubusercontent.com/radaeli-mc-mods/mc-create-horns/main/docs/gallery/media-kit/colossal.png" alt="Colossal tier horns: Cargo Ship Foghorn, Airship Tyfon, Submarine Klaxon" width="1600"></p>
 
-- **Range & tuning:** `320–448` blocks (`Submarine Klaxon` 320, `Cargo Ship Foghorn` 384, `Airship Tyfon` 448) · **25 notes and 4 chords**.
-- **Crafting:** **Cargo Ship Foghorn** and **Airship Tyfon** via **Mechanical Crafters**; **Submarine Klaxon** via **Sequenced Assembly**.
-- **Mechanics:** **Cargo Ship Foghorn** and **Airship Tyfon** are **2-block multiblocks**; **Submarine Klaxon** fits in 1 block (`waterlogged`) and switches to a **muffled underwater alarm** for listeners on dry land when submerged.
+- **Range & tuning:** `320–448` blocks (`Submarine Klaxon` 320, `Cargo Ship Foghorn` 384, `Airship Tyfon` and `Jericho Siren` 448) · **25 notes and 4 chords**.
+- **Crafting:** **Cargo Ship Foghorn**, **Airship Tyfon** and **Jericho Siren** via **Mechanical Crafters**; **Submarine Klaxon** via **Sequenced Assembly**.
+- **Mechanics:** **Cargo Ship Foghorn** and **Airship Tyfon** are **2-block multiblocks**; **Submarine Klaxon** fits in 1 block (`waterlogged`) and switches to a **muffled underwater alarm** for listeners on dry land when submerged. The **Jericho Siren** spins up as it wails and winds down when released; on a **Create Aeronautics** vehicle it can be set to **Speed** instead, where the airspeed sounds it and redstone disengages or engages it.
 - **World impact:** Animals look (**48 blocks**) and flee (**32 blocks**); wakes villagers (**32 blocks**) and **sleeping players** (**24 blocks**), plus a **gentle camera shake** within **10 blocks**.
 
 ### Trains & Vehicles

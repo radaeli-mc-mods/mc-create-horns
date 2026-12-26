@@ -17,7 +17,8 @@ import com.radaeli.create_horns.tuning.HornTuning;
 final class ActiveHorn {
     final HornSource source;
     final HornDefinition definition;
-    final int note;
+    /** With the signal that holds a tunable horn, kept up to date for an Expressive one. */
+    int note;
     final float pitch;
     final float maxDistance;
     final float volume;
