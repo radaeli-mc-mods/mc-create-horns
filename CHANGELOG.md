@@ -7,6 +7,14 @@ project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- **Speed mode for the Jericho Siren** — On a **Create Aeronautics** vehicle, the siren can now sound with the airspeed, from 15 blocks/s up to full strength at 35, while a redstone signal engages or disengages it. Pick **Redstone** (the default) or **Speed** on its tuning screen. In Speed, the propeller needs open air.
+
+### Changed
+
+- **Larger propeller for the Jericho Siren** — It is twice the size and reaches out of the block.
+
 ### Fixed
 
 - **Stuttering horns on moving vehicles** — A horn riding along with you no longer flutters in one ear when you look across it.
