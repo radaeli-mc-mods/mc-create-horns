@@ -20,9 +20,11 @@ BLOCKY_DISPLAY = {
     'firstperson_lefthand': ([0, 45, 0], 0.4, [0, 0, 0], None),
 }
 
+UPRIGHT_GUI = {'gui': ([120, 0, 135], None, [0, 0, 0], 14.5)}
+
 # Whistles stand up in the inventory, on the ground and in the hand, as they do on a deck or boiler.
 UPRIGHT_DISPLAY = {
-    'gui': ([120, 0, 135], None, [0, 0, 0], 14.5),
+    **UPRIGHT_GUI,
     'ground': ([90, 0, 0], 0.25, [0, 3, 0], None),
     'fixed': ([0, 0, 0], None, [0, 0, 0], 15.0),
     'head': ([90, 0, 0], None, [0, 10, 0], 14.0),
@@ -282,7 +284,7 @@ def _truck_airhorn_rig():
         Box('mount_plate', (1, 4, 15), (15, 13, 16), 'andesite', faces={'north': 'rivets', 'south': 'rivets'}),
     ], children=[body])
     h = Horn('truck_airhorn', root, {}, particle_mat='chrome')
-    h.display = centered_display(h, BLOCKY_DISPLAY)
+    h.display = centered_display(h, BLOCKY_DISPLAY | UPRIGHT_GUI)
     return h
 
 
@@ -785,7 +787,7 @@ def _steam_chime_whistle_rig():
         Box('base_flange', (4, 4, 15), (12, 12, 16), 'copper', faces={'north': 'rivets'}),
     ], children=[body])
     h = Horn('steam_chime_whistle', root, {}, particle_mat='brass')
-    h.display = centered_display(h, BLOCKY_DISPLAY)
+    h.display = centered_display(h, BLOCKY_DISPLAY | UPRIGHT_GUI)
     return h
 
 
