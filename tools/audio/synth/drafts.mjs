@@ -4,8 +4,9 @@
 // Writes build/audio-synth/drafts/<horn>-<variant>.json and .wav. Nothing here is a profile of the mod yet.
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {REFERENCE_NOISE_DB, noiseDb} from './air.mjs';
 import {OUT_DIR, SR, fromDb, peak, rms, slice, toDb, writeWav} from './dsp.mjs';
-import {loadProfile, saveProfile} from './profile.mjs';
+import {derive, loadProfile, saveProfile} from './profile.mjs';
 import {render} from './synth.mjs';
 
 export const DRAFT_DIR = path.join(OUT_DIR, 'drafts');
@@ -13,10 +14,20 @@ const LOOP_RMS_DB = -15;
 const MAX_PEAK_DB = -1;
 const SILENT_DB = -120;
 
-const steadyFlutter = (count, first, step) => Array.from({length: count}, (_, i) => Math.min(.3, first + step * i));
-
 /** Air noise from [Hz, dB per third of an octave]. */
 const air = (bands, attack, release) => ({seed: 99, bands, attack, release});
+
+/**
+ * Air like in steam_chime_whistle, the reference of every steam, air and whistle horn (README, "Full of air"). The
+ * bands of the noise only say how it is spread: it is moved to the level that the reference has against its tones.
+ */
+function fullOfAir(p) {
+  const change = REFERENCE_NOISE_DB - noiseDb(derive(p));
+  return {...p, noise: {...p.noise, bands: p.noise.bands.map(([hz, db]) => [hz, db + change])}};
+}
+
+/** Harmonics shaken by the air: the first by `first`, the others more and more up to `last`. */
+const breathing = (count, first, last) => Array.from({length: count}, (_, i) => first + (last - first) * i / (count - 1));
 
 // --- Jericho: one rotor, five pulses per turn. The voice sits on the shaft, so the tone is harmonics 5, 10, 15... ---
 
@@ -94,14 +105,16 @@ function liner() {
       {k: [2, amp.length], slowDb: .5, attack: attack.map(([t, db]) => [t, db * 1.25]), release: release.map(([t, db]) => [t, db * upperRelease])}],
     amp, flutter,
   });
-  return {
-    samples: Math.round(6.05 * SR), loopStartMs: 1100, loopEndMs: 4600, flutterHz: 7, slowHz: .8,
-    voices: [bell(14, 11, LINER_LOW, rise, 1.2, steadyFlutter(12, .09, .02)),
-      bell(20, 12, LINER_HIGH, later, 1.2, steadyFlutter(14, .12, .015)),
-      bell(17, 13, LINER_MID, later, 1.2, steadyFlutter(12, .1, .02))],
-    noise: air([[200, -64], [500, -54], [1000, -48], [2000, -45], [4000, -45], [8000, -47], [12000, -53]],
-      [[0, -34], [.036, -16], [.135, -7], [.36, -2], [.63, 0]], [[0, 0], [.1, -4], [.3, -16], [.7, -32], [1.4, -56]]),
-  };
+  return fullOfAir({
+    samples: Math.round(6.05 * SR), loopStartMs: 1100, loopEndMs: 4600, flutterHz: 14, slowHz: .8,
+    voices: [bell(14, 11, LINER_LOW, rise, 1.2, breathing(12, .1, .6)),
+      bell(20, 12, LINER_HIGH, later, 1.2, breathing(14, .1, .6)),
+      bell(17, 13, LINER_MID, later, 1.2, breathing(12, .1, .6))],
+    // reaches lower than the reference, because these bells do
+    noise: air([[100, -44], [160, -36], [250, -30], [400, -26], [630, -23], [1000, -21.5], [1600, -21], [2500, -22.5], [4000, -25],
+      [6400, -29], [10000, -34], [12800, -40]],
+      [[0, -54], [.045, -31], [.18, -16], [.36, -8], [.54, -4], [.72, -1.5], [.9, 0]], [[0, 0], [.04, -1], [.1, -5], [.25, -19], [.5, -32], [.9, -46], [1.4, -62]]),
+  });
 }
 
 // --- British: the 909 Hz whistle is measured, the low one is ours ---
@@ -118,15 +131,17 @@ function british() {
       glide: at([[0, -250], [.1, -185], [.2, -100], [.3, -50], [.4, -17], [.6, 0]]),
       bands: [{k: [1, 1], slowDb: .3, attack: at([[0, -60], [.03, -18], [.06, -4], [.15, -2], [.35, 0]]), release},
         {k: [2, 8], slowDb: .5, attack: at([[0, -65], [.03, -30], [.08, -14], [.2, -8], [.35, -4], [.6, 0]]), release: release.map(([t, db]) => [t, db * 1.2])}],
-      amp: BRITISH, flutter: steadyFlutter(8, .05, .015),
+      amp: BRITISH, flutter: breathing(8, .2, .8),
     };
   };
-  return {
-    samples: Math.round(4.45 * SR), loopStartMs: 800, loopEndMs: 3800, flutterHz: 8, slowHz: .8,
+  return fullOfAir({
+    samples: Math.round(4.45 * SR), loopStartMs: 800, loopEndMs: 3800, flutterHz: 25, slowHz: .8,
     voices: [whistle(6 * 455, 11, 0), whistle(5 * 455, 12, .04)],
-    noise: air([[300, -66], [700, -54], [1500, -46], [3000, -41], [6000, -40], [9000, -42], [12800, -46]],
-      [[0, -24], [.03, -2], [.1, 3], [.3, 1], [.6, 0]], [[0, 0], [.05, -4], [.15, -16], [.35, -34], [.6, -54]]),
-  };
+    // the spread of the reference, a quarter of an octave up like the tones
+    noise: air([[240, -41], [480, -29], [750, -26], [1200, -21.5], [1500, -19.5], [2400, -20.5], [3800, -23.5], [6000, -24.5], [7600, -27],
+      [9500, -29], [12800, -36]],
+      [[0, -34], [.03, -12], [.06, -2], [.1, 1], [.3, 1], [.6, 0]], [[0, 0], [.03, -6], [.08, -20], [.2, -32], [.4, -47], [.6, -62]]),
+  });
 }
 
 export const DRAFTS = {

@@ -13,4 +13,5 @@
   - Every target, tested, built and inspected, without the client scenarios: `.\gradlew buildAll`
 - **Project Skills:**
   - Audio / SFX & timings: [.agents/skills/create-horn-sfx/SKILL.md](.agents/skills/create-horn-sfx/SKILL.md)
+  - **Every steam, compressed air or whistle horn must sound full of flowing air**, like the current `steam_chime_whistle`: see [Full of air](tools/audio/synth/README.md#full-of-air) and check with `node tools/audio/synth/air.mjs`.
   - Models, partials, animations & visual inspection: [.agents/skills/create-horn-visuals/SKILL.md](.agents/skills/create-horn-visuals/SKILL.md)

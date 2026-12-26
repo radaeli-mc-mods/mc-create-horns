@@ -42,6 +42,7 @@ A contraption é conferida com o Flywheel ligado no Fabric e desligado no Forge:
 | `BL-01`..`BL-10`, `CAT-06` | `content/BlockAndPersistenceTest` | Blocos simples/duplos, Wrench, redstone, NBT e migração |
 | `SOM-01`..`SOM-06` | `server/HornServiceLifecycleTest` | 15 buzinas em três notas, buzinas sem afinação, antispam, limpeza e dimensões |
 | `SOM-07` | `SilentHornTest` | Buzinas sem clipe: fases, partículas e nenhum som |
+| `SOM-08` | `client/sound/AirFlowTest` | Ar nos clipes de apitos e buzinas a vapor ou ar, em todas as notas |
 | `CFG-01`, `CFG-02`, `FX-01`..`FX-03` | `server/ConfigAndWorldEffectsTest` | Escalas, overrides, bloqueios e raios de efeitos no mundo |
 | `MAO-01`..`MAO-08` | `server/HandheldAndBulbHornTest` | Portáteis, Bulb dupla e ciclo/pose no cliente (+ revisão visual `MAO-08`) |
 | `VEI-01`..`VEI-08`, `TRE-01`..`TRE-03` | `compat/VehicleAndTrainCompatTest` | Contraptions, trens Create, apito manual e chegada |
@@ -173,6 +174,7 @@ Valores extraídos de `HornDefinitions`. Comparar com uma referência revisada a
 | SOM-05 | P0 · Lógica | Ativar oito colossais próximas. A nona a 128 blocos é recusada e a 129 é aceita. Excluir a própria fonte e caudas da contagem. Conferir prévia, bypass e outra dimensão. | T | T | T |
 | SOM-06 | P0 · Mundo | Comparar mesma posição em duas dimensões. Remover fonte, matar entidade, parar servidor e reabrir. Limpar apenas a fonte afetada durante o jogo e todas no encerramento. | T | T | T |
 | SOM-07 | P0 · Lógica | Acionar uma buzina declarada muda (nenhuma do catálogo é, então o teste cria uma). As fases, a animação e as partículas seguem os tempos, sem evento de áudio, reação de entidades ou troca do apito de trem. Várias mudas não tiram o canal de uma buzina com som. | T | C | C |
+| SOM-08 | P1 · Lógica + Revisão | Nas 25 notas do Multi-Tom, Transatlântico, Britânico, Caminhão e Ferroviária, o ar entre os tons fica acima de −13 dB e o chiado acima de 1,4 kHz fica acima de −16 dB, em relação aos tons. O Tyfon e o Foghorn ficam fora até decisão. No cliente real, comparar de ouvido com o Multi-Tom. | T | C | C |
 | CFG-01 | P1 · Lógica | Combinar alcance e volume globais, por tier e por ID. A substituição individual precede o multiplicador global. Testar ID curto, qualificado, valor inválido e recarga sem cache antigo. | T | T | T |
 | CFG-02 | P0 · Mundo | Desabilitar por tier e por ID. Conferir clique, prévia, redstone, tecla e bypass. Nenhum inicia áudio ou efeitos. Reabilitar e tentar novamente. | T | T | T |
 | CFG-03 | P1 · Lógica | Gerar os arquivos de configuração de cliente e servidor. Caminhos, comentários, faixas e padrões iguais aos gravados, para que ninguém perca ajustes ao atualizar. | T | C | C |
