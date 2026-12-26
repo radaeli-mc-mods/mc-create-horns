@@ -10,10 +10,12 @@ project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Added
 
 - **Minecraft 1.20.1 on Forge and Fabric** — All 15 horns, the tuning screen, train whistles and the vehicle key, for Create 6.0.8 on Forge and Create Fabric 6.0.8.1 (build 1744) on Fabric, or newer. **Sable**, **Create Aeronautics** and **Loconautics** stay on 1.21.1.
-- **Three new horns** — The Heavy **Ocean Liner Whistle** bellows through three bells, the Heavy **British Twin Whistle** shrieks through two, and the Colossal **Jericho Siren** spins its propeller up into a rising wail heard from up to 448 blocks away. All three are made with Mechanical Crafters.
+- **Three new horns** — The Heavy **Ocean Liner Whistle** bellows through three bells and the Heavy **British Twin Whistle** shrieks through two, all trembling with the steam, and the Colossal **Jericho Siren** spins its propeller up into a rising wail heard from up to 448 blocks away. All three are made with Mechanical Crafters.
 - **Speed mode for the Jericho Siren** — On a **Create Aeronautics** vehicle, the siren can sound with the airspeed, from 15 blocks/s up to full strength at 35, until a redstone signal disengages it. Pick **Redstone** (the default) or **Speed** on its tuning screen, where a button makes the signal engage it instead.
 - **Tuning screen** — Right-clicking a placed horn with a Wrench now opens a screen instead of moving to the next note, with 25 notes, 4 chords and a preview of each note (`advancedTuningPanel` in the client config shows musical names). Pointing the Wrench at a horn shows its tuning, a Clipboard copies it, and horns in existing worlds move to the closest new note.
+- **More on Engineer's Goggles** — They now show a horn's note, chord and blast style, and the airspeed and state of a **Jericho Siren** in Speed.
 - **Blast styles** — Horns that can sustain can be set to **Short** (one toot), **Normal** (sounds while powered or held) or **Expressive** (follows the redstone signal strength).
+- **Two-handed Bike Bell animation** — Ringing a held **Bike Bell** now raises it in front of you while your other hand pulls the lever, in first and third person, and other players see it too. Hold right-click to keep ringing.
 - **Doppler effect** — Horns sound higher while approaching you and lower while moving away, whether the horn, you, or both are moving. Everyone riding the same vehicle keeps hearing the normal note. Turn it off or adjust it with `dopplerEnabled` and `dopplerStrength` in the client config.
 
 ### Changed
@@ -23,7 +25,6 @@ project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
     > That's why the file size of the jar has increased.
 
 - **Visual polish for the 12 original horns** — Remade models and textures to better fit the look of Minecraft and Create, with simpler shapes, clearer materials, and cleaner moving parts. The **Multi-Tone Steam Whistle** and the **Dual Truck Air Horn** now point up in the inventory.
-- **Bike Bell in hand** — Ringing it now lifts the bell and uses your free hand on the lever. Hold right-click to keep ringing.
 - **Selection outlines** — The outline now follows each horn's shape, so you can target blocks through its gaps. The **Bulb Horn**'s collision follows its shape too.
 - **Many horns at once** — Vehicles with dozens of horns now use far less network traffic and no longer crowd out other game sounds.
 
