@@ -27,6 +27,7 @@ public final class ModSounds {
         for (HornDefinition def : HornRegistry.all()) {
             for (String part : def.soundParts()) {
                 ResourceLocation id = def.soundId(part);
+                if (BY_ID.containsKey(id)) continue; // clips of another horn
                 BY_ID.put(id, registrar.register(Registries.SOUND_EVENT, id.getPath(), () -> SoundEvent.createVariableRangeEvent(id)));
             }
         }

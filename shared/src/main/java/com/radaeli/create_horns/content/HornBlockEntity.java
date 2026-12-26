@@ -52,9 +52,9 @@ public class HornBlockEntity extends HornBlockEntityBase implements HornStateHol
 
     private final HornClientState clientState = new HornClientState();
     private int note = -1;
-    private boolean powered;
+    boolean powered;
     /** Redstone strength, 0 to 15. Only tunable horns read it. */
-    private int signal;
+    int signal;
     private long poweredSince;
     private long lastClickTick = Long.MIN_VALUE;
 
@@ -68,7 +68,7 @@ public class HornBlockEntity extends HornBlockEntityBase implements HornStateHol
         HornDefinition def = definition();
         if (def == null || !def.isTunable()) return;
         behaviours.add(new HornSetting(this, HornSetting.Part.NOTE));
-        if (def.audioMode() != AudioMode.ONESHOT) behaviours.add(new HornSetting(this, HornSetting.Part.STYLE));
+        if (def.audioMode() != AudioMode.ONESHOT && !def.windDriven()) behaviours.add(new HornSetting(this, HornSetting.Part.STYLE));
     }
 
     public @Nullable HornDefinition definition() {
@@ -157,9 +157,9 @@ public class HornBlockEntity extends HornBlockEntityBase implements HornStateHol
         ctrl.note = tuning.encode();
         ctrl.setChanged();
         ctrl.sendData();
-        if (ctrl.powered) {
+        if (ctrl.heldByInput()) {
             HornsApi.stop(server, ctrl.source());
-            if (tuning.style() != BlastStyle.SHORT) ctrl.startHeld(server);
+            if (ctrl.tuning().style() != BlastStyle.SHORT) ctrl.startHeld(server);
         }
         return true;
     }
@@ -168,7 +168,12 @@ public class HornBlockEntity extends HornBlockEntityBase implements HornStateHol
         tuningScreen = screen;
     }
 
-    private void startHeld(ServerLevel server) {
+    /** Whether the horn's own input keeps it sounding. */
+    boolean heldByInput() {
+        return powered;
+    }
+
+    void startHeld(ServerLevel server) {
         HornDefinition def = definition();
         if (def == null) return;
         int start = def.isTunable() ? HornTuning.withSignal(noteIndex(), signal) : noteIndex();
@@ -194,7 +199,7 @@ public class HornBlockEntity extends HornBlockEntityBase implements HornStateHol
 
     private void addTuningTooltip(List<Component> tooltip, HornDefinition def) {
         CreateLang.builder().add(tuningText(def)).forGoggles(tooltip);
-        if (def.audioMode() == AudioMode.ONESHOT) return;
+        if (def.audioMode() == AudioMode.ONESHOT || def.windDriven()) return;
         CreateLang.builder().add(Component.translatable("create_horns.goggles.style",
                 Component.translatable(tuning().style().translationKey()))).forGoggles(tooltip);
     }
@@ -244,7 +249,7 @@ public class HornBlockEntity extends HornBlockEntityBase implements HornStateHol
     public void onLoad() {
         super.onLoad();
         // A horn saved while held by redstone resumes sounding when its chunk loads.
-        if (powered && level instanceof ServerLevel server && controllerPos().equals(getBlockPos())) {
+        if (heldByInput() && level instanceof ServerLevel server && controllerPos().equals(getBlockPos())) {
             HornDefinition def = definition();
             if (def != null && !HornsApi.isActive(server, source())) {
                 poweredSince = server.getGameTime() - PULSE_THRESHOLD_TICKS;
@@ -274,7 +279,7 @@ public class HornBlockEntity extends HornBlockEntityBase implements HornStateHol
             // the back part draws the bell, which reaches through the front block
             box = box.expandTowards(Vec3.atLowerCornerOf(state.getValue(LargeHornBlock.FACING).getNormal()));
         }
-        return box.inflate(0.0625);
+        return box.inflate(def == null ? 0.0625 : Math.max(0.0625, def.reach()));
     }
 
     /** Create keeps the box, which turns with the horn. */

@@ -31,7 +31,7 @@ class TuningSiteTest {
         var level = new TestWorldHarness().level();
         TuningSite.build(level);
         TuningSite.build(level);
-        List<HornDefinition> horns = List.copyOf(HornRegistry.all());
+        List<HornDefinition> horns = List.copyOf(HornRegistry.catalog());
         for (int i = 0; i < horns.size(); i++) {
             var support = TuningSite.support(i);
             var be = assertInstanceOf(HornBlockEntity.class, level.getBlockEntity(support.above()), horns.get(i).name());

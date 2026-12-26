@@ -22,7 +22,7 @@ public final class ComparisonSite {
     private ComparisonSite() {}
 
     public static void build(ServerLevel level) {
-        var horns = List.copyOf(HornRegistry.all());
+        var horns = List.copyOf(HornRegistry.catalog());
         int width = horns.size() * STRIDE;
         for (int x = -1; x < width; x++) {
             boolean divider = (x + 1) % STRIDE == 0;

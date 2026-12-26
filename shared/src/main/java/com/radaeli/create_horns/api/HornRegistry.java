@@ -3,6 +3,7 @@ package com.radaeli.create_horns.api;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 import org.jetbrains.annotations.Nullable;
@@ -52,6 +53,11 @@ public final class HornRegistry {
 
     public static Collection<HornDefinition> all() {
         return DEFAULT.all();
+    }
+
+    /** The horns the mod is released with: {@link #all()} without prototypes. */
+    public static List<HornDefinition> catalog() {
+        return all().stream().filter(horn -> !horn.prototype()).toList();
     }
 
     /** Called once the content registries have been built from the list. */

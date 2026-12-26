@@ -48,6 +48,16 @@ public interface PositionResolver {
         return null;
     }
 
+    /**
+     * Speed in blocks per second that the source moves at towards where its mouth points; negative backwards, 0 if
+     * unknown. The same measure as the Velocity Sensor of Create Aeronautics: the axis tilts with the vehicle, so a dive
+     * counts in full.
+     */
+    default double airspeed(Level level, HornSource source) {
+        Vec3 now = resolve(level, source), before = previousPosition(level, source), forward = forward(level, source);
+        return now == null || before == null || forward == null ? 0 : now.subtract(before).dot(forward) * 20;
+    }
+
     /** Whether the horn is underwater (for the muffled variant, PRD §4.9). */
     default boolean isSubmerged(Level level, HornSource source) {
         return false;

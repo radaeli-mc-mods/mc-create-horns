@@ -13,7 +13,7 @@ import com.radaeli.create_horns.api.HornPhase;
 public final class JerichoSirenAnimator extends HornAnimator {
     public static final int PROPELLER = 0;
     private static final List<Part> PARTS = List.of(new Part("propeller", 8, 8, 2, -1));
-    private static final List<Emitter> EMITTERS = List.of(
+    static final List<Emitter> EMITTERS = List.of(
             new Emitter("emitter_west", 4, 8, 9.5f, -1, 0, 0),
             new Emitter("emitter_east", 12, 8, 9.5f, 1, 0, 0));
 

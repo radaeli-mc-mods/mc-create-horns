@@ -19,6 +19,7 @@ import com.radaeli.create_horns.api.HornMultiblock;
 import com.radaeli.create_horns.api.HornRegistry;
 import com.radaeli.create_horns.content.HornBlock;
 import com.radaeli.create_horns.content.LargeHornBlock;
+import com.radaeli.create_horns.content.WindSirenBlock;
 import com.radaeli.create_horns.platform.HornRegistrar;
 
 public final class ModBlocks {
@@ -51,7 +52,7 @@ public final class ModBlocks {
         if (def.multiblock() == HornMultiblock.TWO_BLOCK) {
             return new LargeHornBlock(def, props.pushReaction(PushReaction.BLOCK));
         }
-        return new HornBlock(def, props);
+        return def.windDriven() ? new WindSirenBlock(def, props) : new HornBlock(def, props);
     }
 
     public static Map<ResourceLocation, Supplier<? extends Block>> all() {

@@ -61,7 +61,7 @@ public final class HornParticles {
             case "ship_foghorn" -> foghorn(e, phase, ticksInPhase, entered);
             case "airship_tyfon" -> airshipTyfon(e, phase, ticksInPhase, entered);
             case "submarine_klaxon" -> submarineKlaxon(level, source, e, phase, ticksInPhase, entered, envelope);
-            case "jericho_siren" -> jerichoSiren(e, phase, ticksInPhase, envelope);
+            case "jericho_siren", "jericho_siren_prototype" -> jerichoSiren(e, phase, ticksInPhase, envelope);
             case "ocean_liner_whistle", "british_whistle" -> uprightWhistle(e, phase, ticksInPhase, entered);
             default -> generic(e, def, phase);
         }

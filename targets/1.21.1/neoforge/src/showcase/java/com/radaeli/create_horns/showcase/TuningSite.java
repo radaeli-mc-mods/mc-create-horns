@@ -50,7 +50,7 @@ public final class TuningSite {
     }
 
     public static void build(ServerLevel level) {
-        List<HornDefinition> horns = List.copyOf(HornRegistry.all());
+        List<HornDefinition> horns = List.copyOf(HornRegistry.catalog());
         BlockPos from = ORIGIN.offset(-MARGIN, 0, -MARGIN);
         BlockPos to = ORIGIN.offset(WIDTH + MARGIN, 4, AISLE + MARGIN);
         for (BlockPos pos : BlockPos.betweenClosed(from, to)) {
