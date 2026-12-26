@@ -100,6 +100,16 @@ public class HornSoundInstance extends AbstractTickableSoundInstance {
         apply();
     }
 
+    /** Takes up the owner's position between ticks; {@code null} if it has not moved. */
+    public @Nullable Vec3 reposition() {
+        Vec3 pos = owner.position();
+        if (pos.x == x && pos.y == y && pos.z == z) return null;
+        this.x = pos.x;
+        this.y = pos.y;
+        this.z = pos.z;
+        return pos;
+    }
+
     private void apply() {
         Vec3 pos = owner.position();
         this.x = pos.x;

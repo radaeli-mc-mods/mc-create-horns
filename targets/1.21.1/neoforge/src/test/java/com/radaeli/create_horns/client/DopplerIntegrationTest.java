@@ -29,6 +29,7 @@ import com.radaeli.create_horns.api.HornRegistry;
 import com.radaeli.create_horns.api.HornSource;
 import com.radaeli.create_horns.api.PositionResolver;
 import com.radaeli.create_horns.api.PositionResolvers;
+import com.radaeli.create_horns.client.sound.HornSoundInstance;
 import com.radaeli.create_horns.network.HornPositionsPayload;
 import com.radaeli.create_horns.network.HornStartPayload;
 import com.radaeli.create_horns.network.HornStopPayload;
@@ -377,5 +378,37 @@ class DopplerIntegrationTest {
             assertEquals(24, client.activeSounds().size());
             for (SoundInstance sound : client.activeSounds()) assertEquals(ahead, sound.getPitch() > 1.05f);
         }
+    }
+
+    @Test
+    @DisplayName("DOP-14: A moving horn is heard where each frame shows it, not where the last tick left it")
+    void dop14FrameFollow() {
+        Vec3 velocity = new Vec3(TRAIN, 0, 0);
+        ridden = 1;
+        place(1, new Vec3(0, 0, 3), velocity);
+        start(on(1, 0), HornDefinitions.AIRSHIP_TYFON, HornPhase.SUSTAIN, now.get(1));
+        drive(1, velocity);
+        client.tickClient();
+        HornSoundInstance sound = (HornSoundInstance) lastSound();
+        for (float frame : new float[] {0.25f, 0.5f, 1f}) {
+            assertTrue(ClientHornManager.onFrame(frame));
+            assertNotNull(sound.reposition());
+            assertEquals(before.get(1).x + TRAIN * frame, sound.getX(), 1e-9, "frame " + frame);
+        }
+        // the tick between two frames keeps to the last frame's place, which is where the listener still is
+        drive(1, velocity);
+        client.tickClient();
+        sound.tick();
+        assertEquals(before.get(1).x, sound.getX(), 1e-9);
+    }
+
+    @Test
+    @DisplayName("DOP-15: A horn standing still is left where it is between ticks")
+    void dop15FrameStill() {
+        place(1, new Vec3(5, 0, 0), Vec3.ZERO);
+        start(on(1, 0), HornDefinitions.AIRSHIP_TYFON, HornPhase.SUSTAIN, now.get(1));
+        client.tickClient();
+        assertTrue(ClientHornManager.onFrame(0.5f));
+        assertNull(((HornSoundInstance) lastSound()).reposition());
     }
 }

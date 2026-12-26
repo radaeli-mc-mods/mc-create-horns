@@ -5,6 +5,12 @@ All notable changes to Create: Horns & Whistles are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this
 project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- **Stuttering horns on moving vehicles** — A horn riding along with you no longer flutters in one ear when you look across it.
+
 ## [0.3.0-beta.3] - 2026-12-25
 
 ### Added

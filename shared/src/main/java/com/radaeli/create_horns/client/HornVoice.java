@@ -42,6 +42,8 @@ final class HornVoice implements HornSoundInstance.GainSource {
     private static final float DEFAULT_GAIN_CAP = 0.85f;
     /** Blocks around an overpowering horn where it plays at full volume. */
     private static final float OVERPOWERING_BLOCKS = 8f;
+    /** A longer step in one tick is a teleport, not movement. */
+    private static final double MAX_STEP = 5;
     /** Extra ticks over the definition's clip length before a clip is considered finished anyway. */
     private static final int CLIP_GRACE_TICKS = 10;
     /** Ticks a server position update may be extrapolated before the source is assumed to have stopped. */
@@ -71,7 +73,11 @@ final class HornVoice implements HornSoundInstance.GainSource {
     /** Clip that the one being started has to line up with. */
     private @Nullable Clip follows;
 
+    /** Where the source is this tick, and was one tick ago. */
     private Vec3 pos;
+    private Vec3 lastPos;
+    /** Where the frame on screen shows the source, which is where the sound plays from; {@code null} before the first. */
+    private @Nullable Vec3 framePos;
     /** Per-tick velocity from the last server position update (moving sources), for extrapolation. */
     private @Nullable Vec3 serverVelocity;
     private int extrapolatedTicks;
@@ -115,6 +121,7 @@ final class HornVoice implements HornSoundInstance.GainSource {
         this.maxDistance = payload.maxDistance();
         this.volume = payload.volume();
         this.pos = payload.pos();
+        this.lastPos = pos;
         this.category = HornSource.ENTITY.equals(source.kind()) ? SoundSource.PLAYERS : SoundSource.BLOCKS;
 
         HornPhase initial = payload.phase();
@@ -400,7 +407,27 @@ final class HornVoice implements HornSoundInstance.GainSource {
         if (!resolvedLocally) pos = serverPos;
     }
 
+    /**
+     * The listener follows the camera every frame, so a source on the move has to as well: placed once per tick, a horn
+     * riding along with the camera jumps back and forth beside it 20 times a second, which is heard as a stutter.
+     */
+    void frame(ClientLevel level, float partialTick) {
+        Vec3 shown = null;
+        if (resolvedLocally) {
+            PositionResolver resolver = PositionResolvers.get(source.kind());
+            if (resolver != null) shown = resolver.renderPosition(level, source, partialTick);
+        }
+        if (shown == null) {
+            // a teleport is not something to glide over
+            shown = lastPos.equals(pos) || lastPos.distanceToSqr(pos) > MAX_STEP * MAX_STEP ? pos
+                    : lastPos.add(pos.subtract(lastPos).scale(partialTick));
+        }
+        framePos = shown;
+    }
+
     private void update(ClientLevel level, Vec3 camera) {
+        Vec3 before = pos;
+        boolean wasLocal = resolvedLocally;
         Vec3 resolved = PositionResolvers.resolve(level, source);
         resolvedLocally = resolved != null;
         if (resolved != null) {
@@ -410,8 +437,15 @@ final class HornVoice implements HornSoundInstance.GainSource {
             if (extrapolatedTicks++ < MAX_EXTRAPOLATION_TICKS) pos = pos.add(serverVelocity);
             else serverVelocity = null;
         }
+        lastPos = before;
+        if (resolved != null && !wasLocal) {
+            PositionResolver resolver = PositionResolvers.get(source.kind());
+            Vec3 previous = resolver == null ? null : resolver.previousPosition(level, source);
+            lastPos = previous == null ? pos : previous;
+        }
         if (audible) updateDoppler(level);
-        distance = pos.distanceTo(camera);
+        // the camera is where the last frame left it, so measure to the source of that same frame
+        distance = position().distanceTo(camera);
         muffled = isSubmergedToDryListener(level);
         float master = (float) HornsClientConfig.get(HornsClientConfig.MASTER_VOLUME, 1.0);
         float cap = (float) HornsClientConfig.get(HornsClientConfig.GAIN_HARD_CAP, DEFAULT_GAIN_CAP);
@@ -433,6 +467,12 @@ final class HornVoice implements HornSoundInstance.GainSource {
             return;
         }
         PositionResolver resolver = PositionResolvers.get(source.kind());
+        // Riding along with the source there is no Doppler effect, so nothing to measure or work out.
+        if (resolver != null && resolver.sharesVehicle(level, source, ear)) {
+            motion.reset();
+            doppler.relax();
+            return;
+        }
         double rate = listener.ticksPerSecond();
         if (resolvedLocally) {
             if (!locallySampled) motion.reset(); // the server's position may differ: not a movement
@@ -447,9 +487,7 @@ final class HornVoice implements HornSoundInstance.GainSource {
             motion.set(pos.x, pos.y, pos.z, 0, 0, 0);
         }
         locallySampled = resolvedLocally;
-        boolean moving = !motion.still() || !listener.motion().still();
-        if (moving && resolver != null && resolver.sharesVehicle(level, source, ear)) doppler.relax();
-        else doppler.update(motion, listener.motion(), listener.strength());
+        doppler.update(motion, listener.motion(), listener.strength());
     }
 
     /** PRD §4.9: muffled only when the horn is waterlogged and the listener camera is outside water. */
@@ -467,7 +505,7 @@ final class HornVoice implements HornSoundInstance.GainSource {
 
     @Override
     public Vec3 position() {
-        return pos;
+        return framePos != null ? framePos : pos;
     }
 
     @Override

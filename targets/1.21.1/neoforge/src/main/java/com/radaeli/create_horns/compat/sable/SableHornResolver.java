@@ -11,6 +11,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.Vec3;
 
 import dev.ryanhcode.sable.Sable;
+import dev.ryanhcode.sable.sublevel.ClientSubLevel;
 import dev.ryanhcode.sable.sublevel.SubLevel;
 
 import com.radaeli.create_horns.api.HornClientState;
@@ -40,6 +41,13 @@ final class SableHornResolver implements PositionResolver {
     public @Nullable Vec3 previousPosition(Level level, HornSource source) {
         SubLevel subLevel = subLevel(level, source.pos());
         return subLevel == null ? null : subLevel.lastPose().transformPosition(Vec3.atCenterOf(source.pos()));
+    }
+
+    @Override
+    public @Nullable Vec3 renderPosition(Level level, HornSource source, float partialTick) {
+        // the pose Sable draws the sublevel with, so the sound keeps still relative to the camera riding it
+        return subLevel(level, source.pos()) instanceof ClientSubLevel client
+                ? client.renderPose(partialTick).transformPosition(Vec3.atCenterOf(source.pos())) : null;
     }
 
     /** Seated on the sublevel or standing on it. */
