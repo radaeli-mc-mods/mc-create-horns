@@ -121,6 +121,11 @@ class WindSirenTest {
         }
     }
 
+    /** As by default, with the signal gone. */
+    private void engage(boolean engaged) {
+        world.setPowered(POS, !engaged);
+    }
+
     private boolean sounds() {
         return HornsApi.isHeld(world.level(), SOURCE);
     }
@@ -132,7 +137,7 @@ class WindSirenTest {
         world.addPlayer(UUID.randomUUID(), Vec3.atCenterOf(POS));
         siren = placeNew(true);
         assertEquals(HornMode.REDSTONE, siren.tuning().mode());
-        assertEquals(3, siren.getAllBehaviours().size());
+        assertEquals(4, siren.getAllBehaviours().size());
         siren.setTuning(new HornTuning(Mood.DARK, 9, BlastStyle.NORMAL));
         world.setPowered(POS, true);
         fly(0, 60);
@@ -140,17 +145,22 @@ class WindSirenTest {
         assertEquals(HornClientState.NO_WIND, siren.hornClientState().wind());
 
         siren.setTuning(siren.tuning().with(HornMode.WIND));
-        assertFalse(HornsApi.isActive(world.level(), SOURCE), "the signal now only arms it");
+        assertFalse(HornsApi.isActive(world.level(), SOURCE), "the signal now disengages it");
+        fly(35, 60);
+        assertFalse(sounds());
+        world.setPowered(POS, false);
         fly(35, 60);
         assertTrue(sounds());
         assertEquals(15, siren.signal);
         HornStartPayload start = packets.ofType(HornStartPayload.class).getLast();
-        assertEquals(new HornTuning(Mood.DARK, 9, BlastStyle.EXPRESSIVE, HornMode.WIND), HornTuning.decode(start.note()));
-        assertEquals(new HornTuning(Mood.DARK, 9, BlastStyle.NORMAL, HornMode.WIND), siren.tuning());
+        assertEquals(new HornTuning(Mood.DARK, 9, BlastStyle.EXPRESSIVE, HornMode.WIND, false), HornTuning.decode(start.note()));
+        assertEquals(new HornTuning(Mood.DARK, 9, BlastStyle.NORMAL, HornMode.WIND, false), siren.tuning());
 
         siren.setTuning(siren.tuning().with(HornMode.REDSTONE));
+        assertFalse(HornsApi.isActive(world.level(), SOURCE), "without a signal");
+        world.setPowered(POS, true);
         fly(0, 60);
-        assertTrue(sounds(), "still powered, so it goes on with the signal");
+        assertTrue(sounds());
         world.setPowered(POS, false);
         fly(35, 100);
         assertFalse(HornsApi.isActive(world.level(), SOURCE), "the speed means nothing now");
@@ -172,14 +182,45 @@ class WindSirenTest {
     }
 
     @Test
-    @DisplayName("VENTO-03: a signal alone is silent; armed, it starts at 15 blocks/s and peaks at 35; disarming winds it down")
-    void armedByRedstoneSoundedByWind() {
+    @DisplayName("VENTO-03: tuned so, the signal engages it instead, also after a visit to Redstone; swapping in flight winds it down")
+    void signalEngages() {
         fly(35, 60);
-        assertFalse(sounds(), "disarmed");
-        fly(0, 60);
+        assertTrue(sounds(), "engaged without a signal");
+        siren.setTuning(siren.tuning().withSignalEngages(true));
+        assertEquals(HornPhase.RELEASE, HornsApi.phase(world.level(), SOURCE));
+        fly(35, 100);
+        assertEquals(HornPhase.IDLE, HornsApi.phase(world.level(), SOURCE));
+        siren.setTuning(siren.tuning().with(HornMode.REDSTONE));
+        siren.setTuning(siren.tuning().with(HornMode.WIND));
+        assertTrue(siren.tuning().signalEngages());
+        fly(35, 60);
+        assertFalse(sounds());
         world.setPowered(POS, true);
+        fly(35, 60);
+        assertEquals(15, siren.signal);
+        assertTrue(sounds());
+
+        CompoundTag saved = siren.saveWithoutMetadata(RegistryAccess.EMPTY);
+        siren.invalidate();
+        siren = place(true);
+        siren.loadWithComponents(saved, RegistryAccess.EMPTY);
+        fly(35, 60);
+        assertTrue(sounds(), "engaged after a reload");
+        world.setPowered(POS, false);
+        fly(35, 100);
+        assertFalse(sounds());
+    }
+
+    @Test
+    @DisplayName("VENTO-03: it starts at 15 blocks/s and peaks at 35; a signal winds it down")
+    void engagedByDefault() {
+        engage(false);
+        fly(35, 60);
+        assertFalse(sounds(), "disengaged");
+        fly(0, 60);
+        engage(true);
         fly(0, 20);
-        assertFalse(sounds(), "armed and still");
+        assertFalse(sounds(), "engaged and still");
         fly(14, 60);
         assertFalse(sounds(), "too slow");
         fly(15.5, 60);
@@ -189,14 +230,14 @@ class WindSirenTest {
         assertEquals(8, siren.signal);
         fly(35, 60);
         assertEquals(15, siren.signal);
-        world.setPowered(POS, false);
+        engage(false);
         fly(35, 2);
         assertEquals(HornPhase.RELEASE, HornsApi.phase(world.level(), SOURCE));
         fly(35, 100);
         assertEquals(HornPhase.IDLE, HornsApi.phase(world.level(), SOURCE));
-        world.setPowered(POS, true);
+        engage(true);
         fly(35, 2);
-        assertTrue(sounds(), "armed again in flight");
+        assertTrue(sounds(), "engaged again in flight");
         fly(0, 60);
         assertFalse(sounds(), "the vehicle stopped");
     }
@@ -204,7 +245,7 @@ class WindSirenTest {
     @Test
     @DisplayName("VENTO-03: only the speed along the siren counts, tilted with the vehicle: all of a dive, none of a fall or a retreat")
     void speedAlongTheSiren() {
-        world.setPowered(POS, true);
+        engage(true);
         velocity = new Vec3(0, -40, 0);
         for (int i = 0; i < 60; i++) siren.tickWind();
         assertFalse(sounds(), "falling flat");
@@ -218,11 +259,11 @@ class WindSirenTest {
     @Test
     @DisplayName("VENTO-03: neither a click nor standing in the world sounds it, and Create contraptions leave it out")
     void onlyTheWind() {
-        world.setPowered(POS, true);
+        engage(true);
         assertFalse(siren.click(mock(Player.class)));
         assertFalse(sounds());
         siren = place(false);
-        world.setPowered(POS, true);
+        engage(true);
         fly(35, 60);
         assertEquals(0, siren.signal);
         assertTrue(HornDefinitions.JERICHO_SIREN.supportsTrainWhistle(), "in the other mode");
@@ -242,21 +283,21 @@ class WindSirenTest {
     void walledIn() {
         for (Direction side : Direction.values()) world.setBlock(POS.relative(side), Blocks.STONE.defaultBlockState());
         world.setBlock(POS.north(2), Blocks.STONE.defaultBlockState());
-        world.setPowered(POS, true);
+        engage(true);
         fly(35, 60);
         assertTrue(sounds());
         assertEquals(15, siren.signal);
     }
 
     @Test
-    @DisplayName("VENTO-05: it stays armed after a reload, does not save the wind, and is not left sounding when unloaded")
+    @DisplayName("VENTO-05: it stays engaged after a reload, does not save the wind, and is not left sounding when unloaded")
     void reload() {
-        world.setPowered(POS, true);
+        engage(true);
         fly(35, 60);
         CompoundTag saved = siren.saveWithoutMetadata(RegistryAccess.EMPTY);
         assertFalse(saved.contains("Signal"));
         assertEquals(15, siren.getUpdateTag(RegistryAccess.EMPTY).getInt("Signal"));
-        assertTrue(siren.getUpdateTag(RegistryAccess.EMPTY).getBoolean("Powered"));
+        assertFalse(siren.getUpdateTag(RegistryAccess.EMPTY).getBoolean("Powered"));
 
         siren.invalidate();
         assertFalse(HornsApi.isActive(world.level(), SOURCE));

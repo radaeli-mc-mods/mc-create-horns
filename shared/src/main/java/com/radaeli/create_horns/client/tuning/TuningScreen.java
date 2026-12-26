@@ -1,6 +1,7 @@
 package com.radaeli.create_horns.client.tuning;
 
 import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.Map;
 
 import com.mojang.blaze3d.platform.InputConstants;
@@ -54,6 +55,8 @@ public final class TuningScreen extends HornScreenBase {
     private final boolean advanced = HornsClientConfig.advancedTuning();
     private final Map<BlastStyle, ChipButton> chips = new EnumMap<>(BlastStyle.class);
     private final Map<HornMode, ChipButton> modes = new EnumMap<>(HornMode.class);
+    /** One button in two looks, by what the signal does: only the current one shows, and a click on it swaps them. */
+    private final Map<Boolean, ChipButton> signals = new HashMap<>();
     private HornTuning tuning;
     /** What the server was last told. */
     private HornTuning saved;
@@ -87,6 +90,10 @@ public final class TuningScreen extends HornScreenBase {
 
     Map<HornMode, ChipButton> modes() {
         return modes;
+    }
+
+    Map<Boolean, ChipButton> signals() {
+        return signals;
     }
 
     private Component moodName(Mood mood) {
@@ -128,21 +135,32 @@ public final class TuningScreen extends HornScreenBase {
                 x += chip.getWidth();
             }
         }
+        int right = grid.left() + TuningGrid.WIDTH + FRAME + 1;
         modes.clear();
+        signals.clear();
         if (hasModes()) {
             int x = grid.left() - FRAME - 1;
             for (HornMode mode : HornMode.values()) {
                 ChipButton chip = new ChipButton(x, modesY(), font, Component.translatable(mode.translationKey()));
-                tip(chip, Component.empty());
-                chip.getToolTip().clear();
-                chip.getToolTip().addAll(TooltipHelper.cutTextComponent(Component.translatable(mode.translationKey() + ".tooltip"), Style.EMPTY, Style.EMPTY));
+                longTip(chip, Component.translatable(mode.translationKey() + ".tooltip"));
                 chip.withCallback(() -> pick(tuning.with(mode)));
                 modes.put(mode, addRenderableWidget(chip));
                 x += chip.getWidth();
             }
+            for (boolean engages : new boolean[] {false, true}) {
+                String key = "create_horns.signal." + (engages ? "engages" : "disengages");
+                Component name = Component.translatable(key);
+                ChipButton chip = new ChipButton(right - ChipButton.widthOf(font, name), modesY(), font, name);
+                longTip(chip, Component.translatable(key + ".tooltip"));
+                chip.withCallback(() -> {
+                    tuning = tuning.withSignalEngages(!engages); // sounds the same, so there is nothing to play
+                    markChosen();
+                    save();
+                });
+                signals.put(engages, addRenderableWidget(chip));
+            }
         }
         markChosen();
-        int right = grid.left() + TuningGrid.WIDTH + FRAME + 1;
         IconButton play = new IconButton(right - 2 * BUTTON - MARGIN, y, AllIcons.I_PLAY);
         tip(play, Component.translatable("create_horns.tuning.play"));
         play.withCallback(this::play);
@@ -157,6 +175,13 @@ public final class TuningScreen extends HornScreenBase {
         button.setToolTip(text);
         button.lockedTooltipX = 4 - 12;
         button.lockedTooltipY = BUTTON + 8 + 12;
+    }
+
+    /** A tip of more than one line. */
+    private static void longTip(IconButton button, Component text) {
+        tip(button, Component.empty());
+        button.getToolTip().clear();
+        button.getToolTip().addAll(TooltipHelper.cutTextComponent(text, Style.EMPTY, Style.EMPTY));
     }
 
     private boolean hasStyles() {
@@ -176,6 +201,7 @@ public final class TuningScreen extends HornScreenBase {
             chip.active = !wind;
         });
         modes.forEach((mode, chip) -> chip.green = mode == tuning.mode());
+        signals.forEach((engages, chip) -> chip.visible = wind && engages == tuning.signalEngages());
     }
 
     private int buttonsY() {

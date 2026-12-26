@@ -24,13 +24,13 @@ import com.radaeli.create_horns.tuning.HornMode;
 import com.radaeli.create_horns.tuning.HornTuning;
 
 /**
- * A siren that sounds with its signal, like any horn, or, set to {@link HornMode#WIND}, that a signal arms and the
- * airspeed sounds. The level of the {@link WindCurve} then stands in for the strength of the signal, in {@link #signal},
- * and it always plays as an Expressive one.
+ * A siren that sounds with its signal, like any horn, or, set to {@link HornMode#WIND}, with the airspeed while it is
+ * engaged. A signal then disengages it, or engages it if it is tuned so ({@link HornTuning#engaged}). The level of the
+ * {@link WindCurve} stands in for the strength of the signal, in {@link #signal}, and it always plays as an Expressive one.
  */
 public class WindSirenBlockEntity extends HornBlockEntity {
-    /** Whether the propeller also turns while the siren is disarmed. */
-    private static final boolean SPINS_DISARMED = true;
+    /** Whether the propeller also turns while the siren is disengaged. */
+    private static final boolean SPINS_DISENGAGED = true;
     /** The least ticks between two levels. */
     private static final int LEVEL_INTERVAL = 4;
     /** Share of the difference in airspeed taken over per tick, so that a jolt of the vehicle does not sound. */
@@ -48,13 +48,17 @@ public class WindSirenBlockEntity extends HornBlockEntity {
         return def != null && def.soundsWithWind(noteIndex());
     }
 
+    private boolean engaged() {
+        return tuning().engaged(powered);
+    }
+
     /** Every tick, on both sides. */
     void tickWind() {
         if (level == null) return;
         if (!windMode()) {
             if (level.isClientSide) hornClientState().setWind(HornClientState.NO_WIND);
         } else if (level.isClientSide) {
-            boolean turns = SPINS_DISARMED || powered;
+            boolean turns = SPINS_DISENGAGED || engaged();
             hornClientState().setWind(turns ? (float) Math.max(0, airspeed()) : 0);
         } else if (level instanceof ServerLevel server) {
             double now = HornMath.clamp(airspeed(), 0, WindCurve.FULL);
@@ -73,7 +77,7 @@ public class WindSirenBlockEntity extends HornBlockEntity {
     }
 
     private void play(ServerLevel server) {
-        int next = powered ? WindCurve.level(wind, signal) : 0;
+        int next = engaged() ? WindCurve.level(wind, signal) : 0;
         if (next == signal) return;
         long now = server.getGameTime();
         if (next > 0 && signal > 0 && now < nextLevel) return;
@@ -91,6 +95,10 @@ public class WindSirenBlockEntity extends HornBlockEntity {
     @Override
     public boolean setTuning(HornTuning tuning) {
         boolean before = windMode();
+        if (before && signal > 0 && !tuning.engaged(powered) && level instanceof ServerLevel server) {
+            signal = 0; // winds down, instead of starting over with the new tuning
+            HornsApi.release(server, source(), false);
+        }
         boolean changed = super.setTuning(tuning);
         if (before != windMode() && level instanceof ServerLevel server) {
             HornsApi.stop(server, source());
@@ -103,7 +111,7 @@ public class WindSirenBlockEntity extends HornBlockEntity {
         return changed;
     }
 
-    /** With the wind, the signal only arms the siren. Also called when any block next to it changes. */
+    /** With the wind, the signal only engages or disengages the siren. Also called when any block next to it changes. */
     @Override
     public void updateRedstone(boolean hasSignal) {
         if (!windMode()) {
@@ -143,7 +151,7 @@ public class WindSirenBlockEntity extends HornBlockEntity {
             add(tooltip, Component.translatable("create_horns.goggles.siren.mode", Component.translatable(tuning().mode().translationKey())));
         }
         if (!windMode()) return true;
-        add(tooltip, Component.translatable("create_horns.goggles.siren." + (powered ? "armed" : "disarmed")));
+        add(tooltip, Component.translatable("create_horns.goggles.siren." + (engaged() ? "engaged" : "disengaged")));
         add(tooltip, Component.translatable("create_horns.goggles.siren.airspeed", String.format(Locale.ROOT, "%.1f", airspeed())));
         return true;
     }

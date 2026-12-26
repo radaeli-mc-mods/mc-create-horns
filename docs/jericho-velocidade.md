@@ -3,13 +3,13 @@
 A Jericho é a única buzina com seleção de modo, na tela de afinação. O modo é salvo com a afinação e copiado pela Prancheta. Sirenes já colocadas em mundos ficam em Redstone, que é o padrão.
 
 - **Redstone:** toca pelo sinal, como as outras buzinas, com os três tipos de toque.
-- **Velocidade:** toca pelo movimento de um veículo do Aeronautics (Sable), e o redstone arma e desarma.
+- **Velocidade:** toca pelo movimento de um veículo do Aeronautics (Sable), e o redstone desarma ou arma.
 
 A escolha só aparece quando há um mod que faz veículos de blocos, hoje o Sable no NeoForge 1.21.1. Sem ele, inclusive no 1.20.1, a sirene toca sempre pelo redstone, mesmo que tenha sido salva em Velocidade.
 
 ## Modo Velocidade
 
-- **Redstone** só arma e desarma. A força do sinal não importa.
+- **Redstone:** por padrão, a sirene fica armada e o sinal a desarma. Um botão na tela, visível só neste modo, inverte isso: ela fica desarmada e o sinal a arma. A força do sinal não importa. A escolha fica salva na sirene, também ao ir para o modo Redstone e voltar, e a Prancheta a copia.
 - **Velocidade** é medida como no Velocity Sensor do Aeronautics: deslocamento do bloco no último tick, projetado no eixo da sirene, que se inclina com o veículo. Num mergulho, a velocidade inteira conta. Voar de ré não conta.
 - **Toque** começa em 15 blocos/s e sobe em 15 níveis iguais até 35, equivalente ao sinal 15 no Expressivo. Já tocando, só para abaixo de 14, para não ligar e desligar na borda. O tipo de toque escolhido fica guardado para o modo Redstone.
 - **Hélice** gira com o vento também desarmada, até 256 RPM em 35 blocos/s.
