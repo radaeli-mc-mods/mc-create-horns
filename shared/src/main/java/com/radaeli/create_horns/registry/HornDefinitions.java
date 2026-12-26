@@ -197,7 +197,8 @@ public final class HornDefinitions {
             .notes(1, HornNote.of("low", 0.84f), HornNote.of("mid", 1.0f), HornNote.of("high", 1.19f))
             .shape(Shapes.or(Block.box(4, 4, 5, 12, 12, 16), Block.box(5.5, 5.5, 0, 10.5, 10.5, 5))) // drum + hub, blades pass
             .outline(HornOutlines.JERICHO_SIREN)
-            .movingOutline(HornOutlines.JERICHO_SIREN_SPINNING)
+            .windMode()
+            .reach(0.5)
             .build());
 
     public static final HornDefinition OCEAN_LINER_WHISTLE = HornRegistry.register(HornDefinition.builder(id("ocean_liner_whistle"))

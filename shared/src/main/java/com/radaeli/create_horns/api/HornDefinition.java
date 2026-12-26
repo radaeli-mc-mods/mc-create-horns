@@ -12,6 +12,7 @@ import org.jetbrains.annotations.Nullable;
 
 import com.radaeli.create_horns.CreateHorns;
 import com.radaeli.create_horns.tuning.BlastStyle;
+import com.radaeli.create_horns.tuning.HornMode;
 import com.radaeli.create_horns.tuning.HornTuning;
 
 /**
@@ -53,12 +54,9 @@ public final class HornDefinition implements ClipTimings {
     private final VoxelShape frontShapeNorth;
     private final VoxelShape outlineNorth;
     private final VoxelShape frontOutlineNorth;
-    private final VoxelShape movingOutlineNorth;
     private final boolean tunable;
     private final int rootKey;
-    private final ResourceLocation clips;
-    private final boolean windDriven;
-    private final boolean prototype;
+    private final boolean windMode;
     private final double reach;
 
     private HornDefinition(Builder b) {
@@ -71,9 +69,7 @@ public final class HornDefinition implements ClipTimings {
         this.handheld = b.handheld;
         this.muffledVariant = b.muffledVariant;
         this.silent = b.silent;
-        this.clips = b.clips == null ? b.id : b.clips;
-        this.windDriven = b.windDriven;
-        this.prototype = b.prototype;
+        this.windMode = b.windMode;
         this.reach = b.reach;
         this.tunable = b.tunedHz > 0;
         double key = tunable ? 69 + 12 * Math.log(b.tunedHz / 440) / Math.log(2) : 0;
@@ -93,7 +89,6 @@ public final class HornDefinition implements ClipTimings {
         this.frontShapeNorth = b.frontShapeNorth;
         this.outlineNorth = b.outlineNorth == null ? b.shapeNorth : b.outlineNorth;
         this.frontOutlineNorth = b.frontOutlineNorth == null ? b.frontShapeNorth : b.frontOutlineNorth;
-        this.movingOutlineNorth = b.movingOutlineNorth == null ? outlineNorth : b.movingOutlineNorth;
         if (untunedNotes.isEmpty()) throw new IllegalArgumentException("Horn " + id + " needs at least one note");
         if (handheld && multiblock != HornMultiblock.SINGLE)
             throw new IllegalArgumentException("Handheld horn " + id + " must be a single block");
@@ -121,10 +116,16 @@ public final class HornDefinition implements ClipTimings {
     public boolean hasMuffledVariant() { return muffledVariant; }
     /** No clips yet: the horn animates and emits particles, but plays nothing and the world does not react to it. */
     public boolean silent() { return silent; }
-    /** Sounds only with the wind of a moving vehicle, and a signal arms it: {@code WindSirenBlock}. */
-    public boolean windDriven() { return windDriven; }
-    /** Still being tried out: in the game, but not in the {@link HornRegistry#catalog()}. */
-    public boolean prototype() { return prototype; }
+    /** Whether it can be set to {@link HornMode#WIND}: {@code WindSirenBlock}. */
+    public boolean hasWindMode() { return windMode; }
+    /** Whether the horn, tuned like this, sounds with the wind. A world without vehicles to carry it has none, so there it stays with the signal. */
+    public boolean soundsWithWind(int note) {
+        return windMode && PositionResolvers.hasBlockVehicles() && HornTuning.decode(note).mode() == HornMode.WIND;
+    }
+    /** The note to start a blast with: the airspeed always sets how hard the wind blows, as a signal does in Expressive. */
+    public int soundingNote(int note) {
+        return soundsWithWind(note) ? HornTuning.decode(note).with(BlastStyle.EXPRESSIVE).encode() : note;
+    }
     /** How far its moving parts reach out of its block, in blocks. */
     public double reach() { return reach; }
     public List<HornNote> notes() { return notes; }
@@ -178,12 +179,9 @@ public final class HornDefinition implements ClipTimings {
     public VoxelShape outlineNorth() { return outlineNorth; }
     /** Selection outline of the front part, north-facing (two-block horns only). Defaults to {@link #frontShapeNorth()}. */
     public VoxelShape frontOutlineNorth() { return frontOutlineNorth; }
-    /** Selection outline while the horn is drawn away from its rest pose (single-block horns only). Defaults to {@link #outlineNorth()}. */
-    public VoxelShape movingOutlineNorth() { return movingOutlineNorth; }
-
-    /** Sound event id for a clip part: {@code create_horns:horn.<id>.<part>} (PRD §6.1), with the id of the horn whose clips it plays. */
+    /** Sound event id for a clip part: {@code create_horns:horn.<id>.<part>} (PRD §6.1). */
     public ResourceLocation soundId(String part) {
-        return CreateHorns.id(clips.getNamespace(), "horn." + clips.getPath() + "." + part);
+        return CreateHorns.id(id.getNamespace(), "horn." + id.getPath() + "." + part);
     }
 
     /** Sound event id for a clip part of a tunable horn at one of its notes: {@code create_horns:horn.<id>.<note>.<part>}. */
@@ -231,11 +229,8 @@ public final class HornDefinition implements ClipTimings {
         private VoxelShape frontShapeNorth = Shapes.block();
         private VoxelShape outlineNorth;
         private VoxelShape frontOutlineNorth;
-        private VoxelShape movingOutlineNorth;
         private double tunedHz;
-        private ResourceLocation clips;
-        private boolean windDriven;
-        private boolean prototype;
+        private boolean windMode;
         private double reach;
 
         private Builder(ResourceLocation id) {
@@ -264,11 +259,8 @@ public final class HornDefinition implements ClipTimings {
          * @param hz pitch of its middle note, which is rounded to the scale
          */
         public Builder tuned(double hz) { this.tunedHz = hz; return this; }
-        /** Plays the clips of another horn, which has the same timings and pitch. */
-        public Builder clipsOf(HornDefinition horn) { this.clips = horn.id; return this; }
-        /** Sounds with the wind instead of the signal. Excluded from the train whistle. */
-        public Builder windDriven() { this.windDriven = true; return noTrainWhistle(); }
-        public Builder prototype() { this.prototype = true; return this; }
+        /** Can be set to sound with the wind instead of the signal. */
+        public Builder windMode() { this.windMode = true; return this; }
         /** How far the moving parts reach out of the block, in blocks, so that they are drawn while the block is out of view. */
         public Builder reach(double blocks) { this.reach = blocks; return this; }
         public Builder notes(int defaultNote, HornNote... notes) { this.notes = List.of(notes); this.defaultNote = defaultNote; return this; }
@@ -300,7 +292,6 @@ public final class HornDefinition implements ClipTimings {
         public Builder outline(VoxelShape north) { this.outlineNorth = north; return this; }
         public Builder frontOutline(VoxelShape north) { this.frontOutlineNorth = north; return this; }
         /** Leave out the parts that swing or spin away from the {@link #outline}. */
-        public Builder movingOutline(VoxelShape north) { this.movingOutlineNorth = north; return this; }
 
         public HornDefinition build() {
             return new HornDefinition(this);

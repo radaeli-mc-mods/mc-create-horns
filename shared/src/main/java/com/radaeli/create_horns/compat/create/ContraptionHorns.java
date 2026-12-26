@@ -77,9 +77,8 @@ public final class ContraptionHorns {
                 p -> p.level().getEntity(id) instanceof AbstractContraptionEntity e && TrainHornEvents.isControlling(p, e));
     }
 
-    /** The horn that the block sounds as on a contraption. A wind-driven one is silent there: only sublevels give it wind. */
     public static @Nullable HornDefinition definition(BlockState state) {
-        return state.getBlock() instanceof HornDefinitionHolder holder && !holder.hornDefinition().windDriven() ? holder.hornDefinition() : null;
+        return state.getBlock() instanceof HornDefinitionHolder holder ? holder.hornDefinition() : null;
     }
 
     /** Whether the block owns the horn logic (the front part of a two-block horn delegates to the back). */
@@ -130,7 +129,7 @@ public final class ContraptionHorns {
         return contraption == null ? null : contraption.getBlocks().get(localPos);
     }
 
-    /** Every controller horn on one contraption. */
+    /** Every controller horn on one contraption that its inputs can sound: not one that waits for the wind of a sublevel. */
     public static List<MountedHorn> horns(AbstractContraptionEntity entity) {
         List<MountedHorn> horns = new ArrayList<>();
         Contraption contraption = entity.getContraption();
@@ -139,7 +138,8 @@ public final class ContraptionHorns {
             BlockState state = entry.getValue().state();
             HornDefinition def = definition(state);
             if (def == null || !isController(state)) continue;
-            horns.add(new MountedHorn(entity, entry.getKey(), state, def, note(entry.getValue().nbt(), def)));
+            int note = note(entry.getValue().nbt(), def);
+            if (!def.soundsWithWind(note)) horns.add(new MountedHorn(entity, entry.getKey(), state, def, note));
         }
         return horns;
     }

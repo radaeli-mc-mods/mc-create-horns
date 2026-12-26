@@ -2,6 +2,7 @@ package com.radaeli.create_horns.client.tuning;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsBehaviour.ValueSettings;
@@ -44,11 +45,13 @@ import com.radaeli.create_horns.content.HornPart;
 import com.radaeli.create_horns.content.LargeHornBlock;
 import com.radaeli.create_horns.registry.HornDefinitions;
 import com.radaeli.create_horns.registry.ModBlocks;
+import com.radaeli.create_horns.testutil.BlockVehicles;
 import com.radaeli.create_horns.testutil.ClientTestHarness;
 import com.radaeli.create_horns.testutil.ConfigTestSupport;
 import com.radaeli.create_horns.testutil.PacketCapture;
 import com.radaeli.create_horns.testutil.TestWorldHarness;
 import com.radaeli.create_horns.tuning.BlastStyle;
+import com.radaeli.create_horns.tuning.HornMode;
 import com.radaeli.create_horns.tuning.HornSetting.Part;
 import com.radaeli.create_horns.tuning.HornTuning;
 import com.radaeli.create_horns.tuning.HornTuning.Mood;
@@ -91,6 +94,7 @@ class TuningScreenTest {
         when(client.minecraft().getLastInputType()).thenReturn(InputType.MOUSE);
         var narrator = mock(GameNarrator.class);
         when(client.minecraft().getNarrator()).thenReturn(narrator);
+        when(client.minecraft().getLocale()).thenReturn(Locale.ROOT); // breaks the lines of a tip
         Font font = client.minecraft().font;
         when(font.width(any(FormattedText.class))).thenReturn(60);
         var side = Level.class.getDeclaredField("isClientSide");
@@ -210,7 +214,7 @@ class TuningScreenTest {
     @Test
     @DisplayName("AFI-02: A chip changes the blast style alone and is the only green one; horns that sound once have none")
     void chips() throws Exception {
-        for (HornDefinition definition : HornRegistry.catalog()) {
+        for (HornDefinition definition : HornRegistry.all()) {
             boolean oneshot = definition.audioMode() == AudioMode.ONESHOT;
             assertEquals(oneshot ? 0 : 3, open(horn(definition)).chips().size(), definition.name());
         }
@@ -222,6 +226,28 @@ class TuningScreenTest {
             assertNull(screen.getFocused(), "the inventory key still closes the screen");
         }
         assertEquals(HornTuning.DEFAULT, screen.tuning());
+    }
+
+    @Test
+    @DisplayName("VENTO-06: Only the Jericho Siren has modes, where vehicles exist, and its styles rest while it is set to Speed")
+    void modes() throws Exception {
+        try (var none = new BlockVehicles(false)) {
+            for (HornDefinition definition : HornRegistry.all()) assertTrue(open(horn(definition)).modes().isEmpty(), definition.name());
+        }
+        try (var some = new BlockVehicles(true)) {
+            for (HornDefinition definition : HornRegistry.all()) {
+                assertEquals(definition == HornDefinitions.JERICHO_SIREN ? 2 : 0, open(horn(definition)).modes().size(), definition.name());
+            }
+            TuningScreen screen = open(horn(HornDefinitions.JERICHO_SIREN));
+            assertTrue(screen.modes().get(HornMode.REDSTONE).green);
+            click(screen, screen.modes().get(HornMode.WIND));
+            assertEquals(List.of(new Sent(Part.MODE.netId(), new ValueSettings(0, HornMode.WIND.ordinal()))), sent());
+            screen.modes().forEach((mode, chip) -> assertEquals(mode == HornMode.WIND, chip.green, mode.name()));
+            for (ChipButton chip : screen.chips().values()) assertFalse(chip.active || chip.green);
+            click(screen, screen.modes().get(HornMode.REDSTONE));
+            assertEquals(HornTuning.DEFAULT, screen.tuning());
+            for (ChipButton chip : screen.chips().values()) assertTrue(chip.active);
+        }
     }
 
     @Test
@@ -283,7 +309,7 @@ class TuningScreenTest {
         List<HornBlockEntity> opened = new ArrayList<>();
         HornBlockEntity.setTuningScreen(opened::add);
         LocalPlayer player = mock(LocalPlayer.class);
-        for (HornDefinition definition : HornRegistry.catalog()) {
+        for (HornDefinition definition : HornRegistry.all()) {
             BlockState state = ModBlocks.get(definition).defaultBlockState();
             HornBlockEntity horn = horn(POS, state);
             List<HornBlockEntity> parts = new ArrayList<>(List.of(horn));

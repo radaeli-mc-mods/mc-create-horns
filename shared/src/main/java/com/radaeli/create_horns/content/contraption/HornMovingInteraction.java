@@ -59,6 +59,7 @@ public class HornMovingInteraction extends MovingInteractionBehaviour {
             return true;
         }
 
+        if (def.soundsWithWind(note)) return false;
         long now = level.getGameTime();
         int cooldown = HornsServerConfig.SPEC.isLoaded() ? HornsServerConfig.CLICK_COOLDOWN_TICKS.get() : 4;
         Long last = LAST_CLICK.get(source);

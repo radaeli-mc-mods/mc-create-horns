@@ -13,7 +13,6 @@
   "block.create_horns.airship_tyfon": "Tyfon de Dirigível",
   "block.create_horns.submarine_klaxon": "Klaxon de Submarino",
   "block.create_horns.jericho_siren": "Sirene Jericho",
-  "block.create_horns.jericho_siren_prototype": "Sirene Jericho (Protótipo)",
   "block.create_horns.ocean_liner_whistle": "Apito de Transatlântico",
   "block.create_horns.british_whistle": "Apito Britânico Duplo",
   "item.create_horns.incomplete_truck_airhorn": "Corneta Pneumática Dupla Incompleta",
@@ -68,5 +67,11 @@
   "create_horns.goggles.siren.armed": "Armada",
   "create_horns.goggles.siren.disarmed": "Desarmada",
   "create_horns.goggles.siren.airspeed": "Velocidade do ar: %s blocos/s",
-  "create_horns.goggles.siren.obstructed": "Obstruída: a hélice precisa de ar livre"
+  "create_horns.goggles.siren.obstructed": "Obstruída: a hélice precisa de ar livre",
+  "create_horns.tuning.mode": "Modo",
+  "create_horns.mode.redstone": "Redstone",
+  "create_horns.mode.redstone.tooltip": "Toca com o sinal de redstone, como todas as outras buzinas.",
+  "create_horns.mode.wind": "Velocidade",
+  "create_horns.mode.wind.tooltip": "Toca com a velocidade do veículo do Aeronautics: começa em 15 blocos/s e chega ao pico em 35. O sinal de redstone arma a sirene; sem ele, ela fica desarmada e não toca. A hélice precisa de ar livre.",
+  "create_horns.goggles.siren.mode": "Modo: %s"
 }

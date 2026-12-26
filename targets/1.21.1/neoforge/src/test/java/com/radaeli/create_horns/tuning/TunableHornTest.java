@@ -83,8 +83,8 @@ class TunableHornTest {
     @Test
     @DisplayName("AFI-01: All 15 horns can be tuned on every part, and have a blast style unless they sound once")
     void everyHornHasTheSettings() {
-        assertEquals(15, HornRegistry.catalog().size());
-        for (HornDefinition def : HornRegistry.catalog()) {
+        assertEquals(15, HornRegistry.all().size());
+        for (HornDefinition def : HornRegistry.all()) {
             assertTrue(def.isTunable(), def.name());
             assertEquals(def.tier() == HornTier.COLOSSAL, def.isOverpowering(), def.name());
             HornBlockEntity be = place(def);
@@ -120,6 +120,8 @@ class TunableHornTest {
             int withSignal = HornTuning.withSignal(tuning.encode(), 9);
             assertEquals(tuning, HornTuning.decode(withSignal));
             assertEquals(9, HornTuning.signal(withSignal));
+            HornTuning wind = tuning.with(HornMode.WIND);
+            assertEquals(wind, HornTuning.decode(HornTuning.withSignal(wind.encode(), 15)));
             for (int voice : tuning.notes()) assertTrue(voice >= 0 && voice <= HornTuning.MAX_NOTE);
         }
         assertEquals(HornTuning.DEFAULT, HornTuning.decode(-1));

@@ -48,6 +48,11 @@ public final class PositionResolvers {
         BLOCK_SOURCE_MAPPERS.add(mapper);
     }
 
+    /** Whether blocks can be part of a moving vehicle, which takes a mod that keeps them in the world, such as Sable. */
+    public static boolean hasBlockVehicles() {
+        return !BLOCK_SOURCE_MAPPERS.isEmpty();
+    }
+
     /** Source of the horn block at {@code pos}: a compat kind if a mapper claims it, else {@link HornSource#block}. */
     public static HornSource blockSource(@Nullable Level level, BlockPos pos) {
         if (level != null) {

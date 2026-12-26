@@ -289,20 +289,20 @@ INTENT = {
                    ('outline', 'rest pose', 'flange, casing, ribs, closed louvers, grille with ties and beacon cage')],
     ),
     'jericho_siren': dict(
-        title='Jericho Siren (`jericho_siren`) - Tier 3', size='~8 x 14 x 16 px',
+        title='Jericho Siren (`jericho_siren`) - Tier 3', size='~16 x 28 x 18 px (the propeller reaches out of the block)',
         summary='Two pitched blades with brass tips drive a copper impeller through one shaft. Four corner posts '
                 'leave the 3 px window behind the brass ring open on every side.',
         intent=[
             ('Propeller spins up with the wind and coasts', '`propeller`: turns about Z as fast as the siren sounds, up to 256 RPM, '
-             'and in Expressive in proportion to the redstone signal. It stops with the sound on a half turn and stays there: '
-             'the outline is that of the rest pose, the pixels of the hub are not. The rest slope of 22.5 deg is '
-             'baked into the geometry, so the animator starts at 0.'),
+             'and in Expressive in proportion to the redstone signal. It stops with the sound on a half turn. Set to Speed, '
+             'it turns freely with the wind instead, sounding or not. The rest slope of 22.5 deg is baked into the '
+             'geometry, so the animator starts at 0.'),
             ('Air thrown out of the side windows', 'fans of air alternate between `emitter_west` and `emitter_east`, '
              'growing with the spin.'),
         ],
         collision=[('collision', '(4, 4, 5) -> (12, 12, 16)', 'drum, the blades do not collide'),
                    ('collision', '(5.5, 5.5, 0) -> (10.5, 10.5, 5)', 'hub'),
-                   ('outline', 'rest pose', 'plate, neck, drum, ring, nose, hub and blades stepped along their slope; without the blades while they turn. Drawn along the propeller itself, and without it while it turns')],
+                   ('outline', '-', 'plate, neck, drum, ring, nose and hub, never the blades. Drawn without the hub, which turns')],
     ),
     'ocean_liner_whistle': dict(
         title='Ocean Liner Whistle (`ocean_liner_whistle`) - Tier 3', size='16 x 11 x 16 px',

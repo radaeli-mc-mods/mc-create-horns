@@ -5,11 +5,11 @@ import java.util.Locale;
 import net.minecraft.util.Mth;
 
 /**
- * Setting of a tunable horn: a mood (chord), a note (semitones above the lowest one) and a blast style. Everywhere a horn
+ * Setting of a tunable horn: a mood (chord), a note (semitones above the lowest one), a blast style and a mode. Everywhere a horn
  * carries a note index (block entity, contraption, packets), a tunable horn carries {@link #encode()} instead, so vehicles
  * and trains play it as tuned.
  */
-public record HornTuning(Mood mood, int note, BlastStyle style) {
+public record HornTuning(Mood mood, int note, BlastStyle style, HornMode mode) {
     public static final int OCTAVE = 12;
     /** Two octaves, with the recorded note in the middle. */
     public static final int MAX_NOTE = 2 * OCTAVE;
@@ -42,12 +42,20 @@ public record HornTuning(Mood mood, int note, BlastStyle style) {
         note = Mth.clamp(note, 0, MAX_NOTE);
     }
 
+    public HornTuning(Mood mood, int note, BlastStyle style) {
+        this(mood, note, style, HornMode.REDSTONE);
+    }
+
     public HornTuning with(int moodIndex, int note) {
-        return new HornTuning(Mood.values()[Mth.clamp(moodIndex, 0, Mood.values().length - 1)], note, style);
+        return new HornTuning(Mood.values()[Mth.clamp(moodIndex, 0, Mood.values().length - 1)], note, style, mode);
     }
 
     public HornTuning with(BlastStyle style) {
-        return new HornTuning(mood, note, style);
+        return new HornTuning(mood, note, style, mode);
+    }
+
+    public HornTuning with(HornMode mode) {
+        return new HornTuning(mood, note, style, mode);
     }
 
     /** The same setting at the note closest to a playback speed. */
@@ -59,13 +67,15 @@ public record HornTuning(Mood mood, int note, BlastStyle style) {
     public static HornTuning decode(int value) {
         int notes = MAX_NOTE + 1;
         int moods = Mood.values().length;
+        int styles = BlastStyle.values().length;
         int setting = value & (1 << SIGNAL_SHIFT) - 1;
-        if (value < 0 || setting >= notes * moods * BlastStyle.values().length) return DEFAULT;
-        return new HornTuning(Mood.values()[setting / notes % moods], setting % notes, BlastStyle.byId(setting / (notes * moods)));
+        if (value < 0 || setting >= notes * moods * styles * HornMode.values().length) return DEFAULT;
+        return new HornTuning(Mood.values()[setting / notes % moods], setting % notes, BlastStyle.byId(setting / (notes * moods) % styles),
+                HornMode.byId(setting / (notes * moods * styles)));
     }
 
     public int encode() {
-        return (style.ordinal() * Mood.values().length + mood.ordinal()) * (MAX_NOTE + 1) + note;
+        return ((mode.ordinal() * BlastStyle.values().length + style.ordinal()) * Mood.values().length + mood.ordinal()) * (MAX_NOTE + 1) + note;
     }
 
     public static int withSignal(int encoded, int signal) {

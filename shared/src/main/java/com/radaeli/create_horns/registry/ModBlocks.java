@@ -52,7 +52,7 @@ public final class ModBlocks {
         if (def.multiblock() == HornMultiblock.TWO_BLOCK) {
             return new LargeHornBlock(def, props.pushReaction(PushReaction.BLOCK));
         }
-        return def.windDriven() ? new WindSirenBlock(def, props) : new HornBlock(def, props);
+        return def.hasWindMode() ? new WindSirenBlock(def, props) : new HornBlock(def, props);
     }
 
     public static Map<ResourceLocation, Supplier<? extends Block>> all() {

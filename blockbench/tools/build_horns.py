@@ -6,7 +6,7 @@ Two-block Tier 4 horns (ship_foghorn, airship_tyfon) use the BACK block as origi
 import json
 import sys
 
-from horn_kit import Box, Group, Horn, Locator, build, centered_display, octo, ring, tone_face, tube, PROJECT
+from horn_kit import Box, Group, Horn, Locator, build, centered_display, face_size, octo, ring, tone_face, tube, PROJECT
 
 GUI = [30, 225, 0]
 BLOCKY_DISPLAY = {
@@ -1007,21 +1007,22 @@ def _satin(b, *skip):
 def jericho_siren():
     # The whole shaft turns as one piece. Its rest angle is baked here, so the animator starts from zero.
     rest = ('z', 22.5, (8, 8, 2))
+    # The propeller reaches half a block out of its own. Its texels are as large as it is, two pixels each.
     spin = [
-        tube('spinner_nut', 8, 8, 0, 1, 2, 'copper', skip=('south',)),
-        tube('hub', 8, 8, 1, 3, 4, 'iron'),
-        tube('shaft', 8, 8, 3, 11, 2, 'copper', skip=('north', 'south')),
+        tube('spinner_nut', 8, 8, -2, 0, 4, 'copper', skip=('south',), texel=2),
+        tube('hub', 8, 8, 0, 4, 8, 'iron', texel=2),
+        tube('shaft', 8, 8, 4, 11, 2, 'copper', skip=('north', 'south')),
     ]
     for side, s in (('up', 1), ('down', -1)):
         def blade(name, x0, y0, z0, x1, y1, z1, mat, **kw):
             (xa, xb), (ya, yb) = sorted((8 + s * x0, 8 + s * x1)), sorted((8 + s * y0, 8 + s * y1))
-            return Box(f'blade_{side}_{name}', (xa, ya, z0), (xb, yb, z1), mat, **kw)
+            return Box(f'blade_{side}_{name}', (xa, ya, z0), (xb, yb, z1), mat, texel=2, **kw)
         root, tip = ('down', 'up') if s > 0 else ('up', 'down')
         # Two overlapping strips, one step apart in depth, read as a pitched blade.
         spin += [
-            blade('face', -1, 2, 1, 2, 6, 2, 'andesite', skip=(root, tip)),
-            blade('back', -2, 2, 2, 0, 6, 3, 'andesite', skip=(root,)),
-            blade('tip', -1, 6, 1, 2, 7, 2, 'brass', skip=(root,)),
+            blade('face', -2, 4, 0, 4, 12, 2, 'andesite', skip=(root, tip)),
+            blade('back', -4, 4, 2, 0, 12, 4, 'andesite', skip=(root,)),
+            blade('tip', -2, 12, 0, 4, 14, 2, 'brass', skip=(root,)),
         ]
     for name, lo, hi, root in (('w', (4.75, 7.5), (7, 8.5), 'east'), ('e', (9, 7.5), (11.25, 8.5), 'west'),
                                ('s', (7.5, 4.75), (8.5, 7), 'up'), ('n', (7.5, 9), (8.5, 11.25), 'down')):
@@ -1034,7 +1035,7 @@ def jericho_siren():
         elif b.mat == 'andesite':
             # The strip nearest the front catches the light. The rear strip stays one step darker.
             front = b.name.endswith('face')
-            w, h = b.to[0] - b.frm[0], b.to[1] - b.frm[1]
+            w, h = face_size(b, 'north')
             lead = [3.9, 3.3, 3.0] if front else [2.6, 2.4]
             row = lead if 'up' in b.name else lead[::-1]
             b.faces = dict(north=tuple(tuple(row) for _ in range(int(h))),
@@ -1044,7 +1045,7 @@ def jericho_siren():
             _satin(b)
     propeller = Group('propeller', (8, 8, 2), 'propeller', 'actuator', boxes=spin,
                       motion='continuous rotation about Z',
-                      motion_range='0 -> 256 RPM with the pitch of the clip (times the pressure in Expressive), stops with the sound on a half turn')
+                      motion_range='0 -> 256 RPM, with the pitch of the clip (times the pressure in Expressive) or, set to Speed, with the wind')
 
     rear = octo('drum_rear', 8, 8, 11, 13, 8, 'iron')
     ring_ = octo('drum_ring', 8, 8, 7, 8, 8, 'brass')

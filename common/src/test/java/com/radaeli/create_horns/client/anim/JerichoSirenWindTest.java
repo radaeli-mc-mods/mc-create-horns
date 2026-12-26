@@ -8,9 +8,11 @@ import org.joml.Vector3f;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import com.radaeli.create_horns.api.HornClientState;
+
 /** Covers matrix ID VENTO-02. */
-class WindSirenAnimatorTest {
-    private final WindSirenAnimator animator = new WindSirenAnimator();
+class JerichoSirenWindTest {
+    private final JerichoSirenAnimator animator = new JerichoSirenAnimator();
     private final EnvelopeProgress state = new EnvelopeProgress(); // idle: the siren is silent
 
     /** Degrees that the propeller turns in the next tick. */
@@ -22,7 +24,7 @@ class WindSirenAnimatorTest {
     }
 
     private Vector3f tip(float partialTick) {
-        return animator.pose(state, partialTick)[WindSirenAnimator.PROPELLER].transformPosition(new Vector3f(0.5f, 1.5f, 0.125f))
+        return animator.pose(state, partialTick)[JerichoSirenAnimator.PROPELLER].transformPosition(new Vector3f(0.5f, 1.5f, 0.125f))
                 .sub(0.5f, 0.5f, 0.125f);
     }
 
@@ -59,5 +61,14 @@ class WindSirenAnimatorTest {
         assertTrue(animator.isAtRest());
         turn(20);
         assertFalse(animator.isAtRest());
+    }
+
+    @Test
+    @DisplayName("VENTO-02: back on redstone while it turns, it brakes to a half turn and rests")
+    void leavesTheWind() {
+        settled(35);
+        for (int i = 0; i < 60; i++) turn(HornClientState.NO_WIND);
+        assertTrue(animator.isAtRest());
+        assertEquals(1, Math.abs(tip(1).normalize().y), 1e-3, "on a half turn");
     }
 }

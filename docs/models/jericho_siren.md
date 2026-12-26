@@ -2,7 +2,7 @@
 
 Two pitched blades with brass tips drive a copper impeller through one shaft. Four corner posts leave the 3 px window behind the brass ring open on every side.
 
-- Overall size: ~8 x 14 x 16 px; bounds in rig space (4, 1, 0) -> (12, 15, 16) px.
+- Overall size: ~16 x 28 x 18 px (the propeller reaches out of the block); bounds in rig space (4, -6, -2) -> (12, 22, 16) px.
 - Textures: `textures/block/jericho_siren/atlas*.png` (32x32, Create-style palette: brass, copper, andesite, dark iron, chrome).
 
 ## Facing and mounting convention
@@ -39,7 +39,7 @@ Two pitched blades with brass tips drive a copper impeller through one shaft. Fo
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | `root` | root | `block.json` | - | (8, 8, 16) | static | - |
 | `body` | body | `block.json` | `root` | (8, 8, 10) | static | - |
-| `propeller` | actuator | `propeller.json` | `body` | (8, 8, 2) | continuous rotation about Z | 0 -> 256 RPM with the pitch of the clip (times the pressure in Expressive), stops with the sound on a half turn |
+| `propeller` | actuator | `propeller.json` | `body` | (8, 8, 2) | continuous rotation about Z | 0 -> 256 RPM, with the pitch of the clip (times the pressure in Expressive) or, set to Speed, with the wind |
 
 ## Emitter points
 
@@ -56,7 +56,7 @@ Locators in the `.bbmodel`; positions in rig space at rest. The particle rendere
 | :-- | :-- | :-- |
 | collision | (4, 4, 5) -> (12, 12, 16) | drum, the blades do not collide |
 | collision | (5.5, 5.5, 0) -> (10.5, 10.5, 5) | hub |
-| outline | rest pose | plate, neck, drum, ring, nose, hub and blades stepped along their slope; without the blades while they turn. Drawn along the propeller itself, and without it while it turns |
+| outline | - | plate, neck, drum, ring, nose and hub, never the blades. Drawn without the hub, which turns |
 
 Rotate these with the same facing rotation as the model.
 
@@ -64,7 +64,7 @@ Rotate these with the same facing rotation as the model.
 
 | Base doc | Parts and motion |
 | :-- | :-- |
-| Propeller spins up with the wind and coasts | `propeller`: turns about Z as fast as the siren sounds, up to 256 RPM, and in Expressive in proportion to the redstone signal. It stops with the sound on a half turn and stays there: the outline is that of the rest pose, the pixels of the hub are not. The rest slope of 22.5 deg is baked into the geometry, so the animator starts at 0. |
+| Propeller spins up with the wind and coasts | `propeller`: turns about Z as fast as the siren sounds, up to 256 RPM, and in Expressive in proportion to the redstone signal. It stops with the sound on a half turn. Set to Speed, it turns freely with the wind instead, sounding or not. The rest slope of 22.5 deg is baked into the geometry, so the animator starts at 0. |
 | Air thrown out of the side windows | fans of air alternate between `emitter_west` and `emitter_east`, growing with the spin. |
 
 ## Notes for the Java renderer

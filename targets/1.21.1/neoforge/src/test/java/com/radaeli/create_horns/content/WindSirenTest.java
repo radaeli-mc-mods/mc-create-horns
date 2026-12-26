@@ -9,8 +9,11 @@ import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
+import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -24,28 +27,39 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo;
 import net.minecraft.world.phys.Vec3;
 
+import com.simibubi.create.content.contraptions.AbstractContraptionEntity;
+import com.simibubi.create.content.contraptions.Contraption;
+
 import com.radaeli.create_horns.CreateHorns;
+import com.radaeli.create_horns.api.HornClientState;
 import com.radaeli.create_horns.api.HornPhase;
 import com.radaeli.create_horns.api.HornSource;
 import com.radaeli.create_horns.api.HornsApi;
 import com.radaeli.create_horns.api.PositionResolver;
 import com.radaeli.create_horns.api.PositionResolvers;
 import com.radaeli.create_horns.compat.create.ContraptionHorns;
-import com.radaeli.create_horns.registry.HornPrototypes;
+import com.radaeli.create_horns.network.HornStartPayload;
+import com.radaeli.create_horns.registry.HornDefinitions;
 import com.radaeli.create_horns.registry.ModBlocks;
+import com.radaeli.create_horns.testutil.BlockVehicles;
 import com.radaeli.create_horns.testutil.ConfigTestSupport;
 import com.radaeli.create_horns.testutil.PacketCapture;
 import com.radaeli.create_horns.testutil.TestWorldHarness;
 import com.radaeli.create_horns.tuning.BlastStyle;
+import com.radaeli.create_horns.tuning.HornMode;
+import com.radaeli.create_horns.tuning.HornTuning;
+import com.radaeli.create_horns.tuning.HornTuning.Mood;
 
-/** Covers matrix IDs VENTO-03 to VENTO-05: the wind siren on a vehicle that stands in for a sublevel. */
+/** Covers matrix IDs VENTO-03 to VENTO-06: the wind siren on a vehicle that stands in for a sublevel. */
 class WindSirenTest {
     private static final BlockPos POS = new BlockPos(5, 64, 5);
     private static final HornSource SOURCE = new HornSource(CreateHorns.id("test_vehicle"), POS, -1, Optional.empty());
 
     private TestWorldHarness world;
+    private BlockVehicles vehicles;
     private PacketCapture packets;
     private WindSirenBlockEntity siren;
     /** Blocks per second, in the world. */
@@ -57,6 +71,7 @@ class WindSirenTest {
     void setup() {
         ConfigTestSupport.loadDefaults();
         world = new TestWorldHarness();
+        vehicles = new BlockVehicles(true);
         packets = new PacketCapture();
         PositionResolvers.register(SOURCE.kind(), new PositionResolver() {
             @Override
@@ -80,12 +95,20 @@ class WindSirenTest {
     @AfterEach
     void teardown() {
         packets.close();
+        vehicles.close();
         TestWorldHarness.resetGlobalState();
         ConfigTestSupport.resetAll();
     }
 
+    /** Set to sound with the wind. */
     private WindSirenBlockEntity place(boolean onVehicle) {
-        var state = ModBlocks.get(HornPrototypes.JERICHO_SIREN).defaultBlockState();
+        WindSirenBlockEntity placed = placeNew(onVehicle);
+        placed.setTuning(HornTuning.DEFAULT.with(HornMode.WIND));
+        return placed;
+    }
+
+    private WindSirenBlockEntity placeNew(boolean onVehicle) {
+        var state = ModBlocks.get(HornDefinitions.JERICHO_SIREN).defaultBlockState();
         return (WindSirenBlockEntity) world.placeHorn(new WindSirenBlockEntity(POS, state) {
             @Override
             public HornSource source() {
@@ -107,12 +130,49 @@ class WindSirenTest {
     }
 
     @Test
-    @DisplayName("VENTO-03: the block brings its own block entity, always Expressive and without a blast style to choose")
-    void blockEntity() {
-        BlockPos other = POS.above(9);
-        assertInstanceOf(WindSirenBlockEntity.class, world.placeHorn(other, siren.getBlockState()));
-        assertEquals(BlastStyle.EXPRESSIVE, siren.tuning().style());
-        assertEquals(1, siren.getAllBehaviours().size());
+    @DisplayName("VENTO-06: a siren follows the signal until it is set to Speed, and each mode keeps the blast style")
+    void modes() {
+        assertInstanceOf(WindSirenBlockEntity.class, world.placeHorn(POS.above(9), siren.getBlockState()));
+        world.addPlayer(UUID.randomUUID(), Vec3.atCenterOf(POS));
+        siren = placeNew(true);
+        assertEquals(HornMode.REDSTONE, siren.tuning().mode());
+        assertEquals(3, siren.getAllBehaviours().size());
+        siren.setTuning(new HornTuning(Mood.DARK, 9, BlastStyle.NORMAL));
+        world.setPowered(POS, true);
+        fly(0, 60);
+        assertTrue(sounds(), "the signal alone sounds it");
+        assertEquals(HornClientState.NO_WIND, siren.hornClientState().wind());
+
+        siren.setTuning(siren.tuning().with(HornMode.WIND));
+        assertFalse(HornsApi.isActive(world.level(), SOURCE), "the signal now only arms it");
+        fly(35, 60);
+        assertTrue(sounds());
+        assertEquals(15, siren.signal);
+        HornStartPayload start = packets.ofType(HornStartPayload.class).getLast();
+        assertEquals(new HornTuning(Mood.DARK, 9, BlastStyle.EXPRESSIVE, HornMode.WIND), HornTuning.decode(start.note()));
+        assertEquals(new HornTuning(Mood.DARK, 9, BlastStyle.NORMAL, HornMode.WIND), siren.tuning());
+
+        siren.setTuning(siren.tuning().with(HornMode.REDSTONE));
+        fly(0, 60);
+        assertTrue(sounds(), "still powered, so it goes on with the signal");
+        world.setPowered(POS, false);
+        fly(35, 100);
+        assertFalse(HornsApi.isActive(world.level(), SOURCE), "the speed means nothing now");
+    }
+
+    @Test
+    @DisplayName("VENTO-06: a siren set to Speed sounds with the signal where no mod makes vehicles, and is set to Speed again with one")
+    void withoutVehicles() {
+        vehicles.close();
+        vehicles = new BlockVehicles(false);
+        siren = place(true);
+        world.setPowered(POS, true);
+        fly(0, 5);
+        assertTrue(sounds());
+        CompoundTag saved = siren.saveWithoutMetadata(RegistryAccess.EMPTY);
+        assertEquals(HornMode.WIND, HornTuning.decode(HornDefinitions.JERICHO_SIREN.savedNote(saved)).mode());
+        assertFalse(HornDefinitions.JERICHO_SIREN.soundsWithWind(siren.noteIndex()));
+        assertFalse(HornDefinitions.BRASS_BUGLE.soundsWithWind(siren.noteIndex()));
     }
 
     @Test
@@ -169,8 +229,16 @@ class WindSirenTest {
         world.setPowered(POS, true);
         fly(35, 60);
         assertEquals(0, siren.signal);
-        assertEquals(null, ContraptionHorns.definition(siren.getBlockState()));
-        assertFalse(HornPrototypes.JERICHO_SIREN.supportsTrainWhistle());
+        assertTrue(HornDefinitions.JERICHO_SIREN.supportsTrainWhistle(), "in the other mode");
+        for (HornMode mode : HornMode.values()) {
+            siren.setTuning(siren.tuning().with(mode));
+            var contraption = mock(Contraption.class);
+            var entity = mock(AbstractContraptionEntity.class);
+            when(entity.getContraption()).thenReturn(contraption);
+            var info = new StructureBlockInfo(POS, siren.getBlockState(), siren.saveWithoutMetadata(RegistryAccess.EMPTY));
+            when(contraption.getBlocks()).thenReturn(Map.of(POS, info));
+            assertEquals(mode == HornMode.WIND ? 0 : 1, ContraptionHorns.horns(entity).size(), mode.name());
+        }
     }
 
     @Test

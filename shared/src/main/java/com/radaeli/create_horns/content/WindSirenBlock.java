@@ -11,7 +11,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 import com.radaeli.create_horns.api.HornDefinition;
 
-/** A horn that the wind of a moving vehicle sounds, once a redstone signal arms it: {@link WindSirenBlockEntity}. */
+/** A horn that can also be set to sound with the wind of a moving vehicle: {@link WindSirenBlockEntity}. */
 public class WindSirenBlock extends HornBlock {
     public WindSirenBlock(HornDefinition definition, Properties properties) {
         super(definition, properties);

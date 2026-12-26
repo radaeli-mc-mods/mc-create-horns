@@ -224,31 +224,10 @@ final class HornOutlines {
             drum(8, 4, 7, 8), // ring
             drum(8, 3, 5, 7)); // nose
 
-    /** The propeller as it is modelled, before the slope that it rests at. */
-    private static final VoxelShape JERICHO_SIREN_PROPELLER = Shapes.or(
-            box(7, 7, 3, 9, 9, 5), // shaft
-            box(6, 6, 1, 10, 10, 3), // hub
-            box(7, 7, 0, 9, 9, 1), // nut
-            box(7, 10, 1, 10, 15, 2), // upper blade: face and back
-            box(6, 10, 2, 8, 14, 3),
-            box(6, 1, 1, 9, 6, 2), // lower blade
-            box(8, 2, 2, 10, 6, 3));
-
-    private static final VoxelShape JERICHO_SIREN_HUB_BOXES = Shapes.or(JERICHO_SIREN_BODY,
-            box(7, 7, 3, 9, 9, 5), // shaft
-            box(5.5, 5.5, 1, 10.5, 10.5, 3), // hub
-            box(6.75, 6.75, 0, 9.25, 9.25, 1)); // nut
-
-    /** The hub can still be aimed at, but nothing that turns is drawn. */
-    static final VoxelShape JERICHO_SIREN_SPINNING = DrawnShape.of(JERICHO_SIREN_HUB_BOXES, JERICHO_SIREN_BODY, Shapes.empty(), 0);
-
-    static final VoxelShape JERICHO_SIREN = DrawnShape.of(Shapes.or(JERICHO_SIREN_HUB_BOXES,
-            box(4.75, 10.5, 1, 8.75, 12.25, 3), // blades at rest, stepped along their 22.5 degree slope
-            box(4, 12.25, 1, 8, 14, 3),
-            box(4.5, 14, 1, 7.25, 15, 2),
-            box(7.25, 3.75, 1, 11.25, 5.5, 3),
-            box(8, 2, 1, 12, 3.75, 3),
-            box(8.75, 1, 1, 11.5, 2, 2)), JERICHO_SIREN_BODY, JERICHO_SIREN_PROPELLER, 22.5);
+    /** Without the blades, which reach out of the block and stop at any angle. The hub turns too: it can be aimed at, but is not drawn. */
+    static final VoxelShape JERICHO_SIREN = DrawnShape.of(Shapes.or(JERICHO_SIREN_BODY,
+            box(7, 7, 4, 9, 9, 5), // shaft
+            box(4, 4, 0, 12, 12, 4)), JERICHO_SIREN_BODY); // hub
 
     static final VoxelShape OCEAN_LINER_WHISTLE = Shapes.or(
             box(4, 4, 15, 12, 12, 16), // flange

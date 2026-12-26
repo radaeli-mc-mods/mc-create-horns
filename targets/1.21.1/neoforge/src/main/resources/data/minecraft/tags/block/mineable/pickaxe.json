@@ -14,7 +14,6 @@
     "create_horns:submarine_klaxon",
     "create_horns:jericho_siren",
     "create_horns:ocean_liner_whistle",
-    "create_horns:british_whistle",
-    {"id": "create_horns:jericho_siren_prototype", "required": false}
+    "create_horns:british_whistle"
   ]
 }

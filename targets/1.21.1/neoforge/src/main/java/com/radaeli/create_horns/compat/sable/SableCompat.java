@@ -59,7 +59,7 @@ public final class SableCompat {
             LevelChunk chunk = holder.getChunk();
             if (chunk == null) continue;
             for (BlockEntity be : chunk.getBlockEntities().values()) {
-                if (be instanceof HornBlockEntity horn && horn.definition() != null && !horn.definition().windDriven()
+                if (be instanceof HornBlockEntity horn && horn.definition() != null && !horn.definition().soundsWithWind(horn.noteIndex())
                         && horn.controllerPos().equals(horn.getBlockPos())) {
                     targets.add(Target.of(horn));
                 }
