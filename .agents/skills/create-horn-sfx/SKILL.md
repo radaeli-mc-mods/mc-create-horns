@@ -14,6 +14,8 @@ Fluxo ponta a ponta para produzir e integrar o SFX de qualquer `<horn_id>` do ca
 
 > **O mod não toca mais as gravações.** Este fluxo produz a gravação de referência em `audio-src/`. O som do jogo é sintetizado a partir dela, um conjunto de clipes por nota: depois da Etapa 5, siga [tools/audio/synth/README.md](../../../tools/audio/synth/README.md) para analisar, sintetizar e gerar os clipes. Um blip entre `start` e `loop` no jogo se investiga nos clipes sintetizados e em `HornVoice`.
 
+> **Vapor, ar comprimido e apitos soam encorpados de ar.** Toda buzina dessa família segue o padrão da `steam_chime_whistle` atual: ruído de ar entre os tons (cerca de 11 dB abaixo deles), harmônicos agitados pelo fluxo e ar que abre e fecha junto com o tom, em todas as notas. Receita em [Full of air](../../../tools/audio/synth/README.md#full-of-air). Antes de entregar, `node tools/audio/synth/air.mjs <horn_id>` tem de dar `ok`, e a aprovação de ouvido é do usuário.
+
 ## Pré-requisitos do projeto
 
 - **Pipeline de áudio:** [build_sounds.py](../../../tools/audio/build_sounds.py) e guia [audio-src/README.md](../../../audio-src/README.md) (Python 3.10+ e `ffmpeg`/`ffprobe` no PATH).
@@ -48,7 +50,8 @@ Antes de gerar qualquer áudio, leia:
    - **Regras de prompt (ElevenLabs SFX v3):**
      - Curto, concreto e sem termos visuais/cinemáticos; descreva um único som isolado (`isolated close-mic recording, no background noise`).
      - Para `three_part`: peça explicitamente **um único toque sustentado** com tom constante (`single sustained ... blast, steady constant pitch, crisp onset and clean natural decay`).
-     - Evite ruído de ambiente (mar, vento, motor, tráfego): o mod faz atenuação no mundo.
+     - Vapor, ar comprimido e apitos: peça o ar dentro do som (`breathy, full-bodied, strong rushing air flow through the whistle`). Isso não é ruído de fundo.
+   - Evite ruído de ambiente (mar, vento, motor, tráfego): o mod faz atenuação no mundo.
 2. Dispare com `creative_run_flow_nodes` deixando `generations_count` no padrão (4 takes). **Nunca repita a chamada para tentar de novo** (gera cobrança duplicada).
 3. Aguarde com `schedule` (`DurationSeconds: 12`) em vez de polling em loop.
 4. Quando o timer disparar:

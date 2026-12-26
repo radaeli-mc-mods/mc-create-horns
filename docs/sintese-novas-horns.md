@@ -127,3 +127,11 @@ As gravações ficam fora do repositório e da página publicada, porque a orige
 - **Transatlântico:** sem o estouro do ataque. O vapor sai primeiro, depois o sino grave e o agudo, com o tom subindo 160 cents. Volume cheio em ~0,8 s ou ~1,4 s, o que pede `startTicks` de 20 ou 32. 
   - **Escolhido:** três sinos, início médio.
   - **Integrado** com tempos `22/20/29` e notas 0,84 / 1 / 1,19. Os sinos foram ajustados em até 3 cents, para 132, 160,29 e 188,57 Hz (14:17:20), com loop de 3,5 s. O som inteiro se repete 9,43 vezes por segundo e usa o `pulse`.
+
+**Rodada 3, 26/12/2026, à espera do ouvido.** O Transatlântico e o Britânico soavam secos perto da `steam_chime_whistle`. Os dois passam a seguir o padrão [Full of air](../tools/audio/synth/README.md#full-of-air), que vale para toda buzina de vapor, ar ou apito. Isto substitui o que as seções 2 e 3 dizem sobre vapor, `flutter` e a medida de −31 dB como teto.
+
+| Medida nos clipes, 25 notas | `steam_chime_whistle` | Transatlântico, antes → agora | Britânico, antes → agora |
+| :-- | :-- | :-- | :-- |
+| Ar entre os tons (dB) | −11 a −8 | −21 a −16 → −9 a −6 | −31 a −28 → −10 a −7 |
+
+Tom, proporção entre os harmônicos, subida de tom e tempos não mudaram. O ar do Transatlântico desce até mais grave, como os sinos dele, e ainda sai um pouco antes do tom. O sopro do início do Britânico continua.

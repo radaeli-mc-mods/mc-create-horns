@@ -92,6 +92,29 @@ Do not raise the upper harmonics in the profile for this: it was tried, and soun
 
 The recording used as reference is `audio-src/<horn>/reference.wav` when it exists, otherwise `master.wav`.
 
+## Full of air
+
+Every horn that blows steam or compressed air, whistles included, has to sound full of flowing air.
+`steam_chime_whistle` is the reference: match it, and do not change it to match another horn. What makes it sound full:
+
+1. **Air between the tones.** A wide noise, about 11 dB below the tones as heard. It is strongest from 1 to 5 kHz, fades
+   slowly up to 10 kHz and begins around the lowest tone. Above 3 kHz it is as loud as the harmonics or louder.
+2. **Tones shaken by the air.** Fast `flutter` (`flutterHz` 25, less for deep horns), 0.1 to 0.2 on the first harmonic
+   and rising to 0.6 or more on the upper ones. With still harmonics the noise sounds like a hiss laid on top of an organ.
+3. **Air and tones together.** The noise opens with the tones, holds through the whole loop at the same level and closes
+   with them. A puff ahead of the tones is fine, a hiss that arrives alone or stays behind is not.
+
+For a horn in `drafts.mjs`, wrap the profile in `fullOfAir`, which sets the level of the noise, and give the harmonics
+`breathing`. Pitch, balance of the harmonics, glides and timing are the character of the horn and stay.
+
+```
+node tools/audio/synth/air.mjs [horn ...]   # measures the clips of the mod on all 25 notes
+```
+
+It fails when the air (everything between the tones) is below -13 dB or the hiss (above 1.4 kHz) below -16 dB. Add a new
+blown horn to `BLOWN` there and to `AirFlowTest`. `airship_tyfon` and `ship_foghorn` are older than this rule and have
+too little hiss: they are not in the test yet.
+
 ## Profile fields
 
 | Field | Meaning |
@@ -125,6 +148,7 @@ Change one thing at a time and listen again. Do not run `fit --write` afterwards
 
 | It sounds... | Change |
 | :-- | :-- |
+| dry, without air | see [Full of air](#full-of-air) |
 | like an organ | `flutter` of harmonics 1-4 up 20-30%, `jitterCents` up to 5 |
 | wobbly | `flutter` down 20%, `flutterHz` down to 6 |
 | too rough / too clean | noise bands from 1.6 to 6.4 kHz down / up 2 dB |
