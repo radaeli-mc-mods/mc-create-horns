@@ -8,7 +8,7 @@ Bloco `create_horns:ocean_liner_whistle`, com som sintetizado. [Contrato do rig]
 
 - **Separação.** Centro de 6 × 6 e laterais de 3 × 3, em X 0–3 e 13–16. O vão projetado a 29° passou de −0,58 para 0,05. As laterais não têm chanfro, para não parecerem hastes. A 45° ainda há sobreposição de 1,06, resolvida pelas alturas.
 - **Peso.** Coletor escuro de 15 × 2 × 2 sobre caixa de cobre e flange de 8 × 8. Cada campânula tem concha própria.
-- **Movimento.** Só a alavanca se move, com pivô (8, 5,5, 13) e curso de −20°. O limite antes de tocar o convés é −24°.
+- **Movimento.** A alavanca tem pivô (8, 5,5, 13) e curso de −20°. O limite antes de tocar o convés é −24°. Com o vapor, cada campânula sobe 0,25 px e treme em torno do pé da haste, da central (±0,75°, mais lenta) à menor (±1,3°, mais rápida). No Expressivo, o tremor segue a pressão.
 - **Emissão.** Frente e verso do tubo central e lado externo de cada lateral.
 - **Interação.** Seleção igual à malha. Os canais entre os tubos ficam livres na mira. A colisão usa cinco caixas.
 

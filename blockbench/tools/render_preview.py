@@ -378,11 +378,13 @@ POSES = {
     ],
     'ocean_liner_whistle': [
         ('grip pulled -20 deg', {'lever': [('rot', 'x', -20)]}, 'side (east)'),
-        ('grip pulled -20 deg', {'lever': [('rot', 'x', -20)]}, '3/4 front-left'),
+        ('grip pulled, bells lifted', {'lever': [('rot', 'x', -20)], **{f'bell_{b}': [('move', (0, 0, -0.25))] for b in
+                                       ('low', 'mid', 'high')}}, '3/4 front-left'),
     ],
     'british_whistle': [
         ('grip pulled 24 deg', {'lever': [('rot', 'x', 24)]}, 'side (east)'),
-        ('grip pulled 24 deg', {'lever': [('rot', 'x', 24)]}, '3/4 front-left'),
+        ('grip pulled, bells lifted', {'lever': [('rot', 'x', 24)], **{f'bell_{b}': [('move', (0, 0, -0.25))] for b in
+                                       ('low', 'high')}}, '3/4 front-left'),
     ],
 }
 

@@ -7,6 +7,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
+import java.util.stream.Stream;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -28,6 +30,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import com.radaeli.create_horns.api.HornDefinition;
 import com.radaeli.create_horns.api.HornPhase;
 import com.radaeli.create_horns.client.anim.EnvelopeProgress;
+import com.radaeli.create_horns.client.anim.HornAnimator;
 import com.radaeli.create_horns.client.anim.UprightWhistleAnimator;
 import com.radaeli.create_horns.client.render.HornPartials;
 import com.radaeli.create_horns.registry.HornDefinitions;
@@ -154,10 +157,12 @@ class NewHornShapeTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"ocean_liner_whistle", "british_whistle"})
-    @DisplayName("VIS-08: Whistle outlines equal the item mesh, and block plus lever make up the item")
+    @DisplayName("VIS-08: Whistle outlines equal the item mesh, and block, lever and bells make up the item")
     void whistleOutlineMatchesMesh(String id) throws IOException {
         var item = mesh(id, "item");
-        assertEquals(mesh(id, "block", "lever").keySet(), item.keySet());
+        var animator = id.startsWith("ocean") ? UprightWhistleAnimator.oceanLiner() : UprightWhistleAnimator.british();
+        var files = Stream.concat(Stream.of("block"), animator.parts().stream().map(HornAnimator.Part::name));
+        assertEquals(item.keySet(), mesh(id, files.toArray(String[]::new)).keySet());
         var expected = Shapes.empty();
         for (var cube : item.values()) {
             float[] a = corner(cube, "from"), b = corner(cube, "to");
@@ -235,6 +240,79 @@ class NewHornShapeTest {
             }
             assertEquals(rig.pull(), peak, 4, rig.id());
             assertTrue(rig.animator().isAtRest());
+        }
+    }
+
+    /** Peak travel in pixels of the bells' crowns across the axis, over a blast of 50 ticks at {@code pressure}. */
+    private static float[] blast(String id, UprightWhistleAnimator animator, float seed, float pressure) throws IOException {
+        animator.seed(seed);
+        var parts = animator.parts();
+        Map<String, Map<String, JsonObject>> bells = new HashMap<>();
+        for (var part : parts) bells.put(part.name(), mesh(id, part.name()));
+        float[] peaks = new float[parts.size()];
+        Matrix4f[] last = null;
+        for (int tick = 0; tick < 140; tick++) {
+            // A start of 10 ticks and a tail of 20, eased like the voice does.
+            var env = env(tick < 10 ? HornPhase.ATTACK : tick < 50 ? HornPhase.SUSTAIN : tick < 70 ? HornPhase.RELEASE : HornPhase.IDLE, 0);
+            env.phaseStart = tick < 10 ? 0 : tick < 50 ? 10 : 50;
+            env.pressure = pressure;
+            float before = envelope(tick - 1), now = envelope(tick);
+            env.envelope = now;
+            animator.tick(env);
+            for (int s = 0; s < 4; s++) {
+                env.envelope = before + (now - before) * s / 4f;
+                env.seconds = (tick + s / 4f) / 20;
+                var pose = animator.pose(env, s / 4f);
+                for (int i = UprightWhistleAnimator.LEVER + 1; i < parts.size(); i++) {
+                    var part = parts.get(i);
+                    String where = id + " " + part.name() + " at tick " + (tick + s / 4f);
+                    String name = part.name().substring("bell_".length());
+                    var cubes = bells.get(part.name());
+                    float bowl = corner(cubes.get(name + "_seat"), "from")[2];
+                    assertEquals(bowl, part.pivotZ(), where);
+                    for (var entry : cubes.entrySet()) {
+                        for (var corner : corners(entry.getValue())) {
+                            var p = pose[i].transformPosition(new Vector3f(corner).div(16)).mul(16);
+                            if (last != null) {
+                                var q = last[i].transformPosition(new Vector3f(corner).div(16)).mul(16);
+                                assertTrue(p.distance(q) < 0.3, where + " jumps " + p.distance(q));
+                            }
+                            boolean seat = entry.getKey().endsWith("_seat");
+                            if (seat && corner.z > bowl) {
+                                assertTrue(p.z > bowl, where + " leaves the bowl");
+                                assertTrue(Math.abs(p.x - part.pivotX()) < 1 && Math.abs(p.y - 8) < 1, where + " pokes out of the bowl");
+                            }
+                            // Everything but the rod keeps most of the steam gap open.
+                            if (!seat && !entry.getKey().endsWith("_rod")) assertTrue(p.z < bowl - 1.8, where + " touches the bowl");
+                            if (corner.z < bowl - 4) peaks[i] = Math.max(peaks[i], (float) Math.hypot(p.x - corner.x, p.y - corner.y));
+                        }
+                    }
+                }
+                last = Stream.of(pose).map(Matrix4f::new).toArray(Matrix4f[]::new);
+            }
+        }
+        assertTrue(animator.isAtRest(), id);
+        for (var matrix : last) assertTrue(matrix.equals(new Matrix4f(), 1e-3f), id + " does not return to rest");
+        return peaks;
+    }
+
+    private static float envelope(int tick) {
+        if (tick < 0 || tick >= 70) return 0;
+        if (tick < 10) return 1 - (1 - tick / 10f) * (1 - tick / 10f);
+        return tick < 50 ? 1 : 1 - (tick - 50) * (tick - 50) / 400f;
+    }
+
+    @ParameterizedTest
+    @ValueSource(floats = {0, 1.7f, 3.9f, 6.2f})
+    @DisplayName("VIS-08: Whistle bells tremble with the steam without a jump, stay on their rods and settle back on the bowl")
+    void bellsTremble(float seed) throws IOException {
+        for (String id : List.of("ocean_liner_whistle", "british_whistle")) {
+            Supplier<UprightWhistleAnimator> rig = id.startsWith("ocean") ? UprightWhistleAnimator::oceanLiner : UprightWhistleAnimator::british;
+            float[] full = blast(id, rig.get(), seed, 1), light = blast(id, rig.get(), seed, 1 / 15f);
+            for (int i = UprightWhistleAnimator.LEVER + 1; i < full.length; i++) {
+                assertTrue(full[i] > 0.1 && full[i] < 0.35, id + " bell " + i + " moves " + full[i]);
+                assertTrue(light[i] < full[i] * 0.6, id + " bell " + i + " ignores the pressure");
+            }
         }
     }
 }

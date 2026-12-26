@@ -9,7 +9,7 @@ Bloco `create_horns:british_whistle`, com som sintetizado. [Contrato do rig](../
 - **Par.** Grave de 6 px em X 5 e agudo de 4 px em X 13, com vão de 3. A 29° restam 1,17. As alturas continuam 16 e 13.
 - **Base.** Placa de cobre de 14 × 8 e caixa escura de 12 × 4 por cima. O degrau ajuda a separar a montagem da caldeira.
 - **Bocas.** Cada campânula fica 2 px acima da própria concha de latão.
-- **Movimento.** Só a alavanca entre os tubos se move, com pivô (9,5, 8, 14) e curso de 24°.
+- **Movimento.** A alavanca entre os tubos tem pivô (9,5, 8, 14) e curso de 24°. Com o vapor, cada campânula sobe 0,25 px e treme em torno do pé da haste, a grave mais devagar (±0,8°) e a aguda mais depressa (±1,1°). No Expressivo, o tremor segue a pressão.
 - **Emissão.** Frente e verso das duas fendas.
 - **Interação.** Seleção igual à malha, com o vão entre os tubos livre. A colisão usa três caixas.
 
