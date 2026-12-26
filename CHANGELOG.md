@@ -13,10 +13,12 @@ project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- **The Jericho Siren is now a Colossal horn** — It is louder and heard from up to 448 blocks away instead of 192, with the world effects of the other Colossal horns. The recipe is the same.
 - **Larger propeller for the Jericho Siren** — It is twice the size and reaches out of the block.
 
 ### Fixed
 
+- **Distant Expressive horns** — A horn too far away for its block to be loaded now follows the changes in its redstone signal.
 - **Stuttering horns on moving vehicles** — A horn on the vehicle you are riding no longer flutters from ear to ear, whichever way you look and however fast you go.
 
 ## [0.3.0-beta.3] - 2026-12-25

@@ -34,7 +34,7 @@ Sintetizadas em `tools/audio/synth/drafts.mjs`, sem ElevenLabs. Medidas e escolh
 
 | Tier | ID | Nome (pt-BR) | Modo | Status | Timings | QA in-game | Notas |
 | :--- | :--- | :--- | :--- | :--- | :--- | :---: | :--- |
-| 3 Pesado | `jericho_siren` | Sirene Jericho | `three_part` | ✅ Gerado | `40 / 10 / 55` | [ ] | 410 Hz sobre eixo de 82 Hz · `2000–6000 ms` · `CHECK PASSED` |
+| 4 Colossal | `jericho_siren` | Sirene Jericho | `three_part` | ✅ Gerado | `40 / 10 / 55` | [ ] | 410 Hz sobre eixo de 82 Hz · `2000–6000 ms` · `CHECK PASSED` |
 | 3 Pesado | `british_whistle` | Apito Britânico Duplo | `three_part` | ✅ Gerado | `16 / 12 / 13` | [ ] | 758/910 Hz · `800–3800 ms` · `CHECK PASSED` |
 | 3 Pesado | `ocean_liner_whistle` | Apito de Transatlântico | `three_part` | ✅ Gerado | `22 / 20 / 29` | [ ] | 132/160/189 Hz · `1100–4600 ms` · `CHECK PASSED` |
 

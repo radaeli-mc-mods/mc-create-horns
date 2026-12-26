@@ -49,6 +49,11 @@ public final class HornsApi {
         HornService.release(level, source, pulse);
     }
 
+    /** The redstone strength that holds a horn changed, 1 to 15: an Expressive one blows harder or softer. */
+    public static void setSignal(ServerLevel level, HornSource source, int signal) {
+        HornService.setSignal(level, source, signal);
+    }
+
     /** Stops a horn right away (short fade on clients), e.g. when its block is removed. */
     public static void stop(ServerLevel level, HornSource source) {
         HornService.stop(level, source);

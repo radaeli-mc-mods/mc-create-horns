@@ -75,7 +75,7 @@ class DistributionAndCatalogTest {
             new ExpectedHorn("ship_foghorn", HornTier.COLOSSAL, 384, 1f, new float[]{0.84f, 1.0f, 1.19f}, AudioMode.THREE_PART, 16, 24, 39, false, HornMultiblock.TWO_BLOCK, false),
             new ExpectedHorn("airship_tyfon", HornTier.COLOSSAL, 448, 1f, new float[]{0.84f, 1.0f, 1.19f}, AudioMode.THREE_PART, 9, 24, 53, false, HornMultiblock.TWO_BLOCK, false),
             new ExpectedHorn("submarine_klaxon", HornTier.COLOSSAL, 320, 1f, new float[]{0.84f, 1.0f, 1.19f}, AudioMode.THREE_PART, 10, 16, 25, false, HornMultiblock.SINGLE, true),
-            new ExpectedHorn("jericho_siren", HornTier.HEAVY, 192, 0.71f, new float[]{0.84f, 1.0f, 1.19f}, AudioMode.THREE_PART, 40, 10, 55, false, HornMultiblock.SINGLE, false),
+            new ExpectedHorn("jericho_siren", HornTier.COLOSSAL, 448, 1f, new float[]{0.84f, 1.0f, 1.19f}, AudioMode.THREE_PART, 40, 10, 55, false, HornMultiblock.SINGLE, false),
             new ExpectedHorn("ocean_liner_whistle", HornTier.HEAVY, 192, 0.71f, new float[]{0.84f, 1.0f, 1.19f}, AudioMode.THREE_PART, 22, 20, 29, false, HornMultiblock.SINGLE, false),
             new ExpectedHorn("british_whistle", HornTier.HEAVY, 192, 0.71f, new float[]{0.84f, 1.0f, 1.19f}, AudioMode.THREE_PART, 16, 12, 13, false, HornMultiblock.SINGLE, false)
     );

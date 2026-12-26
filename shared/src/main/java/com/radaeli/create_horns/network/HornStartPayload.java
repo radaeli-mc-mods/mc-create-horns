@@ -10,7 +10,8 @@ import com.radaeli.create_horns.api.HornSource;
 
 /**
  * Server -> client: a horn started, or (with {@code sync = true}) a player entered the range of a horn that
- * is already sounding and should join it in {@code phase}, {@code elapsed} ticks in.
+ * is already sounding and should join it in {@code phase}, {@code elapsed} ticks in. For one that the player already hears,
+ * a sync only brings the signal in {@code note} up to date.
  *
  * @param pos         server-resolved position (fallback when the client cannot resolve the source)
  * @param maxDistance effective range after config scaling

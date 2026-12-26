@@ -87,6 +87,7 @@ public class WindSirenBlockEntity extends HornBlockEntity {
         sendData();
         if (!sounding) startHeld(server);
         else if (next == 0) HornsApi.release(server, source(), false);
+        else HornsApi.setSignal(server, source(), next);
     }
 
     // --- in place of what other horns do ---

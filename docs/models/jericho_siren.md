@@ -1,4 +1,4 @@
-# Jericho Siren (`jericho_siren`) - Tier 3 - model rig
+# Jericho Siren (`jericho_siren`) - Tier 4 - model rig
 
 Two pitched blades with brass tips drive a copper impeller through one shaft. Four corner posts leave the 3 px window behind the brass ring open on every side.
 

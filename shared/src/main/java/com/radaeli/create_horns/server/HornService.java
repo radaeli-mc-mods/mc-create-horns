@@ -32,6 +32,8 @@ import com.radaeli.create_horns.network.HornPositionsPayload;
 import com.radaeli.create_horns.network.HornStartPayload;
 import com.radaeli.create_horns.network.HornStopPayload;
 import com.radaeli.create_horns.platform.HornPlatform;
+import com.radaeli.create_horns.tuning.BlastStyle;
+import com.radaeli.create_horns.tuning.HornTuning;
 
 /**
  * Server half of the horn state machine and the active-horn registry (PRD §4.2, §4.3). Phase timing comes from
@@ -108,6 +110,16 @@ public final class HornService {
         }
         horn.shortCycle = false;
         if (horn.phase == HornPhase.SUSTAIN) setPhase(level, horn, HornPhase.RELEASE, level.getGameTime());
+    }
+
+    /** Tells the listeners too: one without the horn's block, on a distant vehicle say, cannot read the signal off it. */
+    public static void setSignal(ServerLevel level, HornSource source, int signal) {
+        ActiveHorn horn = horns(level).get(source);
+        if (horn == null || horn.style != BlastStyle.EXPRESSIVE || signal <= 0) return;
+        int note = HornTuning.withSignal(HornTuning.decode(horn.note).encode(), signal);
+        if (note == horn.note) return;
+        horn.note = note;
+        if (horn.phase != HornPhase.RELEASE) sendToListeners(level, horn, startPayload(horn, level.getGameTime(), true));
     }
 
     public static void stop(ServerLevel level, HornSource source) {
