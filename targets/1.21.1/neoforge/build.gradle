@@ -19,8 +19,6 @@ repositories {
 
 // Dev-run-only mods: on the run classpath, never on the compile/published classpath nor bundled in our JAR.
 sourceSets {
-    // horns being tried out: in this JAR, but not in the data that 1.20.1 is made from
-    main.resources.srcDir 'src/prototype/resources'
     test {
         java.srcDir new File(repoDir, 'shared/src/test/java')
         resources.srcDir new File(repoDir, 'shared/src/test/resources')

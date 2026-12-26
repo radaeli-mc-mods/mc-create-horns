@@ -16,18 +16,21 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 import com.simibubi.create.foundation.utility.CreateLang;
 
+import com.radaeli.create_horns.api.HornClientState;
+import com.radaeli.create_horns.api.HornDefinition;
 import com.radaeli.create_horns.api.HornMath;
 import com.radaeli.create_horns.api.HornSource;
 import com.radaeli.create_horns.api.HornsApi;
 import com.radaeli.create_horns.api.PositionResolver;
 import com.radaeli.create_horns.api.PositionResolvers;
 import com.radaeli.create_horns.api.WindCurve;
-import com.radaeli.create_horns.tuning.BlastStyle;
+import com.radaeli.create_horns.tuning.HornMode;
 import com.radaeli.create_horns.tuning.HornTuning;
 
 /**
- * A siren that a redstone signal arms and the airspeed sounds. The level of the {@link WindCurve} stands in for the
- * signal strength of other horns, in {@link #signal}, so it always plays as an Expressive one.
+ * A siren that sounds with its signal, like any horn, or, set to {@link HornMode#WIND}, that a signal arms and the
+ * airspeed sounds. The level of the {@link WindCurve} then stands in for the strength of the signal, in {@link #signal},
+ * and it always plays as an Expressive one.
  *
  * <p>The propeller needs open air. That is looked at once when the vehicle sets off, and again only after a block next to
  * the siren or its signal changed.
@@ -58,10 +61,17 @@ public class WindSirenBlockEntity extends HornBlockEntity {
         super(pos, state);
     }
 
+    private boolean windMode() {
+        HornDefinition def = definition();
+        return def != null && def.soundsWithWind(noteIndex());
+    }
+
     /** Every tick, on both sides. */
     void tickWind() {
         if (level == null) return;
-        if (level.isClientSide) {
+        if (!windMode()) {
+            if (level.isClientSide) hornClientState().setWind(HornClientState.NO_WIND);
+        } else if (level.isClientSide) {
             boolean turns = !obstructed && (SPINS_DISARMED || powered);
             hornClientState().setWind(turns ? (float) Math.max(0, airspeed()) : 0);
         } else if (level instanceof ServerLevel server) {
@@ -134,9 +144,29 @@ public class WindSirenBlockEntity extends HornBlockEntity {
 
     // --- in place of what other horns do ---
 
-    /** The signal arms the siren. Also called when any block next to it changes. */
+    /** Another mode starts over, silent, and then reads the signal for itself. */
+    @Override
+    public boolean setTuning(HornTuning tuning) {
+        boolean before = windMode();
+        boolean changed = super.setTuning(tuning);
+        if (before != windMode() && level instanceof ServerLevel server) {
+            HornsApi.stop(server, source());
+            signal = 0;
+            wind = 0;
+            moving = obstructed = powered = false;
+            updateRedstone(server.hasNeighborSignal(getBlockPos()));
+            sendData();
+        }
+        return changed;
+    }
+
+    /** With the wind, the signal only arms the siren. Also called when any block next to it changes. */
     @Override
     public void updateRedstone(boolean hasSignal) {
+        if (!windMode()) {
+            super.updateRedstone(hasSignal);
+            return;
+        }
         if (!(level instanceof ServerLevel)) return;
         unseen = true;
         if (hasSignal == powered) return;
@@ -147,24 +177,18 @@ public class WindSirenBlockEntity extends HornBlockEntity {
 
     @Override
     boolean heldByInput() {
-        return signal > 0;
+        return windMode() ? signal > 0 : super.heldByInput();
     }
 
-    /** Only the wind sounds it. */
     @Override
     public boolean click(Player player) {
-        return false;
-    }
-
-    @Override
-    public int noteIndex() {
-        return HornTuning.decode(super.noteIndex()).with(BlastStyle.EXPRESSIVE).encode();
+        return !windMode() && super.click(player);
     }
 
     /** Destroyed or unloaded: nothing would end the blast. */
     @Override
     public void invalidate() {
-        if (signal > 0 && level instanceof ServerLevel server) {
+        if (signal > 0 && windMode() && level instanceof ServerLevel server) {
             signal = 0;
             HornsApi.stop(server, source());
         }
@@ -174,6 +198,10 @@ public class WindSirenBlockEntity extends HornBlockEntity {
     @Override
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
         super.addToGoggleTooltip(tooltip, isPlayerSneaking);
+        if (PositionResolvers.hasBlockVehicles()) {
+            add(tooltip, Component.translatable("create_horns.goggles.siren.mode", Component.translatable(tuning().mode().translationKey())));
+        }
+        if (!windMode()) return true;
         add(tooltip, Component.translatable("create_horns.goggles.siren." + (powered ? "armed" : "disarmed")));
         add(tooltip, Component.translatable("create_horns.goggles.siren.airspeed", String.format(Locale.ROOT, "%.1f", airspeed())));
         if (obstructed) add(tooltip, Component.translatable("create_horns.goggles.siren.obstructed").withStyle(ChatFormatting.RED));
@@ -187,6 +215,7 @@ public class WindSirenBlockEntity extends HornBlockEntity {
     @Override
     protected void save(CompoundTag tag, boolean clientPacket) {
         super.save(tag, clientPacket);
+        if (!windMode()) return;
         if (clientPacket) tag.putBoolean("Powered", powered);
         else tag.remove("Signal"); // the wind of the moment
         tag.putBoolean("Obstructed", obstructed);

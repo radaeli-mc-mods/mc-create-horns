@@ -9,8 +9,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * An outline that is aimed at like any other but drawn with lines of its own. Shapes are made of upright boxes, which
- * can only step along a part that rests at a slope; its lines can follow it.
+ * An outline that is aimed at like any other but drawn with lines of its own, for parts that turn away from their boxes.
  */
 public final class DrawnShape extends VoxelShape {
     private final VoxelShape boxes;
@@ -25,16 +24,11 @@ public final class DrawnShape extends VoxelShape {
 
     /**
      * @param boxes what can be aimed at
-     * @param upright drawn as it is
-     * @param tilted drawn turned about the axis of a north-facing horn
+     * @param drawn the shape whose edges are drawn
      */
-    public static VoxelShape of(VoxelShape boxes, VoxelShape upright, VoxelShape tilted, double degrees) {
+    public static VoxelShape of(VoxelShape boxes, VoxelShape drawn) {
         List<double[]> lines = new ArrayList<>();
-        upright.forAllEdges((x1, y1, z1, x2, y2, z2) -> lines.add(new double[] {x1, y1, z1, x2, y2, z2}));
-        double cos = Math.cos(Math.toRadians(degrees)), sin = Math.sin(Math.toRadians(degrees));
-        tilted.forAllEdges((x1, y1, z1, x2, y2, z2) -> lines.add(new double[] {
-                0.5 + (x1 - 0.5) * cos - (y1 - 0.5) * sin, 0.5 + (x1 - 0.5) * sin + (y1 - 0.5) * cos, z1,
-                0.5 + (x2 - 0.5) * cos - (y2 - 0.5) * sin, 0.5 + (x2 - 0.5) * sin + (y2 - 0.5) * cos, z2}));
+        drawn.forAllEdges((x1, y1, z1, x2, y2, z2) -> lines.add(new double[] {x1, y1, z1, x2, y2, z2}));
         return new DrawnShape(boxes, lines);
     }
 

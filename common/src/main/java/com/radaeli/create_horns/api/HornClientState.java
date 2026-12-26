@@ -25,10 +25,9 @@ public final class HornClientState {
     private float clipSeconds;
     /** Air pressure (0..1) that an expressive blast sounds with; 1 for any other. Stays as it was when the horn is let go. */
     private float pressure = 1f;
-    /** Airspeed that turns a wind-driven horn, in blocks per second, whether or not it sounds. */
-    private float wind;
-    /** Whether the horn is drawn away from its rest pose. Renderers may run on other threads. */
-    private volatile boolean moving;
+    /** {@link #wind()} of a horn that the wind does not turn. */
+    public static final float NO_WIND = -1;
+    private float wind = NO_WIND;
 
     public HornPhase phase() { return phase; }
     public long phaseStartTick() { return phaseStartTick; }
@@ -40,8 +39,8 @@ public final class HornClientState {
     public int signal() { return signal; }
     public float clipSeconds() { return clipSeconds; }
     public float pressure() { return pressure; }
+    /** Airspeed that turns the horn, in blocks per second, whether or not it sounds. */
     public float wind() { return wind; }
-    public boolean moving() { return moving; }
 
     /** Envelope interpolated between the last two ticks. */
     public float envelope(float partialTick) {
@@ -85,12 +84,7 @@ public final class HornClientState {
         this.pressure = pressure;
     }
 
-    /** Written by the animation, not by the sound manager. */
-    public void setMoving(boolean moving) {
-        this.moving = moving;
-    }
-
-    /** Written by the block entity of a wind-driven horn, not by the sound manager. */
+    /** Written by the block entity of a horn that can sound with the wind, not by the sound manager. */
     public void setWind(float wind) {
         this.wind = wind;
     }

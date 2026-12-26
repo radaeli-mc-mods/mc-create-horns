@@ -26,8 +26,8 @@ public final class EnvelopeProgress {
     public float clipSeconds;
     /** Air pressure 0..1 of an expressive blast; 1 for any other. */
     public float pressure = 1f;
-    /** Airspeed that turns a wind-driven horn, in blocks per second. */
-    public float wind;
+    /** Airspeed that turns the horn, in blocks per second; {@link HornClientState#NO_WIND} if the wind does not. */
+    public float wind = HornClientState.NO_WIND;
     /** Absolute animation time in seconds (game time + partial tick), the clock for jitter. */
     public float seconds;
 
@@ -41,7 +41,7 @@ public final class EnvelopeProgress {
             progress = 0;
             clipSeconds = 0;
             pressure = 1f;
-            wind = 0;
+            wind = HornClientState.NO_WIND;
             return this;
         }
         phase = state.phase();

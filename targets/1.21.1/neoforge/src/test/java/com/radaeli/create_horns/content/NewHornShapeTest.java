@@ -106,70 +106,23 @@ class NewHornShapeTest {
 
     @ParameterizedTest
     @EnumSource(Direction.class)
-    @DisplayName("VIS-07: Jericho selects blades, hub, nose and plate, and leaves the empty quadrants open")
+    @DisplayName("VIS-07: Jericho selects hub, nose and plate, and never the blades")
     void jerichoOutline(Direction facing) {
         var state = state(HornDefinitions.JERICHO_SIREN, facing);
         assertCollision(state, facing, new double[]{4, 4, 5, 12, 12, 16}, new double[]{5.5, 5.5, 0, 10.5, 10.5, 5});
-        assertHits(state, facing, 8, 8, 0); // nut
-        assertHits(state, facing, 6, 13, 1); // upper blade
-        assertHits(state, facing, 10, 3, 1); // lower blade
-        assertHits(state, facing, 10.75, 9.5, 5); // nose
-        assertHits(state, facing, 11.75, 9.5, 7); // ring
-        assertMisses(state, facing, new double[]{11, 13, -2}, new double[]{11, 13, 18});
-        assertMisses(state, facing, new double[]{5, 3, -2}, new double[]{5, 3, 18});
+        assertHits(state, facing, 8, 8, 0); // hub
+        assertHits(state, facing, 8, 4.5, 0);
+        assertHits(state, facing, 11.5, 11.5, 0);
+        assertMisses(state, facing, new double[]{6, 14, -2}, new double[]{6, 14, 18});
+        assertMisses(state, facing, new double[]{10, 2, -2}, new double[]{10, 2, 18});
         // Between hub and ring only the shaft and the nose are solid.
-        assertMisses(state, facing, new double[]{-2, 10, 4}, new double[]{18, 10, 4});
+        assertMisses(state, facing, new double[]{-2, 10, 4.5}, new double[]{18, 10, 4.5});
 
-        // While it spins only the blades are left out.
-        var blades = Shapes.join(state.getShape(LEVEL, BlockPos.ZERO), HornShapes.rotate(HornDefinitions.JERICHO_SIREN.movingOutlineNorth(), facing), BooleanOp.ONLY_FIRST);
-        assertNull(blades.clip(world(facing, 8, 8, -2), world(facing, 8, 8, 18), BlockPos.ZERO));
-        assertNotNull(blades.clip(world(facing, 6, 13, -2), world(facing, 6, 13, 18), BlockPos.ZERO));
-        assertNotNull(blades.clip(world(facing, 10, 3, -2), world(facing, 10, 3, 18), BlockPos.ZERO));
-        for (var box : HornDefinitions.JERICHO_SIREN.movingOutlineNorth().toAabbs()) assertTrue(box.minY >= 3 / 16.0 && box.maxY <= 13 / 16.0, box.toString());
-    }
-
-    private static List<Vector3f[]> lines(BlockState state) {
-        List<Vector3f[]> out = new ArrayList<>();
-        state.getShape(LEVEL, BlockPos.ZERO).forAllEdges((x1, y1, z1, x2, y2, z2) ->
-                out.add(new Vector3f[] {new Vector3f((float) x1, (float) y1, (float) z1), new Vector3f((float) x2, (float) y2, (float) z2)}));
-        return out;
-    }
-
-    private static boolean ends(List<Vector3f[]> lines, Vector3f at) {
-        return lines.stream().anyMatch(line -> line[0].distance(at) < 1e-4 || line[1].distance(at) < 1e-4);
-    }
-
-    @ParameterizedTest
-    @EnumSource(Direction.class)
-    @DisplayName("VIS-07: the outline of the Jericho propeller is drawn along the propeller, at the slope it stops at")
-    void jerichoOutlineIsDrawnAlongThePropeller(Direction facing) throws IOException {
-        var state = state(HornDefinitions.JERICHO_SIREN, facing);
-        var lines = lines(state);
-        var cubes = mesh("jericho_siren", "propeller");
-        // half a turn on, where it can stop as well, the propeller fills the same lines
-        for (int half = 0; half < 2; half++) {
-            var pose = HornPartials.facing(state, new Matrix4f()).translate(.5f, .5f, .5f).rotateZ((float) Math.PI * half).translate(-.5f, -.5f, -.5f);
-            Map<String, Integer> found = new HashMap<>();
-            for (String name : List.of("spinner_nut", "hub", "blade_up_face", "blade_up_back", "blade_up_tip", "blade_down_face", "blade_down_back", "blade_down_tip")) {
-                int corners = 0;
-                for (var corner : corners(cubes.get(name))) if (ends(lines, pose.transformPosition(corner.div(16)))) corners++;
-                found.put(name, corners);
-            }
-            assertEquals(8, found.get("spinner_nut"), "nut");
-            // the other corners are inside the propeller or on a straight edge of two cubes
-            for (String tip : new String[] {"blade_up_tip", "blade_down_tip"}) assertEquals(4, found.get(tip), tip);
-            for (String part : new String[] {"hub", "blade_up_face", "blade_up_back", "blade_down_face", "blade_down_back"}) {
-                assertTrue(found.get(part) >= 3, part + ": " + found.get(part));
-            }
-        }
-
-        // Aiming still goes by upright boxes, and nothing that turns is drawn while it does.
-        var moving = HornShapes.rotate(HornDefinitions.JERICHO_SIREN.movingOutlineNorth(), facing);
-        assertNotNull(moving.clip(world(facing, 8, 8, -2), world(facing, 8, 8, 18), BlockPos.ZERO));
-        List<Vector3f> drawn = new ArrayList<>();
-        moving.forAllEdges((x1, y1, z1, x2, y2, z2) -> drawn.add(new Vector3f((float) x1, (float) y1, (float) z1)));
-        assertFalse(drawn.isEmpty());
+        // The hub can be aimed at, but nothing that turns is drawn.
         var back = HornPartials.facing(state, new Matrix4f()).invert();
+        List<Vector3f> drawn = new ArrayList<>();
+        state.getShape(LEVEL, BlockPos.ZERO).forAllEdges((x1, y1, z1, x2, y2, z2) -> drawn.add(new Vector3f((float) x1, (float) y1, (float) z1)));
+        assertFalse(drawn.isEmpty());
         for (var point : drawn) assertTrue(back.transformPosition(point).z >= 5 / 16f - 1e-4, "Drawn while it spins: " + point);
     }
 
@@ -215,7 +168,7 @@ class NewHornShapeTest {
     }
 
     @Test
-    @DisplayName("VIS-07: The whole Jericho rotor clears the block edge, the cage posts and the housing through a full turn")
+    @DisplayName("VIS-07: The Jericho propeller stays within its reach, and the rotor clears the cage posts and the housing through a full turn")
     void jerichoRotorClearance() throws IOException {
         var body = mesh("jericho_siren", "block");
         var rotor = mesh("jericho_siren", "propeller");
@@ -233,8 +186,8 @@ class NewHornShapeTest {
                 assertTrue(post - radius > 0.24, "Impeller against cage: " + (post - radius));
                 assertTrue(corner(entry.getValue(), "from")[2] > 8 && back < 11, "Impeller outside its window");
             } else if (!entry.getKey().equals("shaft")) {
-                assertTrue(8 - radius > 0.7, entry.getKey() + " against block edge: " + (8 - radius));
-                assertTrue(back <= 3, entry.getKey() + " reaches the nose");
+                assertTrue(radius <= 8 + 16 * HornDefinitions.JERICHO_SIREN.reach(), entry.getKey() + " is drawn " + radius + " from the shaft");
+                assertTrue(back <= 4, entry.getKey() + " reaches the nose");
             }
             var rotation = entry.getValue().getAsJsonObject("rotation");
             assertEquals(22.5f, rotation.get("angle").getAsFloat());

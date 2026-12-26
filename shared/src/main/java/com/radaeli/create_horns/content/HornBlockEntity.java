@@ -34,7 +34,6 @@ import com.radaeli.create_horns.compat.VehicleHornHolds;
 import com.radaeli.create_horns.config.HornsClientConfig;
 import com.radaeli.create_horns.config.HornsServerConfig;
 import com.radaeli.create_horns.registry.ModBlockEntities;
-import com.radaeli.create_horns.tuning.BlastStyle;
 import com.radaeli.create_horns.tuning.HornSetting;
 import com.radaeli.create_horns.tuning.HornTuning;
 
@@ -68,7 +67,8 @@ public class HornBlockEntity extends HornBlockEntityBase implements HornStateHol
         HornDefinition def = definition();
         if (def == null || !def.isTunable()) return;
         behaviours.add(new HornSetting(this, HornSetting.Part.NOTE));
-        if (def.audioMode() != AudioMode.ONESHOT && !def.windDriven()) behaviours.add(new HornSetting(this, HornSetting.Part.STYLE));
+        if (def.audioMode() != AudioMode.ONESHOT) behaviours.add(new HornSetting(this, HornSetting.Part.STYLE));
+        if (def.hasWindMode()) behaviours.add(new HornSetting(this, HornSetting.Part.MODE));
     }
 
     public @Nullable HornDefinition definition() {
@@ -159,7 +159,8 @@ public class HornBlockEntity extends HornBlockEntityBase implements HornStateHol
         ctrl.sendData();
         if (ctrl.heldByInput()) {
             HornsApi.stop(server, ctrl.source());
-            if (ctrl.tuning().style() != BlastStyle.SHORT) ctrl.startHeld(server);
+            HornDefinition def = ctrl.definition();
+            if (def != null && !def.tootsOnce(def.soundingNote(ctrl.noteIndex()))) ctrl.startHeld(server);
         }
         return true;
     }
@@ -176,7 +177,8 @@ public class HornBlockEntity extends HornBlockEntityBase implements HornStateHol
     void startHeld(ServerLevel server) {
         HornDefinition def = definition();
         if (def == null) return;
-        int start = def.isTunable() ? HornTuning.withSignal(noteIndex(), signal) : noteIndex();
+        int note = def.soundingNote(noteIndex());
+        int start = def.isTunable() ? HornTuning.withSignal(note, signal) : note;
         HornsApi.start(server, source(), Vec3.atCenterOf(getBlockPos()), def.id(), start, HornTrigger.HELD);
     }
 
@@ -199,7 +201,7 @@ public class HornBlockEntity extends HornBlockEntityBase implements HornStateHol
 
     private void addTuningTooltip(List<Component> tooltip, HornDefinition def) {
         CreateLang.builder().add(tuningText(def)).forGoggles(tooltip);
-        if (def.audioMode() == AudioMode.ONESHOT || def.windDriven()) return;
+        if (def.audioMode() == AudioMode.ONESHOT || def.soundsWithWind(noteIndex())) return;
         CreateLang.builder().add(Component.translatable("create_horns.goggles.style",
                 Component.translatable(tuning().style().translationKey()))).forGoggles(tooltip);
     }

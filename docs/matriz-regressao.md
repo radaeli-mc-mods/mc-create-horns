@@ -57,9 +57,9 @@ A contraption é conferida com o Flywheel ligado no Fabric e desligado no Forge:
 | `VIS-05` | `content/ScooterBeepPreviewBlockTest` | Grade, seleção e colisão da prévia da Scooter Horn |
 | `VIS-06` | `prototype/WorkshopModelTest` | Integridade dos oito protótipos V1 da oficina, externos ao catálogo |
 | `VIS-07`, `VIS-08` | `content/NewHornShapeTest` | Jericho Siren, Ocean Liner Whistle e British Twin Whistle: seleção, colisão, folgas e retorno ao repouso |
-| `VIS-09` | `client/anim/JerichoSirenAnimatorTest` | Hélice da Jericho no ritmo do som: tom medido nos clipes, 256 RPM, proporção no Expressivo, parada e seleção durante o giro |
-| `VENTO-01`, `VENTO-02` | `common`: `api/WindCurveTest`, `client/anim/WindSirenAnimatorTest` | Protótipo da Jericho a vento: curva de velocidade e giro livre |
-| `VENTO-03`..`VENTO-05` | `content/WindSirenTest` | Protótipo da Jericho a vento: armar, tocar, obstrução e recarga, com um veículo simulado |
+| `VIS-09` | `client/anim/JerichoSirenAnimatorTest` | Hélice da Jericho no ritmo do som: tom medido nos clipes, 256 RPM, proporção no Expressivo, parada em meia-volta |
+| `VENTO-01`, `VENTO-02` | `common`: `api/WindCurveTest`, `client/anim/JerichoSirenWindTest` | Jericho no modo Velocidade: curva de velocidade e giro livre |
+| `VENTO-03`..`VENTO-06` | `content/WindSirenTest`, `client/tuning/TuningScreenTest` | Jericho no modo Velocidade: armar, tocar, obstrução, recarga e troca de modo, com um veículo simulado |
 | `VIS-KLAXON` | `content/KlaxonHornPreviewBlockTest` | Folga do rotor, UVs, seleção e colisão da prévia da Classic Klaxon |
 | `VIS-DUAL` | `content/CarDualHornPreviewBlockTest` | Encaixe móvel, malha, seleção e colisão da prévia da Dual Snail Horn |
 | `VIS-BUGLE` | `content/BrassBuglePreviewBlockTest` | Abertura da espiral, comando e boca |
@@ -217,11 +217,12 @@ Valores extraídos de `HornDefinitions`. Comparar com uma referência revisada a
 | SAB-01 | P0 · MP | Sentar em subnível com duas buzinas e outro veículo ao lado. H alcança apenas controladores carregados do veículo ocupado. Sair do assento, trocar de veículo ou remover subnível libera a sessão. | T | — | — |
 | SAB-02 | P0 · Mundo + Cliente | Transladar e rotacionar subnível. Resolver posição, orientação e efeitos no mundo, mantendo a identidade da fonte do início à parada. Comparar com bloco comum fora do plot. | T | — | — |
 | SAB-03 | P1 · Mundo + Cliente | Projetar a posição anterior do subnível e reconhecer quem está sentado ou em pé nele, sem Doppler para essa pessoa. | T | — | — |
-| VENTO-01 | P1 · Lógica | Protótipo da Jericho a vento: silêncio abaixo de 15 blocos/s, 15 níveis em partes iguais até 35, e 1 bloco/s de folga ao cair de nível. | T | — | — |
+| VENTO-01 | P1 · Lógica | Jericho no modo Velocidade: silêncio abaixo de 15 blocos/s, 15 níveis em partes iguais até 35, e 1 bloco/s de folga ao cair de nível. | T | — | — |
 | VENTO-02 | P1 · Lógica + Cliente | A hélice acompanha a velocidade mesmo desarmada, até 256 RPM em 35 blocos/s, e perde giro aos poucos. | T | — | — |
 | VENTO-03 | P1 · Mundo | O sinal só arma. A velocidade conta ao longo do eixo da sirene, inclinado com o veículo. Clique, tecla de veículo, apito e contraption do Create não a tocam. | T | — | — |
 | VENTO-04 | P1 · Mundo | Bloco colado à hélice ou até 16 blocos à frente impede o toque. A checagem ocorre na partida do veículo e após mudança em bloco vizinho, no máximo uma por segundo. | T | — | — |
 | VENTO-05 | P1 · Mundo | Continua armada após recarregar, não salva o vento do momento e não fica tocando depois de descarregada. | T | — | — |
+| VENTO-06 | P1 · Mundo + Cliente | Só a Jericho tem os modos Redstone e Velocidade na tela, e só onde há veículos de blocos. O padrão é Redstone. Trocar de modo não deixa som preso e preserva o tipo de toque. Sem o Sable, uma sirene salva em Velocidade toca pelo redstone. No cliente real, conferir as tooltips dos dois modos em inglês e português. | T | — | — |
 
 ### Loconautics em desenvolvimento
 
@@ -283,9 +284,9 @@ Antes de implementar, cruzar LOC-01 a LOC-04 com `LoconauticsCompatTest`, em des
 | VIS-04 | P1 · Cliente | Tremor só no tier 4. Com envelope cheio, força relativa 1, 0,25 e 0 a 0, 5 e 10 blocos. Múltiplas fontes usam o máximo. Desligar, zerar intensidade ou pausar elimina o efeito. | T | T C | T C |
 | VIS-05 | P1 · Lógica + Cliente | Scooter Horn mantém as duas fendas visíveis e o disco ligado à bobina durante o ataque. Comparar seleção com a malha em repouso e colisão em caixa única nas seis direções. Mirar no vão sob o disco deve alcançar o fundo. | T | C | C |
 | VIS-06 | P1 · Oficina | Verificar o atlas PNG embutido, os limites dos cubos antes das rotações de grupo, as seis faces com UVs válidos e a associação única de cada cubo a um grupo nas oito V1. Revisar a silhueta e os movimentos no comparador e nas fichas individuais. | T | — | — |
-| VIS-07 | P1 · Lógica + Cliente | A hélice da Jericho gira com folga até a borda do bloco e os postes da janela. Mirar nos quadrantes vazios alcança o fundo nas seis direções. O contorno é desenhado sobre as arestas da hélice parada, com a inclinação de 22,5°, e sem ela durante o giro. | T | C | C |
+| VIS-07 | P1 · Lógica + Cliente | A hélice da Jericho sai até meio bloco do próprio bloco, e o rotor gira com folga até os postes da janela. Mirar nas pás ou nos quadrantes vazios alcança o fundo nas seis direções. O contorno nunca inclui a parte que gira. | T | C | C |
 | VIS-08 | P1 · Lógica + Cliente | Seleção dos dois apitos igual à malha, com os vãos entre campânulas livres. A alavanca não toca a base, não passa do batente e volta ao repouso. O vapor não esconde as campânulas. | T | C | C |
-| VIS-09 | P1 · Lógica + Cliente | A velocidade da hélice da Jericho segue o tom medido nos clipes de início e fim, com erro de até 3%. O pico é 256 RPM em todas as notas e estilos, e 256 × sinal / 15 no Expressivo. Ela para junto com o som, em meia-volta, sem recuar, saltar nem trocar os pixels do eixo, inclusive após corte brusco, toque rápido e novo toque. As pás saem da seleção só enquanto giram. No cliente real, mudar o sinal na alavanca analógica e, ao parar, olhar o eixo e o contorno. | T | C | C |
+| VIS-09 | P1 · Lógica + Cliente | A velocidade da hélice da Jericho segue o tom medido nos clipes de início e fim, com erro de até 3%. O pico é 256 RPM em todas as notas e estilos, e 256 × sinal / 15 no Expressivo. Ela para junto com o som, em meia-volta, sem recuar, saltar nem trocar os pixels do eixo, inclusive após corte brusco, toque rápido e novo toque. No cliente real, mudar o sinal na alavanca analógica e, ao parar, olhar o eixo. | T | C | C |
 | VIS-KLAXON | P1 · Lógica + Cliente | Classic Klaxon tem quatro pás de 6,5 px de diâmetro na janela de 2,5 px. Conferir folga em todo o giro, UVs e malha do item. Nas seis orientações, mirar na boca, no motor, no colar e na placa, liberar o vão sob o cone e preservar a colisão. Comparar o giro, a junta e o pulso durante o toque. | T | C | C |
 | VIS-DUAL | P1 · Lógica + Cliente | Dual Snail Horn mantém os dois braços no eixo durante o toque. Nas seis orientações, conferir malha do item e seleção em repouso, acertar os aros, fundos e suporte e liberar os vãos acima do relé e sob a aguda. Manter a colisão em caixa única. Comparar o encaixe por baixo e a alternância dos jatos no cliente. | T | C | C |
 | VIS-BUGLE | P1 · Lógica + Cliente | Coiled Brass Bugle deixa passar a mira lateral em Y 7, Z 9 e mantém selecionáveis as duas curvas, o comando e a boca. Acompanhar o giro e a volta da válvula pelo lado direito. | T | C | C |

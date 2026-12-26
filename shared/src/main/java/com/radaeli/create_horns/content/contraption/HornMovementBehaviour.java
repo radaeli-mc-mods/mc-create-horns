@@ -54,6 +54,7 @@ public class HornMovementBehaviour implements MovementBehaviour {
             runtime.poweredSince = now;
             StructureBlockInfo info = context.contraption.getBlocks().get(context.localPos);
             int note = ContraptionHorns.note(info == null ? context.blockEntityData : info.nbt(), def);
+            if (def.soundsWithWind(note)) return;
             VehicleHornHolds.hold(level, source, entity.toGlobalVector(context.localPos.getCenter(), 1f), def.id(), note, runtime);
         } else {
             releaseRedstone(level, runtime, now - runtime.poweredSince < HornBlockEntity.PULSE_THRESHOLD_TICKS);

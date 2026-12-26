@@ -8,10 +8,10 @@ Bloco `create_horns:jericho_siren`, com som sintetizado. [Contrato do rig](../mo
 
 - **Montagem.** Placa de 6 × 8 em Z 15–16. De frente, some atrás do tambor e as pás dominam o contorno.
 - **Janela.** Quatro postes de 1 × 1 deixam 3 px livres em Z 8–11, com o rotor de cobre à vista dos dois lados. O aro ficou menos brilhante que as pontas das pás.
-- **Hélice.** 22,5° em repouso, já aplicados na malha. Pivô (8, 8, 2), raio 7,28 e folga de 0,72 até a borda do bloco. O rotor passa a mais de 0,24 dos postes.
-- **Movimento.** Segue o tom da sirene, até 256 RPM. No Expressivo, o pico é proporcional ao sinal de redstone. Para junto com o som, em meia-volta, e fica nessa pose: o contorno é igual ao do repouso, mas os pixels do eixo não são.
+- **Hélice.** 22,5° em repouso, já aplicados na malha. Pivô (8, 8, 2) e raio 14,56: passa até 6,56 px da borda do bloco. Os texels das pás, do cubo e da porca cobrem 2 px. O rotor passa a mais de 0,24 dos postes.
+- **Movimento.** Segue o tom da sirene, até 256 RPM. No Expressivo, o pico é proporcional ao sinal de redstone. Para junto com o som, em meia-volta. No modo [Velocidade](../jericho-velocidade.md), gira livre com o vento.
 - **Emissão.** (4, 8, 9,5) e (12, 8, 9,5), para os lados.
-- **Interação.** O contorno é desenhado sobre a hélice parada, com a mesma inclinação dela, e some da hélice enquanto ela gira (`DrawnShape`). A área clicável continua feita de caixas retas, escalonadas nas pás. A colisão cobre tambor e cubo, e as pás ficam livres.
+- **Interação.** O contorno e a seleção não incluem as pás, que saem do bloco. O cubo pode ser mirado, mas não é desenhado, porque gira (`DrawnShape`). A colisão cobre tambor e cubo.
 
 Falta conferir em veículo em movimento, com dois clientes e sem Flywheel.
 

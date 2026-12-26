@@ -51,14 +51,11 @@ public class HornBlock extends HornBlockBase implements EntityBlock, SimpleWater
 
     private final Map<Direction, VoxelShape> shapes;
     private final Map<Direction, VoxelShape> outlines;
-    private final Map<Direction, VoxelShape> movingOutlines;
 
     public HornBlock(HornDefinition definition, Properties properties) {
         super(definition, properties);
         this.shapes = HornShapes.allDirections(definition.shapeNorth());
         this.outlines = HornShapes.allDirections(definition.outlineNorth());
-        this.movingOutlines = definition.movingOutlineNorth() == definition.outlineNorth() ? outlines
-                : HornShapes.allDirections(definition.movingOutlineNorth());
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(WATERLOGGED, false));
     }
 
@@ -75,9 +72,7 @@ public class HornBlock extends HornBlockBase implements EntityBlock, SimpleWater
 
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        // only the client animates horns, so the server always sees the outline at rest
-        boolean moving = movingOutlines != outlines && level.getBlockEntity(pos) instanceof HornBlockEntity be && be.hornClientState().moving();
-        return (moving ? movingOutlines : outlines).get(state.getValue(FACING));
+        return outlines.get(state.getValue(FACING));
     }
 
     @Override

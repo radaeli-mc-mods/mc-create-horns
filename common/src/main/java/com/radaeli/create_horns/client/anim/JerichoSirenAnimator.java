@@ -4,16 +4,17 @@ import java.util.List;
 
 import com.radaeli.create_horns.api.HornMath;
 import com.radaeli.create_horns.api.HornPhase;
+import com.radaeli.create_horns.api.WindCurve;
 
 /**
  * {@code jericho_siren}: propeller, shaft and impeller turn as one piece, as fast as the siren sounds. The speed is read
  * from the pitch of the playing clip, up to 256 RPM, and in Expressive from the air pressure too. The propeller stops
- * with the sound, on a half turn, where its blades match the selection outline again.
+ * with the sound, on a half turn. Set to {@code HornMode.WIND}, it turns freely with the airspeed instead, sounding or not.
  */
 public final class JerichoSirenAnimator extends HornAnimator {
     public static final int PROPELLER = 0;
     private static final List<Part> PARTS = List.of(new Part("propeller", 8, 8, 2, -1));
-    static final List<Emitter> EMITTERS = List.of(
+    private static final List<Emitter> EMITTERS = List.of(
             new Emitter("emitter_west", 4, 8, 9.5f, -1, 0, 0),
             new Emitter("emitter_east", 12, 8, 9.5f, 1, 0, 0));
 
@@ -33,6 +34,10 @@ public final class JerichoSirenAnimator extends HornAnimator {
     private static final float BRAKE = 0.35f;
     private static final float STOP_ANGLE = 0.2f;
     private static final float MIN_STEP = 0.02f, MAX_STEP = 0.08f;
+    /** Share of the speed difference closed per tick: the wind takes hold sooner than the propeller runs out. */
+    private static final float WIND_UP = 0.15f, COAST = 0.05f;
+    /** Below this, in degrees per tick, it has run out. */
+    private static final float WIND_STOP = 0.5f;
 
     private float angle;
     private float prevAngle;
@@ -64,7 +69,13 @@ public final class JerichoSirenAnimator extends HornAnimator {
         if (e.clipSeconds > clipSeconds) step = HornMath.clamp(e.clipSeconds - clipSeconds, MIN_STEP, MAX_STEP);
         clipSeconds = e.clipSeconds;
         float top = MAX_DEG_PER_TICK * e.pressure;
-        if (e.sounding()) {
+        if (e.wind >= 0) {
+            float wanted = MAX_DEG_PER_TICK * clamp01(e.wind / (float) WindCurve.FULL);
+            speed += (wanted - speed) * (wanted > speed ? WIND_UP : COAST);
+            if (speed < WIND_STOP && wanted < WIND_STOP) speed = 0;
+            stopAngle = Float.NaN;
+            angle += speed;
+        } else if (e.sounding()) {
             float wanted = e.phase == HornPhase.ATTACK ? top * SPIN_UP.speed(clipSeconds + step / 2) : top;
             speed += (wanted - speed) * (e.phase == HornPhase.ATTACK && wanted < speed ? RESPONSE_DOWN : RESPONSE);
             angle += speed;
@@ -89,7 +100,7 @@ public final class JerichoSirenAnimator extends HornAnimator {
         float share = ticksLeft > 0 ? SPIN_DOWN.speed(clipSeconds + step / 2) / ticksLeft : BRAKE;
         speed = Math.min(speed + (remaining * share - speed) * RESPONSE, Math.min(remaining, MAX_DEG_PER_TICK));
         if (remaining - speed < STOP_ANGLE) {
-            // Stays at this half turn. Its outline equals the rest pose, but the pixels of the hub do not.
+            // Stays at this half turn. Its contour equals the rest pose, but the pixels of the hub do not.
             angle = stopAngle;
             speed = 0;
         } else {

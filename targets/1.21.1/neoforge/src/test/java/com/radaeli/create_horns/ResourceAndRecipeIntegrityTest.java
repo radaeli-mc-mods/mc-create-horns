@@ -126,7 +126,7 @@ class ResourceAndRecipeIntegrityTest {
     @DisplayName("CAT-03: Every horn has a recipe that resolves valid items, tags, intermediates, and results")
     void cat03RecipesAndSequencedAssembly() throws IOException {
         RegistryAccess access = RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY);
-        assertEquals(HornRegistry.catalog().stream().map(HornDefinition::name).collect(java.util.stream.Collectors.toSet()), EXPECTED_RECIPES.keySet());
+        assertEquals(HornRegistry.all().stream().map(HornDefinition::name).collect(java.util.stream.Collectors.toSet()), EXPECTED_RECIPES.keySet());
         try (JarFile jar = new JarFile(DistributionAndCatalogTest.modJarPath().toFile())) {
             Set<String> layouts = new HashSet<>();
             for (var entry : EXPECTED_RECIPES.entrySet()) {
@@ -258,12 +258,9 @@ class ResourceAndRecipeIntegrityTest {
                 assertFalse(ptVal.isBlank(), "Blank pt_br value for " + key);
                 assertEquals(formatTokens(enVal), formatTokens(ptVal), "Format specifiers mismatch for " + key);
             }
-            for (HornDefinition def : HornRegistry.catalog()) {
+            for (HornDefinition def : HornRegistry.all()) {
                 assertTrue(en.has("block.create_horns." + def.name()), "Missing block lang key for " + def.name());
                 assertEquals(!def.silent(), en.has("subtitles.create_horns.horn." + def.name()), "Subtitle lang key for " + def.name());
-            }
-            for (HornDefinition def : HornRegistry.all()) {
-                if (def.prototype()) assertTrue(en.has("block.create_horns." + def.name()), "Missing block lang key for " + def.name());
             }
             for (String noteKey : List.of("lowest", "low", "mid", "high", "highest")) {
                 assertTrue(en.has("create_horns.note." + noteKey), "Missing note lang key " + noteKey);
@@ -285,7 +282,7 @@ class ResourceAndRecipeIntegrityTest {
             JsonObject en = readJson(jar, "assets/create_horns/lang/en_us.json");
             int clips = 0;
             int untuned = 0;
-            for (HornDefinition def : HornRegistry.catalog()) {
+            for (HornDefinition def : HornRegistry.all()) {
                 for (String part : def.soundParts()) {
                     for (int note = 0; note <= HornTuning.MAX_NOTE; note++) {
                         String path = clipOf(soundsJson, en, ModSounds.get(def, note, part).getLocation());

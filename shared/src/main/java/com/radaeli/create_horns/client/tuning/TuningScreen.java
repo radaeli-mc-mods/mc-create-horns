@@ -11,6 +11,7 @@ import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsPacket;
 import com.simibubi.create.foundation.gui.AllGuiTextures;
 import com.simibubi.create.foundation.gui.AllIcons;
 import com.simibubi.create.foundation.gui.widget.IconButton;
+import com.simibubi.create.foundation.item.TooltipHelper;
 
 import net.createmod.catnip.gui.ScreenOpener;
 import net.createmod.catnip.gui.UIRenderHelper;
@@ -18,15 +19,18 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
 import net.minecraft.util.Mth;
 
 import com.radaeli.create_horns.api.AudioMode;
 import com.radaeli.create_horns.api.HornDefinition;
+import com.radaeli.create_horns.api.PositionResolvers;
 import com.radaeli.create_horns.client.ClientHornManager;
 import com.radaeli.create_horns.client.platform.HornClientPlatform;
 import com.radaeli.create_horns.config.HornsClientConfig;
 import com.radaeli.create_horns.content.HornBlockEntity;
 import com.radaeli.create_horns.tuning.BlastStyle;
+import com.radaeli.create_horns.tuning.HornMode;
 import com.radaeli.create_horns.tuning.HornSetting;
 import com.radaeli.create_horns.tuning.HornTuning;
 import com.radaeli.create_horns.tuning.HornTuning.Mood;
@@ -49,6 +53,7 @@ public final class TuningScreen extends HornScreenBase {
     private final HornDefinition definition;
     private final boolean advanced = HornsClientConfig.advancedTuning();
     private final Map<BlastStyle, ChipButton> chips = new EnumMap<>(BlastStyle.class);
+    private final Map<HornMode, ChipButton> modes = new EnumMap<>(HornMode.class);
     private HornTuning tuning;
     /** What the server was last told. */
     private HornTuning saved;
@@ -80,6 +85,10 @@ public final class TuningScreen extends HornScreenBase {
         return chips;
     }
 
+    Map<HornMode, ChipButton> modes() {
+        return modes;
+    }
+
     private Component moodName(Mood mood) {
         return Component.translatable(mood.translationKey(advanced));
     }
@@ -95,12 +104,14 @@ public final class TuningScreen extends HornScreenBase {
     protected void init() {
         Component styleLabel = Component.translatable("create_horns.tuning.style");
         labelWidth = hasStyles() ? font.width(styleLabel) : 0;
+        if (hasModes()) labelWidth = Math.max(labelWidth, font.width(Component.translatable("create_horns.tuning.mode")));
         for (Mood mood : Mood.values()) labelWidth = Math.max(labelWidth, font.width(moodName(mood)));
 
         int labelFrame = labelWidth + 2 * (LABEL_PADDING + FRAME);
         int trackFrame = TuningGrid.WIDTH + 2 * (FRAME + 1);
         setWindowSize(labelFrame + GAP + trackFrame + 2 * MARGIN,
-                MARGIN + TITLE_HEIGHT + TuningGrid.HEIGHT + 2 * FRAME + MARGIN + BUTTON + MARGIN);
+                MARGIN + TITLE_HEIGHT + TuningGrid.HEIGHT + 2 * FRAME + MARGIN + BUTTON + MARGIN
+                        + (hasModes() ? BUTTON + MARGIN : 0));
         super.init();
         grid = new TuningGrid(guiLeft + MARGIN + labelFrame + GAP + FRAME + 1, guiTop + MARGIN + TITLE_HEIGHT + FRAME);
 
@@ -113,11 +124,24 @@ public final class TuningScreen extends HornScreenBase {
                 ChipButton chip = new ChipButton(x, y, font, name);
                 tip(chip, Component.translatable(style.translationKey() + ".tooltip"));
                 chip.withCallback(() -> pick(tuning.with(style)));
-                chip.green = tuning.style() == style;
                 chips.put(style, addRenderableWidget(chip));
                 x += chip.getWidth();
             }
         }
+        modes.clear();
+        if (hasModes()) {
+            int x = grid.left() - FRAME - 1;
+            for (HornMode mode : HornMode.values()) {
+                ChipButton chip = new ChipButton(x, modesY(), font, Component.translatable(mode.translationKey()));
+                tip(chip, Component.empty());
+                chip.getToolTip().clear();
+                chip.getToolTip().addAll(TooltipHelper.cutTextComponent(Component.translatable(mode.translationKey() + ".tooltip"), Style.EMPTY, Style.EMPTY));
+                chip.withCallback(() -> pick(tuning.with(mode)));
+                modes.put(mode, addRenderableWidget(chip));
+                x += chip.getWidth();
+            }
+        }
+        markChosen();
         int right = grid.left() + TuningGrid.WIDTH + FRAME + 1;
         IconButton play = new IconButton(right - 2 * BUTTON - MARGIN, y, AllIcons.I_PLAY);
         tip(play, Component.translatable("create_horns.tuning.play"));
@@ -136,22 +160,41 @@ public final class TuningScreen extends HornScreenBase {
     }
 
     private boolean hasStyles() {
-        return definition.audioMode() != AudioMode.ONESHOT && !definition.windDriven();
+        return definition.audioMode() != AudioMode.ONESHOT;
+    }
+
+    /** Without vehicles to give it wind, a siren only has the redstone. */
+    private boolean hasModes() {
+        return definition.hasWindMode() && PositionResolvers.hasBlockVehicles();
+    }
+
+    /** The wind has a style of its own, so none of them can be picked for it. */
+    private void markChosen() {
+        boolean wind = definition.soundsWithWind(tuning.encode());
+        chips.forEach((style, chip) -> {
+            chip.green = !wind && style == tuning.style();
+            chip.active = !wind;
+        });
+        modes.forEach((mode, chip) -> chip.green = mode == tuning.mode());
     }
 
     private int buttonsY() {
         return grid.top() + TuningGrid.HEIGHT + FRAME + MARGIN;
     }
 
+    private int modesY() {
+        return buttonsY() + BUTTON + MARGIN;
+    }
+
     // --- choosing ---
 
     private void play() {
-        ClientHornManager.preview(horn, tuning);
+        ClientHornManager.preview(horn, HornTuning.decode(definition.soundingNote(tuning.encode())));
     }
 
     private void show(HornTuning choice) {
         tuning = choice;
-        chips.forEach((style, chip) -> chip.green = style == choice.style());
+        markChosen();
         play();
     }
 
@@ -262,6 +305,9 @@ public final class TuningScreen extends HornScreenBase {
         for (Mood mood : Mood.values()) graphics.drawString(font, moodName(mood), labelX, grid.rowY(mood) + 1, DARK_TEXT, false);
         if (hasStyles()) {
             graphics.drawString(font, Component.translatable("create_horns.tuning.style"), labelX, buttonsY() + 5, LIGHT_TEXT, false);
+        }
+        if (hasModes()) {
+            graphics.drawString(font, Component.translatable("create_horns.tuning.mode"), labelX, modesY() + 5, LIGHT_TEXT, false);
         }
 
         HornTuning hovered = grid.contains(mouseX, mouseY) && !picking ? grid.at(mouseX, mouseY, tuning) : tuning;

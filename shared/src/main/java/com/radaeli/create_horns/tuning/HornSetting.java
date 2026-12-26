@@ -22,7 +22,8 @@ public final class HornSetting extends BlockEntityBehaviour implements ValueSett
     public enum Part {
         /** Mood and note, set together. */
         NOTE("HornTuning"),
-        STYLE("HornStyle");
+        STYLE("HornStyle"),
+        MODE("HornMode");
 
         private final BehaviourType<HornSetting> type = new BehaviourType<>();
         private final String clipboardKey;
@@ -43,6 +44,7 @@ public final class HornSetting extends BlockEntityBehaviour implements ValueSett
             return switch (this) {
                 case NOTE -> new ValueSettings(tuning.mood().ordinal(), tuning.note());
                 case STYLE -> new ValueSettings(0, tuning.style().ordinal());
+                case MODE -> new ValueSettings(0, tuning.mode().ordinal());
             };
         }
 
@@ -51,6 +53,7 @@ public final class HornSetting extends BlockEntityBehaviour implements ValueSett
             return switch (this) {
                 case NOTE -> tuning.with(settings.row(), settings.value());
                 case STYLE -> tuning.with(BlastStyle.byId(settings.value()));
+                case MODE -> tuning.with(HornMode.byId(settings.value()));
             };
         }
     }

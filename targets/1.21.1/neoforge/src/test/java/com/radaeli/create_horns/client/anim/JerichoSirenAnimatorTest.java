@@ -172,7 +172,7 @@ class JerichoSirenAnimatorTest {
                 before = step;
             }
             assertTrue(animator.isAtRest(), "Turns on after the sound");
-            assertEquals(0, last[0] % 180, 0.01, "Stops off the outline");
+            assertEquals(0, last[0] % 180, 0.01, "Stops off the half turn");
         }
         assertTrue(most <= top * 1.01, "Too fast: " + most);
     }
@@ -203,7 +203,7 @@ class JerichoSirenAnimatorTest {
                 if (!animator.isAtRest()) settled = tick + 1;
             }
             assertTrue(settled < (next == HornPhase.RELEASE ? 55 : 30), "Settled after " + settled);
-            assertEquals(0, last[0] % 180, 0.01, "Stops off the outline");
+            assertEquals(0, last[0] % 180, 0.01, "Stops off the half turn");
         }
     }
 
@@ -225,7 +225,6 @@ class JerichoSirenAnimatorTest {
         HornSource source = HornSource.block(POS);
         var pose = new Matrix4f[] {new Matrix4f()};
         var entry = HornAnimationCache.get(state, def);
-        var resting = block.getShape(client.level(), POS);
         ClientHornManager.onStart(new HornStartPayload(source, def.id(), POS.getCenter(), note, pitch, HornPhase.ATTACK, 0, def.maxDistance(), 1f, false));
         double last = 0;
         List<Double> steps = new ArrayList<>();
@@ -239,12 +238,8 @@ class JerichoSirenAnimatorTest {
             double now = angle(pose[0]);
             steps.add((now - last + 360) % 360);
             last = now;
-            // the outline drops the blades for as long as they turn, and no longer
-            assertEquals(state.moving(), block.getShape(client.level(), POS).max(Direction.Axis.Y) < 0.8, "Outline at tick " + tick);
-            if (tick == 60) assertTrue(state.moving());
         }
-        assertEquals(resting, block.getShape(client.level(), POS));
-        return new Spun(steps.get(75) / RPM, !state.moving());
+        return new Spun(steps.get(75) / RPM, entry.animator().isAtRest());
     }
 
     @Test

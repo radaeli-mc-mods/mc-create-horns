@@ -503,6 +503,7 @@ class Box:
     skip: tuple = ()                 # faces to omit
     seed: int = 0
     crop_uv: bool = False            # reserve whole texels but crop the last one on fractional faces
+    texel: int = 1                   # model pixels that one texel covers
 
 
 @dataclass
@@ -580,9 +581,10 @@ def ring(name, cx, cy, z0, z1, outer, mat, t=1, front='flat', face_dir='north'):
 
 # ---------------------------------------------------------------- face resolution + atlas
 def face_size(box, d):
+    """In texels."""
     f, t = box.frm, box.to
     ua, _, va, _ = FACE_UV[d]
-    return (round(t[ua] - f[ua], 3), round(t[va] - f[va], 3))
+    return (round((t[ua] - f[ua]) / box.texel, 3), round((t[va] - f[va]) / box.texel, 3))
 
 
 def tone_face(box, d, tone):

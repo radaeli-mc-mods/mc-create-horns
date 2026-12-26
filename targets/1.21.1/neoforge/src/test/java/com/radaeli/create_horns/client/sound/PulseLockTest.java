@@ -91,7 +91,7 @@ class PulseLockTest {
     }
 
     static List<HornDefinition> hornsWithPulse() {
-        return HornRegistry.catalog().stream().filter(def -> def.pulse() > 0).toList();
+        return HornRegistry.all().stream().filter(def -> def.pulse() > 0).toList();
     }
 
     @ParameterizedTest
@@ -122,7 +122,7 @@ class PulseLockTest {
     @Test
     @DisplayName("CLI-09: the start clip of every horn is still sounding when the loop comes in late")
     void startOutlastsTheHandOver() throws IOException {
-        for (HornDefinition def : HornRegistry.catalog()) {
+        for (HornDefinition def : HornRegistry.all()) {
             if (def.audioMode() == AudioMode.ONESHOT) continue;
             for (int note = 0; note <= HornTuning.MAX_NOTE; note++) {
                 String what = def.name() + " note " + note;
