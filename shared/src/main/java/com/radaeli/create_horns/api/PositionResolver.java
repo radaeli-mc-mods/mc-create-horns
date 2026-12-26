@@ -30,6 +30,14 @@ public interface PositionResolver {
         return null;
     }
 
+    /**
+     * Client side, once per rendered frame: where the frame being drawn shows the source, for a vehicle that can say so
+     * itself. {@code null} to interpolate between the last two ticks.
+     */
+    default @Nullable Vec3 renderPosition(Level level, HornSource source, float partialTick) {
+        return null;
+    }
+
     /** Client side: whether the listener rides the vehicle carrying the source, and so hears no Doppler effect. */
     default boolean sharesVehicle(Level level, HornSource source, Entity listener) {
         return false;

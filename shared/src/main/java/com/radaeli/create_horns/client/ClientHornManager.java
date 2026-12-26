@@ -152,6 +152,18 @@ public final class ClientHornManager {
         if (VOICES.isEmpty() && TAILS.isEmpty()) LISTENER.reset();
     }
 
+    /**
+     * Once per rendered frame, after the listener was put on the camera: moves every voice to where this frame shows its
+     * source. Returns whether there is any voice to move.
+     */
+    public static boolean onFrame(float partialTick) {
+        ClientLevel level = Minecraft.getInstance().level;
+        if (level == null || level != lastLevel || (VOICES.isEmpty() && TAILS.isEmpty())) return false;
+        for (HornVoice voice : VOICES.values()) voice.frame(level, partialTick);
+        for (HornVoice voice : TAILS) voice.frame(level, partialTick);
+        return true;
+    }
+
     private static void assignSlots(long now) {
         int max = maxInstances();
         if (VOICES.size() <= max) {
