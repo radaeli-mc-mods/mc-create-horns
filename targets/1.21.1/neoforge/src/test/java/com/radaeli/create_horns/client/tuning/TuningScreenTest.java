@@ -169,6 +169,13 @@ class TuningScreenTest {
         screen.mouseReleased(chip.getX() + 2, chip.getY() + 2, 0);
     }
 
+    /** Only the click of the button is heard. */
+    private void clickSilently(TuningScreen screen, ChipButton chip) {
+        int heard = client.playedSounds().size();
+        click(screen, chip);
+        assertEquals(heard + 1, client.playedSounds().size());
+    }
+
     @Test
     @DisplayName("AFI-02: Every cell picks its own mood and note, and points past the tracks pick the closest one")
     void gridCells() {
@@ -212,7 +219,7 @@ class TuningScreenTest {
     }
 
     @Test
-    @DisplayName("AFI-02: A chip changes the blast style alone and is the only green one; horns that sound once have none")
+    @DisplayName("AFI-02: A chip changes the blast style alone, without sounding the horn, and is the only green one; horns that sound once have none")
     void chips() throws Exception {
         for (HornDefinition definition : HornRegistry.all()) {
             boolean oneshot = definition.audioMode() == AudioMode.ONESHOT;
@@ -220,7 +227,7 @@ class TuningScreenTest {
         }
         TuningScreen screen = open(horn(HornDefinitions.KLAXON_HORN));
         for (BlastStyle style : List.of(BlastStyle.EXPRESSIVE, BlastStyle.SHORT, BlastStyle.NORMAL)) {
-            click(screen, screen.chips().get(style));
+            clickSilently(screen, screen.chips().get(style));
             assertEquals(List.of(style(style)), sent());
             screen.chips().forEach((other, chip) -> assertEquals(other == style, chip.green, other.name()));
             assertNull(screen.getFocused(), "the inventory key still closes the screen");
@@ -241,24 +248,22 @@ class TuningScreenTest {
             TuningScreen screen = open(horn(HornDefinitions.JERICHO_SIREN));
             assertTrue(screen.modes().get(HornMode.REDSTONE).green);
             for (ChipButton chip : screen.signals().values()) assertFalse(chip.visible, "only in Speed");
-            click(screen, screen.modes().get(HornMode.WIND));
+            clickSilently(screen, screen.modes().get(HornMode.WIND));
             assertEquals(List.of(new Sent(Part.MODE.netId(), new ValueSettings(0, HornMode.WIND.ordinal()))), sent());
             screen.modes().forEach((mode, chip) -> assertEquals(mode == HornMode.WIND, chip.green, mode.name()));
             for (ChipButton chip : screen.chips().values()) assertFalse(chip.active || chip.green);
 
             ChipButton disengages = screen.signals().get(false), engages = screen.signals().get(true);
             assertTrue(disengages.visible && !engages.visible, "a signal disengages it by default");
-            int heard = client.playedSounds().size();
-            click(screen, disengages);
+            clickSilently(screen, disengages);
             assertEquals(List.of(new Sent(Part.SIGNAL.netId(), new ValueSettings(0, 1))), sent());
-            assertEquals(heard + 1, client.playedSounds().size(), "only the click: the horn sounds the same");
             assertTrue(engages.visible && !disengages.visible);
             click(screen, screen.modes().get(HornMode.REDSTONE));
             assertFalse(engages.visible || disengages.visible, "only in Speed");
             click(screen, screen.modes().get(HornMode.WIND));
             assertTrue(engages.visible && !disengages.visible, "kept meanwhile");
-            click(screen, engages);
-            click(screen, screen.modes().get(HornMode.REDSTONE));
+            clickSilently(screen, engages);
+            clickSilently(screen, screen.modes().get(HornMode.REDSTONE));
             assertEquals(HornTuning.DEFAULT, screen.tuning());
             for (ChipButton chip : screen.chips().values()) assertTrue(chip.active);
         }

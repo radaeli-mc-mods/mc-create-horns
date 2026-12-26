@@ -38,7 +38,8 @@ import com.radaeli.create_horns.tuning.HornTuning.Mood;
 
 /**
  * Tunes a horn on Create's value tracks: rows are moods, columns are notes, and the blast style is picked on the chips
- * below. Every choice is heard and saved at once; a drag is saved where it ends.
+ * below. Every choice is saved at once, or where a drag ends. Notes are heard as they are picked, the rest only on the
+ * play button.
  */
 public final class TuningScreen extends HornScreenBase {
     private static final int MARGIN = 4;
@@ -130,7 +131,7 @@ public final class TuningScreen extends HornScreenBase {
                 Component name = Component.translatable(style.translationKey());
                 ChipButton chip = new ChipButton(x, y, font, name);
                 tip(chip, Component.translatable(style.translationKey() + ".tooltip"));
-                chip.withCallback(() -> pick(tuning.with(style)));
+                chip.withCallback(() -> set(tuning.with(style)));
                 chips.put(style, addRenderableWidget(chip));
                 x += chip.getWidth();
             }
@@ -143,7 +144,7 @@ public final class TuningScreen extends HornScreenBase {
             for (HornMode mode : HornMode.values()) {
                 ChipButton chip = new ChipButton(x, modesY(), font, Component.translatable(mode.translationKey()));
                 longTip(chip, Component.translatable(mode.translationKey() + ".tooltip"));
-                chip.withCallback(() -> pick(tuning.with(mode)));
+                chip.withCallback(() -> set(tuning.with(mode)));
                 modes.put(mode, addRenderableWidget(chip));
                 x += chip.getWidth();
             }
@@ -152,11 +153,7 @@ public final class TuningScreen extends HornScreenBase {
                 Component name = Component.translatable(key);
                 ChipButton chip = new ChipButton(right - ChipButton.widthOf(font, name), modesY(), font, name);
                 longTip(chip, Component.translatable(key + ".tooltip"));
-                chip.withCallback(() -> {
-                    tuning = tuning.withSignalEngages(!engages); // sounds the same, so there is nothing to play
-                    markChosen();
-                    save();
-                });
+                chip.withCallback(() -> set(tuning.withSignalEngages(!engages)));
                 signals.put(engages, addRenderableWidget(chip));
             }
         }
@@ -226,6 +223,13 @@ public final class TuningScreen extends HornScreenBase {
 
     private void pick(HornTuning choice) {
         show(choice);
+        save();
+    }
+
+    /** Picks without a sound. */
+    private void set(HornTuning choice) {
+        tuning = choice;
+        markChosen();
         save();
     }
 
