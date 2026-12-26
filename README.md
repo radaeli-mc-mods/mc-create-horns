@@ -32,7 +32,7 @@ Every horn works on static blocks, **Create** trains and contraptions, and, on M
 
 - **Range & tuning:** `160–200` blocks (`Dual Truck Air Horn` 160, `Multi-Tone Steam Whistle`, `Jericho Siren`, `Ocean Liner Whistle` and `British Twin Whistle` 192, `5-Chime Train Horn` 200) · **25 notes and 4 chords**.
 - **Crafting:** **Dual Truck Air Horn** via **Sequenced Assembly**; the other five via **Mechanical Crafters**.
-- **Mechanics:** The **Jericho Siren** spins up as it wails and winds down when released. Like every horn in the mod, all six double as native **Create train whistles**—triggered manually with the **Sprint** key at **Train Controls** and automatically on scheduled train arrival announcements.
+- **Mechanics:** The **Jericho Siren** spins up as it wails and winds down when released; on a **Create Aeronautics** vehicle it can be set to **Speed** instead, where the airspeed sounds it and redstone engages it. Like every horn in the mod, all six double as native **Create train whistles**—triggered manually with the **Sprint** key at **Train Controls** and automatically on scheduled train arrival announcements.
 - **World impact:** Animals look (**24 blocks**) and flee (**16 blocks**); wakes villagers (**16 blocks**) and **sleeping players** (**12 blocks**).
 
 <p align="center" style="text-align: center;"><img src="https://raw.githubusercontent.com/radaeli-mc-mods/mc-create-horns/main/docs/gallery/media-kit/colossal.png" alt="Colossal tier horns: Cargo Ship Foghorn, Airship Tyfon, Submarine Klaxon" width="1600"></p>
