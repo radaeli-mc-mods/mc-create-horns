@@ -128,7 +128,7 @@ As gravações ficam fora do repositório e da página publicada, porque a orige
   - **Escolhido:** três sinos, início médio.
   - **Integrado** com tempos `22/20/29` e notas 0,84 / 1 / 1,19. Os sinos foram ajustados em até 3 cents, para 132, 160,29 e 188,57 Hz (14:17:20), com loop de 3,5 s. O som inteiro se repete 9,43 vezes por segundo e usa o `pulse`.
 
-**Rodada 3, 26/12/2026, à espera do ouvido.** O Transatlântico e o Britânico soavam secos perto da `steam_chime_whistle`. Os dois passam a seguir o padrão [Full of air](../tools/audio/synth/README.md#full-of-air), que vale para toda buzina de vapor, ar ou apito. Isto substitui o que as seções 2 e 3 dizem sobre vapor, `flutter` e a medida de −31 dB como teto.
+**Rodada 3, 26/12/2026, aprovada por enquanto.** O Transatlântico e o Britânico soavam secos perto da `steam_chime_whistle`. Os dois passam a seguir o padrão [Full of air](../tools/audio/synth/README.md#full-of-air), que vale para toda buzina de vapor, ar ou apito. Isto substitui o que as seções 2 e 3 dizem sobre vapor, `flutter` e a medida de −31 dB como teto.
 
 | Medida nos clipes, 25 notas | `steam_chime_whistle` | Transatlântico, antes → agora | Britânico, antes → agora |
 | :-- | :-- | :-- | :-- |
