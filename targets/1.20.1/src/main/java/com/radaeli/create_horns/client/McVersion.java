@@ -5,8 +5,6 @@ import org.joml.Matrix4f;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 
-import net.minecraft.client.Camera;
-import net.minecraft.client.Minecraft;
 import net.minecraft.world.level.Level;
 
 /** Small things that this version of the game does its own way. */
@@ -15,11 +13,6 @@ public final class McVersion {
 
     public static double tickRate(Level level) {
         return 20;
-    }
-
-    /** How far the frame being drawn is between the last two ticks. */
-    public static float partialTick(Camera camera) {
-        return Minecraft.getInstance().getFrameTime();
     }
 
     /** Transforms positions and normals. {@code mulPoseMatrix} leaves the normals behind, which lights moving parts wrong. */

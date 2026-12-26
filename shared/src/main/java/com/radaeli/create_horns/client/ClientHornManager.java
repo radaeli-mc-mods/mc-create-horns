@@ -9,6 +9,7 @@ import java.util.Map;
 
 import org.jetbrains.annotations.Nullable;
 
+import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.phys.Vec3;
@@ -152,16 +153,23 @@ public final class ClientHornManager {
         if (VOICES.isEmpty() && TAILS.isEmpty()) LISTENER.reset();
     }
 
+    /** Once per rendered frame, when the camera is put in place: notes where the frame shows every source. */
+    public static void onCamera(Camera camera, float partialTick) {
+        Minecraft mc = Minecraft.getInstance();
+        if (VOICES.isEmpty() && TAILS.isEmpty()) return;
+        if (mc.level == null || mc.level != lastLevel || camera != mc.gameRenderer.getMainCamera()) return;
+        for (HornVoice voice : VOICES.values()) voice.frame(mc.level, partialTick);
+        for (HornVoice voice : TAILS) voice.frame(mc.level, partialTick);
+    }
+
     /**
-     * Once per rendered frame, after the listener was put on the camera: moves every voice to where this frame shows its
-     * source. Returns whether there is any voice to move.
+     * The listener is being put where the last frame had the camera, which the game does before it draws the next one:
+     * the voices go where that same frame showed them. Returns whether there is any voice.
      */
-    public static boolean onFrame(float partialTick) {
-        ClientLevel level = Minecraft.getInstance().level;
-        if (level == null || level != lastLevel || (VOICES.isEmpty() && TAILS.isEmpty())) return false;
-        for (HornVoice voice : VOICES.values()) voice.frame(level, partialTick);
-        for (HornVoice voice : TAILS) voice.frame(level, partialTick);
-        return true;
+    public static boolean onListener() {
+        for (HornVoice voice : VOICES.values()) voice.hear();
+        for (HornVoice voice : TAILS) voice.hear();
+        return !VOICES.isEmpty() || !TAILS.isEmpty();
     }
 
     private static void assignSlots(long now) {

@@ -17,7 +17,7 @@ project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
-- **Stuttering horns on moving vehicles** — A horn riding along with you no longer flutters in one ear when you look across it.
+- **Stuttering horns on moving vehicles** — A horn on the vehicle you are riding no longer flutters from ear to ear, whichever way you look and however fast you go.
 
 ## [0.3.0-beta.3] - 2026-12-25
 
