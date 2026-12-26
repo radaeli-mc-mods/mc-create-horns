@@ -76,8 +76,10 @@ final class HornVoice implements HornSoundInstance.GainSource {
     /** Where the source is this tick, and was one tick ago. */
     private Vec3 pos;
     private Vec3 lastPos;
-    /** Where the frame on screen shows the source, which is where the sound plays from; {@code null} before the first. */
+    /** Where the last frame drawn shows the source, next to the camera of that same frame; {@code null} before the first. */
     private @Nullable Vec3 framePos;
+    /** The {@link #framePos} that goes with the listener's present place, which is where the sound plays from. */
+    private @Nullable Vec3 heardPos;
     /** Per-tick velocity from the last server position update (moving sources), for extrapolation. */
     private @Nullable Vec3 serverVelocity;
     private int extrapolatedTicks;
@@ -408,8 +410,8 @@ final class HornVoice implements HornSoundInstance.GainSource {
     }
 
     /**
-     * The listener follows the camera every frame, so a source on the move has to as well: placed once per tick, a horn
-     * riding along with the camera jumps back and forth beside it 20 times a second, which is heard as a stutter.
+     * Notes where a frame shows the source. Placed once per tick instead, a horn riding along with the camera jumps back
+     * and forth beside it 20 times a second, which is heard as a stutter.
      */
     void frame(ClientLevel level, float partialTick) {
         Vec3 shown = null;
@@ -423,6 +425,11 @@ final class HornVoice implements HornSoundInstance.GainSource {
                     : lastPos.add(pos.subtract(lastPos).scale(partialTick));
         }
         framePos = shown;
+    }
+
+    /** The listener has just been put where the last frame had the camera. */
+    void hear() {
+        heardPos = framePos;
     }
 
     private void update(ClientLevel level, Vec3 camera) {
@@ -445,7 +452,7 @@ final class HornVoice implements HornSoundInstance.GainSource {
         }
         if (audible) updateDoppler(level);
         // the camera is where the last frame left it, so measure to the source of that same frame
-        distance = position().distanceTo(camera);
+        distance = (framePos != null ? framePos : pos).distanceTo(camera);
         muffled = isSubmergedToDryListener(level);
         float master = (float) HornsClientConfig.get(HornsClientConfig.MASTER_VOLUME, 1.0);
         float cap = (float) HornsClientConfig.get(HornsClientConfig.GAIN_HARD_CAP, DEFAULT_GAIN_CAP);
@@ -505,7 +512,7 @@ final class HornVoice implements HornSoundInstance.GainSource {
 
     @Override
     public Vec3 position() {
-        return framePos != null ? framePos : pos;
+        return heardPos != null ? heardPos : pos;
     }
 
     @Override

@@ -380,35 +380,63 @@ class DopplerIntegrationTest {
         }
     }
 
+    /** Draws a frame. */
+    private void frame(float partialTick) {
+        ClientHornManager.onCamera(client.minecraft().gameRenderer.getMainCamera(), partialTick);
+    }
+
     @Test
-    @DisplayName("DOP-14: A moving horn is heard where each frame shows it, not where the last tick left it")
+    @DisplayName("DOP-14: A horn riding along stays put beside the camera, frame after frame, ticks in between or not")
     void dop14FrameFollow() {
         Vec3 velocity = new Vec3(TRAIN, 0, 0);
         ridden = 1;
         place(1, new Vec3(0, 0, 3), velocity);
         start(on(1, 0), HornDefinitions.AIRSHIP_TYFON, HornPhase.SUSTAIN, now.get(1));
-        drive(1, velocity);
-        client.tickClient();
-        HornSoundInstance sound = (HornSoundInstance) lastSound();
-        for (float frame : new float[] {0.25f, 0.5f, 1f}) {
-            assertTrue(ClientHornManager.onFrame(frame));
-            assertNotNull(sound.reposition());
-            assertEquals(before.get(1).x + TRAIN * frame, sound.getX(), 1e-9, "frame " + frame);
+        HornSoundInstance sound = null;
+        double listener = Double.NaN;
+        for (int frame = 0; frame < 120; frame++) {
+            // six frames a tick, as at 120 fps; the game ticks, then moves the listener to the last camera, then draws
+            if (frame % 6 == 0) {
+                drive(1, velocity);
+                client.tickClient();
+                sound = (HornSoundInstance) lastSound();
+                sound.tick();
+                if (!Double.isNaN(listener)) {
+                    assertEquals(listener, sound.getX(), 1e-9, "a tick moves the horn, but not the listener");
+                }
+            }
+            double camera = client.minecraft().gameRenderer.getMainCamera().getPosition().x;
+            assertTrue(ClientHornManager.onListener());
+            sound.reposition();
+            if (frame > 0) {
+                listener = camera;
+                assertEquals(listener, sound.getX(), 1e-9, "frame " + frame);
+            }
+            float partialTick = (frame % 6 + 0.5f) / 6;
+            client.setCameraPos(before.get(1).add(velocity.scale(partialTick)));
+            frame(partialTick);
         }
-        // the tick between two frames keeps to the last frame's place, which is where the listener still is
-        drive(1, velocity);
-        client.tickClient();
-        sound.tick();
-        assertEquals(before.get(1).x, sound.getX(), 1e-9);
     }
 
     @Test
-    @DisplayName("DOP-15: A horn standing still is left where it is between ticks")
+    @DisplayName("DOP-15: A horn standing still is left where it is, and only the player's own camera counts")
     void dop15FrameStill() {
         place(1, new Vec3(5, 0, 0), Vec3.ZERO);
         start(on(1, 0), HornDefinitions.AIRSHIP_TYFON, HornPhase.SUSTAIN, now.get(1));
         client.tickClient();
-        assertTrue(ClientHornManager.onFrame(0.5f));
-        assertNull(((HornSoundInstance) lastSound()).reposition());
+        HornSoundInstance sound = (HornSoundInstance) lastSound();
+        frame(0.5f);
+        assertTrue(ClientHornManager.onListener());
+        assertNull(sound.reposition());
+
+        drive(1, new Vec3(TRAIN, 0, 0));
+        client.tickClient();
+        ClientHornManager.onCamera(mock(net.minecraft.client.Camera.class), 1f);
+        ClientHornManager.onListener();
+        assertNull(sound.reposition(), "a camera of another mod is not the listener");
+        frame(1f);
+        ClientHornManager.onListener();
+        assertNotNull(sound.reposition());
+        assertEquals(now.get(1).x, sound.getX(), 1e-9);
     }
 }
