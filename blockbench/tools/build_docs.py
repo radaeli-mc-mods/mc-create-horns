@@ -310,7 +310,10 @@ INTENT = {
                 'bell is 6 px wide and the outer ones 3 px.',
         intent=[
             ('Valve lever pulled while steam flows', '`lever`: rotates to -20 deg about X with a slight tremor, then '
-             'springs back against the closed stop. The bells never move.'),
+             'springs back against the closed stop.'),
+            ('Bells tremble under steam', '`bell_*`: each lifts 0.25 px off its seat, trembles and swells around the foot '
+             'of its rod at its own pace, slower the larger it is. It follows the envelope and, in Expressive, the '
+             'pressure, and drops back with a small bounce.'),
             ('Steam from the three gaps', 'jets alternate between the four emitters and leave the bells visible.'),
         ],
         collision=[('collision', '(4, 4, 15) -> (12, 12, 16)', 'deck flange'),
@@ -326,7 +329,10 @@ INTENT = {
                 'crown nut.',
         intent=[
             ('Valve lever pulled while steam flows', '`lever`: rotates to +24 deg about X with a slight tremor, then '
-             'springs back against the closed stop. The bells never move.'),
+             'springs back against the closed stop.'),
+            ('Bells tremble under steam', '`bell_*`: each lifts 0.25 px off its seat, trembles and swells around the foot '
+             'of its rod at its own pace, slower the larger it is. It follows the envelope and, in Expressive, the '
+             'pressure, and drops back with a small bounce.'),
             ('Steam from both gaps', 'jets alternate between the front and back of each gap.'),
         ],
         collision=[('collision', '(1, 4, 14) -> (15, 12, 16)', 'plate and chest'),

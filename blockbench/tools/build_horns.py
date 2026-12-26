@@ -1090,10 +1090,13 @@ def _open_bowl(boxes, cx, r):
         tone_face(b, 'north', well)
 
 
-def _whistle(name, cx, r, bowl, gap, top, bowl_mat='brass', crown=None, nut=False):
-    """Bell over an open bowl with a rod across the steam gap. Heights are measured up from the mount.
+def _whistle(name, cx, r, bowl, gap, top, bowl_mat='brass', crown=None, nut=False, tremble=0.7):
+    """The fixed cup and the moving bell of a whistle. Heights are measured up from the mount.
 
+    The bell hangs over the open bowl on a rod across the steam gap. It trembles as one piece, around the point where
+    the rod enters the bowl. The rod goes half a pixel deeper than that, so it keeps contact when steam lifts the bell.
     r: half width. bowl: height of the bowl. gap: heights of the gap. top: height of the bell's shoulder.
+    tremble: peak angle in degrees, the same as in UprightWhistleAnimator. Short bells swing further, so all tips move alike.
     """
     z = lambda height: 16 - height
     section = (lambda part, z0, z1, mat: [tube(f'{name}_{part}', cx, 8, z0, z1, 3, mat)]) if r == 1.5 else \
@@ -1113,15 +1116,23 @@ def _whistle(name, cx, r, bowl, gap, top, bowl_mat='brass', crown=None, nut=Fals
         for b in cup:
             _satin(b)
     _open_bowl(cup, cx, r)
-    rod = _satin(tube(f'{name}_rod', cx, 8, z(gap[1]), z(gap[0]), 1 if r == 1.5 else 2, 'iron',
-                      skip=('north', 'south')))
-    parts = [*cup, rod, *bell]
+    width = 1 if r == 1.5 else 2
+    rod = _satin(tube(f'{name}_rod', cx, 8, z(gap[1]), z(gap[0]), width, 'iron', skip=('north', 'south')))
+    # Inset to clear the coplanar sides of a bowl as wide as its rod.
+    seat = tube(f'{name}_seat', cx, 8, z(gap[0]), z(gap[0]) + 0.5, width - 0.25, 'iron', crop_uv=True,
+                faces=dict.fromkeys(('up', 'down', 'east', 'west'), 'klaxon_inner'), skip=('north', 'south'))
+    parts = [rod, seat, *bell]
     if nut:
         parts.append(_satin(tube(f'{name}_nut', cx, 8, z(top + 2), z(top + 1), 2, 'copper'), 'south'))
-    return parts
+    return cup, Group(f'bell_{name}', (cx, 8, z(gap[0])), f'bell_{name}', 'bell', boxes=parts,
+                      motion='steam resonance: tremble about X and Y, swell and axial lift (-Z)',
+                      motion_range=f'0.25 px of lift, tremble +-{tremble:g} deg, scale X/Y 1.00..1.03')
 
 
 def ocean_liner_whistle():
+    whistles = [_whistle('mid', 1.5, 1.5, bowl=4, gap=(5, 7), top=12, bowl_mat='copper', crown=1, tremble=1),
+                _whistle('low', 8, 3, bowl=4, gap=(5, 7), top=15, bowl_mat='copper', crown=4, tremble=0.75),
+                _whistle('high', 14.5, 1.5, bowl=4, gap=(5, 7), top=10, bowl_mat='copper', crown=1, tremble=1.3)]
     lever = Group('lever', (8, 5.5, 13), 'lever', 'actuator', boxes=[
         _satin(Box('lever_arm', (7.5, 2, 12.5), (8.5, 6, 13.5), 'brass', skip=('up', 'down'))),
         _satin(Box('lever_grip', (7, 1, 12), (9, 2, 14), 'copper')),
@@ -1130,10 +1141,8 @@ def ocean_liner_whistle():
     body = Group('body', (8, 8, 13), 'block', 'body', boxes=[
         tube('steam_chest', 8, 8, 12, 15, 4, 'copper', faces=dict.fromkeys(('up', 'down', 'east', 'west'), 'rivets')),
         _satin(Box('manifold', (0.5, 7, 12), (15.5, 9, 14), 'iron', crop_uv=True)),
-        *_whistle('mid', 1.5, 1.5, bowl=4, gap=(5, 7), top=12, bowl_mat='copper', crown=1),
-        *_whistle('low', 8, 3, bowl=4, gap=(5, 7), top=15, bowl_mat='copper', crown=4),
-        *_whistle('high', 14.5, 1.5, bowl=4, gap=(5, 7), top=10, bowl_mat='copper', crown=1),
-    ], children=[lever], locators=[
+        *(b for cup, _ in whistles for b in cup),
+    ], children=[lever, *(bell for _, bell in whistles)], locators=[
         Locator('emitter_low_front', (8, 5, 10), (0, -0.9, -0.44), 'front of the low whistle gap (steam)'),
         Locator('emitter_low_back', (8, 11, 10), (0, 0.9, -0.44), 'back of the low whistle gap (steam)'),
         Locator('emitter_mid', (0, 8, 10), (-0.9, 0, -0.44), 'outer side of the mid whistle gap (steam)'),
@@ -1152,15 +1161,15 @@ def british_whistle():
         _satin(Box('lever_grip', (9, 7, 10), (10, 9, 11), 'copper')),
     ], motion='rotation about X (grip pulled back along the boiler)',
         motion_range='0 deg closed -> 24 deg while sounding, spring return')
-    low = _whistle('low', 5, 3, bowl=4, gap=(5, 7), top=14, crown=4, nut=True)
-    high = _whistle('high', 13, 2, bowl=3, gap=(4, 6), top=11, crown=2, nut=True)
+    low_cup, low = _whistle('low', 5, 3, bowl=4, gap=(5, 7), top=14, crown=4, nut=True, tremble=0.8)
+    high_cup, high = _whistle('high', 13, 2, bowl=3, gap=(4, 6), top=11, crown=2, nut=True, tremble=1.1)
     feet = [tube('low_foot', 5, 8, 12, 14, 4, 'brass', skip=('north', 'south')),
             tube('high_foot', 13, 8, 13, 14, 2, 'brass', skip=('north', 'south'))]
     for b, cx in zip(feet, (5, 13)):
         _brass_bell([b], cx, 8, mouth=99, contact=12 if cx == 5 else 13, sides=_UPRIGHT_SIDES)
     body = Group('body', (8, 8, 14), 'block', 'body', boxes=[
-        _satin(Box('steam_chest', (2, 6, 14), (14, 10, 15), 'iron')), *feet, *low, *high,
-    ], children=[lever], locators=[
+        _satin(Box('steam_chest', (2, 6, 14), (14, 10, 15), 'iron')), *feet, *low_cup, *high_cup,
+    ], children=[lever, low, high], locators=[
         Locator('emitter_low_front', (5, 5, 10), (0, -0.9, -0.44), 'front of the low whistle gap (steam)'),
         Locator('emitter_low_back', (5, 11, 10), (0, 0.9, -0.44), 'back of the low whistle gap (steam)'),
         Locator('emitter_high_front', (13, 6, 11), (0, -0.9, -0.44), 'front of the high whistle gap (steam)'),
