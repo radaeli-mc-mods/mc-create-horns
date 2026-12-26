@@ -190,6 +190,18 @@ class ResourceAndRecipeIntegrityTest {
     }
 
     @Test
+    @DisplayName("CAT-04: Whistles and the truck horn point up in the inventory")
+    void uprightIcons() throws IOException {
+        try (JarFile jar = new JarFile(DistributionAndCatalogTest.modJarPath().toFile())) {
+            for (String model : List.of("block/steam_chime_whistle/item", "block/truck_airhorn/item", "item/incomplete_truck_airhorn",
+                    "block/ocean_liner_whistle/item", "block/british_whistle/item", "block/bike_bell/item")) {
+                var gui = readJson(jar, "assets/create_horns/models/" + model + ".json").getAsJsonObject("display").getAsJsonObject("gui");
+                assertEquals("[120,0,135]", gui.get("rotation").toString(), model);
+            }
+        }
+    }
+
+    @Test
     @DisplayName("CAT-04: Blockstates, models, partials, textures, loot tables, and EN/pt_BR translations")
     void cat04ModelsTexturesLootAndLang() throws IOException {
         try (JarFile jar = new JarFile(DistributionAndCatalogTest.modJarPath().toFile())) {
