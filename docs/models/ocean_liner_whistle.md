@@ -30,6 +30,9 @@ Three brass bells of different heights stand on one dark manifold, each over its
 | :-- | :-- |
 | `models/block/ocean_liner_whistle/block.json` | static, baked: groups `root`, `body` |
 | `models/block/ocean_liner_whistle/lever.json` | moving part (partial): groups `lever` |
+| `models/block/ocean_liner_whistle/bell_mid.json` | moving part (partial): groups `bell_mid` |
+| `models/block/ocean_liner_whistle/bell_low.json` | moving part (partial): groups `bell_low` |
+| `models/block/ocean_liner_whistle/bell_high.json` | moving part (partial): groups `bell_high` |
 | `models/block/ocean_liner_whistle/item.json` | full assembly at rest + display transforms |
 | `models/item/ocean_liner_whistle.json` | parent `create_horns:block/ocean_liner_whistle/item` |
 
@@ -40,6 +43,9 @@ Three brass bells of different heights stand on one dark manifold, each over its
 | `root` | root | `block.json` | - | (8, 8, 16) | static | - |
 | `body` | body | `block.json` | `root` | (8, 8, 13) | static | - |
 | `lever` | actuator | `lever.json` | `body` | (8, 5.5, 13) | rotation about X (grip pulled toward the deck) | 0 deg closed -> -20 deg while sounding, spring return |
+| `bell_mid` | bell | `bell_mid.json` | `body` | (1.5, 8, 11) | steam resonance: tremble about X and Y, swell and axial lift (-Z) | 0.25 px of lift, tremble +-1 deg, scale X/Y 1.00..1.03 |
+| `bell_low` | bell | `bell_low.json` | `body` | (8, 8, 11) | steam resonance: tremble about X and Y, swell and axial lift (-Z) | 0.25 px of lift, tremble +-0.75 deg, scale X/Y 1.00..1.03 |
+| `bell_high` | bell | `bell_high.json` | `body` | (14.5, 8, 11) | steam resonance: tremble about X and Y, swell and axial lift (-Z) | 0.25 px of lift, tremble +-1.3 deg, scale X/Y 1.00..1.03 |
 
 ## Emitter points
 
@@ -69,7 +75,8 @@ Rotate these with the same facing rotation as the model.
 
 | Base doc | Parts and motion |
 | :-- | :-- |
-| Valve lever pulled while steam flows | `lever`: rotates to -20 deg about X with a slight tremor, then springs back against the closed stop. The bells never move. |
+| Valve lever pulled while steam flows | `lever`: rotates to -20 deg about X with a slight tremor, then springs back against the closed stop. |
+| Bells tremble under steam | `bell_*`: each lifts 0.25 px off its seat, trembles and swells around the foot of its rod at its own pace, slower the larger it is. It follows the envelope and, in Expressive, the pressure, and drops back with a small bounce. |
 | Steam from the three gaps | jets alternate between the four emitters and leave the bells visible. |
 
 ## Notes for the Java renderer
