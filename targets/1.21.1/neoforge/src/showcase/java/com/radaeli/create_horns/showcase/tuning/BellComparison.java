@@ -106,7 +106,7 @@ public final class BellComparison {
                             return 1;
                         }))
                         .then(Commands.argument("horn", StringArgumentType.word())
-                                .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(HornRegistry.all().stream()
+                                .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(HornRegistry.catalog().stream()
                                         .filter(BellComparison::playable).map(h -> h.id().getPath()), builder))
                                 .executes(ctx -> start(ctx.getSource(), StringArgumentType.getString(ctx, "horn"))))));
     }
@@ -117,7 +117,7 @@ public final class BellComparison {
 
     private static int start(CommandSourceStack source, String name) throws CommandSyntaxException {
         ServerPlayer player = source.getPlayerOrException();
-        HornDefinition horn = HornRegistry.all().stream().filter(h -> playable(h) && h.id().getPath().equals(name))
+        HornDefinition horn = HornRegistry.catalog().stream().filter(h -> playable(h) && h.id().getPath().equals(name))
                 .findFirst().orElseThrow(NO_LOOP::create);
         stop();
         build(player.serverLevel());

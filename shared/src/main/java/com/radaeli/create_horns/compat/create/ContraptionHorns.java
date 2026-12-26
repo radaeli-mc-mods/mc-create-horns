@@ -77,8 +77,9 @@ public final class ContraptionHorns {
                 p -> p.level().getEntity(id) instanceof AbstractContraptionEntity e && TrainHornEvents.isControlling(p, e));
     }
 
+    /** The horn that the block sounds as on a contraption. A wind-driven one is silent there: only sublevels give it wind. */
     public static @Nullable HornDefinition definition(BlockState state) {
-        return state.getBlock() instanceof HornDefinitionHolder holder ? holder.hornDefinition() : null;
+        return state.getBlock() instanceof HornDefinitionHolder holder && !holder.hornDefinition().windDriven() ? holder.hornDefinition() : null;
     }
 
     /** Whether the block owns the horn logic (the front part of a two-block horn delegates to the back). */

@@ -58,6 +58,8 @@ A contraption é conferida com o Flywheel ligado no Fabric e desligado no Forge:
 | `VIS-06` | `prototype/WorkshopModelTest` | Integridade dos oito protótipos V1 da oficina, externos ao catálogo |
 | `VIS-07`, `VIS-08` | `content/NewHornShapeTest` | Jericho Siren, Ocean Liner Whistle e British Twin Whistle: seleção, colisão, folgas e retorno ao repouso |
 | `VIS-09` | `client/anim/JerichoSirenAnimatorTest` | Hélice da Jericho no ritmo do som: tom medido nos clipes, 256 RPM, proporção no Expressivo, parada e seleção durante o giro |
+| `VENTO-01`, `VENTO-02` | `common`: `api/WindCurveTest`, `client/anim/WindSirenAnimatorTest` | Protótipo da Jericho a vento: curva de velocidade e giro livre |
+| `VENTO-03`..`VENTO-05` | `content/WindSirenTest` | Protótipo da Jericho a vento: armar, tocar, obstrução e recarga, com um veículo simulado |
 | `VIS-KLAXON` | `content/KlaxonHornPreviewBlockTest` | Folga do rotor, UVs, seleção e colisão da prévia da Classic Klaxon |
 | `VIS-DUAL` | `content/CarDualHornPreviewBlockTest` | Encaixe móvel, malha, seleção e colisão da prévia da Dual Snail Horn |
 | `VIS-BUGLE` | `content/BrassBuglePreviewBlockTest` | Abertura da espiral, comando e boca |
@@ -215,6 +217,11 @@ Valores extraídos de `HornDefinitions`. Comparar com uma referência revisada a
 | SAB-01 | P0 · MP | Sentar em subnível com duas buzinas e outro veículo ao lado. H alcança apenas controladores carregados do veículo ocupado. Sair do assento, trocar de veículo ou remover subnível libera a sessão. | T | — | — |
 | SAB-02 | P0 · Mundo + Cliente | Transladar e rotacionar subnível. Resolver posição, orientação e efeitos no mundo, mantendo a identidade da fonte do início à parada. Comparar com bloco comum fora do plot. | T | — | — |
 | SAB-03 | P1 · Mundo + Cliente | Projetar a posição anterior do subnível e reconhecer quem está sentado ou em pé nele, sem Doppler para essa pessoa. | T | — | — |
+| VENTO-01 | P1 · Lógica | Protótipo da Jericho a vento: silêncio abaixo de 15 blocos/s, 15 níveis em partes iguais até 35, e 1 bloco/s de folga ao cair de nível. | T | — | — |
+| VENTO-02 | P1 · Lógica + Cliente | A hélice acompanha a velocidade mesmo desarmada, até 256 RPM em 35 blocos/s, e perde giro aos poucos. | T | — | — |
+| VENTO-03 | P1 · Mundo | O sinal só arma. A velocidade conta ao longo do eixo da sirene, inclinado com o veículo. Clique, tecla de veículo, apito e contraption do Create não a tocam. | T | — | — |
+| VENTO-04 | P1 · Mundo | Bloco colado à hélice ou até 16 blocos à frente impede o toque. A checagem ocorre na partida do veículo e após mudança em bloco vizinho, no máximo uma por segundo. | T | — | — |
+| VENTO-05 | P1 · Mundo | Continua armada após recarregar, não salva o vento do momento e não fica tocando depois de descarregada. | T | — | — |
 
 ### Loconautics em desenvolvimento
 

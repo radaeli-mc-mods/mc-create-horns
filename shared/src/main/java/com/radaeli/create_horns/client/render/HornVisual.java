@@ -38,6 +38,7 @@ public class HornVisual extends AbstractBlockEntityVisual<HornBlockEntity> imple
     private final boolean[] emissive;
     private final @Nullable HornAnimationCache.Entry entry;
     private final boolean twoBlock;
+    private final float reach;
     private final Matrix4f facing = new Matrix4f();
     private final Matrix4f scratch = new Matrix4f();
     private boolean drawnAtRest;
@@ -47,6 +48,7 @@ public class HornVisual extends AbstractBlockEntityVisual<HornBlockEntity> imple
         HornDefinition def = blockEntity.definition();
         HornPartials.Set set = def == null || !HornPartials.drawsParts(blockState) ? null : HornPartials.get(blockState);
         twoBlock = def != null && def.multiblock() == HornMultiblock.TWO_BLOCK;
+        reach = def == null ? 0 : (float) def.reach();
         if (set == null) {
             instances = new TransformedInstance[0];
             model = new Matrix4f[0];
@@ -105,6 +107,7 @@ public class HornVisual extends AbstractBlockEntityVisual<HornBlockEntity> imple
 
     @Override
     public boolean isVisible(FrustumIntersection frustum) {
+        if (reach > 0) return frustum.testSphere(visualPos.getX() + 0.5f, visualPos.getY() + 0.5f, visualPos.getZ() + 0.5f, 0.87f + reach);
         if (!twoBlock || !blockState.hasProperty(LargeHornBlock.FACING)) return super.isVisible(frustum);
         // the bell reaches into the front block: test a sphere around both blocks
         Direction dir = blockState.getValue(LargeHornBlock.FACING);

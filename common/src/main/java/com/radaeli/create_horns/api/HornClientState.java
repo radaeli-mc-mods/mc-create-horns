@@ -25,6 +25,8 @@ public final class HornClientState {
     private float clipSeconds;
     /** Air pressure (0..1) that an expressive blast sounds with; 1 for any other. Stays as it was when the horn is let go. */
     private float pressure = 1f;
+    /** Airspeed that turns a wind-driven horn, in blocks per second, whether or not it sounds. */
+    private float wind;
     /** Whether the horn is drawn away from its rest pose. Renderers may run on other threads. */
     private volatile boolean moving;
 
@@ -38,6 +40,7 @@ public final class HornClientState {
     public int signal() { return signal; }
     public float clipSeconds() { return clipSeconds; }
     public float pressure() { return pressure; }
+    public float wind() { return wind; }
     public boolean moving() { return moving; }
 
     /** Envelope interpolated between the last two ticks. */
@@ -87,6 +90,11 @@ public final class HornClientState {
         this.moving = moving;
     }
 
+    /** Written by the block entity of a wind-driven horn, not by the sound manager. */
+    public void setWind(float wind) {
+        this.wind = wind;
+    }
+
     /** Written by the block entity from its synced data, not by the sound manager. */
     public void setSignal(int signal) {
         this.signal = signal;
@@ -104,5 +112,6 @@ public final class HornClientState {
         this.signal = other.signal;
         this.clipSeconds = other.clipSeconds;
         this.pressure = other.pressure;
+        this.wind = other.wind;
     }
 }

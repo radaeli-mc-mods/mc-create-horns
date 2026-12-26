@@ -56,6 +56,10 @@ public final class HornDefinition implements ClipTimings {
     private final VoxelShape movingOutlineNorth;
     private final boolean tunable;
     private final int rootKey;
+    private final ResourceLocation clips;
+    private final boolean windDriven;
+    private final boolean prototype;
+    private final double reach;
 
     private HornDefinition(Builder b) {
         this.id = b.id;
@@ -67,6 +71,10 @@ public final class HornDefinition implements ClipTimings {
         this.handheld = b.handheld;
         this.muffledVariant = b.muffledVariant;
         this.silent = b.silent;
+        this.clips = b.clips == null ? b.id : b.clips;
+        this.windDriven = b.windDriven;
+        this.prototype = b.prototype;
+        this.reach = b.reach;
         this.tunable = b.tunedHz > 0;
         double key = tunable ? 69 + 12 * Math.log(b.tunedHz / 440) / Math.log(2) : 0;
         this.rootKey = (int) Math.round(key);
@@ -113,6 +121,12 @@ public final class HornDefinition implements ClipTimings {
     public boolean hasMuffledVariant() { return muffledVariant; }
     /** No clips yet: the horn animates and emits particles, but plays nothing and the world does not react to it. */
     public boolean silent() { return silent; }
+    /** Sounds only with the wind of a moving vehicle, and a signal arms it: {@code WindSirenBlock}. */
+    public boolean windDriven() { return windDriven; }
+    /** Still being tried out: in the game, but not in the {@link HornRegistry#catalog()}. */
+    public boolean prototype() { return prototype; }
+    /** How far its moving parts reach out of its block, in blocks. */
+    public double reach() { return reach; }
     public List<HornNote> notes() { return notes; }
     public int defaultNote() { return defaultNote; }
     public HornNote note(int index) { return notes.get(Math.floorMod(index, notes.size())); }
@@ -167,9 +181,9 @@ public final class HornDefinition implements ClipTimings {
     /** Selection outline while the horn is drawn away from its rest pose (single-block horns only). Defaults to {@link #outlineNorth()}. */
     public VoxelShape movingOutlineNorth() { return movingOutlineNorth; }
 
-    /** Sound event id for a clip part: {@code create_horns:horn.<id>.<part>} (PRD §6.1). */
+    /** Sound event id for a clip part: {@code create_horns:horn.<id>.<part>} (PRD §6.1), with the id of the horn whose clips it plays. */
     public ResourceLocation soundId(String part) {
-        return CreateHorns.id(id.getNamespace(), "horn." + id.getPath() + "." + part);
+        return CreateHorns.id(clips.getNamespace(), "horn." + clips.getPath() + "." + part);
     }
 
     /** Sound event id for a clip part of a tunable horn at one of its notes: {@code create_horns:horn.<id>.<note>.<part>}. */
@@ -219,6 +233,10 @@ public final class HornDefinition implements ClipTimings {
         private VoxelShape frontOutlineNorth;
         private VoxelShape movingOutlineNorth;
         private double tunedHz;
+        private ResourceLocation clips;
+        private boolean windDriven;
+        private boolean prototype;
+        private double reach;
 
         private Builder(ResourceLocation id) {
             this.id = Objects.requireNonNull(id, "id");
@@ -246,6 +264,13 @@ public final class HornDefinition implements ClipTimings {
          * @param hz pitch of its middle note, which is rounded to the scale
          */
         public Builder tuned(double hz) { this.tunedHz = hz; return this; }
+        /** Plays the clips of another horn, which has the same timings and pitch. */
+        public Builder clipsOf(HornDefinition horn) { this.clips = horn.id; return this; }
+        /** Sounds with the wind instead of the signal. Excluded from the train whistle. */
+        public Builder windDriven() { this.windDriven = true; return noTrainWhistle(); }
+        public Builder prototype() { this.prototype = true; return this; }
+        /** How far the moving parts reach out of the block, in blocks, so that they are drawn while the block is out of view. */
+        public Builder reach(double blocks) { this.reach = blocks; return this; }
         public Builder notes(int defaultNote, HornNote... notes) { this.notes = List.of(notes); this.defaultNote = defaultNote; return this; }
         public Builder multiblock(HornMultiblock multiblock) { this.multiblock = multiblock; return this; }
         public Builder animator(ResourceLocation key) { this.animator = key; return this; }

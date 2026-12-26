@@ -220,9 +220,11 @@ class DistributionAndCatalogTest {
     @Test
     @DisplayName("CAT-01: All 15 horn definitions, blocks, items, block entity, creative tab, and intermediates")
     void cat01CatalogCompletenessAndAccuracy() {
-        assertEquals(15, HornRegistry.all().size());
-        assertEquals(15, ModBlocks.all().size());
-        assertEquals(15, ModItems.hornItems().size());
+        assertEquals(15, HornRegistry.catalog().size());
+        int prototypes = 1;
+        assertEquals(15 + prototypes, HornRegistry.all().size());
+        assertEquals(15 + prototypes, ModBlocks.all().size());
+        assertEquals(15 + prototypes, ModItems.hornItems().size());
         assertNotNull(ModCreativeTabs.MAIN.get());
 
         // Distinct sequenced-assembly intermediate items

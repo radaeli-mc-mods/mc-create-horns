@@ -26,6 +26,8 @@ public final class EnvelopeProgress {
     public float clipSeconds;
     /** Air pressure 0..1 of an expressive blast; 1 for any other. */
     public float pressure = 1f;
+    /** Airspeed that turns a wind-driven horn, in blocks per second. */
+    public float wind;
     /** Absolute animation time in seconds (game time + partial tick), the clock for jitter. */
     public float seconds;
 
@@ -39,6 +41,7 @@ public final class EnvelopeProgress {
             progress = 0;
             clipSeconds = 0;
             pressure = 1f;
+            wind = 0;
             return this;
         }
         phase = state.phase();
@@ -47,6 +50,7 @@ public final class EnvelopeProgress {
         envelope = state.envelope(partialTick);
         clipSeconds = state.clipSeconds();
         pressure = state.pressure();
+        wind = state.wind();
         int clip = clipTicks(def, phase);
         progress = clip <= 0 ? 1f : HornMath.clamp(ticksInPhase / clip, 0f, 1f);
         return this;
@@ -74,6 +78,7 @@ public final class EnvelopeProgress {
         progress = o.progress;
         clipSeconds = o.clipSeconds;
         pressure = o.pressure;
+        wind = o.wind;
         seconds = o.seconds;
     }
 }

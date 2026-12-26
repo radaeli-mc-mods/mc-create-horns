@@ -136,7 +136,7 @@ public final class TuningScreen extends HornScreenBase {
     }
 
     private boolean hasStyles() {
-        return definition.audioMode() != AudioMode.ONESHOT;
+        return definition.audioMode() != AudioMode.ONESHOT && !definition.windDriven();
     }
 
     private int buttonsY() {

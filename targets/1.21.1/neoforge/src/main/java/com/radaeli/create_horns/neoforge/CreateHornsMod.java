@@ -23,6 +23,7 @@ import com.radaeli.create_horns.config.HornsClientConfig;
 import com.radaeli.create_horns.config.HornsServerConfig;
 import com.radaeli.create_horns.network.HornNetwork;
 import com.radaeli.create_horns.platform.HornPlatform;
+import com.radaeli.create_horns.registry.HornPrototypes;
 import com.radaeli.create_horns.registry.ModContent;
 import com.radaeli.create_horns.server.HornServerHooks;
 
@@ -34,6 +35,7 @@ public final class CreateHornsMod {
 
     public CreateHornsMod(IEventBus modBus, ModContainer container) {
         HornPlatform.install(new NeoForgePlatform());
+        HornPrototypes.register();
         ModContent.register(new NeoForgeRegistrar(modBus));
 
         modBus.addListener(HornNetwork::register);

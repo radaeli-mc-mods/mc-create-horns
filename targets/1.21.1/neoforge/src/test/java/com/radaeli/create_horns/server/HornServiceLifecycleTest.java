@@ -62,7 +62,7 @@ class HornServiceLifecycleTest {
 
     static Stream<Arguments> allHornNoteCombinations() {
         List<Arguments> args = new ArrayList<>();
-        for (HornDefinition def : HornRegistry.all()) {
+        for (HornDefinition def : HornRegistry.catalog()) {
             for (int note : new int[] {0, HornTuning.OCTAVE, HornTuning.MAX_NOTE}) {
                 args.add(Arguments.of(def, new HornTuning(HornTuning.Mood.SINGLE, note, BlastStyle.NORMAL).encode()));
             }

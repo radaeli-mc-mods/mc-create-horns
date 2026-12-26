@@ -19,6 +19,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -192,7 +193,7 @@ public final class TestWorldHarness {
         } else {
             blocks.put(key, state);
             if (state.getBlock() instanceof HornBlock || state.getBlock() instanceof LargeHornBlock) {
-                HornBlockEntity be = new HornBlockEntity(key, state);
+                HornBlockEntity be = (HornBlockEntity) ((EntityBlock) state.getBlock()).newBlockEntity(key, state);
                 be.setLevel(level);
                 blockEntities.put(key, be);
             }

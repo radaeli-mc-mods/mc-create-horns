@@ -210,7 +210,7 @@ class TuningScreenTest {
     @Test
     @DisplayName("AFI-02: A chip changes the blast style alone and is the only green one; horns that sound once have none")
     void chips() throws Exception {
-        for (HornDefinition definition : HornRegistry.all()) {
+        for (HornDefinition definition : HornRegistry.catalog()) {
             boolean oneshot = definition.audioMode() == AudioMode.ONESHOT;
             assertEquals(oneshot ? 0 : 3, open(horn(definition)).chips().size(), definition.name());
         }
@@ -283,7 +283,7 @@ class TuningScreenTest {
         List<HornBlockEntity> opened = new ArrayList<>();
         HornBlockEntity.setTuningScreen(opened::add);
         LocalPlayer player = mock(LocalPlayer.class);
-        for (HornDefinition definition : HornRegistry.all()) {
+        for (HornDefinition definition : HornRegistry.catalog()) {
             BlockState state = ModBlocks.get(definition).defaultBlockState();
             HornBlockEntity horn = horn(POS, state);
             List<HornBlockEntity> parts = new ArrayList<>(List.of(horn));

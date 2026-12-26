@@ -111,7 +111,7 @@ public final class ShowcaseServerController {
                             ComparisonSite.build(player.serverLevel());
                             ComparisonSite.visit(player);
                             ctx.getSource().sendSuccess(() -> Component.literal(tag
-                                    + " All " + HornRegistry.all().size() + " horns in catalog order. Wall above, UP below."
+                                    + " All " + HornRegistry.catalog().size() + " horns in catalog order. Wall above, UP below."
                                     + " Ship and Airship use horizontal shelves."), false);
                             return 1;
                         }))
@@ -122,7 +122,7 @@ public final class ShowcaseServerController {
                             TuningSite.build(player.serverLevel());
                             TuningSite.visit(player);
                             ctx.getSource().sendSuccess(() -> Component.literal(tag
-                                    + " All " + HornRegistry.all().size() + " horns, each with an analog lever."
+                                    + " All " + HornRegistry.catalog().size() + " horns, each with an analog lever."
                                     + " Point a Wrench at a horn and hold right-click to tune it."), false);
                             return 1;
                         }))

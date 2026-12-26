@@ -13,6 +13,7 @@
   "block.create_horns.airship_tyfon": "Tyfon de Dirigível",
   "block.create_horns.submarine_klaxon": "Klaxon de Submarino",
   "block.create_horns.jericho_siren": "Sirene Jericho",
+  "block.create_horns.jericho_siren_prototype": "Sirene Jericho (Protótipo)",
   "block.create_horns.ocean_liner_whistle": "Apito de Transatlântico",
   "block.create_horns.british_whistle": "Apito Britânico Duplo",
   "item.create_horns.incomplete_truck_airhorn": "Corneta Pneumática Dupla Incompleta",
@@ -63,5 +64,9 @@
   "create_horns.style.expressive": "Expressivo",
   "create_horns.style.expressive.tooltip": "Acompanha a força do sinal de redstone",
   "create_horns.configuration.advancedTuningPanel": "Tela de Afinação Avançada",
-  "create_horns.configuration.advancedTuningPanel.tooltip": "Mostra os nomes musicais (Maior, C#5) em vez dos simples (Alegre, C#)."
+  "create_horns.configuration.advancedTuningPanel.tooltip": "Mostra os nomes musicais (Maior, C#5) em vez dos simples (Alegre, C#).",
+  "create_horns.goggles.siren.armed": "Armada",
+  "create_horns.goggles.siren.disarmed": "Desarmada",
+  "create_horns.goggles.siren.airspeed": "Velocidade do ar: %s blocos/s",
+  "create_horns.goggles.siren.obstructed": "Obstruída: a hélice precisa de ar livre"
 }
