@@ -2,7 +2,7 @@ import React from 'react';
 import { Composition } from 'remotion';
 import { Clip } from './components/Clip';
 import { FPS, HEIGHT, WIDTH } from './music';
-import { SCRIPTS, scriptFrames } from './scripts';
+import { SCRIPTS, introFrames, musicFrames } from './scripts';
 
 export const Root: React.FC = () => (
   <>
@@ -12,7 +12,7 @@ export const Root: React.FC = () => (
         id={script.id}
         component={Clip}
         defaultProps={{ script }}
-        durationInFrames={scriptFrames(script)}
+        durationInFrames={introFrames(script) + musicFrames(script)}
         fps={FPS}
         width={WIDTH}
         height={HEIGHT}

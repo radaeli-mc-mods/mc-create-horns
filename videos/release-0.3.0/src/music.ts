@@ -13,9 +13,9 @@ export interface Source {
 
 /**
  * The recording of `/showcase play fifth_symphony_movement`, for example
- * `{ file: 'footage/movement.mp4', firstNote: 2.5 }`. While it is null, the lamps of the animatic stand in for it.
+ * `{ file: 'footage/movement.mp4', firstNote: 2.5 }`. While it is null, the animatic stands in for it.
  */
 export const RECORDING: Source | null = null;
 
-/** Simulated sound, only for the animatic. */
-export const SIMULATION: Source = { file: 'animatic/movement.mp3', firstNote: 0.305 };
+/** Sound of a silent rehearsal of the movement, captured from the game, only for the animatic. */
+export const REHEARSAL: Source = { file: 'animatic/movement.mp3', firstNote: 2.681 };
