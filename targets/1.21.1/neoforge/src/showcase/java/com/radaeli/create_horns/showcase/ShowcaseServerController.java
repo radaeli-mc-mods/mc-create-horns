@@ -7,6 +7,8 @@ import java.util.Optional;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 
 import net.minecraft.commands.CommandSourceStack;
@@ -40,6 +42,9 @@ import com.radaeli.create_horns.api.HornSource;
 import com.radaeli.create_horns.api.HornTrigger;
 import com.radaeli.create_horns.api.HornsApi;
 import com.radaeli.create_horns.content.HornBlockEntity;
+import com.radaeli.create_horns.showcase.clip.Clip;
+import com.radaeli.create_horns.showcase.clip.ClipCommand;
+import com.radaeli.create_horns.showcase.clip.Clips;
 import com.radaeli.create_horns.tuning.BlastStyle;
 import com.radaeli.create_horns.tuning.HornTuning;
 
@@ -51,9 +56,36 @@ public final class ShowcaseServerController {
     private static final int BLACK_CUT_TICKS = 20; // 1.0s clean black cut between scenes
     private static final int DEFAULT_COUNTDOWN_SECONDS = 3;
 
+    /** The clips of the 0.3.0 video on this version of the game, in the order of its script. */
+    public static final List<Clip> RELEASE_CLIPS = List.of(Clips.TUNING_SCREEN, Clips.TUNING_CLIPBOARD,
+            Clips.BLAST_SHORT, Clips.BLAST_NORMAL, Clips.BLAST_EXPRESSIVE, Clips.BIKE_BELL_OUTRO);
+    /** Scene 6 of the same script: the new takes of three scenes of the first video. */
+    private static final int REMADE_SCENE = 6;
+    public static final List<String> REMADE_SCENE_IDS = List.of("t2_klaxon_horn", "t3_diesel_train_horn", "t4_ship_foghorn");
+
     private static SuggestionProvider<CommandSourceStack> sceneSuggestions(List<ShowcaseScenes.Scene> scenes) {
         return (ctx, builder) -> SharedSuggestionProvider.suggest(
                 scenes.stream().map(ShowcaseScenes.Scene::id), builder);
+    }
+
+    static boolean running() {
+        return activeRun != null;
+    }
+
+    private static int release(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        int number = IntegerArgumentType.getInteger(ctx, "scene");
+        ServerPlayer player = ctx.getSource().getPlayerOrException();
+        if (number == REMADE_SCENE) {
+            ClipCommand.stop();
+            startSequence(player, REMADE_SCENE_IDS.stream().map(id -> ShowcaseScenes.byId(id).orElseThrow()).toList(), 2);
+            return REMADE_SCENE_IDS.size();
+        }
+        return playClips(ctx, player, RELEASE_CLIPS.stream().filter(clip -> clip.scene() == number).toList());
+    }
+
+    private static int playClips(CommandContext<CommandSourceStack> ctx, ServerPlayer player, List<Clip> clips) {
+        if (activeRun != null) stopActive(player, false);
+        return ClipCommand.play(ctx, clips);
     }
 
     private static ActiveRun activeRun;
@@ -151,10 +183,18 @@ public final class ShowcaseServerController {
                                 })))
                 .then(Commands.literal("play")
                         .then(Commands.argument("sceneId", StringArgumentType.word())
-                                .suggests(suggestions)
+                                .suggests((ctx, builder) -> {
+                                    RELEASE_CLIPS.forEach(clip -> {
+                                        if (clip.id().startsWith(builder.getRemainingLowerCase())) builder.suggest(clip.id());
+                                    });
+                                    return suggestions.getSuggestions(ctx, builder);
+                                })
                                 .executes(ctx -> {
                                     ServerPlayer player = ctx.getSource().getPlayerOrException();
                                     String id = StringArgumentType.getString(ctx, "sceneId");
+                                    Optional<Clip> clip = Clips.byId(RELEASE_CLIPS, id);
+                                    if (clip.isPresent()) return playClips(ctx, player, List.of(clip.get()));
+                                    ClipCommand.stop();
                                     Optional<ShowcaseScenes.Scene> scene = ShowcaseScenes.byId(scenes, id);
                                     if (scene.isEmpty()) {
                                         ctx.getSource().sendFailure(Component.literal(tag + " Unknown scene: " + id));
@@ -163,6 +203,9 @@ public final class ShowcaseServerController {
                                     startSequence(player, List.of(scene.get()), 2);
                                     return 1;
                                 })))
+                .then(Commands.literal("release")
+                        .then(Commands.argument("scene", IntegerArgumentType.integer(4, 9))
+                                .executes(ShowcaseServerController::release)))
                 .then(Commands.literal("preview")
                         .then(Commands.argument("sceneId", StringArgumentType.word())
                                 .suggests(suggestions)
@@ -180,6 +223,7 @@ public final class ShowcaseServerController {
                 .then(Commands.literal("stop")
                         .executes(ctx -> {
                             ServerPlayer player = ctx.getSource().getPlayerOrException();
+                            ClipCommand.stop();
                             stopActive(player, true);
                             return 1;
                         }))
@@ -191,6 +235,7 @@ public final class ShowcaseServerController {
                                 sb.append(String.format("  %02d. %s (%s)%n", i + 1, s.id(), s.displayName()));
                             }
                             ctx.getSource().sendSuccess(() -> Component.literal(sb.toString().trim()), false);
+                            for (Clip clip : RELEASE_CLIPS) ctx.getSource().sendSuccess(() -> ClipCommand.describe(clip), false);
                             return 1;
                         })));
     }

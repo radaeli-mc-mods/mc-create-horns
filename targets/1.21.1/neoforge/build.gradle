@@ -24,6 +24,7 @@ sourceSets {
         resources.srcDir new File(repoDir, 'shared/src/test/resources')
     }
     showcase {
+        java.srcDir new File(repoDir, 'shared/src/showcase/java')
         compileClasspath += sourceSets.main.output
         runtimeClasspath += sourceSets.main.output
     }
@@ -153,6 +154,12 @@ neoForge {
             client()
             gameDirectory = new File(repoDir, 'runs/client')
             loadedMods = [mods."${mod_id}", mods."${mod_id}_showcase"]
+            // plays clips by itself, in a folder of its own with a world called clips (docs/showcase-clips.md)
+            if (project.hasProperty('rehearse')) {
+                gameDirectory = new File(repoDir, "runs/rehearsal/${minecraft_version}")
+                systemProperty 'create_horns_showcase.rehearse', project.property('rehearse')
+                programArguments.addAll '--width', '1920', '--height', '1080', '--quickPlaySingleplayer', 'clips'
+            }
         }
         server {
             server()
