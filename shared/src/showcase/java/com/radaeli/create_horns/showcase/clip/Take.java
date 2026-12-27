@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+import java.util.function.IntFunction;
 import java.util.function.Supplier;
 
 import net.minecraft.client.Minecraft;
@@ -24,7 +25,18 @@ public final class Take {
     }
 
     /** Eyes of the player, which are the camera of every shot in first person. */
-    public record Pose(Vec3 eyes, float yaw, float pitch) {}
+    public record Pose(Vec3 eyes, float yaw, float pitch) {
+        /** Looks at a target. */
+        public static Pose at(Vec3 eyes, Vec3 target) {
+            Vec3 to = target.subtract(eyes);
+            return new Pose(eyes, (float) Math.toDegrees(Math.atan2(-to.x, to.z)), (float) -Math.toDegrees(Math.atan2(to.y, to.horizontalDistance())));
+        }
+
+        /** Whether most of what the other one shows is in this picture too. */
+        boolean sees(Pose other) {
+            return eyes.distanceTo(other.eyes) < 6 && Math.abs(Mth.wrapDegrees(yaw - other.yaw)) < 20 && Math.abs(pitch - other.pitch) < 12;
+        }
+    }
 
     public record Point(double x, double y) {}
 
@@ -45,7 +57,7 @@ public final class Take {
     private int fov = 60;
     private int chunks;
     private int guiScale;
-    private boolean facingPlayer;
+    private boolean facingPlayer, ghost;
     private int length;
     private boolean cutting;
 
@@ -91,6 +103,15 @@ public final class Take {
         return this;
     }
 
+    /**
+     * For a camera that goes close to blocks. The player behind it has a body, and the server sends back one that gets into
+     * a block, so the picture would jump between two shots.
+     */
+    public Take ghost() {
+        ghost = true;
+        return this;
+    }
+
     /** Films the player from the front instead of through their eyes. */
     public Take facingPlayer() {
         facingPlayer = true;
@@ -120,9 +141,8 @@ public final class Take {
     }
 
     public Take camera(int tick, Vec3 eyes, Vec3 target) {
-        Vec3 to = target.subtract(eyes);
-        return camera(tick, eyes, (float) Math.toDegrees(Math.atan2(-to.x, to.z)),
-                (float) -Math.toDegrees(Math.atan2(to.y, to.horizontalDistance())));
+        Pose pose = Pose.at(eyes, target);
+        return camera(tick, eyes, pose.yaw, pose.pitch);
     }
 
     /** Around a point: azimuth 0 is due south and positive to the east, elevation looks down at it. */
@@ -130,6 +150,12 @@ public final class Take {
         double az = Math.toRadians(azimuth), el = Math.toRadians(elevation);
         return camera(tick, target.add(Math.sin(az) * Math.cos(el) * distance, Math.sin(el) * distance,
                 Math.cos(az) * Math.cos(el) * distance), target);
+    }
+
+    /** A shot that somebody else works out tick by tick. */
+    public Take shot(int from, int to, IntFunction<Pose> path) {
+        for (int tick = from; tick <= to; tick++) keys.add(new Key(tick, path.apply(tick), tick == from));
+        return this;
     }
 
     /** The next camera position starts another shot. */
@@ -165,10 +191,13 @@ public final class Take {
         return keys.stream().anyMatch(key -> key.cut && key.tick == tick);
     }
 
-    /** First picture of each shot, from the last one to the first. */
+    /** First picture of each shot, from the last one to the first, without those that see much the same as another. */
     List<Pose> shots() {
         List<Pose> shots = new ArrayList<>();
-        for (int i = 0; i < keys.size(); i++) if (i == 0 || keys.get(i).cut) shots.add(0, keys.get(i).pose);
+        for (int i = 0; i < keys.size(); i++) {
+            Pose pose = keys.get(i).pose;
+            if (i == 0 || keys.get(i).cut && shots.stream().noneMatch(pose::sees)) shots.add(0, pose);
+        }
         return shots;
     }
 
@@ -204,6 +233,10 @@ public final class Take {
 
     public int guiScale() {
         return guiScale;
+    }
+
+    public boolean isGhost() {
+        return ghost;
     }
 
     public boolean filmsPlayer() {

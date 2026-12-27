@@ -19,7 +19,8 @@ singleplayer world with cheats:
 | 6 | 1.21.1 | `/showcase play t2_klaxon_horn`, `t3_diesel_train_horn`, `t4_ship_foghorn` | Same shots as the first video |
 | 7 | 1.20.1 | `/showcase play port_forge`, `port_fabric` | One horn for each loader |
 | 9 | 1.21.1 | `/showcase play bike_bell_outro` | Bike Bell rung in hand |
-| 10 | 1.21.1 | `/showcase play fifth_symphony` | The opening of Beethoven's Fifth on 14 horns in a concert hall |
+| 10 | 1.21.1 | `/showcase play fifth_symphony` | The opening of Beethoven's Fifth on 14 horns in a concert hall, conducted by the player |
+| 11 | 1.21.1 | `/showcase play fifth_symphony_movement` | The whole first movement on 126 horns of 13 kinds: 6 min 35 s |
 
 `/showcase release <scene>` plays every shot of a scene in a row. `/showcase stop` ends the current one, and
 `/showcase list` shows them all.
@@ -28,9 +29,9 @@ The picture is black while the stage is built; the clip starts when it opens and
 move the mouse in the middle: the clips of scene 4 use it. The position, inventory and options of the player come back
 at the end.
 
-`fifth_symphony` is not in the script of the first cut, so it has the next number.
+The two of the symphony are not in the script of the first cut, so they have the next numbers.
 
-Each clip builds a stage of its own at y 150, z -400 (the concert hall at z -600), and stops the daylight, weather and mob spawning of the world.
+Each clip builds a stage of its own at y 150, z -400 (the concert halls at z -600 and -792), and stops the daylight, weather and mob spawning of the world.
 
 At 1920 x 1080 every clip fits the 9:16 crop in the middle, except `tuning_screen`: its screen is 1140 pixels wide there.
 
@@ -38,22 +39,36 @@ At 1920 x 1080 every clip fits the 9:16 crop in the middle, except `tuning_scree
 
 - The Analog Lever passes its strength on at once. By hand, Create waits 15 ticks after it stops moving.
 - `port_forge` and `port_fabric` play the horn without a player or redstone.
-
-- `fifth_symphony` moves the levers behind the horns itself. The horns sound by redstone and by their own tuning, but the
-  volume of each one is set for the clip and the Doppler effect is off, because the moving camera would put them out of
-  tune. Both settings, and the render distance, come back at the end.
+- `fifth_symphony` moves the levers behind the horns itself, and the horns sound by redstone and by their own tuning.
+  `fifth_symphony_movement` starts and stops them through `HornsApi`: many of its notes last 1 tick, and redstone turns a
+  signal of less than 5 ticks into a longer blast.
+- In both, the horns are the same from any camera: no side, no distance and no Doppler effect, so a cut does not change
+  the mix. Each kind of horn has a fixed volume. All of it, and the render distance, comes back when the clip ends or is
+  stopped. Other clips and the game keep the sound of the mod.
+- The conductor is a double of the player, with their skin and a stick in each hand, that only this client sees. The
+  player is the camera, in spectator mode: a body that gets into a block is sent back, and the picture would flicker.
+- The world does not save itself while a clip plays, because that stops the game for a moment.
 
 ## Rehearsal
 
 `-Prehearse="release 4;release 5"` plays the commands by itself, saves a picture of every fifth tick in
 `rehearsal/` and logs the tick of each horn sound, then closes the game. It runs in `runs/rehearsal/1.21.1` or
 `runs/rehearsal/1.20.1/<loader>`, which need a world called `clips` in `saves`. Set `ALSOFT_DRIVERS=null` for silence.
-`-Ppictures=1` takes a picture of every tick and `-Ppictures=0` none. Do not minimize the window: shaders fail without a size.
+`-Ppictures=1` takes a smaller picture of every tick, for a video, and `-Ppictures=0` none. The task fails if something
+took the camera away from the script. Do not minimize the window: shaders fail without a size.
 
 ## Writing one
 
 Add a `Clip` to `Clips`: what is on the stage, and a `Take` with what happens on each tick. `ReleaseClipsTest` covers
 ids, length and reach. A clip with scenery of its own has a `Place`, and `cut()` in the `Take` starts another shot.
 
-The hall, the score and the camera of `fifth_symphony` are in `showcase/symphony` of the 1.21.1 target. `SymphonyScore` is
-the only place with notes: 1 tick is 50 ms, and `SymphonyClipTest` checks every horn against its key.
+The two concert clips are in `showcase/symphony` of the 1.21.1 target; 1 tick is 50 ms in both.
+
+- `SymphonyScore` has the notes of the short one. Those of the movement are in `score/fifth_symphony.json`, with each horn
+  as `[id, note, key]` and each note as `[tick, horn, ticks]`.
+- The `*_conducting.json` files are the beats, holds, cuts and entries of each score. `Baton` turns them into the arms and
+  the head of the conductor, and `MovementCamera` into the cuts and the shots.
+- `ConcertHall` builds the hall in both sizes, and `Audience` fills the seats: on every row at least half, with 85%
+  villagers, 10% peaceful mobs and 5% monsters. In peaceful difficulty the monsters stay home.
+
+`SymphonyClipTest`, `MovementClipTest` and `AudienceTest` check the tuning, the places, the gestures and the shots.
