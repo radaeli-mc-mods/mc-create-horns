@@ -20,9 +20,12 @@
     { "id": "truck_airhorn",       "model": "create_horns:block/truck_airhorn/item",       "output": "../assets/renders/truck_airhorn.png",       "view": { "rotation": [120, 0, 135] } },
     { "id": "diesel_train_horn",   "model": "create_horns:block/diesel_train_horn/item",   "output": "../assets/renders/diesel_train_horn.png" },
     { "id": "steam_chime_whistle", "model": "create_horns:block/steam_chime_whistle/item", "output": "../assets/renders/steam_chime_whistle.png", "view": { "rotation": [120, 0, 135] } },
+    { "id": "ocean_liner_whistle", "model": "create_horns:block/ocean_liner_whistle/item", "output": "../assets/renders/ocean_liner_whistle.png", "view": { "rotation": [120, 0, 135] } },
+    { "id": "british_whistle",     "model": "create_horns:block/british_whistle/item",     "output": "../assets/renders/british_whistle.png",     "view": { "rotation": [120, 0, 135] } },
     { "id": "ship_foghorn",        "model": "create_horns:block/ship_foghorn/item",        "output": "../assets/renders/ship_foghorn.png" },
     { "id": "airship_tyfon",       "model": "create_horns:block/airship_tyfon/item",       "output": "../assets/renders/airship_tyfon.png" },
     { "id": "submarine_klaxon",    "model": "create_horns:block/submarine_klaxon/item",    "output": "../assets/renders/submarine_klaxon.png" },
+    { "id": "jericho_siren",       "model": "create_horns:block/jericho_siren/item",       "output": "../assets/renders/jericho_siren.png" },
     { "id": "bike_bell_up",        "model": "create_horns:block/bike_bell/item",           "output": "../assets/renders/bike_bell_up.png",        "view": { "rotation": [120, 0, 135] } }
   ],
   "sections": {
@@ -30,13 +33,15 @@
       "layout": "hero-group",
       "title": "Create: Horns n' Whistles",
       "titleImage": "../assets/title.png",
-      "description": "Twelve mechanical horns, from a polite bike bell to a massive ship foghorn.",
+      "description": "Fifteen mechanical horns, from a polite bike bell to a massive ship foghorn.",
       "aside": "Ear protection sold separately.",
       "lineup": [
-        { "image": "../assets/renders/truck_airhorn.png", "alt": "Dual Truck Air Horn", "x": 280, "floor": 366, "width": 245, "row": 0, "tint": "#E7E2F7" },
-        { "image": "../assets/renders/ship_foghorn.png",     "alt": "Cargo Ship Foghorn",  "x": 610, "floor": 366, "width": 370, "row": 0, "tint": "#DBEAF5" },
-        { "image": "../assets/renders/bike_bell_up.png",     "alt": "Bike Bell",           "x": 120, "floor": 464, "width": 164, "row": 1, "tint": "#DDF0E5" },
-        { "image": "../assets/renders/klaxon_horn.png",      "alt": "Classic Klaxon",      "x": 462, "floor": 488, "width": 206, "row": 1, "tint": "#FAE3CF" }
+        { "image": "../assets/renders/ocean_liner_whistle.png", "alt": "Ocean Liner Whistle", "x": 138, "floor": 322, "width": 180, "row": 0, "tint": "#F6E9C6" },
+        { "image": "../assets/renders/truck_airhorn.png", "alt": "Dual Truck Air Horn", "x": 340, "floor": 338, "width": 205, "row": 0, "tint": "#E7E2F7" },
+        { "image": "../assets/renders/ship_foghorn.png",  "alt": "Cargo Ship Foghorn",  "x": 628, "floor": 330, "width": 330, "row": 0, "tint": "#DBEAF5" },
+        { "image": "../assets/renders/bike_bell_up.png",  "alt": "Bike Bell",           "x": 150, "floor": 480, "width": 150, "row": 1, "tint": "#DDF0E5" },
+        { "image": "../assets/renders/klaxon_horn.png",   "alt": "Classic Klaxon",      "x": 410, "floor": 496, "width": 190, "row": 1, "tint": "#FAE3CF" },
+        { "image": "../assets/renders/jericho_siren.png", "alt": "Jericho Siren",       "x": 640, "floor": 502, "width": 160, "row": 1, "tint": "#DCE8E4" }
       ]
     },
     "light": {
@@ -60,15 +65,19 @@
       "entries": [
         { "title": "Dual Truck Air Horn",      "image": "../assets/renders/truck_airhorn.png",       "description": "Twin chrome trumpets. The weather caps flip open every time it blows." },
         { "title": "5-Chime Train Horn",       "image": "../assets/renders/diesel_train_horn.png",   "description": "Five chimes on a cast-iron manifold, made for level crossings and long goodbyes." },
-        { "title": "Multi-Tone Steam Whistle", "image": "../assets/renders/steam_chime_whistle.png", "description": "Three brass chambers on a steam chest. Pull the arm and let off some steam." }
+        { "title": "Multi-Tone Steam Whistle", "image": "../assets/renders/steam_chime_whistle.png", "description": "Three brass chambers on a steam chest. Pull the arm and let off some steam." },
+        { "title": "Ocean Liner Whistle", "image": "../assets/renders/ocean_liner_whistle.png", "description": "Three great steam bells with one deep bellow, all trembling as they blow." },
+        { "title": "British Twin Whistle", "image": "../assets/renders/british_whistle.png", "description": "Two bells, one high and one low, shrieking side by side in a cloud of steam." }
       ]
     },
     "colossal": {
       "layout": "showcase",
+      "columns": 2,
       "entries": [
         { "title": "Cargo Ship Foghorn", "image": "../assets/renders/ship_foghorn.png",     "description": "A copper bell driven by a piston diaphragm. Long, loud and impossible to miss." },
         { "title": "Airship Tyfon",      "image": "../assets/renders/airship_tyfon.png",    "description": "Twin brass resonators on a pressure tank. Yes, the gauge needle really moves." },
-        { "title": "Submarine Klaxon",   "image": "../assets/renders/submarine_klaxon.png", "description": "Louvers, red beacon, fully watertight. Sounds muffled from dry land when it dives." }
+        { "title": "Submarine Klaxon",   "image": "../assets/renders/submarine_klaxon.png", "description": "Louvers, red beacon, fully watertight. Sounds muffled from dry land when it dives." },
+        { "title": "Jericho Siren", "image": "../assets/renders/jericho_siren.png", "description": "A propeller that winds up into a wail. Mount it on an aircraft and dive." }
       ]
     }
   }

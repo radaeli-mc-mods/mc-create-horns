@@ -21,7 +21,7 @@
     "files": [
       {
         "path": "assets/create_horns/models/block/bike_bell/item.json",
-        "sha256": "0a594f1d7c1529085419040c5d9cbe4d5c81ed7889ca1993b0e9a1719c798ebf"
+        "sha256": "74b7e437eba794ea101314b2d9605d3b6548492548f1f939125be5d52240ab70"
       },
       {
         "path": "assets/create_horns/textures/block/bike_bell/atlas.png",
@@ -32,7 +32,7 @@
         "sha256": "afda21f92a72eb64078a27f07ce242c9758eb5385d1e27f39ee2e655f4578456"
       }
     ],
-    "engine": "2b99dc83caebe4ec397bb5cf86fbe11536f52546"
+    "engine": "5b37a31a53555452927eb47214db3df3aefdb745"
   },
   {
     "source": {
@@ -56,7 +56,7 @@
     "files": [
       {
         "path": "assets/create_horns/models/block/bulb_horn/item.json",
-        "sha256": "b45e74987a01fc81a4039bf281460288cc0d9f0390eba1eae3ee916cc751deee"
+        "sha256": "c082211e77173a925c2d795fcbdb8111916928167c5116ace50286b6b12581fb"
       },
       {
         "path": "assets/create_horns/textures/block/bulb_horn/atlas.png",
@@ -67,7 +67,7 @@
         "sha256": "61dbd906d1420b88eab0952bcaaec6b7b37ba52ef74d80f5acb50dfd067c37a5"
       }
     ],
-    "engine": "2b99dc83caebe4ec397bb5cf86fbe11536f52546"
+    "engine": "5b37a31a53555452927eb47214db3df3aefdb745"
   },
   {
     "source": {
@@ -91,7 +91,7 @@
     "files": [
       {
         "path": "assets/create_horns/models/block/scooter_beep/item.json",
-        "sha256": "0bddd1820f99833fc1920ca4145173c726587477ccfce01953a23c9542db78a0"
+        "sha256": "b9e2d78832f3139847300afb39e3745ee6300bf1dd7b60f3eae3d5c2d4ff24f6"
       },
       {
         "path": "assets/create_horns/textures/block/scooter_beep/atlas.png",
@@ -102,7 +102,7 @@
         "sha256": "afda21f92a72eb64078a27f07ce242c9758eb5385d1e27f39ee2e655f4578456"
       }
     ],
-    "engine": "2b99dc83caebe4ec397bb5cf86fbe11536f52546"
+    "engine": "5b37a31a53555452927eb47214db3df3aefdb745"
   },
   {
     "source": {
@@ -126,7 +126,7 @@
     "files": [
       {
         "path": "assets/create_horns/models/block/klaxon_horn/item.json",
-        "sha256": "c3430aa16704f0298f3210b07fbb8ce519d1f175221f65d7edd18f1a5b1bc325"
+        "sha256": "5a9a7e2364f782e2a20b7ba56877e8417f22621b1c653461f106af1b505f53e2"
       },
       {
         "path": "assets/create_horns/textures/block/klaxon_horn/atlas.png",
@@ -141,7 +141,7 @@
         "sha256": "61dbd906d1420b88eab0952bcaaec6b7b37ba52ef74d80f5acb50dfd067c37a5"
       }
     ],
-    "engine": "2b99dc83caebe4ec397bb5cf86fbe11536f52546"
+    "engine": "5b37a31a53555452927eb47214db3df3aefdb745"
   },
   {
     "source": {
@@ -165,7 +165,7 @@
     "files": [
       {
         "path": "assets/create_horns/models/block/car_dual_horn/item.json",
-        "sha256": "c2d02f7ab8a1f466c3005001e59e817bcb91b4a71e6a0bc19fef1c3482d83411"
+        "sha256": "cf72a1576c2bb4095f086c679c4096a43392113e42cfd3131559799e55af630f"
       },
       {
         "path": "assets/create_horns/textures/block/car_dual_horn/atlas.png",
@@ -176,7 +176,7 @@
         "sha256": "4f18c9b181065c9a80e92d2cb20e30c0af35218571aef96343541e3ef08d889f"
       }
     ],
-    "engine": "2b99dc83caebe4ec397bb5cf86fbe11536f52546"
+    "engine": "5b37a31a53555452927eb47214db3df3aefdb745"
   },
   {
     "source": {
@@ -200,7 +200,7 @@
     "files": [
       {
         "path": "assets/create_horns/models/block/brass_bugle/item.json",
-        "sha256": "0aa525b1607d0268233ce2d71d581e85b3498e7f26c33b9fff505470535bf4a1"
+        "sha256": "739159a9cbbbbe39dbffe216052aa3871155a8014af4ffd8c63b034e37397a49"
       },
       {
         "path": "assets/create_horns/textures/block/brass_bugle/atlas.png",
@@ -211,7 +211,7 @@
         "sha256": "61dbd906d1420b88eab0952bcaaec6b7b37ba52ef74d80f5acb50dfd067c37a5"
       }
     ],
-    "engine": "2b99dc83caebe4ec397bb5cf86fbe11536f52546"
+    "engine": "5b37a31a53555452927eb47214db3df3aefdb745"
   },
   {
     "source": {
@@ -235,7 +235,7 @@
     "files": [
       {
         "path": "assets/create_horns/models/block/truck_airhorn/item.json",
-        "sha256": "dea5e642b120d4ed1205400ee2e6938ae7889aa7f64303d2d04633b04a849527"
+        "sha256": "cbf5462721cc2516f78aa086d43df03566da0dd69bfb72347ecaf54027bb7ed8"
       },
       {
         "path": "assets/create_horns/textures/block/truck_airhorn/atlas.png",
@@ -246,7 +246,7 @@
         "sha256": "afda21f92a72eb64078a27f07ce242c9758eb5385d1e27f39ee2e655f4578456"
       }
     ],
-    "engine": "2b99dc83caebe4ec397bb5cf86fbe11536f52546"
+    "engine": "5b37a31a53555452927eb47214db3df3aefdb745"
   },
   {
     "source": {
@@ -270,7 +270,7 @@
     "files": [
       {
         "path": "assets/create_horns/models/block/diesel_train_horn/item.json",
-        "sha256": "bcd780801631af866d32f7e0fabf739110876a3efb488d5277f6999f78bba04e"
+        "sha256": "36b349eeade23e5f9a6d969d2350ea97520f6a103bf7d3db9056b2c2fe93b918"
       },
       {
         "path": "assets/create_horns/textures/block/diesel_train_horn/atlas.png",
@@ -281,7 +281,7 @@
         "sha256": "b7d78fc1373e50284250cb9a157bee8ff32503519182a9fbd55d4865898e3b58"
       }
     ],
-    "engine": "2b99dc83caebe4ec397bb5cf86fbe11536f52546"
+    "engine": "5b37a31a53555452927eb47214db3df3aefdb745"
   },
   {
     "source": {
@@ -305,7 +305,7 @@
     "files": [
       {
         "path": "assets/create_horns/models/block/steam_chime_whistle/item.json",
-        "sha256": "9d4ad1dadff5a51bae7745f7c143cefe279db29c076fda27f692498e34de5bf5"
+        "sha256": "1be0b94e5487db1d1f6c37cc7c952528037ac1281e0670b416f796ebe85697b0"
       },
       {
         "path": "assets/create_horns/textures/block/steam_chime_whistle/atlas.png",
@@ -316,7 +316,85 @@
         "sha256": "61dbd906d1420b88eab0952bcaaec6b7b37ba52ef74d80f5acb50dfd067c37a5"
       }
     ],
-    "engine": "2b99dc83caebe4ec397bb5cf86fbe11536f52546"
+    "engine": "5b37a31a53555452927eb47214db3df3aefdb745"
+  },
+  {
+    "source": {
+      "type": "resources",
+      "dir": "../../../shared/src/main/resources"
+    },
+    "view": {
+      "rotation": [
+        120,
+        0,
+        135
+      ]
+    },
+    "size": 1024,
+    "margin": 0.06,
+    "antialias": false,
+    "shading": "gui",
+    "id": "ocean_liner_whistle",
+    "model": "create_horns:block/ocean_liner_whistle/item",
+    "output": "../assets/renders/ocean_liner_whistle.png",
+    "files": [
+      {
+        "path": "assets/create_horns/models/block/ocean_liner_whistle/item.json",
+        "sha256": "adf2f518537b9d9cecb39ac14e919439b57fe97310fcbb4f6c5e4496d3ca3b8e"
+      },
+      {
+        "path": "assets/create_horns/textures/block/ocean_liner_whistle/atlas.png",
+        "sha256": "ba6ba19636c487c41547468e9eb6ea344b55ef583b3be62bcec7bc95e0c2ad95"
+      },
+      {
+        "path": "assets/create_horns/textures/block/ocean_liner_whistle/atlas_2.png",
+        "sha256": "a967f934f2de35e4e3cfb7ce5610ceb5eae2717295e3e65f1d470cb1c3993882"
+      },
+      {
+        "path": "assets/create_horns/textures/block/ocean_liner_whistle/particle.png",
+        "sha256": "213f5bf16a0abb15913da868a449c696c82f6e5f7ded71ace5b03695e12e6606"
+      }
+    ],
+    "engine": "5b37a31a53555452927eb47214db3df3aefdb745"
+  },
+  {
+    "source": {
+      "type": "resources",
+      "dir": "../../../shared/src/main/resources"
+    },
+    "view": {
+      "rotation": [
+        120,
+        0,
+        135
+      ]
+    },
+    "size": 1024,
+    "margin": 0.06,
+    "antialias": false,
+    "shading": "gui",
+    "id": "british_whistle",
+    "model": "create_horns:block/british_whistle/item",
+    "output": "../assets/renders/british_whistle.png",
+    "files": [
+      {
+        "path": "assets/create_horns/models/block/british_whistle/item.json",
+        "sha256": "4f71f744035ae7c84f98c4031816915700308b3ac42b701f505dd4abc160590f"
+      },
+      {
+        "path": "assets/create_horns/textures/block/british_whistle/atlas.png",
+        "sha256": "8b48fad85f595c663323fc2ce432632cd61a025ff690518dd0b934edb4d04595"
+      },
+      {
+        "path": "assets/create_horns/textures/block/british_whistle/atlas_2.png",
+        "sha256": "65244ae6cc31be875c6334f6aed11a5c14392753876b18cd9c04087e44453c36"
+      },
+      {
+        "path": "assets/create_horns/textures/block/british_whistle/particle.png",
+        "sha256": "213f5bf16a0abb15913da868a449c696c82f6e5f7ded71ace5b03695e12e6606"
+      }
+    ],
+    "engine": "5b37a31a53555452927eb47214db3df3aefdb745"
   },
   {
     "source": {
@@ -340,7 +418,7 @@
     "files": [
       {
         "path": "assets/create_horns/models/block/ship_foghorn/item.json",
-        "sha256": "e8d758a413aeca424ecf9f0922004149400e6800807467878da473f62b68192a"
+        "sha256": "a182003f2b9d6f8318ab0a1f01c05dc15d820c7a61b3fa1b9276bc1bb89a76b6"
       },
       {
         "path": "assets/create_horns/textures/block/ship_foghorn/atlas.png",
@@ -363,7 +441,7 @@
         "sha256": "4f18c9b181065c9a80e92d2cb20e30c0af35218571aef96343541e3ef08d889f"
       }
     ],
-    "engine": "2b99dc83caebe4ec397bb5cf86fbe11536f52546"
+    "engine": "5b37a31a53555452927eb47214db3df3aefdb745"
   },
   {
     "source": {
@@ -387,7 +465,7 @@
     "files": [
       {
         "path": "assets/create_horns/models/block/airship_tyfon/item.json",
-        "sha256": "2bee53021db851f7e43d40d2ce6c206b2bf2352b2c83c195c29b4ef30a0ca2d6"
+        "sha256": "d4f01b95ad79b5aa7706333ced7a5be8ab54cff25998df3d62251d8ba3c98943"
       },
       {
         "path": "assets/create_horns/textures/block/airship_tyfon/atlas.png",
@@ -406,7 +484,7 @@
         "sha256": "61dbd906d1420b88eab0952bcaaec6b7b37ba52ef74d80f5acb50dfd067c37a5"
       }
     ],
-    "engine": "2b99dc83caebe4ec397bb5cf86fbe11536f52546"
+    "engine": "5b37a31a53555452927eb47214db3df3aefdb745"
   },
   {
     "source": {
@@ -430,7 +508,7 @@
     "files": [
       {
         "path": "assets/create_horns/models/block/submarine_klaxon/item.json",
-        "sha256": "2a35fa6cdfddf32b92cc90d5b29131b68211d9db98e75e12948e1daf00d79eef"
+        "sha256": "f8df3ce4adbc96072d057afb8523e994db771df5a2dbfc07135b8ed39c27533c"
       },
       {
         "path": "assets/create_horns/textures/block/submarine_klaxon/atlas.png",
@@ -445,7 +523,42 @@
         "sha256": "b7d78fc1373e50284250cb9a157bee8ff32503519182a9fbd55d4865898e3b58"
       }
     ],
-    "engine": "2b99dc83caebe4ec397bb5cf86fbe11536f52546"
+    "engine": "5b37a31a53555452927eb47214db3df3aefdb745"
+  },
+  {
+    "source": {
+      "type": "resources",
+      "dir": "../../../shared/src/main/resources"
+    },
+    "view": {
+      "rotation": [
+        30,
+        225,
+        0
+      ]
+    },
+    "size": 1024,
+    "margin": 0.06,
+    "antialias": false,
+    "shading": "gui",
+    "id": "jericho_siren",
+    "model": "create_horns:block/jericho_siren/item",
+    "output": "../assets/renders/jericho_siren.png",
+    "files": [
+      {
+        "path": "assets/create_horns/models/block/jericho_siren/item.json",
+        "sha256": "ce2045b6c8f61143c7bc24d73af47a8ee290399962d27fbec86a5d613acce791"
+      },
+      {
+        "path": "assets/create_horns/textures/block/jericho_siren/atlas.png",
+        "sha256": "c8b318ff1d2a23d9b9a8d126d9a5d85e6fd623a62e866b0d39429b237261cb24"
+      },
+      {
+        "path": "assets/create_horns/textures/block/jericho_siren/particle.png",
+        "sha256": "bcc94d9589696c617eab7fb4fc2a9616a65863fabfe195f8a430848ed23a0129"
+      }
+    ],
+    "engine": "5b37a31a53555452927eb47214db3df3aefdb745"
   },
   {
     "source": {
@@ -469,7 +582,7 @@
     "files": [
       {
         "path": "assets/create_horns/models/block/bike_bell/item.json",
-        "sha256": "0a594f1d7c1529085419040c5d9cbe4d5c81ed7889ca1993b0e9a1719c798ebf"
+        "sha256": "74b7e437eba794ea101314b2d9605d3b6548492548f1f939125be5d52240ab70"
       },
       {
         "path": "assets/create_horns/textures/block/bike_bell/atlas.png",
@@ -480,6 +593,6 @@
         "sha256": "afda21f92a72eb64078a27f07ce242c9758eb5385d1e27f39ee2e655f4578456"
       }
     ],
-    "engine": "2b99dc83caebe4ec397bb5cf86fbe11536f52546"
+    "engine": "5b37a31a53555452927eb47214db3df3aefdb745"
   }
 ]

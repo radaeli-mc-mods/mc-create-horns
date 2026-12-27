@@ -9,9 +9,10 @@ const SECTIONS = {
   hero: { height: 520, tolerance: 0 },
   light: { height: 703, tolerance: 2 },
   medium: { height: 703, tolerance: 2 },
-  heavy: { height: 744, tolerance: 2 },
-  colossal: { height: 703, tolerance: 2 },
+  heavy: { height: 1394, tolerance: 2 },
+  colossal: { height: 1279, tolerance: 2 },
 };
+const PANELS = [3, 3, 5, 4];
 const FORBIDDEN = ["tier", "blocks", "range", "hearing"];
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -24,7 +25,7 @@ const check = (ok, message) => {
 };
 
 async function renderedAssets(sharp, manifest) {
-  check(manifest.blockAssets.length === 13, "K-C1: expected 13 recipes");
+  check(manifest.blockAssets.length === 16, "K-C1: expected 16 recipes");
   const provenance = JSON.parse(
     await readFile(path.join(renders, "provenance.json"), "utf8"),
   );
@@ -84,11 +85,14 @@ function structure(html) {
   check(hero.length === 1, "K-C4: expected one hero section");
   const art = hero[0]?.split('<div class="art">')[1] ?? "";
   const images = art.match(/<img\b/g)?.length ?? 0;
-  check(images === 4, `K-C4: hero has ${images} .art img, expected 4`);
+  check(images === 6, `K-C4: hero has ${images} .art img, expected 6`);
   check(showcases.length === 4, "K-C4: expected four showcase sections");
   showcases.forEach((section, i) => {
     const panels = section.match(/<article class="panel"/g)?.length ?? 0;
-    check(panels === 3, `K-C4: showcase ${i + 1} has ${panels} panels`);
+    check(
+      panels === PANELS[i],
+      `K-C4: showcase ${i + 1} has ${panels} panels, expected ${PANELS[i]}`,
+    );
   });
 }
 
