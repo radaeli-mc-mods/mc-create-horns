@@ -175,3 +175,12 @@ neoForge {
 tasks.withType(JavaCompile).configureEach {
     dependsOn extractTasks
 }
+
+// A rehearsal leaves this file when something took the camera away from the script (docs/showcase-clips.md)
+if (project.hasProperty('rehearse')) {
+    tasks.matching { it.name == 'runShowcase' }.configureEach {
+        def report = new File(repoDir, "runs/rehearsal/${minecraft_version}/rehearsal/failed.txt")
+        doFirst { report.delete() }
+        doLast { if (report.isFile()) throw new GradleException(report.text) }
+    }
+}

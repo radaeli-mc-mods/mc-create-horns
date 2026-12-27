@@ -46,8 +46,9 @@ import com.radaeli.create_horns.content.HornBlockEntity;
 import com.radaeli.create_horns.showcase.clip.Clip;
 import com.radaeli.create_horns.showcase.clip.ClipCommand;
 import com.radaeli.create_horns.showcase.clip.Clips;
+import com.radaeli.create_horns.showcase.symphony.HornMix;
+import com.radaeli.create_horns.showcase.symphony.MovementClip;
 import com.radaeli.create_horns.showcase.symphony.SymphonyClip;
-import com.radaeli.create_horns.showcase.symphony.SymphonyHall;
 import com.radaeli.create_horns.tuning.BlastStyle;
 import com.radaeli.create_horns.tuning.HornTuning;
 
@@ -61,7 +62,7 @@ public final class ShowcaseServerController {
 
     /** The clips of the 0.3.0 video on this version of the game, in the order of its script. */
     public static final List<Clip> RELEASE_CLIPS = List.of(Clips.TUNING_SCREEN, Clips.TUNING_CLIPBOARD,
-            Clips.BLAST_SHORT, Clips.BLAST_NORMAL, Clips.BLAST_EXPRESSIVE, Clips.BIKE_BELL_OUTRO, SymphonyClip.CLIP);
+            Clips.BLAST_SHORT, Clips.BLAST_NORMAL, Clips.BLAST_EXPRESSIVE, Clips.BIKE_BELL_OUTRO, SymphonyClip.CLIP, MovementClip.CLIP);
     /** Scene 6 of the same script: the new takes of three scenes of the first video. */
     private static final int REMADE_SCENE = 6;
     public static final List<String> REMADE_SCENE_IDS = List.of("t2_klaxon_horn", "t3_diesel_train_horn", "t4_ship_foghorn");
@@ -110,7 +111,7 @@ public final class ShowcaseServerController {
     /** The world may close in the middle of the clip. */
     @SubscribeEvent
     public static void onServerStopping(ServerStoppingEvent event) {
-        SymphonyHall.giveBack();
+        HornMix.giveBack();
     }
 
     @SubscribeEvent
@@ -213,7 +214,7 @@ public final class ShowcaseServerController {
                                     return 1;
                                 })))
                 .then(Commands.literal("release")
-                        .then(Commands.argument("scene", IntegerArgumentType.integer(4, 10))
+                        .then(Commands.argument("scene", IntegerArgumentType.integer(4, 11))
                                 .executes(ShowcaseServerController::release)))
                 .then(Commands.literal("preview")
                         .then(Commands.argument("sceneId", StringArgumentType.word())

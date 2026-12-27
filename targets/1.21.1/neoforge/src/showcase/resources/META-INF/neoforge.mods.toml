@@ -9,6 +9,9 @@ displayName="Create: Horns Showcase Director (Dev Only)"
 authors="Radaeli"
 description='''Dev-only in-game showcase recording automation for Create: Horns & Whistles. Never bundled in release builds.'''
 
+[[mixins]]
+config="create_horns_showcase.mixins.json"
+
 [[dependencies.create_horns_showcase]]
 modId="neoforge"
 type="required"
