@@ -7,6 +7,7 @@ ext.metadataProperties = [forge_version: forge_version, create_version: create_f
 apply from: rootProject.file('../../gradle/target-conventions.gradle')
 apply from: rootProject.file('gradle/shared-resources.gradle')
 apply from: rootProject.file('gradle/game-tests.gradle')
+apply from: rootProject.file('gradle/showcase.gradle')
 
 repositories {
     maven { url = 'https://maven.createmod.net'; content { includeGroupAndSubgroups 'com.simibubi'; includeGroupAndSubgroups 'net.createmod'; includeGroupAndSubgroups 'dev.engine-room' } }
@@ -23,6 +24,9 @@ legacyForge {
         }
         "${mod_id}_gametest" {
             sourceSet sourceSets.gameTest
+        }
+        "${mod_id}_showcase" {
+            sourceSet sourceSets.showcase
         }
     }
 
@@ -51,6 +55,16 @@ legacyForge {
             gameDirectory = clientTestDir
             systemProperty "${mod_id}.clientTestReport", clientTestReport.path
             systemProperty "${mod_id}.loader", loaderId
+        }
+        showcase {
+            client()
+            sourceSet = sourceSets.showcase
+            loadedMods = [mods."${mod_id}", mods."${mod_id}_showcase"]
+            gameDirectory = new File(repoDir, showcaseRunDir)
+            if (rehearsal) {
+                systemProperty "${mod_id}_showcase.rehearse", rehearsal
+                programArguments.addAll '--width', '1920', '--height', '1080', '--quickPlaySingleplayer', 'clips'
+            }
         }
     }
 }
