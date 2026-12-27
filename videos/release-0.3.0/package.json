@@ -1,0 +1,23 @@
+{
+  "name": "create-horns-release-0.3.0",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Remotion project of the 0.3.0 launch clip of Create: Horns & Whistles",
+  "scripts": {
+    "studio": "remotion studio",
+    "typecheck": "tsc --noEmit",
+    "still": "remotion still",
+    "draft": "remotion render --scale=0.5 --concurrency=2 --crf=28",
+    "render": "remotion render --codec=h264 --crf=14 --x264-preset=slow --pixel-format=yuv420p --color-space=bt709 --audio-codec=aac --audio-bitrate=320k"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.550",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "4.0.550"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "typescript": "^7.0.2"
+  }
+}
