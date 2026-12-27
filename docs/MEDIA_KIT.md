@@ -10,9 +10,7 @@ Gera o hero e as quatro seções (`Light`, `Medium`, `Heavy`, `Colossal`) da pá
 
 O mod não tem `node_modules` próprio: todas as dependências vêm do motor.
 
-### Dependência temporária
-
-Até o merge da [PR #1 do motor](https://github.com/radaeli-mc-mods/mc-mods-media-kit/pull/1), o checkout precisa estar na branch `feat/pastel-theme-and-mod-resources` (renders a partir de `shared/src/main/resources`). Depois do merge, basta o `main`. O commit do motor usado em cada render fica em `tools/media-kit/assets/renders/provenance.json`.
+O commit do motor usado em cada render fica em `tools/media-kit/assets/renders/provenance.json`.
 
 ## Onde o motor é procurado
 
@@ -25,7 +23,7 @@ Até o merge da [PR #1 do motor](https://github.com/radaeli-mc-mods/mc-mods-medi
 Na raiz do repositório:
 
 ```sh
-node tools/media-kit/cli.mjs prepare-assets   # 13 renders + provenance.json
+node tools/media-kit/cli.mjs prepare-assets   # 16 renders + provenance.json
 node tools/media-kit/render-title.mjs         # título com as duas horns (precisa de videos/public/anim)
 node tools/media-kit/cli.mjs render --all     # 5 PNGs + preview.html
 node tools/media-kit/verify.mjs               # critérios de aceite
@@ -50,6 +48,12 @@ export MEDIA_KIT_GL=swiftshader
 | `docs/gallery/media-kit/` | `hero.png`, `light.png`, `medium.png`, `heavy.png`, `colossal.png` e `preview.html` |
 
 Depois de mudar um modelo ou uma textura, rode os três comandos de novo e versione o resultado.
+
+## Buzina nova
+
+1. Inclua a receita em `blockAssets`. Buzinas com a boca para cima no inventário (apitos, Dual Truck, Bike Bell) usam `"view": { "rotation": [120, 0, 135] }`.
+2. Inclua o cartão na seção do tier dela. `columns` diz quantos cartões cabem por linha (3 se omitido), e a última linha incompleta fica centralizada.
+3. Atualize o total no texto do hero e, em `verify.mjs`, o número de receitas, `PANELS` e a altura da seção.
 
 ## Variante `pt_br`
 

@@ -4,7 +4,7 @@
 //   section: title (alt text of the artwork), titleImage, description?, aside?, lineup[1..6]
 //   lineup: image, alt?, x (visible centre), floor (visible base), width (visible width),
 //           row (0 back, 1 front), tint (#RRGGBB). Coordinates are in art-box pixels.
-// showcase: a grid of quiet cards on the hero's cream backdrop, with no header.
+// showcase: rows of quiet cards on the hero's cream backdrop, with no header. A short last row is centered.
 //   section: columns (default 3), entries[]
 //   entry:   title, image, description?, alt?
 import { readFileSync } from "node:fs";
