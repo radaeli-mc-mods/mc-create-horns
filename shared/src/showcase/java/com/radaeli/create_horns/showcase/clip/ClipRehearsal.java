@@ -7,6 +7,8 @@ import java.lang.reflect.Proxy;
 import java.util.ArrayDeque;
 import java.util.Arrays;
 import java.util.Deque;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.function.BooleanSupplier;
 
 import org.lwjgl.glfw.GLFW;
@@ -29,7 +31,7 @@ import com.radaeli.create_horns.client.tuning.TuningScreen;
 public final class ClipRehearsal {
     private static final Logger LOGGER = LoggerFactory.getLogger("create_horns_rehearsal");
     private static final String COMMANDS = System.getProperty("create_horns_showcase.rehearse");
-    private static final int EVERY = 5;
+    private static final int EVERY = Integer.getInteger("create_horns_showcase.pictures", 5);
     /** For the world to appear, and for a command to take effect. */
     private static final int SETTLE = 60;
 
@@ -38,6 +40,8 @@ public final class ClipRehearsal {
     private static String current = "";
     private static int wait, tick, session;
 
+    private static final Map<File, NativeImage> PICTURES = new LinkedHashMap<>();
+
     private ClipRehearsal() {}
 
     /** A proxy, because the listener takes one more argument on 1.21.1 than on 1.20.1. */
@@ -45,7 +49,7 @@ public final class ClipRehearsal {
         InvocationHandler heard = (proxy, method, args) -> {
             if (args != null && args.length > 0 && args[0] instanceof SoundInstance sound
                     && sound.getLocation().getNamespace().equals("create_horns")) {
-                LOGGER.info("{} tick {}: {}", current, tick, sound.getLocation());
+                LOGGER.info("{} tick {}: {} ({} FPS)", current, tick, sound.getLocation(), mc.getFps());
             }
             return switch (method.getName()) {
                 case "equals" -> proxy == args[0];
@@ -72,8 +76,10 @@ public final class ClipRehearsal {
         }
         if (busy.getAsBoolean()) {
             wait = SETTLE; // for the player to get everything back
-            if (tick++ % EVERY == 0) picture(mc);
+            if (EVERY > 0 && tick % EVERY == 0 && !(mc.screen instanceof ClipDirector.Darkness)) picture(mc);
+            tick++;
         } else if (wait > 0) {
+            write();
             wait--;
         } else if (LEFT.isEmpty()) {
             LOGGER.info("Rehearsal over");
@@ -104,10 +110,18 @@ public final class ClipRehearsal {
         }
         File file = new File(mc.gameDirectory, String.format("rehearsal/%02d-%s-%04d.png", session, current.replace(' ', '_'), tick));
         file.getParentFile().mkdirs();
-        try (NativeImage image = Screenshot.takeScreenshot(mc.getMainRenderTarget())) {
-            image.writeToFile(file);
-        } catch (IOException e) {
-            LOGGER.error("No picture", e);
-        }
+        PICTURES.put(file, Screenshot.takeScreenshot(mc.getMainRenderTarget()));
+    }
+
+    /** After the clip, because writing one takes longer than a tick and would hold the clip back. */
+    private static void write() {
+        PICTURES.forEach((file, picture) -> {
+            try (NativeImage image = picture) {
+                image.writeToFile(file);
+            } catch (IOException e) {
+                LOGGER.error("No picture", e);
+            }
+        });
+        PICTURES.clear();
     }
 }

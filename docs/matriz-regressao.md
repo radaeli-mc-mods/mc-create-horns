@@ -72,6 +72,7 @@ A contraption é conferida com o Flywheel ligado no Fabric e desligado no Forge:
 | `VIS-SUB` | `content/SubmarineKlaxonPreviewBlockTest` | Folga das venezianas, tampa e seleção da lanterna |
 | `VIS-COMPARE` | `studio/ComparisonSiteTest` | Ordem, pares, orientações, apoios e reconstrução da bancada |
 | `VIS-CLIPS` | `studio/ReleaseClipsTest` | Takes do roteiro 0.3.0 sem veículos: um comando para cada, duração, palco e alcance |
+| `VIS-CLIPS` | `studio/SymphonyClipTest` | Quinta Sinfonia: afinação de cada buzina, melodia, duração e lugar no salão |
 | `VIS-TANK` | `studio/WaterTankBuilderTest` | Tanque de vidro de 10 × 10 × 10, interior de água-fonte e reconstrução confinada ao volume |
 | `NET-07`, `CLI-01`..`CLI-05`, `VIS-01`..`VIS-04` | `client/ClientAudioAndVisualTest` | Áudio, abafamento, culling, animadores, partículas e shake (+ revisão `CLI-02`/`VIS-02`) |
 | `CLI-08`, `CLI-09` | `client/sound/PulseLockTest`, `client/ClientAudioAndVisualTest` | Clipes alinhados no pulso, medidos na mixagem real do OpenAL (dispositivo loopback); clipe seguinte lido antes da hora e sem buraco quando os ticks atrasam |
@@ -304,7 +305,7 @@ Antes de implementar, cruzar LOC-01 a LOC-04 com `LoconauticsCompatTest`, em des
 | VIS-BELL | P1 · Lógica + Cliente | Bike Bell mantém a seleção igual à malha em repouso nas seis orientações e a colisão em caixa única. Segurar o uso ergue as duas mãos e repete a puxada. | T | C | C |
 | VIS-SHIP | P1 · Lógica + Cliente | Cargo Ship Foghorn tem contorno próprio em cada metade nas quatro direções. Mirar no aro, na base e na ponta do pistão na frente e na cinta, no cilindro e no escape atrás. Manter a colisão. | T | C | C |
 | VIS-COMPARE | P1 · Lógica + Cliente | Executar `/showcase compare` duas vezes. Conferir as 15 horns em cada fileira, na ordem do catálogo. Parede voltada ao sul e bancada para cima, com Ship e Airship horizontais sobre as duas prateleiras. | T | — | — |
-| VIS-CLIPS | P1 · Lógica + Cliente | Executar `/showcase release` com as cenas 4, 5, 6 e 9 na 1.21.1 e 7 na 1.20.1. Cada take roda sozinho do início ao fim e devolve posição, inventário e opções do jogador ([showcase-clips.md](showcase-clips.md)). | T | T | T |
+| VIS-CLIPS | P1 · Lógica + Cliente | Executar `/showcase release` com as cenas 4, 5, 6, 9 e 10 na 1.21.1 e 7 na 1.20.1. Cada take roda sozinho do início ao fim e devolve posição, inventário e opções do jogador ([showcase-clips.md](showcase-clips.md)). | T | T | T |
 | VIS-TANK | P1 · Lógica + Cliente | Executar `/showcase water_tank` e conferir as seis faces de vidro e o interior preenchido. Remover um vidro e um bloco de água e executar novamente para restaurar o tanque. | T | — | — |
 | EST-01 | P2 · MP | Repetir 100 ciclos de montar, tocar, abandonar e desmontar. Após as caudas, conferir ausência de fontes, sessões, sons, poses e filas pendentes. Comparar memória e tempo por tick com o início. | T | C | C |
 | EST-02 | P2 · MP + Revisão | Repetir Bulb dupla e veículo sob latência, variação de TPS e perda de foco. Registrar tempos em ticks e tempo real. Detectar batidas duplicadas, braço preso e divergência persistente entre clientes. | T | C | C |

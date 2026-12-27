@@ -158,6 +158,8 @@ neoForge {
             if (project.hasProperty('rehearse')) {
                 gameDirectory = new File(repoDir, "runs/rehearsal/${minecraft_version}")
                 systemProperty 'create_horns_showcase.rehearse', project.property('rehearse')
+                // taking them holds the game back, so 0 to listen to it
+                if (project.hasProperty('pictures')) systemProperty 'create_horns_showcase.pictures', project.property('pictures')
                 programArguments.addAll '--width', '1920', '--height', '1080', '--quickPlaySingleplayer', 'clips'
             }
         }

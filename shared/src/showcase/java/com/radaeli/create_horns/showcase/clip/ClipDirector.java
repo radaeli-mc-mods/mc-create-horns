@@ -29,7 +29,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.GameType;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -54,14 +53,17 @@ public final class ClipDirector {
     private record Before(ServerLevel level, Vec3 position, float yaw, float pitch, GameType mode, boolean flying,
                           List<ItemStack> hotbar, ItemStack offhand, int selected) {}
 
-    private record Options(int fov, double fovEffects, int guiScale, boolean bobView, boolean hideGui, CameraType camera) {}
+    private record Options(int fov, double fovEffects, int guiScale, boolean bobView, boolean hideGui, CameraType camera,
+                           int chunks) {}
 
     private static final List<Clip> QUEUE = new ArrayList<>();
     private static @Nullable Clip clip;
     private static @Nullable Take take;
     private static Phase phase = Phase.DARK;
     private static int tick, steady;
-    private static BlockPos origin = BlockPos.ZERO;
+    private static @Nullable Place place;
+    /** Shots still to look at in the dark, so that the game has drawn all of them before the first one. */
+    private static final List<Take.Pose> UNSEEN = new ArrayList<>();
     private static volatile boolean built;
     private static @Nullable Before before; // only touched by the server
     private static @Nullable Options options;
@@ -87,7 +89,8 @@ public final class ClipDirector {
         if (mc.player == null || mc.getSingleplayerServer() == null || clips.isEmpty()) return;
         stop();
         options = new Options(mc.options.fov().get(), mc.options.fovEffectScale().get(), mc.options.guiScale().get(),
-                mc.options.bobView().get(), mc.options.hideGui, mc.options.getCameraType());
+                mc.options.bobView().get(), mc.options.hideGui, mc.options.getCameraType(),
+                mc.options.renderDistance().get());
         onServer((level, player) -> {
             List<ItemStack> hotbar = new ArrayList<>();
             for (int slot = 0; slot < 9; slot++) hotbar.add(player.getInventory().getItem(slot).copy());
@@ -107,18 +110,21 @@ public final class ClipDirector {
 
     private static void next(Minecraft mc) {
         clip = QUEUE.remove(0);
-        origin = ClipStage.origin(Clips.ALL.indexOf(clip));
-        take = clip.take(origin);
+        place = clip.place() != null ? clip.place() : ClipStage.place(Clips.ALL.indexOf(clip));
+        take = clip.take(place.origin());
         phase = Phase.DARK;
         tick = steady = 0;
         built = false;
         mouse = null;
         KeyMapping.releaseAll();
         mc.setScreen(new Darkness());
-        now = last = take.pose(0);
+        chunks(mc, take.chunks() > 0 ? take.chunks() : options.chunks);
+        UNSEEN.clear();
+        UNSEEN.addAll(take.shots());
+        now = last = UNSEEN.remove(0);
         Clip current = clip;
         Take staged = take;
-        BlockPos stage = origin;
+        Place stage = place;
         onServer((level, player) -> {
             player.stopRiding();
             player.setGameMode(GameType.CREATIVE);
@@ -128,7 +134,7 @@ public final class ClipDirector {
             player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
             player.getAbilities().flying = !staged.filmsPlayer();
             player.onUpdateAbilities();
-            Take.Pose pose = staged.pose(0);
+            Take.Pose pose = staged.shots().get(0);
             player.teleportTo(level, pose.eyes().x, pose.eyes().y - player.getEyeHeight(), pose.eyes().z, pose.yaw(), pose.pitch());
             ClipStage.build(level, stage, current);
             built = true;
@@ -153,14 +159,20 @@ public final class ClipDirector {
                 tick++;
                 if (!(mc.screen instanceof Darkness)) mc.setScreen(new Darkness()); // closed with Escape
                 boolean ready = built && mc.player.getEyePosition().distanceTo(now.eyes()) < 1
-                        && ClipStage.corners(origin).stream().allMatch(pos -> mc.level.getBlockState(pos).is(Blocks.SMOOTH_QUARTZ));
+                        && place.marks().stream().noneMatch(pos -> mc.level.getBlockState(pos).isAir());
                 steady = ready && inView(mc).stream().allMatch(drawn) ? steady + 1 : 0;
                 hold(mc.player);
                 if (tick > TIMEOUT) {
                     LOGGER.error("The stage of clip {} never appeared", clip.id());
                     stop();
-                } else if (ready && tick >= DARK_BEFORE && (steady >= STEADY || tick >= DARK_LIMIT)) {
-                    roll(mc);
+                } else if (ready && tick >= DARK_BEFORE && (steady >= (UNSEEN.isEmpty() ? STEADY : STEADY / 3) || tick >= DARK_LIMIT)) {
+                    if (UNSEEN.isEmpty()) {
+                        roll(mc);
+                    } else {
+                        now = last = UNSEEN.remove(0);
+                        tick = DARK_BEFORE;
+                        steady = 0;
+                    }
                 }
             }
             case ROLLING -> {
@@ -170,8 +182,13 @@ public final class ClipDirector {
             case ENDING -> {
                 hold(mc.player);
                 if (++tick < DARK_AFTER) return;
-                if (QUEUE.isEmpty()) finish(mc);
-                else next(mc);
+                if (QUEUE.isEmpty()) {
+                    finish(mc);
+                } else {
+                    Place left = place;
+                    onServer((level, player) -> left.leave().accept(level));
+                    next(mc);
+                }
             }
         }
     }
@@ -208,6 +225,7 @@ public final class ClipDirector {
     private static void run(Minecraft mc) {
         last = now;
         now = take.pose(tick);
+        if (take.cuts(tick)) last = now;
         hold(mc.player);
         for (Take.Cue cue : take.cues()) if (cue.tick() == tick) cue.action().accept(mc);
         if (tick < take.length()) return;
@@ -274,10 +292,15 @@ public final class ClipDirector {
 
     // --- putting everything back ---
 
+    private static void chunks(Minecraft mc, int distance) {
+        if (mc.options.renderDistance().get() != distance) mc.options.renderDistance().set(distance);
+    }
+
     private static void finish(Minecraft mc) {
-        BlockPos stage = origin;
+        Place stage = place;
         onServer((level, player) -> {
             ClipStage.silence(level, stage);
+            stage.leave().accept(level);
             Before was = before;
             before = null;
             if (was == null) return;
@@ -304,6 +327,7 @@ public final class ClipDirector {
         Options was = options;
         options = null;
         if (was != null) {
+            chunks(mc, was.chunks);
             mc.options.fov().set(was.fov);
             mc.options.fovEffectScale().set(was.fovEffects);
             mc.options.bobView().set(was.bobView);
@@ -331,7 +355,7 @@ public final class ClipDirector {
     }
 
     /** A black picture to cut on. It does not pause the game. */
-    private static final class Darkness extends Screen {
+    static final class Darkness extends Screen {
         Darkness() {
             super(Component.empty());
         }

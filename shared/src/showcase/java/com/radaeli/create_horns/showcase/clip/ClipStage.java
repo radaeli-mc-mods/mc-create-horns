@@ -29,7 +29,8 @@ public final class ClipStage {
     private static final int SPACING = 48;
     private static final int HALF_WIDTH = 14, FRONT = 14, HEIGHT = 16;
     private static final int MORNING = 4500;
-    private static final int QUIET = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS;
+    /** No updates around it, so that nothing drops or reconnects. */
+    public static final int QUIET = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS;
 
     private ClipStage() {}
 
@@ -37,9 +38,21 @@ public final class ClipStage {
         return FIRST.offset(index * SPACING, 0, 0);
     }
 
-    static void build(ServerLevel level, BlockPos origin, Clip clip) {
-        silence(level, origin);
-        settle(level);
+    /** The studio stage of a clip, by its number. */
+    static Place place(int index) {
+        BlockPos origin = origin(index);
+        return new Place(origin, origin.offset(-HALF_WIDTH, -1, -1), origin.offset(HALF_WIDTH, HEIGHT, FRONT), corners(origin),
+                MORNING, ClipStage::quartz, level -> {});
+    }
+
+    static void build(ServerLevel level, Place place, Clip clip) {
+        silence(level, place);
+        settle(level, place.time());
+        place.build().accept(level, place.origin());
+        clip.set().accept(level, place.origin());
+    }
+
+    private static void quartz(ServerLevel level, BlockPos origin) {
         BlockState quartz = Blocks.SMOOTH_QUARTZ.defaultBlockState();
         BlockState cove = Blocks.SMOOTH_QUARTZ_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.NORTH);
         for (BlockPos pos : BlockPos.betweenClosed(origin.offset(-HALF_WIDTH, -1, -1), origin.offset(HALF_WIDTH, HEIGHT, FRONT))) {
@@ -48,11 +61,10 @@ public final class ClipStage {
             BlockState state = floor || wall ? quartz : corner ? cove : Blocks.AIR.defaultBlockState();
             if (level.getBlockState(pos) != state) level.setBlock(pos, state, QUIET);
         }
-        clip.set().accept(level, origin);
     }
 
     /** Quartz at the far ends, in as many chunks as the stage has. They reach the client one by one. */
-    static List<BlockPos> corners(BlockPos origin) {
+    private static List<BlockPos> corners(BlockPos origin) {
         List<BlockPos> corners = new ArrayList<>();
         for (int x : new int[] {-HALF_WIDTH, 0, HALF_WIDTH}) {
             corners.add(origin.offset(x, 0, FRONT));
@@ -63,17 +75,17 @@ public final class ClipStage {
     }
 
     /** Same light and weather in every take. */
-    private static void settle(ServerLevel level) {
+    private static void settle(ServerLevel level, int time) {
         GameRules rules = level.getGameRules();
         rules.getRule(GameRules.RULE_DAYLIGHT).set(false, level.getServer());
         rules.getRule(GameRules.RULE_WEATHER_CYCLE).set(false, level.getServer());
         rules.getRule(GameRules.RULE_DOMOBSPAWNING).set(false, level.getServer());
-        level.setDayTime(MORNING);
+        level.setDayTime(time);
         level.setWeatherParameters(1_000_000, 0, false, false);
     }
 
-    static void silence(ServerLevel level, BlockPos origin) {
-        for (BlockPos pos : BlockPos.betweenClosed(origin.offset(-HALF_WIDTH, 0, 0), origin.offset(HALF_WIDTH, HEIGHT, FRONT))) {
+    static void silence(ServerLevel level, Place place) {
+        for (BlockPos pos : BlockPos.betweenClosed(place.from(), place.to())) {
             if (level.getBlockEntity(pos) instanceof HornBlockEntity horn) HornsApi.stop(level, horn.source());
         }
     }
