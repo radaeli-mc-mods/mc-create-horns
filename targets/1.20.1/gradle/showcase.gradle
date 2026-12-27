@@ -1,0 +1,12 @@
+// The showcase clips of shared/src/showcase, in a mod for development that never goes in the JAR.
+sourceSets {
+    showcase {
+        java.srcDirs rootProject.file('src/showcase/java'), new File(repoDir, 'shared/src/showcase/java')
+        compileClasspath += main.output + main.compileClasspath
+        runtimeClasspath += main.output + main.runtimeClasspath
+    }
+}
+
+/** Commands the clips play by themselves, in a folder of its own with a world called clips (docs/showcase-clips.md). */
+ext.rehearsal = findProperty('rehearse')
+ext.showcaseRunDir = "runs/${rehearsal ? 'rehearsal/' : ''}${minecraft_version}/${loaderId}${rehearsal ? '' : '-client'}".toString()

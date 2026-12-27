@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "create_horns_showcase",
+  "version": "0",
+  "name": "Create: Horns n' Whistles Showcase",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.radaeli.create_horns.showcase.fabric.HornShowcaseMod"]
+  },
+  "depends": { "create_horns": "*" }
+}
