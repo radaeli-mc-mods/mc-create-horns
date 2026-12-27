@@ -51,7 +51,7 @@ public final class ClipDirector {
 
     /** What the player had before the first clip. */
     private record Before(ServerLevel level, Vec3 position, float yaw, float pitch, GameType mode, boolean flying,
-                          List<ItemStack> hotbar, ItemStack offhand, int selected) {}
+                          List<ItemStack> hotbar, ItemStack offhand, int selected, boolean unsaved) {}
 
     private record Options(int fov, double fovEffects, int guiScale, boolean bobView, boolean hideGui, CameraType camera,
                            int chunks) {}
@@ -70,11 +70,17 @@ public final class ClipDirector {
     private static Take.Pose last = new Take.Pose(Vec3.ZERO, 0, 0);
     private static Take.Pose now = last;
     private static Take.@Nullable Point mouse;
+    private static int strays;
 
     private ClipDirector() {}
 
     public static boolean playing() {
         return clip != null;
+    }
+
+    /** Ticks on which the camera was not where the clip had it, in all clips since the game started. */
+    static int strays() {
+        return strays;
     }
 
     /** What is left on the screen, or null when no clip is on it. */
@@ -95,7 +101,9 @@ public final class ClipDirector {
             List<ItemStack> hotbar = new ArrayList<>();
             for (int slot = 0; slot < 9; slot++) hotbar.add(player.getInventory().getItem(slot).copy());
             before = new Before(level, player.position(), player.getYRot(), player.getXRot(), player.gameMode.getGameModeForPlayer(),
-                    player.getAbilities().flying, hotbar, player.getOffhandItem().copy(), player.getInventory().selected);
+                    player.getAbilities().flying, hotbar, player.getOffhandItem().copy(), player.getInventory().selected, level.noSave);
+            // The world saves itself every five minutes, and the game stops for a moment
+            saving(level, false);
         });
         QUEUE.addAll(clips);
         next(mc);
@@ -127,7 +135,7 @@ public final class ClipDirector {
         Place stage = place;
         onServer((level, player) -> {
             player.stopRiding();
-            player.setGameMode(GameType.CREATIVE);
+            player.setGameMode(staged.isGhost() ? GameType.SPECTATOR : GameType.CREATIVE);
             for (int slot = 0; slot < 9; slot++) {
                 player.getInventory().setItem(slot, slot < staged.items().size() ? staged.items().get(slot) : ItemStack.EMPTY);
             }
@@ -176,6 +184,8 @@ public final class ClipDirector {
                 }
             }
             case ROLLING -> {
+                double away = mc.player.getEyePosition().distanceTo(now.eyes());
+                if (away > 0.05 && ++strays <= 5) LOGGER.error("Something moved the camera {} blocks away on tick {} of clip {}", away, tick, clip.id());
                 tick++;
                 run(mc);
             }
@@ -238,6 +248,10 @@ public final class ClipDirector {
         if (options != null && take.guiScale() > 0) scale(mc, options.guiScale);
     }
 
+    private static void saving(ServerLevel level, boolean on) {
+        level.getServer().getAllLevels().forEach(each -> each.noSave = !on);
+    }
+
     /** Puts the player where the camera is. The game draws what is between the last tick and this one. */
     private static void hold(LocalPlayer player) {
         double height = player.getEyeHeight();
@@ -258,6 +272,11 @@ public final class ClipDirector {
     public static Take.@Nullable Pose view(float partialTick) {
         if (take == null || phase != Phase.ROLLING || take.filmsPlayer()) return null;
         return new Take.Pose(now.eyes(), Mth.rotLerp(partialTick, last.yaw(), now.yaw()), Mth.lerp(partialTick, last.pitch(), now.pitch()));
+    }
+
+    /** The moment of the clip that a frame shows, in ticks. Like the camera, it is on its way from the last tick to this one. */
+    public static double time(float partialTick) {
+        return phase == Phase.ROLLING ? Math.max(0, tick - 1 + partialTick) : 0;
     }
 
     /** Before each frame of a screen: takes the real mouse to where the clip has it, so that a recording shows it. */
@@ -304,6 +323,7 @@ public final class ClipDirector {
             Before was = before;
             before = null;
             if (was == null) return;
+            saving(level, !was.unsaved);
             for (int slot = 0; slot < 9; slot++) player.getInventory().setItem(slot, was.hotbar.get(slot));
             player.setItemInHand(InteractionHand.OFF_HAND, was.offhand);
             player.setGameMode(was.mode);

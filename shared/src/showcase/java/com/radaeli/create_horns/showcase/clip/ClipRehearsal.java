@@ -1,15 +1,22 @@
 package com.radaeli.create_horns.showcase.clip;
 
+import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Proxy;
+import java.nio.file.Files;
 import java.util.ArrayDeque;
 import java.util.Arrays;
 import java.util.Deque;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import java.util.function.BooleanSupplier;
+
+import javax.imageio.ImageIO;
 
 import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
@@ -40,7 +47,17 @@ public final class ClipRehearsal {
     private static String current = "";
     private static int wait, tick, session;
 
+    /** Each takes some 8 MB. */
+    private static final int MOST_PICTURES = 250;
     private static final Map<File, NativeImage> PICTURES = new LinkedHashMap<>();
+    /** One picture on every tick is a video: too much to keep, so smaller ones go to the disk while the clip plays. */
+    private static final boolean VIDEO = EVERY == 1;
+    private static final ExecutorService FRAMES = Executors.newFixedThreadPool(2, task -> {
+        Thread thread = new Thread(task, "Rehearsal frames");
+        thread.setDaemon(true);
+        thread.setPriority(Thread.MIN_PRIORITY);
+        return thread;
+    });
 
     private ClipRehearsal() {}
 
@@ -83,6 +100,13 @@ public final class ClipRehearsal {
             wait--;
         } else if (LEFT.isEmpty()) {
             LOGGER.info("Rehearsal over");
+            report(mc);
+            FRAMES.shutdown();
+            try {
+                if (!FRAMES.awaitTermination(2, TimeUnit.MINUTES)) LOGGER.error("Some frames are missing");
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
             LOGGER.info("Player after: {}", state(mc));
             mc.stop();
         } else {
@@ -92,6 +116,19 @@ public final class ClipRehearsal {
             tick = 0;
             wait = SETTLE;
             mc.player.connection.sendCommand("showcase " + current);
+        }
+    }
+
+    /** A file that makes the Gradle task fail. */
+    private static void report(Minecraft mc) {
+        File file = new File(mc.gameDirectory, "rehearsal/failed.txt");
+        try {
+            Files.deleteIfExists(file.toPath());
+            if (ClipDirector.strays() == 0) return;
+            file.getParentFile().mkdirs();
+            Files.writeString(file.toPath(), "The camera left the script on " + ClipDirector.strays() + " ticks. The log tells which.");
+        } catch (IOException e) {
+            LOGGER.error("No report", e);
         }
     }
 
@@ -108,9 +145,38 @@ public final class ClipRehearsal {
             LOGGER.info("{} tick {}: mouse at {}, {}, window {}", current, tick, (int) mc.mouseHandler.xpos(),
                     (int) mc.mouseHandler.ypos(), ClipDirector.focused(mc.getWindow()) ? "in front" : "behind another, which keeps the cursor of the system still");
         }
-        File file = new File(mc.gameDirectory, String.format("rehearsal/%02d-%s-%04d.png", session, current.replace(' ', '_'), tick));
+        File file = new File(mc.gameDirectory, String.format("rehearsal/%02d-%s-%04d.%s", session, current.replace(' ', '_'), tick,
+                VIDEO ? "jpg" : "png"));
         file.getParentFile().mkdirs();
-        PICTURES.put(file, Screenshot.takeScreenshot(mc.getMainRenderTarget()));
+        NativeImage picture = Screenshot.takeScreenshot(mc.getMainRenderTarget());
+        if (VIDEO) {
+            FRAMES.execute(() -> frame(picture, file));
+            return;
+        }
+        PICTURES.put(file, picture);
+        if (PICTURES.size() >= MOST_PICTURES) write();
+    }
+
+    /** Half the size, each dot from four. */
+    private static void frame(NativeImage picture, File file) {
+        try (NativeImage image = picture) {
+            BufferedImage half = new BufferedImage(image.getWidth() / 2, image.getHeight() / 2, BufferedImage.TYPE_INT_RGB);
+            for (int y = 0; y < half.getHeight(); y++) {
+                for (int x = 0; x < half.getWidth(); x++) {
+                    int red = 0, green = 0, blue = 0;
+                    for (int dot = 0; dot < 4; dot++) {
+                        int color = image.getPixelRGBA(2 * x + dot % 2, 2 * y + dot / 2); // blue comes first
+                        red += color & 255;
+                        green += color >> 8 & 255;
+                        blue += color >> 16 & 255;
+                    }
+                    half.setRGB(x, y, red / 4 << 16 | green / 4 << 8 | blue / 4);
+                }
+            }
+            ImageIO.write(half, "jpg", file);
+        } catch (IOException e) {
+            LOGGER.error("No frame", e);
+        }
     }
 
     /** After the clip, because writing one takes longer than a tick and would hold the clip back. */
