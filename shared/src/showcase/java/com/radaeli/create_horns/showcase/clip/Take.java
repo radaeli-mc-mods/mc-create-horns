@@ -30,7 +30,8 @@ public final class Take {
 
     public record Cue(int tick, Consumer<Minecraft> action) {}
 
-    private record Key(int tick, Pose pose) {}
+    /** @param cut the picture jumps here instead of moving */
+    private record Key(int tick, Pose pose, boolean cut) {}
 
     /** @param target in GUI pixels, asked while the mouse moves because the screen has to be open to know it */
     record Glide(int from, int to, Supplier<Point> target) {}
@@ -42,9 +43,11 @@ public final class Take {
     private final List<ItemStack> hotbar = new ArrayList<>();
     private Hud hud = Hud.NONE;
     private int fov = 60;
+    private int chunks;
     private int guiScale;
     private boolean facingPlayer;
     private int length;
+    private boolean cutting;
 
     Take(BlockPos origin) {
         this.origin = origin;
@@ -68,6 +71,12 @@ public final class Take {
 
     public Take hud(Hud hud) {
         this.hud = hud;
+        return this;
+    }
+
+    /** Render distance, for a place that is closed anyway and changes while the camera rolls. */
+    public Take chunks(int distance) {
+        chunks = distance;
         return this;
     }
 
@@ -105,7 +114,8 @@ public final class Take {
     }
 
     public Take camera(int tick, Vec3 eyes, float yaw, float pitch) {
-        keys.add(new Key(tick, new Pose(eyes, yaw, pitch)));
+        keys.add(new Key(tick, new Pose(eyes, yaw, pitch), cutting));
+        cutting = false;
         return this;
     }
 
@@ -122,6 +132,12 @@ public final class Take {
                 Math.cos(az) * Math.cos(el) * distance), target);
     }
 
+    /** The next camera position starts another shot. */
+    public Take cut() {
+        cutting = true;
+        return this;
+    }
+
     public Take mouse(int from, int to, Supplier<Point> target) {
         glides.add(new Glide(from, to, target));
         return this;
@@ -132,6 +148,7 @@ public final class Take {
     public Pose pose(int tick) {
         Key before = keys.get(0);
         for (Key key : keys) {
+            if (key.tick > tick && key.cut) return before.pose;
             if (key.tick >= tick) {
                 if (key.tick == before.tick) return key.pose;
                 double t = ease((tick - before.tick) / (double) (key.tick - before.tick));
@@ -141,6 +158,18 @@ public final class Take {
             before = key;
         }
         return before.pose;
+    }
+
+    /** Whether the picture jumped to where it is on this tick. */
+    boolean cuts(int tick) {
+        return keys.stream().anyMatch(key -> key.cut && key.tick == tick);
+    }
+
+    /** First picture of each shot, from the last one to the first. */
+    List<Pose> shots() {
+        List<Pose> shots = new ArrayList<>();
+        for (int i = 0; i < keys.size(); i++) if (i == 0 || keys.get(i).cut) shots.add(0, keys.get(i).pose);
+        return shots;
     }
 
     static double ease(double t) {
@@ -162,6 +191,11 @@ public final class Take {
 
     public Hud hud() {
         return hud;
+    }
+
+    /** 0 for the one of the player. */
+    public int chunks() {
+        return chunks;
     }
 
     public int fov() {

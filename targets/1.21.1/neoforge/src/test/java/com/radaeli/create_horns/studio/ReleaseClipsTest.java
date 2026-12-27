@@ -19,6 +19,7 @@ import com.radaeli.create_horns.showcase.clip.Clip;
 import com.radaeli.create_horns.showcase.clip.ClipStage;
 import com.radaeli.create_horns.showcase.clip.Clips;
 import com.radaeli.create_horns.showcase.clip.Take;
+import com.radaeli.create_horns.showcase.symphony.SymphonyClip;
 import com.radaeli.create_horns.testutil.ConfigTestSupport;
 import com.radaeli.create_horns.testutil.TestWorldHarness;
 
@@ -50,8 +51,11 @@ class ReleaseClipsTest {
         Set<Integer> scenes = new HashSet<>();
         Clips.ALL.forEach(clip -> scenes.add(clip.scene()));
         assertEquals(Set.of(4, 5, 7, 9), scenes);
-        // The two of 1.20.1 play only there
-        assertEquals(Clips.ALL.stream().filter(clip -> clip.scene() != 7).toList(), ShowcaseServerController.RELEASE_CLIPS);
+        // The two of 1.20.1 play only there, and the concert hall only here
+        assertEquals(Stream.concat(Clips.ALL.stream().filter(clip -> clip.scene() != 7), Stream.of(SymphonyClip.CLIP)).toList(),
+                ShowcaseServerController.RELEASE_CLIPS);
+        assertTrue(ids.add(SymphonyClip.CLIP.id()));
+        assertTrue(ShowcaseScenes.byId(SymphonyClip.CLIP.id()).isEmpty());
     }
 
     @Test
