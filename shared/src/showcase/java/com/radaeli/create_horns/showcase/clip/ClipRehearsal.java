@@ -39,13 +39,18 @@ public final class ClipRehearsal {
     private static final Logger LOGGER = LoggerFactory.getLogger("create_horns_rehearsal");
     private static final String COMMANDS = System.getProperty("create_horns_showcase.rehearse");
     private static final int EVERY = Integer.getInteger("create_horns_showcase.pictures", 5);
+    /** Stops each command after its picture was open for this many ticks, to look at the start of a long clip. */
+    private static final int UNTIL = Integer.getInteger("create_horns_showcase.until", Integer.MAX_VALUE);
+    /** Like 3840x2160: what the game draws, whatever the window is. Windows keeps a window as small as the screen. */
+    private static final String SIZE = System.getProperty("create_horns_showcase.size");
     /** For the world to appear, and for a command to take effect. */
     private static final int SETTLE = 60;
 
     private static final Deque<String> LEFT = new ArrayDeque<>();
     private static boolean started;
     private static String current = "";
-    private static int wait, tick, session;
+    private static int wait, tick, shown, session;
+    private static long opened;
 
     /** Each takes some 8 MB. */
     private static final int MOST_PICTURES = 250;
@@ -66,7 +71,8 @@ public final class ClipRehearsal {
         InvocationHandler heard = (proxy, method, args) -> {
             if (args != null && args.length > 0 && args[0] instanceof SoundInstance sound
                     && sound.getLocation().getNamespace().equals("create_horns")) {
-                LOGGER.info("{} tick {}: {} ({} FPS)", current, tick, sound.getLocation(), mc.getFps());
+                LOGGER.info("{} tick {}, {} ms after the picture opened: {} ({} FPS)", current, tick, (System.nanoTime() - opened) / 1_000_000,
+                        sound.getLocation(), mc.getFps());
             }
             return switch (method.getName()) {
                 case "equals" -> proxy == args[0];
@@ -88,6 +94,7 @@ public final class ClipRehearsal {
             started = true;
             LEFT.addAll(Arrays.asList(COMMANDS.split(";")));
             listen(mc);
+            if (SIZE != null) resize(mc);
             GLFW.glfwFocusWindow(mc.getWindow().getWindow()); // the cursor of the system only moves over the window in front
             wait = SETTLE;
         }
@@ -95,6 +102,8 @@ public final class ClipRehearsal {
             wait = SETTLE; // for the player to get everything back
             if (EVERY > 0 && tick % EVERY == 0 && !(mc.screen instanceof ClipDirector.Darkness)) picture(mc);
             tick++;
+            if (ClipDirector.rolling() && shown == 0) opened = System.nanoTime();
+            if (ClipDirector.rolling() && ++shown == UNTIL) mc.player.connection.sendCommand("showcase stop");
         } else if (wait > 0) {
             write();
             wait--;
@@ -113,10 +122,18 @@ public final class ClipRehearsal {
             if (session == 0) LOGGER.info("Player before: {}", state(mc));
             current = LEFT.remove();
             session++;
-            tick = 0;
+            tick = shown = 0;
             wait = SETTLE;
             mc.player.connection.sendCommand("showcase " + current);
         }
+    }
+
+    private static void resize(Minecraft mc) {
+        String[] size = SIZE.split("x");
+        mc.getWindow().setWidth(Integer.parseInt(size[0]));
+        mc.getWindow().setHeight(Integer.parseInt(size[1]));
+        mc.resizeDisplay();
+        LOGGER.info("Draws {} x {}", mc.getMainRenderTarget().width, mc.getMainRenderTarget().height);
     }
 
     /** A file that makes the Gradle task fail. */
