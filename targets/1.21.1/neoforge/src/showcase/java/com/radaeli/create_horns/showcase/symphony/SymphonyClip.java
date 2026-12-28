@@ -32,7 +32,8 @@ public final class SymphonyClip {
         }
         Vec3 podium = ConcertHall.conductor(SymphonyHall.PLACE.origin(), SymphonyHall.PODIUM), chest = podium.add(0, 1.45, 0);
         Conducting conducting = Conducting.load("fifth_symphony_opening_conducting");
-        take.cue(0, mc -> Conductor.enter(mc, podium, conducting, LEAD, horn -> SymphonyHall.middle(horn)));
+        Baton baton = new Baton(conducting, podium.add(0, Conductor.SHOULDERS, 0), SymphonyHall::middle);
+        take.cue(0, mc -> Conductor.enter(mc, time -> Act.conducting(podium, baton.at(time - LEAD))));
 
         // Three short notes over the shoulder of the conductor: one step closer on each
         knocks(take, 0, chest.add(-0.9, 0.5, -3), new Vec3(1, 0.13, 2.6), 7.4);

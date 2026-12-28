@@ -24,6 +24,7 @@ import com.radaeli.create_horns.showcase.StudioBuilder;
 import com.radaeli.create_horns.showcase.clip.ClipStage;
 import com.radaeli.create_horns.showcase.clip.Place;
 import com.radaeli.create_horns.showcase.symphony.MovementScore.Horn;
+import com.radaeli.create_horns.tuning.HornTuning;
 
 /**
  * The stage of {@link MovementClip}: the hall of the short clip, larger, with a horn for every note of the movement. Each
@@ -112,6 +113,17 @@ public final class MovementHall {
         return ConcertHall.conductor(PLACE.origin(), PODIUM);
     }
 
+    /** The horn that the prelude tunes: on the lowest row, and one of those that play the first note. */
+    public static int outOfTune(MovementScore score, List<BlockPos> seats) {
+        return score.notes().stream().filter(note -> note.start() == 0).mapToInt(MovementScore.Note::horn)
+                .filter(horn -> seats.get(horn).getY() == PLACE.origin().getY() + 2).findFirst().orElseThrow();
+    }
+
+    /** On the floor in front of a horn of the lowest row, close enough for the Wrench. */
+    public static Vec3 tuner(BlockPos seat) {
+        return new Vec3(seat.getX() + 0.5, seat.getY() - 1, seat.getZ() + 1.7);
+    }
+
     /** The middle of each kind of horn. */
     public static Map<String, Vec3> kinds(List<BlockPos> seats, List<Horn> horns) {
         Map<String, List<Vec3>> all = new HashMap<>();
@@ -168,6 +180,12 @@ public final class MovementHall {
         if (!(level.getBlockEntity(seat) instanceof HornBlockEntity be)) return;
         HornTrigger trigger = horn.definition().audioMode() == AudioMode.ONESHOT ? HornTrigger.CLICK : HornTrigger.HELD;
         HornsApi.start(level, be.source(), seat.getCenter(), horn.definition().id(), be.noteIndex(), trigger, true);
+    }
+
+    /** Steps below or above its note of the score. */
+    static void retune(ServerLevel level, Horn horn, BlockPos seat, int steps) {
+        HornTuning tuning = horn.tuning();
+        if (level.getBlockEntity(seat) instanceof HornBlockEntity be) be.setTuning(new HornTuning(tuning.mood(), tuning.note() + steps, tuning.style()));
     }
 
     static void letGo(ServerLevel level, BlockPos seat) {

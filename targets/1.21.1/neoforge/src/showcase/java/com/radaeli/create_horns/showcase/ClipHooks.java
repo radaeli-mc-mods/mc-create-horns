@@ -1,6 +1,7 @@
 package com.radaeli.create_horns.showcase;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.sounds.SoundEvents;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -9,11 +10,13 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
+import net.neoforged.neoforge.client.event.sound.PlaySoundEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
 import com.radaeli.create_horns.showcase.clip.ClipDirector;
 import com.radaeli.create_horns.showcase.clip.ClipRehearsal;
 import com.radaeli.create_horns.showcase.clip.Take;
+import com.radaeli.create_horns.showcase.symphony.FlatSound;
 
 /** Takes the events of NeoForge to the clips. */
 @EventBusSubscriber(modid = CreateHornsShowcaseMod.MOD_ID, value = Dist.CLIENT)
@@ -46,5 +49,11 @@ public final class ClipHooks {
         if (ClipDirector.hud() == null) return;
         boolean kept = event.getName().getNamespace().equals("create") || event.getName().equals(VanillaGuiLayers.OVERLAY_MESSAGE);
         if (!kept) event.setCanceled(true);
+    }
+
+    /** In a concert no sound fades with the distance, and dozens of candles would crackle right at the ear. */
+    @SubscribeEvent
+    public static void onSound(PlaySoundEvent event) {
+        if (FlatSound.on() && event.getOriginalSound().getLocation().equals(SoundEvents.CANDLE_AMBIENT.getLocation())) event.setSound(null);
     }
 }

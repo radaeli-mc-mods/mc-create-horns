@@ -1,13 +1,17 @@
 package com.radaeli.create_horns.showcase.symphony;
 
 import java.util.UUID;
-import java.util.function.Function;
+import java.util.function.DoubleFunction;
+
+import com.simibubi.create.AllItems;
 
 import com.mojang.authlib.GameProfile;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 
 import org.jetbrains.annotations.Nullable;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.PlayerModel;
@@ -40,7 +44,7 @@ import com.radaeli.create_horns.showcase.CreateHornsShowcaseMod;
 import com.radaeli.create_horns.showcase.clip.ClipDirector;
 
 /**
- * The player on the podium, with a stick in each hand. The real one is behind the camera, so this is a double that only
+ * The player who conducts, with a stick in each hand. The real one is behind the camera, so this is a double that only
  * this client knows, with a renderer of its own: how the game draws players does not change.
  */
 public final class Conductor {
@@ -55,20 +59,13 @@ public final class Conductor {
 
     private Conductor() {}
 
-    /**
-     * @param feet  where to stand, facing north
-     * @param lead  ticks of the clip before the first note
-     * @param horns where a kind of horn is
-     */
-    static void enter(Minecraft mc, Vec3 feet, Conducting score, int lead, Function<String, Vec3> horns) {
+    /** @param acts what to do at a time of the clip, in ticks */
+    static void enter(Minecraft mc, DoubleFunction<Act> acts) {
         leave();
         if (mc.level == null || mc.player == null) return;
-        player = new Double(mc.level, mc.player, new Baton(score, feet.add(0, SHOULDERS, 0), horns), lead);
+        player = new Double(mc.level, mc.player, acts);
         player.setId(ID);
-        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STICK));
-        player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.STICK));
-        player.absMoveTo(feet.x, feet.y, feet.z, 180, 0);
-        player.yHeadRot = player.yHeadRotO = player.yBodyRot = player.yBodyRotO = 180;
+        player.follow();
         mc.level.addEntity(player);
     }
 
@@ -79,14 +76,33 @@ public final class Conductor {
 
     private static final class Double extends RemotePlayer {
         private final LocalPlayer real;
-        private final Baton baton;
-        private final int lead;
+        private final DoubleFunction<Act> acts;
+        private Act.@Nullable Prop prop;
 
-        private Double(ClientLevel level, LocalPlayer real, Baton baton, int lead) {
+        private Double(ClientLevel level, LocalPlayer real, DoubleFunction<Act> acts) {
             super(level, new GameProfile(UUID.randomUUID(), "Conductor"));
             this.real = real;
-            this.baton = baton;
-            this.lead = lead;
+            this.acts = acts;
+        }
+
+        private Act act(float partialTick) {
+            return acts.apply(ClipDirector.time(partialTick));
+        }
+
+        /** The place of the entity, for its light and shadow, and what is in its hands. */
+        private void follow() {
+            Act before = act(0), now = act(1);
+            setPos(now.feet());
+            xo = xOld = before.feet().x;
+            yo = yOld = before.feet().y;
+            zo = zOld = before.feet().z;
+            setYRot(180);
+            yRotO = yHeadRot = yHeadRotO = yBodyRot = yBodyRotO = 180;
+            if (now.prop() == prop) return;
+            prop = now.prop();
+            ItemStack stick = prop == Act.Prop.STICKS ? new ItemStack(Items.STICK) : ItemStack.EMPTY;
+            setItemInHand(InteractionHand.MAIN_HAND, prop == Act.Prop.WRENCH ? AllItems.WRENCH.asStack() : stick);
+            setItemInHand(InteractionHand.OFF_HAND, stick.copy());
         }
 
         @Override
@@ -105,9 +121,9 @@ public final class Conductor {
         }
     }
 
-    /** Draws a player in the stance of the score. */
+    /** Draws a player in the middle of an act. */
     private static final class Drawer extends PlayerRenderer {
-        private Baton.@Nullable Stance stance;
+        private @Nullable Act act;
 
         private Drawer(EntityRendererProvider.Context context, boolean slim) {
             super(context, slim);
@@ -116,14 +132,15 @@ public final class Conductor {
 
         @Override
         public void render(AbstractClientPlayer player, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers, int light) {
-            if (player instanceof Double it) stance = it.baton.at(ClipDirector.time(partialTick) - it.lead);
+            if (player instanceof Double it) act = it.act(partialTick);
             super.render(player, yaw, partialTick, pose, buffers, light);
         }
 
         @Override
         protected void setupRotations(AbstractClientPlayer player, PoseStack pose, float bob, float yaw, float partialTick, float scale) {
-            super.setupRotations(player, pose, bob, yaw, partialTick, scale);
-            if (stance == null) return;
+            super.setupRotations(player, pose, bob, act == null ? yaw : (float) act.yaw(), partialTick, scale);
+            if (act == null) return;
+            Baton.Stance stance = act.stance();
             pose.mulPose(Axis.YP.rotationDegrees((float) stance.turn()));
             pose.mulPose(Axis.XP.rotationDegrees((float) -stance.lean()));
             pose.mulPose(Axis.ZP.rotationDegrees((float) stance.sway()));
@@ -131,6 +148,8 @@ public final class Conductor {
     }
 
     private static final class Body extends PlayerModel<AbstractClientPlayer> {
+        private static final float HIPS = 12;
+
         private final Drawer drawer;
 
         private Body(ModelPart root, boolean slim, Drawer drawer) {
@@ -141,22 +160,37 @@ public final class Conductor {
         @Override
         public void setupAnim(AbstractClientPlayer player, float walk, float speed, float age, float yaw, float pitch) {
             super.setupAnim(player, walk, speed, age, yaw, pitch);
-            Baton.Stance stance = drawer.stance;
-            if (stance == null) return;
+            Act act = drawer.act;
+            if (act == null) return;
+            Baton.Stance stance = act.stance();
             head.setRotation(radians(stance.nod()), radians(-stance.look()), 0);
-            arm(rightArm, stance.right(), 1);
-            arm(leftArm, stance.left(), -1);
-            rightLeg.setRotation(-0.1F, 0.12F, 0.05F);
-            leftLeg.setRotation(0.1F, -0.12F, -0.05F);
+            float bow = radians(act.bow());
+            arm(rightArm, stance.right(), 1, bow);
+            arm(leftArm, stance.left(), -1, bow);
+            body.xRot = bow;
+            for (ModelPart part : new ModelPart[] {head, body, rightArm, leftArm}) bend(part, bow);
+            float still = 1 - (float) act.pace(), step = 0.6F * (float) (act.pace() * act.stride());
+            rightLeg.setRotation(-0.1F * still + step, 0.12F * still, 0.05F * still);
+            leftLeg.setRotation(0.1F * still - step, -0.12F * still, -0.05F * still);
             hat.copyFrom(head);
+            jacket.copyFrom(body);
             rightSleeve.copyFrom(rightArm);
             leftSleeve.copyFrom(leftArm);
             rightPants.copyFrom(rightLeg);
             leftPants.copyFrom(leftLeg);
         }
 
-        private static void arm(ModelPart part, Baton.Arm arm, int side) {
-            part.setRotation(radians(-arm.raise()), side * radians(arm.out()), 0);
+        /** The arm belongs to the upper body, so it bends with it. */
+        private static void arm(ModelPart part, Baton.Arm arm, int side, float bow) {
+            Vector3f angles = new Quaternionf().rotationX(bow).rotateY(side * radians(arm.out())).rotateX(radians(-arm.raise())).getEulerAnglesZYX(new Vector3f());
+            part.setRotation(angles.x, angles.y, angles.z);
+        }
+
+        /** Takes a part of the upper body around the hips. The game puts back its height before each picture, but not its depth. */
+        private static void bend(ModelPart part, float bow) {
+            float up = HIPS - part.y;
+            part.y = HIPS - up * Mth.cos(bow);
+            part.z = -up * Mth.sin(bow);
         }
 
         private static float radians(double degrees) {
@@ -166,8 +200,9 @@ public final class Conductor {
         @Override
         public void translateToHand(HumanoidArm side, PoseStack pose) {
             super.translateToHand(side, pose);
-            if (drawer.stance == null) return;
-            Baton.Arm arm = side == HumanoidArm.RIGHT ? drawer.stance.right() : drawer.stance.left();
+            if (drawer.act == null) return;
+            Baton.Stance stance = drawer.act.stance();
+            Baton.Arm arm = side == HumanoidArm.RIGHT ? stance.right() : stance.left();
             pose.translate(0, 0.625F, 0);
             pose.mulPose(Axis.XP.rotationDegrees(GRIP + (float) arm.wrist()));
             pose.translate(0, -0.625F, 0);
@@ -189,7 +224,9 @@ public final class Conductor {
 
         @SubscribeEvent
         static void onClientTick(ClientTickEvent.Post event) {
-            if (player != null && !ClipDirector.playing()) leave();
+            if (player == null) return;
+            if (ClipDirector.playing()) player.follow();
+            else leave();
         }
     }
 
