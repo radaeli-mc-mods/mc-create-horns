@@ -147,6 +147,16 @@ public final class Audience {
         }
     }
 
+    /** Everybody turns to a place at once. */
+    static void look(ServerLevel level, Vec3 place) {
+        for (UUID id : GUESTS) {
+            if (!(level.getEntity(id) instanceof Mob guest)) continue;
+            Vec3 way = place.subtract(guest.getEyePosition());
+            guest.setYHeadRot((float) Math.toDegrees(Math.atan2(-way.x, way.z)));
+            guest.setXRot((float) -Math.toDegrees(Math.atan2(way.y, way.horizontalDistance())));
+        }
+    }
+
     static void leave(ServerLevel level) {
         for (UUID id : GUESTS) if (level.getEntity(id) instanceof Mob guest) remove(guest);
         GUESTS.clear();

@@ -154,6 +154,7 @@ neoForge {
             client()
             gameDirectory = new File(repoDir, 'runs/client')
             loadedMods = [mods."${mod_id}", mods."${mod_id}_showcase"]
+            programArguments.addAll '--username', 'Radaeli'
             // plays clips by itself, in a folder of its own with a world called clips (docs/showcase-clips.md)
             if (project.hasProperty('rehearse')) {
                 gameDirectory = new File(repoDir, "runs/rehearsal/${minecraft_version}")
