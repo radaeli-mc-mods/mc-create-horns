@@ -4,3 +4,9 @@ out/
 public/animatic/
 public/footage/*
 !public/footage/.gitkeep
+# Fonts are not redistributed: see README.md
+public/fonts/
+# Made from the textures of the game: see README.md
+public/icons/grass_block.png
+# Exported from Blockbench: see README.md
+public/anim/
