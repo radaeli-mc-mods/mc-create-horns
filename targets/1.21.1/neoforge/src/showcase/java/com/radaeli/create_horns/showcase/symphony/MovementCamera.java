@@ -9,11 +9,13 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.function.DoubleFunction;
+import java.util.function.DoubleUnaryOperator;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 import com.radaeli.create_horns.showcase.clip.Take;
 import com.radaeli.create_horns.showcase.symphony.Conducting.Bar;
@@ -33,8 +35,16 @@ public final class MovementCamera {
     /** A cut comes this much before its beat, so that the eye is there when it sounds. */
     private static final int EARLY = 1;
 
+    /** The theme comes back loud, with all the horns on the screen, and ends here. The cuts begin. */
+    public static final int HANDOVER = 321;
+    private static final int THEME_ENDS = 70;
+
     /** What a shot is about. */
     public enum Kind {
+        /** The start that fails: the conductor and the audience, without the horns. */
+        FALSE_START,
+        /** From over the horn that gets tuned to the podium, and around it until all the horns are in the picture. */
+        OPENING,
         /** The face, from between the horns. */
         FACE,
         /** From the side, with the windows behind. */
@@ -54,13 +64,22 @@ public final class MovementCamera {
         /** All of them, from over the seats. */
         WIDE,
         /** From the back rows, over the heads of the audience. */
-        HOUSE
+        HOUSE,
+        /** All the horns for the last chords, and then down to the eyes of the conductor, who bows. */
+        FINALE
     }
 
     private static final Set<Kind> WITHOUT_FACE = Set.of(Kind.HORNS, Kind.WIDE);
 
-    /** @param path where the camera is along the shot, from 0 to 1 */
-    public record Shot(Kind kind, int from, int to, int fov, DoubleFunction<Take.Pose> path) {}
+    /**
+     * @param path where the camera is along the shot, from 0 to 1
+     * @param zoom degrees along the shot, or null to stay at {@code fov}
+     */
+    public record Shot(Kind kind, int from, int to, int fov, DoubleFunction<Take.Pose> path, @Nullable DoubleUnaryOperator zoom) {
+        Shot(Kind kind, int from, int to, int fov, DoubleFunction<Take.Pose> path) {
+            this(kind, from, to, fov, path, null);
+        }
+    }
 
     private final MovementScore score;
     private final Conducting conducting;
@@ -85,7 +104,10 @@ public final class MovementCamera {
         take.fov(shots.get(0).fov);
         for (Shot shot : shots) {
             int from = lead + shot.from, to = lead + shot.to;
-            take.cue(from, mc -> mc.options.fov().set(shot.fov));
+            take.cue(from, mc -> {
+                mc.options.fov().set(shot.fov);
+                Lens.set(shot.zoom == null ? null : time -> shot.zoom.applyAsDouble(Mth.clamp((time - from) / (to - from), 0, 1)));
+            });
             take.shot(from, to, tick -> shot.path.apply((tick - from) / (double) (to - from)));
         }
     }
@@ -96,12 +118,61 @@ public final class MovementCamera {
         List<Shot> shots = new ArrayList<>();
         for (int i = 0; i < cuts.size(); i++) {
             int from = i == 0 ? start : cuts.get(i) - EARLY, to = i == cuts.size() - 1 ? end : cuts.get(i + 1) - EARLY - 1;
-            Kind kind = i == 0 ? Kind.TOWER : i == cuts.size() - 1 ? Kind.WIDE : choose(i, from, to);
+            Kind kind = i == 0 ? Kind.TOWER : i == cuts.size() - 1 ? Kind.FINALE : choose(i, from, to);
             used.put(kind, i);
             last = kind;
             shots.add(shot(kind, i, from, to));
         }
+        // The opening takes the place of the first ones
+        shots.removeIf(shot -> shot.from < HANDOVER - EARLY);
+        int tuning = start + Prelude.CUT;
+        shots.add(0, opening(tuning, shots.get(0).from - 1));
+        shots.add(0, falseStart(start, tuning - 1));
         return shots;
+    }
+
+    // --- the opening ---
+
+    private Shot falseStart(int from, int to) {
+        return new Shot(Kind.FALSE_START, from, to, 44, part -> look(chest.add(0, 0.2, 0), 188, Mth.lerp(drift(part), 3.7, 2.9), 2));
+    }
+
+    /** One shot. The camera has its back to the horns until the orbit. */
+    private Shot opening(int from, int to) {
+        BlockPos horn = seats.get(MovementHall.outOfTune(score, seats));
+        Vec3 corner = Vec3.atLowerCornerOf(origin);
+        // Beside the horn, on the side of the middle, over the lowest row
+        Vec3 over = new Vec3(horn.getX() - 1.1, corner.y + 4.75, corner.z + 11.35), work = new Vec3(horn.getX() + 0.3, corner.y + 2.3, corner.z + 12.2);
+        Vec3 middle = corner.add(0.5, 5.1, 11.2), hall = corner.add(0.5, 5.3, 20);
+        // Wide before the conductor arrives, for the title over the curtains
+        int leave = Prelude.LEAVE - Prelude.LEAD, wide = Prelude.ARRIVE - 8 - Prelude.LEAD;
+        return new Shot(Kind.OPENING, from, to, 52, part -> {
+            double time = Mth.lerp(part, from, to);
+            double center = Prelude.track(time, leave - 4, 0, wide, 1), closer = Prelude.track(time, -6, 0, THEME_ENDS, 1);
+            double azimuth = Prelude.track(time, THEME_ENDS - 12, 180, 298, 7);
+            double distance = Prelude.track(time, THEME_ENDS - 12, 3.3, 288, 7.2, HANDOVER, 6.7) * (1 - 0.035 * hit(time));
+            double behind = Prelude.track(time, 110, 0, 288, 1), sway = 1 - closer;
+            Vec3 target = chest.add(0, 0.15 + 1.45 * behind, -behind);
+            Vec3 eyes = over.lerp(middle, center).add(0.05 * sway * Math.sin(time / 17), 0.03 * sway * Math.sin(time / 23), 0.04 * sway * Math.sin(time / 29));
+            Take.Pose around = look(target, azimuth, distance, Mth.lerp(behind, 6, -15));
+            return Take.Pose.at(eyes.lerp(around.eyes(), closer), work.lerp(hall, center).lerp(target, closer));
+        }, part -> Prelude.track(Mth.lerp(part, from, to), leave - 4, 52, wide, 72, 0, 72, THEME_ENDS, 46, 110, 46, 279, 62));
+    }
+
+    // --- the end ---
+
+    /** One shot, in front of the wall of horns. */
+    private Shot finale(int from, int to) {
+        Vec3 corner = Vec3.atLowerCornerOf(origin), high = corner.add(0.5, 10.4, 23.7), wall = corner.add(0.5, 8.6, 6);
+        Vec3 eyes = chest.add(0, 0.22, 3.75), body = chest.add(0, -0.12, 0);
+        return new Shot(Kind.FINALE, from, to, 66, part -> {
+            double time = Mth.lerp(part, from, to) - score.ticks();
+            // Down first, and closer a little later
+            double down = Prelude.track(time, Finale.DOWN, 0, Finale.LEVEL - 6, 1), closer = Prelude.track(time, Finale.DOWN + 6, 0, Finale.LEVEL, 1);
+            double push = 0.5 * (1 - closer) * hit(time + score.ticks()), slow = 0.12 * Prelude.track(time, Finale.LEVEL - 20, 0, Finale.LENGTH, 1);
+            Vec3 at = new Vec3(eyes.x, Mth.lerp(down, high.y, eyes.y), Mth.lerp(closer, high.z, eyes.z) - push - slow);
+            return Take.Pose.at(at, wall.lerp(body, down));
+        }, part -> Prelude.track(Mth.lerp(part, from, to) - score.ticks(), Finale.DOWN, 66, Finale.LEVEL, 44));
     }
 
     // --- the cuts ---
@@ -204,7 +275,9 @@ public final class MovementCamera {
             case CHOIR -> around(kind, from, to, 56, chest.add(0, 0.5, 1.5), side * 34, side * 14, 8.2, 6.4, 27, 15, 180);
             case HORNS -> horns(number, from, to);
             case HOUSE -> house(side, from, to);
-            case WIDE -> wide(number, side, from, to, to > score.ticks());
+            case WIDE -> wide(number, side, from, to);
+            case FINALE -> finale(from, to);
+            case FALSE_START, OPENING -> throw new IllegalArgumentException("Not a shot for the middle of the music: " + kind);
         };
     }
 
@@ -266,11 +339,11 @@ public final class MovementCamera {
         });
     }
 
-    private Shot wide(int number, int side, int from, int to, boolean ending) {
+    private Shot wide(int number, int side, int from, int to) {
         Set<Integer> all = new HashSet<>();
         for (int i = 0; i < seats.size(); i++) all.add(i);
         View whole = frame(all, side * 7, 3, 48);
-        View start = whole.with(ending ? 0 : side * 9, 19), stop = whole.with(ending ? 0 : side * 3, ending ? 27 : number % 3 == 0 ? 21.5 : 16.5);
+        View start = whole.with(side * 9, 19), stop = whole.with(side * 3, number % 3 == 0 ? 21.5 : 16.5);
         return views(Kind.WIDE, from, to, 48, start, stop);
     }
 
