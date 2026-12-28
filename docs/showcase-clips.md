@@ -65,8 +65,30 @@ At 1920 x 1080 every clip fits the 9:16 crop in the middle, except `tuning_scree
 `-Prehearse="release 4;release 5"` plays the commands by itself, saves a picture of every fifth tick in
 `rehearsal/` and logs the tick of each horn sound, then closes the game. It runs in `runs/rehearsal/1.21.1` or
 `runs/rehearsal/1.20.1/<loader>`, which need a world called `clips` in `saves`. Set `ALSOFT_DRIVERS=null` for silence.
-`-Ppictures=1` takes a smaller picture of every tick, for a video, and `-Ppictures=0` none. The task fails if something
+`-Ppictures=1` takes a smaller picture of every tick, for a video, and `-Ppictures=0` none.
+`-Puntil=700` stops each command after 700 ticks, to look at the start of a long clip (1.21.1). The task fails if something
 took the camera away from the script. Do not minimize the window: shaders fail without a size.
+
+## Filming
+
+On 1.21.1, `-Pfilm=runs/film/clip.mp4` films the first clip of a rehearsal picture by picture at 60 fps, without sound:
+the game draws each one however long it takes, so none is lost and the shaders can be the heaviest ones. `-Psize=3840x2160`
+sets how much it draws, whatever the window and the screen are. Needs `ffmpeg` on the path. The opening of
+`fifth_symphony_movement` takes about 8 minutes for each minute of film on a Radeon RX 5700 XT, and 4 GB.
+
+`-Pencoder=nvenc` packs the film with an NVIDIA card instead of the processor: much faster in 4K, in HEVC, and as good to the
+eye. [gravar-em-outra-maquina.md](gravar-em-outra-maquina.md) takes a film on another computer step by step, and
+[medicoes-filmagem.md](medicoes-filmagem.md) has how long each one took (both in Portuguese).
+
+`-Plive` films at the real speed instead, and repeats a picture when the game is late for the next one. The log counts them.
+The heavy shaders cost much the same at any size here, so the concert only gets some 26 different pictures a second.
+
+`-Pfrom=8054` leaves out what comes before a tick, to rehearse one shot: use the first tick of it.
+
+The sound comes from another rehearsal, at normal speed. Turn the shaders off in `config/iris.properties` for it and keep the
+picture small, because a horn waits for the next picture to start: a slow game plays out of time. Set `ALSOFT_CONF` to the
+full path of `videos/release-0.3.0/scripts/alsoft-wave.ini`: OpenAL writes it to `runs/film/sound.wav`, from the start of
+the game. The log has the time of each horn after the picture opened, and the film starts 50 ms after that.
 
 ## Writing one
 

@@ -161,6 +161,12 @@ neoForge {
                 systemProperty 'create_horns_showcase.rehearse', project.property('rehearse')
                 // taking them holds the game back, so 0 to listen to it
                 if (project.hasProperty('pictures')) systemProperty 'create_horns_showcase.pictures', project.property('pictures')
+                if (project.hasProperty('until')) systemProperty 'create_horns_showcase.until', project.property('until')
+                if (project.hasProperty('film')) systemProperty 'create_horns_showcase.film', new File(repoDir, project.property('film')).absolutePath
+                if (project.hasProperty('encoder')) systemProperty 'create_horns_showcase.encoder', project.property('encoder')
+                if (project.hasProperty('live')) systemProperty 'create_horns_showcase.live', 'true'
+                if (project.hasProperty('from')) systemProperty 'create_horns_showcase.from', project.property('from')
+                if (project.hasProperty('size')) systemProperty 'create_horns_showcase.size', project.property('size')
                 programArguments.addAll '--width', '1920', '--height', '1080', '--quickPlaySingleplayer', 'clips'
             }
         }
