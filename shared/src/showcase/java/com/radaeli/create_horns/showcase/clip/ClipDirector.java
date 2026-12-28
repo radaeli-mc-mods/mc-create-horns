@@ -46,6 +46,8 @@ public final class ClipDirector {
     private static final int DARK_LIMIT = 300;
     private static final int DARK_AFTER = 20;
     private static final int TIMEOUT = 600;
+    /** A rehearsal may leave out what comes before a tick, best the first one of a shot. */
+    private static final int FROM = Integer.getInteger("create_horns_showcase.from", 0);
 
     private enum Phase { DARK, ROLLING, ENDING }
 
@@ -76,6 +78,11 @@ public final class ClipDirector {
 
     public static boolean playing() {
         return clip != null;
+    }
+
+    /** Whether the picture is open and a clip moves. */
+    public static boolean rolling() {
+        return clip != null && phase == Phase.ROLLING;
     }
 
     /** Ticks on which the camera was not where the clip had it, in all clips since the game started. */
@@ -230,6 +237,10 @@ public final class ClipDirector {
         mc.player.getInventory().selected = 0;
         mc.setScreen(null);
         run(mc);
+        if (FROM <= 0) return;
+        tick = FROM;
+        run(mc);
+        last = now;
     }
 
     private static void run(Minecraft mc) {
