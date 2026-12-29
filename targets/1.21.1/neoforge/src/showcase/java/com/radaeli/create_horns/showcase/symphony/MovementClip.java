@@ -87,7 +87,7 @@ public final class MovementClip {
         blast(take, Prelude.SOUR, Prelude.SOUR_END - Prelude.SOUR, horn, seat);
         take.server(Prelude.STARE, (level, player) -> Audience.look(level, seat.getCenter()));
         for (int i = 0; i < Prelude.CHOICES.size(); i++) {
-            int choice = Prelude.CHOICES.get(i), steps = i - 2;
+            int choice = Prelude.CHOICES.get(i), steps = steps(i);
             take.server(choice, (level, player) -> MovementHall.retune(level, horn, seat, steps));
             blast(take, choice, Prelude.BLASTS.get(i), horn, seat);
         }
@@ -95,6 +95,11 @@ public final class MovementClip {
             step(take, step, prelude.at(step).feet());
         }
         take.server(LEAD - 40, (level, player) -> Audience.look(level, MovementHall.podium().add(0, 1.5, 0)));
+    }
+
+    /** From the note of the score to the one of a choice of the {@link Prelude}: the last one is right. */
+    static int steps(int choice) {
+        return choice + 1 - Prelude.CHOICES.size();
     }
 
     private static void step(Take take, int tick, Vec3 feet) {

@@ -9,7 +9,7 @@ import com.radaeli.create_horns.tuning.HornTuning;
 import com.radaeli.create_horns.tuning.HornTuning.Mood;
 
 /** Where things are on the tuning screen, and clicks on them. The screen keeps its layout to its own package. */
-final class TuningScreenMouse {
+public final class TuningScreenMouse {
     /** From the grid to the buttons under it, and the middle of a button. */
     private static final int BELOW_GRID = 7, MIDDLE = 9;
     /** From the grid to the right edge of the last button. */
@@ -18,19 +18,19 @@ final class TuningScreenMouse {
     private TuningScreenMouse() {}
 
     /** Middle of the window when the screen is closed. */
-    static Take.Point note(Mood mood, int note) {
+    public static Take.Point note(Mood mood, int note) {
         Object grid = grid();
         return grid == null ? middle() : new Take.Point(number(grid, "centerX", note) + 0.5, number(grid, "rowY", mood) + 5);
     }
 
-    static Take.Point done() {
+    public static Take.Point done() {
         Object grid = grid();
         if (grid == null) return middle();
         return new Take.Point(number(grid, "centerX", HornTuning.MAX_NOTE) + 4 + BESIDE_GRID - MIDDLE,
                 number(grid, "rowY", Mood.SINGLE) + Mood.values().length * 11 + BELOW_GRID + MIDDLE);
     }
 
-    static void click(Take.Point at) {
+    public static void click(Take.Point at) {
         if (!(Minecraft.getInstance().screen instanceof TuningScreen screen)) return;
         screen.mouseClicked(at.x(), at.y(), 0);
         screen.mouseReleased(at.x(), at.y(), 0);

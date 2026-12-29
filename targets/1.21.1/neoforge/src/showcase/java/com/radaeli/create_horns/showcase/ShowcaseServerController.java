@@ -48,6 +48,7 @@ import com.radaeli.create_horns.showcase.clip.ClipCommand;
 import com.radaeli.create_horns.showcase.clip.Clips;
 import com.radaeli.create_horns.showcase.symphony.HornMix;
 import com.radaeli.create_horns.showcase.symphony.MovementClip;
+import com.radaeli.create_horns.showcase.symphony.PreludeScreenClip;
 import com.radaeli.create_horns.showcase.symphony.SymphonyClip;
 import com.radaeli.create_horns.tuning.BlastStyle;
 import com.radaeli.create_horns.tuning.HornTuning;
@@ -62,7 +63,8 @@ public final class ShowcaseServerController {
 
     /** The clips of the 0.3.0 video on this version of the game, in the order of its script. */
     public static final List<Clip> RELEASE_CLIPS = List.of(Clips.TUNING_SCREEN, Clips.TUNING_CLIPBOARD,
-            Clips.BLAST_SHORT, Clips.BLAST_NORMAL, Clips.BLAST_EXPRESSIVE, Clips.BIKE_BELL_OUTRO, SymphonyClip.CLIP, MovementClip.CLIP);
+            Clips.BLAST_SHORT, Clips.BLAST_NORMAL, Clips.BLAST_EXPRESSIVE, Clips.BIKE_BELL_OUTRO, SymphonyClip.CLIP, MovementClip.CLIP,
+            PreludeScreenClip.CLIP);
     /** Scene 6 of the same script: the new takes of three scenes of the first video. */
     private static final int REMADE_SCENE = 6;
     public static final List<String> REMADE_SCENE_IDS = List.of("t2_klaxon_horn", "t3_diesel_train_horn", "t4_ship_foghorn");

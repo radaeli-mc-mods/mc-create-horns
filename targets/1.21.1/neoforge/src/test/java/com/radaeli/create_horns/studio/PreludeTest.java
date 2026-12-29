@@ -1,6 +1,7 @@
 package com.radaeli.create_horns.studio;
 
 import java.util.List;
+import java.util.stream.IntStream;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
@@ -20,6 +21,7 @@ import com.radaeli.create_horns.showcase.symphony.MovementClip;
 import com.radaeli.create_horns.showcase.symphony.MovementHall;
 import com.radaeli.create_horns.showcase.symphony.MovementScore;
 import com.radaeli.create_horns.showcase.symphony.Prelude;
+import com.radaeli.create_horns.showcase.symphony.PreludeScreenClip;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -39,6 +41,18 @@ class PreludeTest {
         assertEquals("scooter_beep", SCORE.horns().get(HORN).definition().id().getPath());
         assertEquals(67, SCORE.horns().get(HORN).midi());
         assertTrue(SCORE.horns().get(HORN).note() >= 2);
+    }
+
+    @Test
+    @DisplayName("The clip of the tuning screen picks the notes of the horn out of tune on the ticks it plays them, and ends at the button")
+    void screen() {
+        assertEquals(List.of("F4", "F#4", "G4"), IntStream.range(0, Prelude.CHOICES.size())
+                .mapToObj(i -> PreludeScreenClip.choice(i).scientificName(SCORE.horns().get(HORN).definition().rootKey())).toList());
+        assertEquals(SCORE.horns().get(HORN).tuning(), PreludeScreenClip.choice(Prelude.CHOICES.size() - 1));
+        Take take = PreludeScreenClip.CLIP.take(BlockPos.ZERO);
+        List<Integer> clicks = take.cues().stream().map(Take.Cue::tick).toList();
+        assertTrue(clicks.containsAll(Prelude.CHOICES), clicks.toString());
+        assertTrue(clicks.contains(PreludeScreenClip.DONE) && PreludeScreenClip.DONE < Prelude.LEAVE, clicks.toString());
     }
 
     @Test
