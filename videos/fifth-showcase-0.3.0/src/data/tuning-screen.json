@@ -1,0 +1,27 @@
+{
+  "width": 382,
+  "height": 95,
+  "dot": 5,
+  "pictures": [
+    {
+      "frame": 300,
+      "file": "tuning/0.png"
+    },
+    {
+      "frame": 415,
+      "file": "tuning/1.png"
+    },
+    {
+      "frame": 429,
+      "file": "tuning/2.png"
+    },
+    {
+      "frame": 475,
+      "file": "tuning/3.png"
+    },
+    {
+      "frame": 489,
+      "file": "tuning/4.png"
+    }
+  ]
+}

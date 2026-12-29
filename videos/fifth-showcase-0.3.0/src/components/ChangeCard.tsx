@@ -1,23 +1,28 @@
 import React, { useEffect, useState } from 'react';
 import { Easing, Img, continueRender, delayRender, cancelRender, interpolate, staticFile, useCurrentFrame } from 'remotion';
 import { Change } from '../data/changes';
+import { CountIcon, kick } from './CountIcon';
+import { CELLS, DopplerIcon } from './DopplerIcon';
+import { GlowIcon } from './GlowIcon';
 
 /** One dot of the title font at 48 px. Everything on the card is a multiple of it. */
 const DOT = 6;
 const TITLE_SIZE = 8 * DOT;
-const TEXT_SIZE = 32;
+/** One dot of the text: 5 pixels in 2560x1440. */
+const TEXT_DOT = 3.75;
+const TEXT_SIZE = 9 * TEXT_DOT;
+const LINE = 12 * TEXT_DOT;
 const PLATE = 34 * DOT;
 const BAND = 14 * DOT;
 const PANEL = PLATE - BAND - 2 * DOT;
 /** The band and the panel start behind the plate. */
 const TUCKED = 2 * DOT;
-const FACES = { title: ['Card Title', 'fonts/press-start-2p.ttf'], text: ['Card Text', 'fonts/minecraft.ttf'] } as const;
+const FACES = { title: ['Card Title', 'fonts/press-start-2p.ttf'], text: ['Card Text', 'fonts/mojangles.otf'] } as const;
 
-/** Frames of each part, from the start of the card. Nothing bounces: everything slows down into its place. */
+/** Frames of each part, from the start of the card. Nothing bounces but the count of the new horns: everything slows down into its place. */
 const PLATE_IN = { at: 0, frames: 20 };
 const BAND_IN = { at: 7, frames: 24 };
 const PANEL_IN = { at: 16, frames: 22 };
-const TAIL_IN = { at: 30, every: 4 };
 const OUT = 20;
 
 const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
@@ -28,7 +33,7 @@ const leave = Easing.bezier(0.6, 0, 0.9, 0.4);
 const dots = (pixels: number) => Math.round(pixels / DOT) * DOT;
 
 /** The fonts are not in Git: see README.md. */
-const useFonts = () => {
+export const useFonts = () => {
   const [handle] = useState(() => delayRender('Loading the fonts of the cards'));
   useEffect(() => {
     Promise.all(Object.values(FACES).map(([family, file]) => new FontFace(family, `url(${staticFile(file)})`).load()))
@@ -53,7 +58,7 @@ export const ChangeCard: React.FC<{ change: Change; frames: number }> = ({ chang
   const part = ({ at, frames: length }: { at: number; frames: number }) => interpolate(frame, [at, at + length], [0, 1], { ...clamp, easing: settle });
   const gone = interpolate(frame, [frames - OUT, frames], [0, 1], { ...clamp, easing: leave });
   const band = titleWidth(change.title) + 11 * DOT;
-  const panel = 118 * DOT;
+  const panel = 151 * DOT;
   const slide = (1 - part(PLATE_IN) + gone) * -(PLATE + panel + 120);
   return (
     <div style={{ position: 'absolute', left: 72, top: 78, transform: `translateX(${dots(slide)}px)`, filter: 'drop-shadow(0 10px 18px rgba(0, 0, 0, 0.45))' }}>
@@ -84,14 +89,6 @@ const Band: React.FC<{ title: string; width: number; open: number }> = ({ title,
   </div>
 );
 
-/** Steps at the end of the panel, from the left in dots. */
-const TAIL = [
-  { x: 0, y: 12 },
-  { x: 6, y: 6 },
-  { x: 12, y: 0 },
-  { x: 12, y: 12 },
-];
-
 const Panel: React.FC<{ lines: string[]; width: number; open: number; frame: number }> = ({ lines, width, open, frame }) => {
   const background = 'rgba(24, 20, 19, 0.86)';
   return (
@@ -103,11 +100,13 @@ const Panel: React.FC<{ lines: string[]; width: number; open: number; frame: num
             style={{
               position: 'absolute',
               left: TUCKED + 4 * DOT,
-              top: 3 * DOT + index * 42 - 1,
+              top: 4 * TEXT_DOT + index * LINE,
               font: `${TEXT_SIZE}px/${TEXT_SIZE}px "${FACES.text[0]}"`,
+              // The space of this file has 2.5 dots, and the one of the game 4
+              wordSpacing: 1.5 * TEXT_DOT,
               whiteSpace: 'pre',
               color: '#ffffff',
-              textShadow: '4px 4px 0 #3a3230',
+              textShadow: `${TEXT_DOT}px ${TEXT_DOT}px 0 #3a3230`,
               opacity: interpolate(frame, [PANEL_IN.at + 6 + index * 5, PANEL_IN.at + 18 + index * 5], [0, 1], clamp),
             }}
           >
@@ -115,20 +114,6 @@ const Panel: React.FC<{ lines: string[]; width: number; open: number; frame: num
           </div>
         ))}
       </div>
-      {TAIL.map(({ x, y }, index) => (
-        <div
-          key={index}
-          style={{
-            position: 'absolute',
-            left: width + x * DOT,
-            top: PANEL - 18 * DOT + y * DOT,
-            width: 6 * DOT,
-            height: 6 * DOT,
-            background,
-            visibility: frame >= TAIL_IN.at + index * TAIL_IN.every ? 'visible' : 'hidden',
-          }}
-        />
-      ))}
     </div>
   );
 };
@@ -142,7 +127,7 @@ const Plate: React.FC<{ icons: string[]; frame: number; frames: number }> = ({ i
     </>
   );
   return (
-    <div style={{ position: 'absolute', width: PLATE, height: PLATE }}>
+    <div style={{ position: 'absolute', width: PLATE, height: PLATE, ...(icons[0] === 'count' && kick(frame)) }}>
       <svg width={PLATE} height={PLATE} viewBox="0 0 34 34" shapeRendering="crispEdges" style={{ position: 'absolute' }}>
         {box(0, 1, '#000000')}
         {box(1, 1, '#c98a2b')}
@@ -150,7 +135,7 @@ const Plate: React.FC<{ icons: string[]; frame: number; frames: number }> = ({ i
         {box(2, 0, '#000000')}
         {box(3, 0, '#2a2422')}
       </svg>
-      {icons.map((icon, index) => (
+      {icons[0] === 'count' ? <CountIcon frame={frame} dot={DOT} /> : icons.map((icon, index) => (
         <Icon key={icon} icon={icon} frame={frame} from={index === 0 ? -99 : (frames * index) / icons.length} to={index === icons.length - 1 ? frames + 99 : (frames * (index + 1)) / icons.length} />
       ))}
     </div>
@@ -164,10 +149,9 @@ const Icon: React.FC<{ icon: string; frame: number; from: number; to: number }> 
   if (frame < from || frame >= to) return null;
   const width = Math.min(interpolate(frame, [from, from + SWAP], [0, 1], { ...clamp, easing: settle }), interpolate(frame, [to - SWAP, to], [1, 0], clamp));
   const light = interpolate(frame, [from, from + 26], [1.9, 1], clamp);
-  return (
-    <Img
-      src={staticFile(`icons/${icon}.png`)}
-      style={{ position: 'absolute', left: 5 * DOT, top: 5 * DOT, width: 24 * DOT, height: 24 * DOT, transform: `scaleX(${width})`, filter: `brightness(${light})` }}
-    />
-  );
+  const style: React.CSSProperties = { position: 'absolute', left: 5 * DOT, top: 5 * DOT, width: 24 * DOT, height: 24 * DOT, transform: `scaleX(${width})`, filter: `brightness(${light})` };
+  // Up to the frame
+  const Drawing = icon === 'doppler' ? DopplerIcon : icon === 'glow' ? GlowIcon : null;
+  if (Drawing) return <div style={{ ...style, left: 3 * DOT, top: 3 * DOT, width: CELLS * DOT, height: CELLS * DOT }}><Drawing /></div>;
+  return <Img src={staticFile(`icons/${icon}.png`)} style={style} />;
 };
