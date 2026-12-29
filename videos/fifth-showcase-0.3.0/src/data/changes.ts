@@ -4,16 +4,30 @@ export interface Change {
   title: string;
   /** Two short lines for the player. */
   lines: [string, string];
-  /** Files in public/icons/, one after the other. */
+  /** Files in public/icons/, one after the other, or `doppler`, `count` or `glow`, which are drawn. */
   icons: string[];
   /** Ticks of the music, from the first note. Each card comes in with a shot of the camera and leaves before the next one. */
   from: number;
   to: number;
 }
 
+/** Ticks of the music: three short notes and three long ones, one for each horn. See CountIcon.tsx and HornDisplay.tsx. */
+export const NEW_HORNS = { from: 712, to: 892, hops: [736, 739, 742], hits: [745, 757, 769] };
+
+/** Ticks of the music, and where each horn of the row twinkles once it is new: see GlowUp.tsx. */
+export const GLOW_UP = {
+  from: 903,
+  to: 1033,
+  horns: [
+    { along: 0.16, top: 653 },
+    { along: 0.41, top: 588 },
+    { along: 0.9, top: 618 },
+  ],
+};
+
 export const CHANGES: Change[] = [
   {
-    // The crescendo after the first theme
+    // The crescendo after the first theme, with the tuning screen under it: see TuningPanel.tsx
     title: 'PERFECT PITCH',
     lines: ['Tune any horn to 25 notes and 4 chords,', 'then quill it with your redstone signal.'],
     icons: ['wrench'],
@@ -24,7 +38,7 @@ export const CHANGES: Change[] = [
     // The whole orchestra
     title: 'DOPPLER EFFECT',
     lines: ['Horns rise in pitch as they race toward you', 'and drop as they speed away.'],
-    icons: ['diesel_train_horn'],
+    icons: ['doppler'],
     from: 554,
     to: 690,
   },
@@ -32,17 +46,17 @@ export const CHANGES: Change[] = [
     // The call of the horns, at 713
     title: 'NEW HORNS',
     lines: ['Two grand steam whistles and the Jericho', 'Siren, which can wail with your airspeed.'],
-    icons: ['ocean_liner_whistle', 'british_whistle', 'jericho_siren'],
-    from: 712,
-    to: 892,
+    icons: ['count'],
+    from: NEW_HORNS.from,
+    to: NEW_HORNS.to,
   },
   {
-    // The gentle theme
+    // The gentle theme, with the horns under it: see GlowUp.tsx
     title: 'GLOW UP',
     lines: ['All 12 original horns are back with remade', 'models, textures and moving parts.'],
-    icons: ['truck_airhorn_old', 'truck_airhorn'],
-    from: 903,
-    to: 1026,
+    icons: ['glow'],
+    from: GLOW_UP.from,
+    to: GLOW_UP.to,
   },
   {
     // Loud again

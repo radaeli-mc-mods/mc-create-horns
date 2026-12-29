@@ -10,3 +10,8 @@ public/fonts/
 public/icons/grass_block.png
 # Exported from Blockbench: see README.md
 public/anim/
+public/turns/
+# Has a texture of Create: see README.md
+public/glow-up/
+# Pieces of the recordings, and stand-in sounds: see README.md
+public/short/

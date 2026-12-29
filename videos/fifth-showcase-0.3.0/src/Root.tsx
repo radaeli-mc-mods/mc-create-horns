@@ -2,6 +2,7 @@ import React from 'react';
 import { Composition, Still } from 'remotion';
 import { Clip } from './components/Clip';
 import { OPENING_FRAMES, Opening, SIZES } from './components/Opening';
+import { SHORT_FRAMES, SHORT_SIZE, Short } from './components/Short';
 import { SHOWCASE_FRAMES, Showcase } from './components/Showcase';
 import { TITLE_INTRO_FRAMES, TitleIntro } from './components/TitleIntro';
 import { VersionText, versionSize } from './components/VersionText';
@@ -10,6 +11,7 @@ import { SCRIPTS, introFrames, musicFrames } from './scripts';
 
 export const Root: React.FC = () => (
   <>
+    <Composition id="Short" component={Short} durationInFrames={SHORT_FRAMES} fps={FPS} {...SHORT_SIZE} />
     {SCRIPTS.map((script) => (
       <Composition
         key={script.id}
@@ -25,11 +27,11 @@ export const Root: React.FC = () => (
     <Composition
       id="Showcase"
       component={Showcase}
-      defaultProps={{ take: 'showcase' }}
+      defaultProps={{ take: 'movement-1440p' }}
       durationInFrames={SHOWCASE_FRAMES}
       fps={FPS}
-      width={WIDTH}
-      height={HEIGHT}
+      width={2560}
+      height={1440}
     />
     <Composition
       id="Opening"

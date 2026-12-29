@@ -1,6 +1,6 @@
 """Builds the sound of the intros: three ways to tune up with one or two horns of the mod, and the taps of the baton.
 
-Run in videos/release-0.3.0, with numpy and ffmpeg: python scripts/make-intro-sounds.py
+Run in videos/fifth-showcase-0.3.0, with numpy and ffmpeg: python scripts/make-intro-sounds.py
 The times have to match src/scripts.ts.
 """
 import subprocess
