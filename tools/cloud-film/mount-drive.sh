@@ -2,7 +2,7 @@
 # Mounts Google Drive on a machine, so that save.sh can write to it. Runs on the computer, in WSL.
 # Usage: mount-drive.sh <session>
 # For a machine that the Colab connector of Claude opened, COLAB_URL and COLAB_TOKEN are the ones that it gave.
-# The first time, open the address that it shows, and allow everything. After that Google remembers it.
+# Each new machine needs the access once: open the address that it shows, allow everything, and run it again.
 set -uo pipefail
 session=${1:?Usage: mount-drive.sh <session>}
 export PATH="$HOME/.local/bin:$HOME/google-cloud-sdk/bin:$PATH" COLUMNS=150
@@ -32,6 +32,6 @@ for try in 1 2 3 4; do
     if grep -q 'https://accounts' "$out"; then break; fi
     echo "Try $try failed: $(tr -d '\r' < "$out" | grep -E 'Error|error|exit' | tail -1 | cut -c1-120)"
 done
-echo "Google Drive is not mounted. If this is the first time, allow the access here and run this again:"
+echo "Google Drive is not mounted. Allow the access here, all of it, and run this again:"
 grep -aoE 'https://accounts[^[:space:]]+' "$out" | head -1
 exit 1

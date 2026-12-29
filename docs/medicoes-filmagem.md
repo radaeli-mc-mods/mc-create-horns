@@ -44,6 +44,7 @@ Colab ([tools/cloud-film](../tools/cloud-film/README.md)). Toda medição nova e
 | 28/12 | L4 (outra) | inteiro | 4K | NVENC | direta | 25.128 | 1.315 s | 19,1 | 22,9 GB |
 | 28/12 | L4 (outra) | trecho | 4K | NVENC | PBO | 597 | **17 s** | **35,1** | 352 MB |
 | 28/12 | L4 (terceira) | trecho | 4K | NVENC | PBO | 597 | 17 s | 35,1 | 352 MB |
+| 29/12 | L4 (quarta) | inteiro | 4K | NVENC | PBO | 25.128 | **752 s** | **33,4** | 22,9 GB |
 | 28/12 | PC | trecho | 1080p | x264 | direta | 597 | 14 s | 42,6 | 90 MB |
 | 28/12 | PC | trecho | 1080p | x264 | PBO | 597 | 9 s | 66,3 | |
 | 28/12 | PC | trecho | 4K | x264 | direta | 597 | 82 s | 7,3 | 377 MB |
@@ -67,7 +68,7 @@ sem o jogo, ele faz uns 6 q/s em 4K (40 quadros em 7,0 s), e a conversão de cor
 | PC | x264 | direta | ~57 min | 25.128 / 7,3, medido em outro trecho |
 | L4 | x264 | direta | ~33 min | 25.128 x 47 / 597 |
 | L4 | NVENC | direta | ~22 min | 25.128 x 31 / 597. Confirmado: 21 min 55 s |
-| L4 | NVENC | PBO | ~12 min | 25.128 x 17 / 597 |
+| L4 | NVENC | PBO | ~12 min | 25.128 x 17 / 597. Confirmado: 12 min 32 s |
 
 ## Uso das máquinas durante a filmagem
 
@@ -120,6 +121,19 @@ Com PBO, a ordem e a contagem dos quadros são as mesmas. O fim natural do clipe
 pode deixar o **último** quadro com o mundo do lado de fora: o servidor devolve o jogador um instante antes de a filmagem
 fechar. Aconteceu nos dois testes rápidos em 1080p, e não em 4K.
 
+## Tocar o filme no PC
+
+O 4K inteiro (HEVC, yuv444p, 438 Mbps) parece câmera lenta no PC, mas o arquivo está certo: 60 q/s e os mesmos 25.128 quadros do
+1080p. O PC só decodifica uns 28 q/s dele. Para assistir, use uma cópia em yuv420p.
+
+| Arquivo | Trecho decodificado | Tempo | q/s |
+|---|---|---|---|
+| 4K original | 10 s, a partir de 60 s | 21,7 s | ~28 |
+| 1440p, H.264, yuv420p, pela CPU | 6 s, a partir de 300 s | 2,3 s | ~158 |
+
+A cópia 1440p sai do 4K, sem filmar de novo: `h264_amf` com QP 16, em três partes ao mesmo tempo, 9 min 19 s, 4,2 GB com som.
+SSIM de 0,993 contra o 4K reduzido (2 s, a partir de 300 s).
+
 ## Colab
 
 | O que | Medida |
@@ -132,6 +146,7 @@ fechar. Aconteceu nos dois testes rápidos em 1080p, e não em 4K.
 | Aberturas seguintes, na mesma máquina | ~1,5 min até filmar |
 | Download do 4K inteiro, 8 pedaços de 25 MB por vez, com retomada | ~4 a 4,7 MB/s, com muitas conexões refeitas |
 | Cópia de 352 MB da máquina para o Google Drive | 4 s para copiar e verificar, 15 s para o Drive enviar |
+| Cópia do 4K inteiro (22,9 GB) para o Google Drive | 7 min 39 s até o Drive confirmar o envio. Ler tudo de volta para conferir: 4 min 18 s |
 | Download, melhor caso por conexão | 5,5 MB/s |
 | Download com 8 conexões longas | Travou: 4 de 6,3 GB em 21 min, depois 0,03 MB/s em quase todas |
 

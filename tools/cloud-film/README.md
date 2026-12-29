@@ -37,8 +37,8 @@ colab --auth=adc stop -s film
 ```
 
 Do not leave out `flush_and_unmount`: Drive sends the film in the background, and what it has not sent goes away with the
-machine. The first `mount-drive.sh` shows an address where the owner of the Drive
-has to allow the access, all of it. Later ones use the same permission.
+machine. For each new machine `mount-drive.sh` shows an address where the
+owner of the Drive has to allow the access, all of it. Then run it again.
 
 `200` stops the clip after that many ticks; leave it out for the whole clip. `colab usage` shows the units left.
 
