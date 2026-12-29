@@ -91,7 +91,7 @@ public final class ClipStage {
     }
 
     /** Only for horns of one block. */
-    static HornBlockEntity horn(ServerLevel level, HornDefinition horn, BlockPos pos, Direction facing) {
+    public static HornBlockEntity horn(ServerLevel level, HornDefinition horn, BlockPos pos, Direction facing) {
         level.setBlock(pos, ModBlocks.get(horn).defaultBlockState().setValue(HornBlock.FACING, facing), Block.UPDATE_ALL);
         return (HornBlockEntity) level.getBlockEntity(pos);
     }

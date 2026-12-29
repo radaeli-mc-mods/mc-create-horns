@@ -21,12 +21,13 @@ singleplayer world with cheats:
 | 9 | 1.21.1 | `/showcase play bike_bell_outro` | Bike Bell rung in hand |
 | 10 | 1.21.1 | `/showcase play fifth_symphony` | The opening of Beethoven's Fifth on 14 horns in a concert hall, conducted by the player |
 | 11 | 1.21.1 | `/showcase play fifth_symphony_movement` | The whole first movement on 126 horns of 13 kinds, from a false start to a bow: 6 min 59 s |
+| 11 | 1.21.1 | `/showcase play fifth_symphony_tuning` | The tuning screen of that false start, on the same ticks, to lay over it |
 
 `/showcase release <scene>` plays every shot of a scene in a row. `/showcase stop` ends the current one, and
 `/showcase list` shows them all.
 
 The picture is black while the stage is built; the clip starts when it opens and ends when it goes black again. Do not
-move the mouse in the middle: the clips of scene 4 use it. The position, inventory and options of the player come back
+move the mouse in the middle: the clips of the tuning screen use it. The position, inventory and options of the player come back
 at the end.
 
 `fifth_symphony_movement` opens with a false start: a Scooter Beep two steps too low spoils the first notes, the conductor
@@ -34,6 +35,10 @@ walks to it, tunes it with the Wrench and goes back to the podium. The first not
 the tuning until all the horns are on the screen, 16 s into the music, it is one shot. After the last chord the camera comes
 down from the wall of horns to the eyes of the conductor, who turns, puts the sticks away and bows. Then nothing moves for
 5 s, for the title of the video.
+
+`fifth_symphony_tuning` shows only the tuning screen of that horn, with every choice on the tick it has in the movement. At
+2560 x 1440 the panel is three quarters of the picture wide. For the musical names, set `advancedTuningPanel = true` in
+`create_horns-client.toml` before.
 
 On 1.21.1 the player is called `Radaeli` and wears the skin in `textures/entity/player/radaeli.png` of the showcase, which
 needs no account (`ShowcaseSkin`). The conductor wears it too.
@@ -87,7 +92,7 @@ The heavy shaders cost much the same at any size here, so the concert only gets 
 
 The sound comes from another rehearsal, at normal speed. Turn the shaders off in `config/iris.properties` for it and keep the
 picture small, because a horn waits for the next picture to start: a slow game plays out of time. Set `ALSOFT_CONF` to the
-full path of `videos/release-0.3.0/scripts/alsoft-wave.ini`: OpenAL writes it to `runs/film/sound.wav`, from the start of
+full path of `videos/fifth-showcase-0.3.0/scripts/alsoft-wave.ini`: OpenAL writes it to `runs/film/sound.wav`, from the start of
 the game. The log has the time of each horn after the picture opened, and the film starts 50 ms after that.
 
 ## Writing one

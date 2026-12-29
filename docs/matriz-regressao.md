@@ -74,6 +74,7 @@ A contraption é conferida com o Flywheel ligado no Fabric e desligado no Forge:
 | `VIS-CLIPS` | `studio/ReleaseClipsTest` | Takes do roteiro 0.3.0 sem veículos: um comando para cada, duração, palco e alcance |
 | `VIS-CLIPS` | `studio/SymphonyClipTest` | Quinta Sinfonia: afinação de cada buzina, melodia, duração e lugar no salão |
 | `VIS-CLIPS` | `studio/MovementClipTest` | Primeiro movimento inteiro: afinação, notas sem sobreposição, lugares, gestos do maestro e planos da câmera |
+| `VIS-CLIPS` | `studio/PreludeTest` | Prelúdio: gestos e caminho do maestro, câmera e tela de afinação com as mesmas notas nos mesmos ticks |
 | `VIS-CLIPS` | `studio/AudienceTest` | Plateia: fileiras em níveis, lotação mínima e proporção de villagers, mobs pacíficos e hostis |
 | `VIS-TANK` | `studio/WaterTankBuilderTest` | Tanque de vidro de 10 × 10 × 10, interior de água-fonte e reconstrução confinada ao volume |
 | `NET-07`, `CLI-01`..`CLI-05`, `VIS-01`..`VIS-04` | `client/ClientAudioAndVisualTest` | Áudio, abafamento, culling, animadores, partículas e shake (+ revisão `CLI-02`/`VIS-02`) |
