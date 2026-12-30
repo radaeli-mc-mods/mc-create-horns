@@ -1,0 +1,12 @@
+node_modules/
+out/
+.remotion/
+# Made by scripts/make-cut.py from the recording
+public/footage/*
+!public/footage/.gitkeep
+# Copies of what ../fifth-showcase-0.3.0 leaves out of Git, for the reasons in its .gitignore
+public/fonts/
+public/icons/grass_block.png
+public/anim/
+public/turns/
+public/glow-up/

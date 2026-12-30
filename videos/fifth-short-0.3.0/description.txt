@@ -1,0 +1,17 @@
+Create: Horns & Whistles 0.3.0 is out!
+
+Modrinth: https://modrinth.com/mod/create-horns-n-whistles
+CurseForge: https://www.curseforge.com/minecraft/mc-mods/create-horns-whistles
+
+- 3 new horns: Ocean Liner Whistle, British Twin Whistle and Jericho Siren
+- Tuning screen with 25 notes, chords and blast styles
+- Doppler effect
+- New models and sounds for the 12 old horns
+- Minecraft 1.20.1 on Forge and Fabric
+
+Thanks so much for all the feedback on the first video! A lot of this update came from your comments.
+
+The music is Beethoven's 5th, played in game with 126 horns.
+Font: Mojangles by Olek Molek
+
+#minecraft #createmod
