@@ -12,6 +12,10 @@
     "projectId": "1879662",
     "releaseType": "auto"
   },
+  "modrinth": {
+    "projectId": "awsrsQfj",
+    "environment": "client_and_server"
+  },
   "targets": [
     {
       "id": "neoforge-1.21.1",
