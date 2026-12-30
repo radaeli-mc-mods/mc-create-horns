@@ -1,0 +1,13 @@
+{
+  "ticks": "Ticks of the clip in the game. The first note of the movement is on 358. Every part starts on a cut of the camera or in another shot.",
+  "sound": "Ticks from the start of a part until its sound comes. Until then the one before it goes on.",
+  "until": "Ticks after the end of a part when its sound stops, if that is before the next one comes.",
+  "parts": [
+    { "name": "False start", "from": 8, "to": 72, "sound": 0 },
+    { "name": "Tuning", "from": 100, "to": 206, "sound": 0 },
+    { "name": "Theme", "from": 334, "to": 429, "sound": 0, "until": 6 },
+    { "name": "Rise", "from": 677, "to": 957, "sound": 9 },
+    { "name": "Orchestra", "from": 1005, "to": 1389, "sound": 2 },
+    { "name": "Last chords", "from": 7981, "to": 8229, "sound": 2 }
+  ]
+}

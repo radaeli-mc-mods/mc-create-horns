@@ -6,6 +6,12 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["--prefix", "videos/fifth-showcase-0.3.0", "run", "studio", "--", "--port=3123", "--no-open"],
       "port": 3123
+    },
+    {
+      "name": "remotion-short",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "videos/fifth-short-0.3.0", "run", "studio", "--", "--port=3124", "--no-open"],
+      "port": 3124
     }
   ]
 }
