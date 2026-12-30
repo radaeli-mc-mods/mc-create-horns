@@ -90,6 +90,8 @@ The heavy shaders cost much the same at any size here, so the concert only gets 
 
 `-Pfrom=8054` leaves out what comes before a tick, to rehearse one shot: use the first tick of it.
 
+`-Pempty` leaves the conductor out of `fifth_symphony_movement`, for a picture of the hall with the same camera, such as a thumbnail.
+
 The sound comes from another rehearsal, at normal speed. Turn the shaders off in `config/iris.properties` for it and keep the
 picture small, because a horn waits for the next picture to start: a slow game plays out of time. Set `ALSOFT_CONF` to the
 full path of `videos/fifth-showcase-0.3.0/scripts/alsoft-wave.ini`: OpenAL writes it to `runs/film/sound.wav`, from the start of

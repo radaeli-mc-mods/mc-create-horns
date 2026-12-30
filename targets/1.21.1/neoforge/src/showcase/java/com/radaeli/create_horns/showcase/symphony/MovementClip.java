@@ -26,6 +26,9 @@ public final class MovementClip {
     public static final Clip CLIP = new Clip("fifth_symphony_movement", "The whole first movement of Beethoven's Fifth", 11,
             MovementHall.PLACE, (level, origin) -> MovementHall.placeHorns(level, origin, score().horns()), MovementClip::direct);
 
+    /** The podium stays empty, for a picture of the hall that gets a title over it. */
+    private static final boolean EMPTY = Boolean.getBoolean("create_horns_showcase.empty");
+
     private static MovementScore score;
 
     private MovementClip() {}
@@ -67,7 +70,7 @@ public final class MovementClip {
         Prelude prelude = new Prelude(baton, podium, MovementHall.tuner(sour));
         int end = LEAD + music.ticks();
         Finale finale = new Finale(baton, podium, music.ticks());
-        take.cue(0, mc -> Conductor.enter(mc, time -> time < end ? prelude.at(time) : finale.at(time - end)));
+        if (!EMPTY) take.cue(0, mc -> Conductor.enter(mc, time -> time < end ? prelude.at(time) : finale.at(time - end)));
         prelude(take, prelude, music, seats);
         for (int step : new int[] {Finale.TURN + 5, Finale.TURN + 14}) step(take, end + step, podium);
         take.server(end + Finale.FACES, (level, player) -> Audience.look(level, podium.add(0, 1.5, 0)));

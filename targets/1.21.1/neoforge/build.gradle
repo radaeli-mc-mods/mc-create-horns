@@ -166,6 +166,7 @@ neoForge {
                 if (project.hasProperty('encoder')) systemProperty 'create_horns_showcase.encoder', project.property('encoder')
                 if (project.hasProperty('live')) systemProperty 'create_horns_showcase.live', 'true'
                 if (project.hasProperty('from')) systemProperty 'create_horns_showcase.from', project.property('from')
+                if (project.hasProperty('empty')) systemProperty 'create_horns_showcase.empty', 'true'
                 if (project.hasProperty('size')) systemProperty 'create_horns_showcase.size', project.property('size')
                 programArguments.addAll '--width', '1920', '--height', '1080', '--quickPlaySingleplayer', 'clips'
             }
