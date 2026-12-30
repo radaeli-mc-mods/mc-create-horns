@@ -49,6 +49,7 @@ final class BlockScenarios {
 
     static void register(HornGameTests suite) {
         suite.add("bl_01_places_on_every_face", h -> placement(new Scene(h)));
+        suite.add("bl_11_follows_the_player_on_floor_and_ceiling", h -> heading(new Scene(h)));
         suite.add("bl_02_two_block_horns_need_room", h -> largePlacement(new Scene(h)));
         suite.add("bl_03_two_block_horn_is_one", h -> largeAsOne(new Scene(h)));
         suite.add("bl_04_click_cooldown", h -> clicks(new Scene(h)));
@@ -89,6 +90,28 @@ final class BlockScenarios {
                 that(HornsApi.isActive(s.level, source), what + " does not sound");
                 s.set(pos, Blocks.AIR.defaultBlockState());
                 that(!HornsApi.isActive(s.level, source), what + " sounds after it is gone");
+            }
+        }
+        s.end();
+    }
+
+    private static void heading(Scene s) {
+        TestPlayer player = s.player(1, 1, 1);
+        BlockPos stone = s.at(8, 6, 8);
+        s.set(stone, Blocks.STONE.defaultBlockState());
+        for (HornDefinition horn : HornRegistry.all()) {
+            if (horn.multiblock() != HornMultiblock.SINGLE) continue;
+            player.hold(InteractionHand.MAIN_HAND, item(horn));
+            player.entity.setShiftKeyDown(true);
+            for (Direction look : Direction.Plane.HORIZONTAL) for (Direction face : Direction.values()) {
+                String what = horn.id() + " on " + face + " looking " + look;
+                BlockPos pos = stone.relative(face);
+                player.entity.setYRot(look.toYRot());
+                that(player.use(stone, face).consumesAction(), what + " was not placed");
+                BlockState state = s.level.getBlockState(pos);
+                equal(face, state.getValue(HornBlock.FACING), what);
+                equal(face.getAxis().isVertical() ? look : Direction.NORTH, state.getValue(HornBlock.HEADING), what);
+                s.set(pos, Blocks.AIR.defaultBlockState());
             }
         }
         s.end();

@@ -3,16 +3,16 @@ package com.radaeli.create_horns.client.render;
 import java.util.List;
 
 import org.jetbrains.annotations.Nullable;
+import org.joml.Matrix3f;
+import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.Vec3;
 
 import com.simibubi.create.content.kinetics.steamEngine.SteamJetParticleData;
@@ -27,6 +27,7 @@ import com.radaeli.create_horns.api.PositionResolvers;
 import com.radaeli.create_horns.client.anim.HornAnimator;
 import com.radaeli.create_horns.client.anim.HornAnimators;
 import com.radaeli.create_horns.config.HornsClientConfig;
+import com.radaeli.create_horns.content.HornOrientation;
 
 /**
  * Horn particles from the rig's emitter points (rotated by the horn's facing, or by the resolver's forward
@@ -404,27 +405,18 @@ public final class HornParticles {
     static @Nullable Quaternionf orientation(ClientLevel level, HornSource source) {
         if (HornSource.BLOCK.equals(source.kind()) && level.isLoaded(source.pos())) {
             BlockState state = level.getBlockState(source.pos());
-            Direction facing = state.hasProperty(BlockStateProperties.FACING) ? state.getValue(BlockStateProperties.FACING)
-                    : state.hasProperty(BlockStateProperties.HORIZONTAL_FACING) ? state.getValue(BlockStateProperties.HORIZONTAL_FACING) : null;
-            if (facing != null) return facingRotation(facing);
+            if (HornOrientation.mouth(state) != null) return HornPartials.facing(state, new Matrix4f()).getNormalizedRotation(new Quaternionf());
         }
         if (HornSource.ENTITY.equals(source.kind())) return null; // handheld: no rig in the world
         PositionResolver resolver = PositionResolvers.get(source.kind());
         Vec3 forward = resolver == null ? null : resolver.forward(level, source);
         if (forward == null || forward.lengthSqr() < 1e-6) return null;
+        Vec3 top = resolver.top(level, source);
+        if (top != null) {
+            Vec3 right = forward.cross(top);
+            return new Quaternionf().setFromNormalized(new Matrix3f(right.toVector3f(), top.toVector3f(), forward.reverse().toVector3f()));
+        }
         return new Quaternionf().rotationTo(0, 0, -1, (float) forward.x, (float) forward.y, (float) forward.z);
-    }
-
-    static Quaternionf facingRotation(Direction facing) {
-        Quaternionf q = new Quaternionf();
-        return switch (facing) {
-            case EAST -> q.rotationY((float) Math.toRadians(-90));
-            case SOUTH -> q.rotationY((float) Math.toRadians(-180));
-            case WEST -> q.rotationY((float) Math.toRadians(-270));
-            case UP -> q.rotationX((float) Math.toRadians(90));
-            case DOWN -> q.rotationX((float) Math.toRadians(-90));
-            default -> q;
-        };
     }
 
     /** Emitter helper: positions relative to the horn's block centre, rotated to the world. */

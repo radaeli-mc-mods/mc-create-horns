@@ -1,6 +1,7 @@
 package com.radaeli.create_horns.compat.create;
 
 import java.util.UUID;
+import java.util.function.Function;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -23,6 +24,7 @@ import com.radaeli.create_horns.api.HornClientState;
 import com.radaeli.create_horns.api.HornSource;
 import com.radaeli.create_horns.api.HornStateHolder;
 import com.radaeli.create_horns.api.PositionResolver;
+import com.radaeli.create_horns.content.HornOrientation;
 
 /**
  * Resolves horns carried by Create contraptions and train carriages to the moving block's world position, on
@@ -73,13 +75,19 @@ final class ContraptionHornResolver implements PositionResolver {
 
     @Override
     public @Nullable Vec3 forward(Level level, HornSource source) {
+        return direction(level, source, HornOrientation::mouth);
+    }
+
+    @Override
+    public @Nullable Vec3 top(Level level, HornSource source) {
+        return direction(level, source, HornOrientation::top);
+    }
+
+    private static @Nullable Vec3 direction(Level level, HornSource source, Function<BlockState, Direction> local) {
         AbstractContraptionEntity entity = ContraptionHorns.entity(level, source);
         StructureBlockInfo info = entity == null ? null : ContraptionHorns.blockInfo(entity, source.pos());
-        if (info == null) return null;
-        BlockState state = info.state();
-        Direction facing = state.hasProperty(BlockStateProperties.FACING) ? state.getValue(BlockStateProperties.FACING)
-                : state.hasProperty(BlockStateProperties.HORIZONTAL_FACING) ? state.getValue(BlockStateProperties.HORIZONTAL_FACING) : null;
-        return facing == null ? null : entity.applyRotation(Vec3.atLowerCornerOf(facing.getNormal()), 1f).normalize();
+        Direction direction = info == null ? null : local.apply(info.state());
+        return direction == null ? null : entity.applyRotation(Vec3.atLowerCornerOf(direction.getNormal()), 1f).normalize();
     }
 
     @Override

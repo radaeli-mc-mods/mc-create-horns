@@ -17,6 +17,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.Vec3;
 
+import com.radaeli.create_horns.content.HornOrientation;
+
 /** Registration hook for {@link PositionResolver}s, keyed by {@link HornSource#kind()}. */
 public final class PositionResolvers {
     private static final Map<ResourceLocation, PositionResolver> RESOLVERS = new ConcurrentHashMap<>();
@@ -98,8 +100,7 @@ public final class PositionResolvers {
         public @Nullable Vec3 forward(Level level, HornSource source) {
             if (!level.isLoaded(source.pos())) return null;
             BlockState state = level.getBlockState(source.pos());
-            Direction facing = state.hasProperty(BlockStateProperties.FACING) ? state.getValue(BlockStateProperties.FACING)
-                    : state.hasProperty(BlockStateProperties.HORIZONTAL_FACING) ? state.getValue(BlockStateProperties.HORIZONTAL_FACING) : null;
+            Direction facing = HornOrientation.mouth(state);
             return facing == null ? null : Vec3.atLowerCornerOf(facing.getNormal());
         }
 

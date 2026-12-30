@@ -57,6 +57,14 @@ public interface PositionResolver {
     }
 
     /**
+     * Unit vector the top of the horn's north-facing model points to, square to {@link #forward}, for particles that leave
+     * it away from its axis; {@code null} if unknown.
+     */
+    default @Nullable Vec3 top(Level level, HornSource source) {
+        return null;
+    }
+
+    /**
      * Speed in blocks per second that the source moves at towards where its mouth points; negative backwards, 0 if
      * unknown. The same measure as the Velocity Sensor of Create Aeronautics: the axis tilts with the vehicle, so a dive
      * counts in full.
