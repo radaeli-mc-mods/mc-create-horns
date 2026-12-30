@@ -96,6 +96,7 @@ class BlockAndPersistenceTest {
                     when(ctx.getLevel()).thenReturn(world.level());
                     when(ctx.getClickedPos()).thenReturn(pos);
                     when(ctx.getClickedFace()).thenReturn(face);
+                    when(ctx.getHorizontalDirection()).thenReturn(Direction.EAST);
 
                     BlockState placed = block.getStateForPlacement(ctx);
                     assertNotNull(placed);

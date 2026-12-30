@@ -21,6 +21,17 @@ public final class HornShapes {
         return map;
     }
 
+    /** By heading, then by facing: on a floor or ceiling the horn also turns around the vertical axis. */
+    public static Map<Direction, Map<Direction, VoxelShape>> allHeadings(VoxelShape north) {
+        Map<Direction, Map<Direction, VoxelShape>> map = new EnumMap<>(Direction.class);
+        for (Direction heading : Direction.Plane.HORIZONTAL) {
+            Map<Direction, VoxelShape> shapes = allDirections(north);
+            for (Direction facing : Direction.Plane.VERTICAL) shapes.put(facing, rotate(shapes.get(facing), heading));
+            map.put(heading, shapes);
+        }
+        return map;
+    }
+
     public static VoxelShape rotate(VoxelShape north, Direction facing) {
         if (facing == Direction.NORTH) return north;
         VoxelShape result = Shapes.empty();

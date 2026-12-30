@@ -1,5 +1,7 @@
 package com.radaeli.create_horns.compat.sable;
 
+import java.util.function.Function;
+
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
@@ -18,6 +20,7 @@ import com.radaeli.create_horns.api.HornClientState;
 import com.radaeli.create_horns.api.HornSource;
 import com.radaeli.create_horns.api.HornStateHolder;
 import com.radaeli.create_horns.api.PositionResolver;
+import com.radaeli.create_horns.content.HornOrientation;
 
 /**
  * A horn block placed inside a Sable sublevel plot. The block entity lives at plot coordinates (far from where
@@ -65,12 +68,19 @@ final class SableHornResolver implements PositionResolver {
 
     @Override
     public @Nullable Vec3 forward(Level level, HornSource source) {
+        return direction(level, source, HornOrientation::mouth);
+    }
+
+    @Override
+    public @Nullable Vec3 top(Level level, HornSource source) {
+        return direction(level, source, HornOrientation::top);
+    }
+
+    private static @Nullable Vec3 direction(Level level, HornSource source, Function<BlockState, Direction> local) {
         SubLevel subLevel = subLevel(level, source.pos());
         if (subLevel == null || !level.isLoaded(source.pos())) return null;
-        BlockState state = level.getBlockState(source.pos());
-        Direction facing = state.hasProperty(BlockStateProperties.FACING) ? state.getValue(BlockStateProperties.FACING)
-                : state.hasProperty(BlockStateProperties.HORIZONTAL_FACING) ? state.getValue(BlockStateProperties.HORIZONTAL_FACING) : null;
-        return facing == null ? null : subLevel.logicalPose().transformNormal(Vec3.atLowerCornerOf(facing.getNormal())).normalize();
+        Direction direction = local.apply(level.getBlockState(source.pos()));
+        return direction == null ? null : subLevel.logicalPose().transformNormal(Vec3.atLowerCornerOf(direction.getNormal())).normalize();
     }
 
     @Override

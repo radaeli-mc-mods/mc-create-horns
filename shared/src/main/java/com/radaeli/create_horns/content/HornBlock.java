@@ -33,6 +33,8 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+import com.simibubi.create.api.contraption.transformable.TransformableBlock;
+import com.simibubi.create.content.contraptions.StructureTransform;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
 
 import com.radaeli.create_horns.CreateHorns;
@@ -40,44 +42,52 @@ import com.radaeli.create_horns.api.HornDefinition;
 import com.radaeli.create_horns.api.HornsApi;
 
 /**
- * Tier 1–3 horn: one block, 6-way {@code facing} (the mouth points out of the face it was placed on) and
- * {@code waterlogged}. Right-click sounds it, the Wrench tunes it, sneak-Wrench keeps Create's dismantle.
+ * Tier 1–3 horn: one block, 6-way {@code facing} (the mouth points out of the face it was placed on),
+ * {@code heading} (where the player looked, on a floor or ceiling only) and {@code waterlogged}.
+ * Right-click sounds it, the Wrench tunes it, sneak-Wrench keeps Create's dismantle.
  * Rendered as the baked {@code block/<id>/block} model; moving parts are drawn by the render module.
  */
-public class HornBlock extends HornBlockBase implements EntityBlock, SimpleWaterloggedBlock, IWrenchable {
+public class HornBlock extends HornBlockBase implements EntityBlock, SimpleWaterloggedBlock, IWrenchable, TransformableBlock {
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
+    /** Always north on a wall. North is also how every horn stood before this property existed. */
+    public static final DirectionProperty HEADING = DirectionProperty.create("heading", Direction.Plane.HORIZONTAL);
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
     public static final TagKey<Item> WRENCHES = TagKey.create(Registries.ITEM, CreateHorns.id("wrenches"));
 
-    private final Map<Direction, VoxelShape> shapes;
-    private final Map<Direction, VoxelShape> outlines;
+    /** By heading, then by facing. */
+    private final Map<Direction, Map<Direction, VoxelShape>> shapes;
+    private final Map<Direction, Map<Direction, VoxelShape>> outlines;
 
     public HornBlock(HornDefinition definition, Properties properties) {
         super(definition, properties);
-        this.shapes = HornShapes.allDirections(definition.shapeNorth());
-        this.outlines = HornShapes.allDirections(definition.outlineNorth());
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(WATERLOGGED, false));
+        this.shapes = HornShapes.allHeadings(definition.shapeNorth());
+        this.outlines = HornShapes.allHeadings(definition.outlineNorth());
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(HEADING, Direction.NORTH)
+                .setValue(WATERLOGGED, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, WATERLOGGED);
+        builder.add(FACING, HEADING, WATERLOGGED);
     }
 
     @Override
     public @Nullable BlockState getStateForPlacement(BlockPlaceContext context) {
         boolean water = context.getLevel().getFluidState(context.getClickedPos()).getType() == Fluids.WATER;
-        return defaultBlockState().setValue(FACING, context.getClickedFace()).setValue(WATERLOGGED, water);
+        Direction facing = context.getClickedFace();
+        return defaultBlockState().setValue(FACING, facing)
+                .setValue(HEADING, facing.getAxis().isVertical() ? context.getHorizontalDirection() : Direction.NORTH)
+                .setValue(WATERLOGGED, water);
     }
 
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return outlines.get(state.getValue(FACING));
+        return outlines.get(HornOrientation.heading(state)).get(state.getValue(FACING));
     }
 
     @Override
     public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return shapes.get(state.getValue(FACING));
+        return shapes.get(HornOrientation.heading(state)).get(state.getValue(FACING));
     }
 
     @Override
@@ -94,12 +104,24 @@ public class HornBlock extends HornBlockBase implements EntityBlock, SimpleWater
 
     @Override
     public BlockState rotate(BlockState state, Rotation rotation) {
-        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
+        return pointing(state, rotation.rotate(state.getValue(FACING)), rotation.rotate(HornOrientation.top(state)));
     }
 
     @Override
     public BlockState mirror(BlockState state, Mirror mirror) {
-        return state.rotate(mirror.getRotation(state.getValue(FACING)));
+        Direction facing = state.getValue(FACING);
+        return state.rotate(mirror.getRotation(facing.getAxis().isVertical() ? HornOrientation.heading(state) : facing));
+    }
+
+    /** A contraption that stopped may have turned the horn around any axis. */
+    @Override
+    public BlockState transform(BlockState state, StructureTransform transform) {
+        if (transform.mirror != null) state = mirror(state, transform.mirror);
+        return pointing(state, transform.rotateFacing(state.getValue(FACING)), transform.rotateFacing(HornOrientation.top(state)));
+    }
+
+    private static BlockState pointing(BlockState state, Direction mouth, Direction top) {
+        return state.setValue(FACING, mouth).setValue(HEADING, HornOrientation.heading(mouth, top));
     }
 
     // --- interaction ---

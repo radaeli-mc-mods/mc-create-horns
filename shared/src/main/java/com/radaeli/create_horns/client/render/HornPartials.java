@@ -13,7 +13,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 
@@ -22,6 +21,7 @@ import com.radaeli.create_horns.api.HornDefinition;
 import com.radaeli.create_horns.api.HornRegistry;
 import com.radaeli.create_horns.client.anim.HornAnimator;
 import com.radaeli.create_horns.client.anim.HornAnimators;
+import com.radaeli.create_horns.content.HornOrientation;
 import com.radaeli.create_horns.content.HornPart;
 import com.radaeli.create_horns.content.LargeHornBlock;
 import com.radaeli.create_horns.registry.HornDefinitions;
@@ -74,14 +74,14 @@ public final class HornPartials {
 
     /**
      * Facing rotation around the block centre, matching the blockstate rotations of north-modeled horns
-     * (east y90, south y180, west y270, up x270, down x90; vanilla rotates by -angle).
+     * (east y90, south y180, west y270, up x270, down x90; vanilla rotates by -angle). On a floor or ceiling the heading
+     * then turns it around the vertical axis.
      */
     public static Matrix4f facing(BlockState state, Matrix4f dest) {
-        Direction facing = state.hasProperty(BlockStateProperties.FACING) ? state.getValue(BlockStateProperties.FACING)
-                : state.hasProperty(BlockStateProperties.HORIZONTAL_FACING) ? state.getValue(BlockStateProperties.HORIZONTAL_FACING)
-                : Direction.NORTH;
+        Direction facing = HornOrientation.mouth(state);
         dest.translation(0.5f, 0.5f, 0.5f);
-        switch (facing) {
+        dest.rotateY((float) Math.toRadians(180 - HornOrientation.heading(state).toYRot()));
+        switch (facing == null ? Direction.NORTH : facing) {
             case EAST -> dest.rotateY((float) Math.toRadians(-90));
             case SOUTH -> dest.rotateY((float) Math.toRadians(-180));
             case WEST -> dest.rotateY((float) Math.toRadians(-270));

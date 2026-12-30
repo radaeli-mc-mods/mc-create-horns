@@ -215,7 +215,7 @@ class ResourceAndRecipeIntegrityTest {
                 if (def.multiblock() == HornMultiblock.TWO_BLOCK) {
                     assertEquals(8, variants.size(), id + " should have 4 facings x 2 parts");
                 } else {
-                    assertEquals(6, variants.size(), id + " should have 6 facings");
+                    assertEquals(12, variants.size(), id + " should have 4 walls + 4 headings on floor and ceiling");
                 }
                 for (var v : variants.entrySet()) {
                     String modelRef = v.getValue().getAsJsonObject().get("model").getAsString();
