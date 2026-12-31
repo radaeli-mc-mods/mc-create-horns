@@ -11,16 +11,18 @@ import {
   useVideoConfig,
   Marker,
 } from 'remotion';
-import { CHANGES, GLOW_UP } from '../data/changes';
+import { CHANGES, GLOW_UP, NEW_HORNS, THANKS } from '../data/changes';
 import { useSeekToMarkers } from '../markers';
 import { FPS, FRAMES_PER_TICK, HEIGHT, WIDTH } from '../music';
 import { ChangeCard } from './ChangeCard';
+import { ConcertStrip } from './ConcertStrip';
 import { BLUR, EndTitle } from './EndTitle';
 import { GlowUp } from './GlowUp';
 import { HornDisplay } from './HornDisplay';
 import { Loaders } from './Loaders';
 import { CUES, PlacedTitle, TITLE_AT } from './Opening';
 import { TUNED_AGAIN, TUNING, TUNING_AGAIN, TUNING_AT, TuningPanel } from './TuningPanel';
+import { Watermark } from './Watermark';
 
 /** Ticks of the clip in the game, from MovementClip and Finale: the first note, the end of the last one, and the title. */
 const FIRST_NOTE = 358;
@@ -31,6 +33,12 @@ const FADE_OUT = 24;
 
 /** Frame of a tick of the music. */
 const at = (tick: number) => (FIRST_NOTE + tick) * FRAMES_PER_TICK;
+
+/** Frames from the first note in which the corner of the watermark has the tuning screen, or the new horns and then the old ones. */
+const CORNER_TAKEN: [number, number][] = [
+  [TUNING_AGAIN.from * FRAMES_PER_TICK, TUNING_AGAIN.to * FRAMES_PER_TICK],
+  [NEW_HORNS.from * FRAMES_PER_TICK, GLOW_UP.to * FRAMES_PER_TICK],
+];
 
 /** Where each part starts, for the markers in the timeline of the Studio. They are not in the video. */
 const STARTS = [
@@ -63,6 +71,12 @@ export const Showcase: React.FC<{ take: string }> = ({ take }) => {
             // The blur takes in the black around the picture, so it grows a little over the edges
             style={{ width: '100%', height: '100%', ...(blur > 0 && { filter: `blur(${18 * unit * blur}px) brightness(${1 - 0.42 * blur})`, transform: `scale(${1 + 0.045 * blur})` }) }}
           />
+          {/* From the first note to the end title, except where its corner is taken */}
+          <Sequence name="Watermark" from={at(0)} durationInFrames={END_TITLE - at(0)}>
+            <Box>
+              <Watermark frames={END_TITLE - at(0)} hidden={CORNER_TAKEN} />
+            </Box>
+          </Sequence>
           <Sequence name="Tuning screen" from={TUNING_AT} durationInFrames={TUNING.frames}>
             <TuningPanel {...TUNING} />
           </Sequence>
@@ -85,6 +99,11 @@ export const Showcase: React.FC<{ take: string }> = ({ take }) => {
               </Sequence>
             );
           })}
+          <Sequence name="Just the concert" from={at(THANKS.concert)} durationInFrames={(THANKS.end - THANKS.concert) * FRAMES_PER_TICK}>
+            <Box>
+              <ConcertStrip frames={(THANKS.end - THANKS.concert) * FRAMES_PER_TICK} />
+            </Box>
+          </Sequence>
           <Sequence name="End" from={END_TITLE}>
             <Box>
               <EndTitle />

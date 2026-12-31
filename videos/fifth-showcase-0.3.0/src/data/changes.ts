@@ -4,7 +4,9 @@ export interface Change {
   title: string;
   /** Two short lines for the player. */
   lines: [string, string];
-  /** Files in public/icons/, one after the other, or `doppler`, `count` or `glow`, which are drawn. */
+  /** Two more lines that take the place of the first ones at a tick of the music. */
+  then?: { at: number; lines: [string, string] };
+  /** Files in public/icons/, one after the other, or `doppler`, `count`, `glow` or `heart`, which are drawn. */
   icons: string[];
   /** Ticks of the music, from the first note. Each card comes in with a shot of the camera and leaves before the next one. */
   from: number;
@@ -24,6 +26,13 @@ export const GLOW_UP = {
     { along: 0.9, top: 618 },
   ],
 };
+
+/**
+ * Ticks of the music: the heart fills on two chords and beats on the next ones, `turn` is
+ * when the text changes, `concert` is when the strip comes in, and the
+ * card leaves at `to`, before the strip does at `end`. See HeartIcon.tsx and ConcertStrip.tsx.
+ */
+export const THANKS = { from: 1165, half: 1177, full: 1189, beats: [1201, 1213, 1225, 1237, 1249, 1261, 1273, 1285, 1297, 1309], turn: 1225, concert: 1249, to: 1329, end: 1341 };
 
 export const CHANGES: Change[] = [
   {
@@ -65,5 +74,14 @@ export const CHANGES: Change[] = [
     icons: ['grass_block'],
     from: 1035,
     to: 1160,
+  },
+  {
+    // Not a change: the end of the changelog. The rest of the video is only the concert
+    title: 'THANK YOU!',
+    lines: ['Thanks so much for playing and for the', 'initial reception.'],
+    then: { at: THANKS.turn, lines: ["That's it for the changelog in this video!", 'You can read the full one on the mod pages.'] },
+    icons: ['heart'],
+    from: THANKS.from,
+    to: THANKS.to,
   },
 ];
