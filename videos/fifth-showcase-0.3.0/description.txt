@@ -1,0 +1,25 @@
+Beethoven's 5th Symphony in Minecraft, played by 126 horns from my mod. It's also the showcase for Create: Horns & Whistles 0.3.0, which is out now!
+
+Modrinth: https://modrinth.com/mod/create-horns-n-whistles
+CurseForge: https://www.curseforge.com/minecraft/mc-mods/create-horns-whistles
+
+What's new in 0.3.0:
+- 3 new horns: Ocean Liner Whistle, British Twin Whistle and Jericho Siren
+- Tuning screen with 25 notes, chords and blast styles
+- Doppler effect
+- New models and sounds for the 12 old horns
+- Minecraft 1.20.1 on Forge and Fabric
+
+The full changelog is on the mod pages.
+
+0:00 Intro
+0:18 Beethoven's 5th starts
+0:37 What's new in 0.3.0
+1:25 Just the concert
+
+Thanks so much for all the feedback on the first video! A lot of this update came from your comments.
+
+The music is the 1st movement of Beethoven's Symphony No. 5, recorded in game.
+Font: Mojangles by Olek Molek
+
+#minecraft #createmod #beethoven
