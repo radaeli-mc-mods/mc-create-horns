@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { Easing, Img, continueRender, delayRender, cancelRender, interpolate, staticFile, useCurrentFrame } from 'remotion';
 import { Change } from '../data/changes';
+import { FRAMES_PER_TICK } from '../music';
 import { CountIcon, kick } from './CountIcon';
 import { CELLS, DopplerIcon } from './DopplerIcon';
 import { GlowIcon } from './GlowIcon';
+import { HeartIcon } from './HeartIcon';
 
 /** One dot of the title font at 48 px. Everything on the card is a multiple of it. */
 const DOT = 6;
@@ -24,6 +26,8 @@ const PLATE_IN = { at: 0, frames: 20 };
 const BAND_IN = { at: 7, frames: 24 };
 const PANEL_IN = { at: 16, frames: 22 };
 const OUT = 20;
+/** Frames in which the first lines go before others take their place. */
+const TURN = 10;
 
 const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
 const settle = Easing.bezier(0.22, 1, 0.36, 1);
@@ -62,7 +66,15 @@ export const ChangeCard: React.FC<{ change: Change; frames: number }> = ({ chang
   const slide = (1 - part(PLATE_IN) + gone) * -(PLATE + panel + 120);
   return (
     <div style={{ position: 'absolute', left: 72, top: 78, transform: `translateX(${dots(slide)}px)`, filter: 'drop-shadow(0 10px 18px rgba(0, 0, 0, 0.45))' }}>
-      <Panel lines={change.lines} width={panel} open={part(PANEL_IN)} frame={frame} />
+      <Panel
+        texts={[
+          { lines: change.lines, at: PANEL_IN.at },
+          ...(change.then ? [{ lines: change.then.lines, at: (change.then.at - change.from) * FRAMES_PER_TICK }] : []),
+        ]}
+        width={panel}
+        open={part(PANEL_IN)}
+        frame={frame}
+      />
       <Band title={change.title} width={band} open={part(BAND_IN)} />
       <Plate icons={change.icons} frame={frame} frames={frames} />
     </div>
@@ -89,12 +101,12 @@ const Band: React.FC<{ title: string; width: number; open: number }> = ({ title,
   </div>
 );
 
-const Panel: React.FC<{ lines: string[]; width: number; open: number; frame: number }> = ({ lines, width, open, frame }) => {
+const Panel: React.FC<{ texts: { lines: string[]; at: number }[]; width: number; open: number; frame: number }> = ({ texts, width, open, frame }) => {
   const background = 'rgba(24, 20, 19, 0.86)';
   return (
     <div style={{ position: 'absolute', left: PLATE - TUCKED, top: DOT + BAND }}>
       <div style={{ position: 'absolute', width, height: dots(PANEL * open), overflow: 'hidden', background }}>
-        {lines.map((line, index) => (
+        {texts.flatMap(({ lines, at }, text) => lines.map((line, index) => (
           <div
             key={line}
             style={{
@@ -107,12 +119,14 @@ const Panel: React.FC<{ lines: string[]; width: number; open: number; frame: num
               whiteSpace: 'pre',
               color: '#ffffff',
               textShadow: `${TEXT_DOT}px ${TEXT_DOT}px 0 #3a3230`,
-              opacity: interpolate(frame, [PANEL_IN.at + 6 + index * 5, PANEL_IN.at + 18 + index * 5], [0, 1], clamp),
+              opacity:
+                interpolate(frame, [at + 6 + index * 5, at + 18 + index * 5], [0, 1], clamp) *
+                (texts[text + 1] ? interpolate(frame, [texts[text + 1].at - TURN, texts[text + 1].at], [1, 0], clamp) : 1),
             }}
           >
             {line}
           </div>
-        ))}
+        )))}
       </div>
     </div>
   );
@@ -151,7 +165,7 @@ const Icon: React.FC<{ icon: string; frame: number; from: number; to: number }> 
   const light = interpolate(frame, [from, from + 26], [1.9, 1], clamp);
   const style: React.CSSProperties = { position: 'absolute', left: 5 * DOT, top: 5 * DOT, width: 24 * DOT, height: 24 * DOT, transform: `scaleX(${width})`, filter: `brightness(${light})` };
   // Up to the frame
-  const Drawing = icon === 'doppler' ? DopplerIcon : icon === 'glow' ? GlowIcon : null;
+  const Drawing = icon === 'doppler' ? DopplerIcon : icon === 'glow' ? GlowIcon : icon === 'heart' ? HeartIcon : null;
   if (Drawing) return <div style={{ ...style, left: 3 * DOT, top: 3 * DOT, width: CELLS * DOT, height: CELLS * DOT }}><Drawing /></div>;
   return <Img src={staticFile(`icons/${icon}.png`)} style={style} />;
 };
