@@ -5,6 +5,12 @@ All notable changes to Create: Horns & Whistles are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this
 project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.2] - 2027-01-01
+
+### Fixed
+
+- The buttons, levers and switches of a Loconautics dashboard can now be bound straight to a horn, with Sneak + Right-Click, like they already could to a piston. It works for every horn, and on either half of the two-block ones.
+
 ## [0.3.1] - 2026-12-30
 
 ### Fixed
