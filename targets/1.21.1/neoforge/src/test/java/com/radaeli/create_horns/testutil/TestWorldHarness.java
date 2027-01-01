@@ -10,6 +10,7 @@ import java.util.UUID;
 import java.util.function.Predicate;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -215,6 +216,23 @@ public final class TestWorldHarness {
         be.setLevel(level);
         blockEntities.put(be.getBlockPos(), be);
         return be;
+    }
+
+    /** Places the block entity of another mod, with its block. */
+    public <T extends BlockEntity> T placeBlockEntity(T be) {
+        setBlock(be.getBlockPos(), be.getBlockState());
+        be.setLevel(level);
+        blockEntities.put(be.getBlockPos(), be);
+        return be;
+    }
+
+    /** Signals come from the blocks around, as in the game, instead of from {@link #setPowered}. */
+    public void useBlockSignals() {
+        when(level.getSignal(any(BlockPos.class), any(Direction.class))).thenCallRealMethod();
+        when(level.getDirectSignal(any(BlockPos.class), any(Direction.class))).thenCallRealMethod();
+        when(level.getDirectSignalTo(any(BlockPos.class))).thenCallRealMethod();
+        when(level.hasNeighborSignal(any(BlockPos.class))).thenCallRealMethod();
+        when(level.getBestNeighborSignal(any(BlockPos.class))).thenCallRealMethod();
     }
 
     public void setWater(BlockPos pos, boolean hasWater) {

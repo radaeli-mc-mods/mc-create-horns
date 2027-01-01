@@ -1,5 +1,6 @@
 // The recipes, loot tables and tags live once, in the format of 1.21.1, in targets/1.21.1/neoforge.
-// This writes them in the format of 1.20.1 with the tags of the loader that applies it.
+// This writes them in the format of 1.20.1 with the tags of the loader that applies it. Data maps are left out: only
+// NeoForge has them, for mods that only exist there.
 import groovy.json.JsonOutput
 import groovy.json.JsonSlurper
 
@@ -27,6 +28,7 @@ abstract class PrepareSharedResources extends DefaultTask {
         from.eachFileRecurse(groovy.io.FileType.FILES) { file ->
             def path = from.toPath().relativize(file.toPath()).toString().replace('\\', '/')
             def (namespace, rest) = path.split('/', 2)
+            if (rest.startsWith('data_maps/')) return
             def folder = FOLDERS.keySet().find { rest.startsWith("${it}/") }
             if (folder == null || !path.endsWith('.json')) throw new GradleException("No rule for data/${path}")
             def json = new JsonSlurper().parse(file, 'UTF-8')

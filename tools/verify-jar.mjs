@@ -173,8 +173,14 @@ export function verify(entries, { minecraft, loader, java, version }) {
   const wrong = old ? /^data\/[^/]+\/(recipe|loot_table|tags\/(block|item))\// : /^data\/[^/]+\/(recipes|loot_tables|tags\/(blocks|items))\//;
   for (const name of entries.keys()) assert(!wrong.test(name), `Data in a folder of another version: ${name}`);
   const pickaxe = json(`data/minecraft/${folders.blocks}/mineable/pickaxe.json`).values;
+  const tagged = json(`data/${MOD_ID}/${folders.blocks}/horns.json`).values;
+  if (!old) {
+    const targets = json('data/loconautics/data_maps/block/redstone_target.json').values;
+    assert.equal(targets[`#${MOD_ID}:horns`]?.kind, 'analog', 'Loconautics panels cannot be bound to the horns');
+  }
   for (const horn of horns) {
     assert(pickaxe.includes(`${MOD_ID}:${horn}`), `No tool breaks ${horn}`);
+    assert(tagged.includes(`${MOD_ID}:${horn}`), `Not in the tag of the horns: ${horn}`);
     assert(json(`data/${MOD_ID}/${folders.loot}/blocks/${horn}.json`).pools.length > 0, `No loot: ${horn}`);
   }
   const tagRule = { neoforge: /^c:[a-z_]+(\/[a-z_]+)?$/, forge: /^forge:[a-z_]+\/[a-z_]+$/, fabric: /^c:([a-z]+_(plates|nuggets|ingots|blocks)|wrenches)$/ }[loader];

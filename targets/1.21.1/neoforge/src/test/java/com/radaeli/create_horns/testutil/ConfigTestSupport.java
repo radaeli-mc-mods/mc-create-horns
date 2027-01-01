@@ -4,6 +4,9 @@ import java.util.function.Consumer;
 
 import com.electronwill.nightconfig.core.CommentedConfig;
 import net.neoforged.fml.config.IConfigSpec;
+import net.neoforged.neoforge.common.ModConfigSpec;
+
+import com.simibubi.create.infrastructure.config.AllConfigs;
 
 import com.radaeli.create_horns.config.HornConfigSpec;
 import com.radaeli.create_horns.config.HornsClientConfig;
@@ -56,6 +59,18 @@ public final class ConfigTestSupport {
         loadDefaults();
     }
 
+    /** The server config of Create, for what reads it, such as the range of a Redstone Link. */
+    public static void loadCreateServerDefaults() {
+        ModConfigSpec spec = AllConfigs.server().specification;
+        CommentedConfig cfg = CommentedConfig.inMemory();
+        spec.correct(cfg);
+        spec.acceptConfig(loaded(cfg));
+    }
+
+    public static void unloadCreateServer() {
+        AllConfigs.server().specification.acceptConfig(null);
+    }
+
     private static CommentedConfig applyDefaults(HornConfigSpec spec) {
         CommentedConfig cfg = CommentedConfig.inMemory();
         spec.spec().correct(cfg);
@@ -64,12 +79,16 @@ public final class ConfigTestSupport {
     }
 
     private static void accept(HornConfigSpec spec, CommentedConfig cfg) {
+        spec.spec().acceptConfig(loaded(cfg));
+    }
+
+    private static IConfigSpec.ILoadedConfig loaded(CommentedConfig cfg) {
         try {
             Class<?> cls = Class.forName("net.neoforged.fml.config.LoadedConfig");
             var ctor = cls.getDeclaredConstructor(CommentedConfig.class, java.nio.file.Path.class,
                     net.neoforged.fml.config.ModConfig.class);
             ctor.setAccessible(true);
-            spec.spec().acceptConfig((IConfigSpec.ILoadedConfig) ctor.newInstance(cfg, null, null));
+            return (IConfigSpec.ILoadedConfig) ctor.newInstance(cfg, null, null);
         } catch (ReflectiveOperationException e) {
             throw new RuntimeException(e);
         }
