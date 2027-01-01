@@ -64,7 +64,7 @@ The horns come in four tiers, from quietest to loudest: **Light**, **Medium**, *
 - **Train whistle:** Horns work like Create's Steam Whistle. Hold your **Sprint** key at the **Train Controls** to sound them. Trains on a schedule also sound them when arriving at a station.
 - **Vehicle horn key:** Hold **`H`** to sound every horn on the vehicle at once. It works at the **Train Controls** of a **Create** train or contraption and from any seat of a **Create Aeronautics** vehicle. You can change the key in the controls menu (**Vehicle Horn**).
 - **Contraption redstone:** Levers, Redstone Contacts, Redstone Blocks, and Redstone Torches on a moving contraption power the horns next to them.
-- **Loconautics:** Horns answer to the **Analog Train Controls**, the boiler whistle controls, and scheduled arrivals.
+- **Loconautics:** Horns answer to the **Analog Train Controls**, the boiler whistle controls, and scheduled arrivals. You can also bind a dashboard button, lever, or switch to a horn: **Sneak + Right-Click** the horn with it, then put it on the dashboard.
 
 ---
 

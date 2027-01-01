@@ -59,6 +59,12 @@ for (const target of TARGETS) {
     recipe.result = old ? { id: 'create_horns:bike_bell' } : { item: 'create_horns:bike_bell' };
     return JSON.stringify(recipe);
   }));
+  refused('a horn outside the tag', /Not in the tag of the horns/, entries => edit(entries, `data/create_horns/tags/${old ? 'blocks' : 'block'}/horns.json`,
+    text => JSON.stringify({ values: JSON.parse(text).values.filter(horn => horn !== 'create_horns:jericho_siren') })));
+  if (!old) {
+    refused('horns that Loconautics panels cannot be bound to', /cannot be bound/, entries =>
+      edit(entries, 'data/loconautics/data_maps/block/redstone_target.json', () => '{"values":{}}'));
+  }
   refused('data in the folder of another version', /folder of another version/, entries =>
     entries.set(`data/create_horns/${old ? 'recipe' : 'recipes'}/extra.json`, Buffer.from('{}')));
   refused('metadata that was not expanded', /Unexpanded|Wrong mod version/, entries => edit(entries, metadata,

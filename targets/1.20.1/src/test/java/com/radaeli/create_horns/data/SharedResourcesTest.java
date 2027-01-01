@@ -67,6 +67,7 @@ class SharedResourcesTest {
     void lootTablesAndTagsOnlyChangeFolder() throws IOException {
         assertEquals(15, files(DATA.resolve("create_horns/loot_tables/blocks")).size());
         for (Map.Entry<String, String> folder : Map.of("create_horns/loot_table", "create_horns/loot_tables", "create_horns/tags/item", "create_horns/tags/items",
+                "create_horns/tags/block", "create_horns/tags/blocks",
                 "minecraft/tags/block", "minecraft/tags/blocks").entrySet()) {
             Set<String> names = files(CANONICAL.resolve(folder.getKey()));
             assertFalse(names.isEmpty());
@@ -82,7 +83,8 @@ class SharedResourcesTest {
         for (String name : files(DATA)) {
             assertTrue(name.matches("[a-z_]+/(recipes|loot_tables|tags/(blocks|items))/.+\\.json"), name);
         }
-        assertEquals(files(CANONICAL).size(), files(DATA).size());
+        // data maps only exist on NeoForge
+        assertEquals(files(CANONICAL).stream().filter(name -> !name.contains("/data_maps/")).count(), files(DATA).size());
     }
 
     private static JsonElement expected(JsonElement value, boolean recipe) {

@@ -1,6 +1,6 @@
 # Matriz de regressão do Create Horns
 
-**Suíte automatizada implementada (mod 0.3.1).** Três targets: NeoForge 1.21.1 com Create 6.0.10, Forge 1.20.1 com Create 6.0.8 e Fabric 1.20.1 com Create Fabric 6.0.8.1. Na 1.21.1, os cenários determinísticos rodam em JUnit 5 via `.\gradlew checkAll`; apenas as verificações perceptivas (`CLI-02` escuta, `VIS-02` captura in-game e `MAO-08` inspeção visual em primeira/terceira pessoa) permanecem como revisão manual complementar.
+**Suíte automatizada implementada (mod 0.3.2).** Três targets: NeoForge 1.21.1 com Create 6.0.10, Forge 1.20.1 com Create 6.0.8 e Fabric 1.20.1 com Create Fabric 6.0.8.1. Na 1.21.1, os cenários determinísticos rodam em JUnit 5 via `.\gradlew checkAll`; apenas as verificações perceptivas (`CLI-02` escuta, `VIS-02` captura in-game e `MAO-08` inspeção visual em primeira/terceira pessoa) permanecem como revisão manual complementar.
 
 ## Execução automatizada e perfis
 
@@ -49,6 +49,7 @@ A contraption é conferida com o Flywheel ligado no Fabric e desligado no Forge:
 | `VEI-01`..`VEI-08`, `TRE-01`..`TRE-03` | `compat/VehicleAndTrainCompatTest` | Contraptions, trens Create, apito manual e chegada |
 | `SAB-01`..`SAB-03` | `compat/SableCompatTest` | Subníveis Sable/Aeronautics (ignorado no perfil Base via assumption) |
 | `LOC-01`..`LOC-04` | `LoconauticsCompatTest` | Mixins, consist, caldeira e chegada Loconautics (ignorado sem o mod) |
+| `LOC-05`..`LOC-10` | `compat/LoconauticsPanelTest` | Botão, alavanca e interruptor do painel do Loconautics nas 15 buzinas, direto e por Redstone Link (ignorado sem o mod) |
 | `NET-01`..`NET-06` | `server/NetworkAndObserverTest` | Ida e volta dos 9 pacotes, chaves `HornSource`, late-join e posição móvel |
 | `NET-12` | `tuning/TunableHornTest`, `client/ClientAudioAndVisualTest`, `content/WindSirenTest` | Sinal de uma buzina distante |
 | `NET-11` | `PacketFormatTest` | Bytes gravados dos 9 pacotes (`shared/src/test`), registro e tratadores completos |
@@ -244,6 +245,12 @@ Antes de implementar, cruzar LOC-01 a LOC-04 com `LoconauticsCompatTest`, em des
 | LOC-02 | P0 · MP | Acionar o controle em composição com veículos conectados e um desacoplado. Incluir cada controlador conectado uma vez, sem duplicar a origem. Soltar, desacoplar, remover e perder renovação sem som preso. | T | — | — |
 | LOC-03 | P1 · Mundo | Colocar buzinas energizadas e desligadas junto à caldeira e à fornalha. Somente as energizadas entram no conjunto, sem duplicação por múltiplas faces. Soltar controle preserva redstone ativa. | T | — | — |
 | LOC-04 | P1 · Mundo | Chegada com modelo duplo, fonte já sustentada e bloco descarregado. Tocar uma vez pelo controlador disponível, sem reiniciar som mantido ou carregar região à força. | T | — | — |
+| LOC-05 | P0 · Lógica | Toda buzina do catálogo está na tag `create_horns:horns`, que o data map `loconautics:redstone_target` aponta como alvo analógico, de 0 a 15. Uma buzina nova fora da tag falha aqui e no `verify-jar.mjs`. | T | — | — |
+| LOC-06 | P0 · Mundo | Agachar e clicar com o botão em cada buzina, e em cada metade das de dois blocos, vincula em vez de colocar. No painel, toca ao apertar e para quando o botão solta. | T | — | — |
+| LOC-07 | P0 · Mundo | O mesmo com a alavanca. A buzina recebe a mesma força, acompanha cada mudança e para em 0. | T | — | — |
+| LOC-08 | P0 · Mundo | O mesmo com o interruptor. Sustenta até ser desligado. | T | — | — |
+| LOC-09 | P1 · Mundo | Os três módulos com frequência, e um Redstone Link receptor encostado na buzina. | T | — | — |
+| LOC-10 | P1 · Mundo | Tirar o módulo ou descarregar o painel solta a buzina. Quebrar a buzina deixa o módulo sem vínculo. | T | — | — |
 
 ## Rede e observadores
 
